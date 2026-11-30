@@ -1,1107 +1,435 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>هيا ستوري | HAYA STORY - متجر الشحن والبطاقات الرقمية</title>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        :root {
-            --bg-dark: #0b0f19;
-            --bg-card: #131a2a;
-            --bg-input: #1c253b;
-            --primary: #00d2ff;
-            --secondary: #3a7bd5;
-            --accent: #10b981;
-            --warning: #f59e0b;
-            --danger: #ef4444;
-            --text-main: #f8fafc;
-            --text-muted: #94a3b8;
-            --border: #1e293b;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HAYA STORY | الموسوعة الشاملة للبطاقات الرقمية وشحن الألعاب</title>
+  <style>
+    :root {
+      --bg: #080d1a;
+      --surface: #111827;
+      --card: #162033;
+      --card-hover: #1e2b45;
+      --primary: #2563eb;
+      --primary-light: #3b82f6;
+      --accent: #10b981;
+      --gold: #f59e0b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #24324d;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.6; }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Cairo', sans-serif;
-        }
+    /* الهيدر */
+    header {
+      background: linear-gradient(135deg, #090e1c 0%, #172554 50%, #1e3a8a 100%);
+      padding: 2.2rem 1rem 1.8rem;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+    }
+    header h1 { font-size: 2.1rem; font-weight: 800; letter-spacing: 0.5px; margin-bottom: 0.3rem; }
+    header h1 span { color: var(--gold); }
+    header p { color: #cbd5e1; font-size: 0.98rem; max-width: 680px; margin: 0 auto 1.2rem; }
 
-        body {
-            background-color: var(--bg-dark);
-            color: var(--text-main);
-            line-height: 1.6;
-            padding-bottom: 60px;
-        }
+    /* شريط البحث */
+    .search-box {
+      max-width: 520px;
+      margin: 0 auto;
+      position: relative;
+    }
+    .search-box input {
+      width: 100%;
+      padding: 0.8rem 1.2rem;
+      border-radius: 999px;
+      border: 1px solid var(--primary-light);
+      background: rgba(15, 23, 42, 0.9);
+      color: #fff;
+      font-size: 0.95rem;
+      outline: none;
+    }
+    .search-box input::placeholder { color: #94a3b8; }
 
-        /* Header & Navbar */
-        header {
-            background: rgba(19, 26, 42, 0.95);
-            backdrop-filter: blur(10px);
-            border-bottom: 1px solid var(--border);
-            position: sticky;
-            top: 0;
-            z-index: 1000;
-            padding: 12px 20px;
-        }
+    /* الحاوية والأقسام */
+    .container { max-width: 1220px; margin: 0 auto; padding: 1.5rem 1rem 3.5rem; }
+    .filters {
+      display: flex; flex-wrap: wrap; gap: 0.55rem; justify-content: center; margin-bottom: 1.8rem;
+    }
+    .filter-btn {
+      background: var(--surface); color: var(--text); border: 1px solid var(--border);
+      padding: 0.55rem 1.1rem; border-radius: 999px; cursor: pointer; font-size: 0.9rem;
+      transition: 0.2s; font-weight: 600;
+    }
+    .filter-btn.active, .filter-btn:hover { background: var(--primary); border-color: var(--primary-light); }
 
-        .nav-container {
-            max-width: 1200px;
-            margin: auto;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 15px;
-        }
+    /* الشبكة والبطاقات */
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.25rem;
+    }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 1.3rem; display: flex; flex-direction: column; justify-content: space-between;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .card:hover { transform: translateY(-4px); border-color: var(--primary-light); background: var(--card-hover); }
+    .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; }
+    .badge {
+      font-size: 0.76rem; padding: 0.22rem 0.65rem; border-radius: 6px; font-weight: 700;
+    }
+    .b-game { background: rgba(59, 130, 246, 0.18); color: #60a5fa; }
+    .b-card { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
+    .b-app { background: rgba(168, 85, 247, 0.18); color: #c084fc; }
+    .b-num { background: rgba(16, 185, 129, 0.18); color: #34d399; }
+    .method-tag { font-size: 0.74rem; color: var(--muted); background: #0f172a; padding: 0.2rem 0.55rem; border-radius: 6px; border: 1px solid var(--border); }
 
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            text-decoration: none;
-        }
+    .card h3 { font-size: 1.15rem; margin-bottom: 0.35rem; color: #fff; }
+    .card p { color: var(--muted); font-size: 0.86rem; margin-bottom: 0.85rem; }
 
-        .brand-icon {
-            width: 42px;
-            height: 42px;
-            background: linear-gradient(135deg, var(--primary), var(--secondary));
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 20px;
-            color: #fff;
-            box-shadow: 0 0 15px rgba(0, 210, 255, 0.4);
-        }
+    /* قائمة الفئات */
+    .pkg-list {
+      background: rgba(8, 13, 26, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.65rem 0.75rem;
+      margin-bottom: 1rem;
+      font-size: 0.82rem;
+      color: #e2e8f0;
+    }
+    .pkg-list strong { display: block; color: var(--gold); margin-bottom: 0.3rem; font-size: 0.8rem; }
+    .pkg-tags { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+    .pkg-tags span {
+      background: #1e293b; padding: 0.18rem 0.5rem; border-radius: 5px; font-size: 0.78rem; border: 1px solid #334155;
+    }
 
-        .brand-text h1 {
-            font-size: 20px;
-            font-weight: 900;
-            color: #fff;
-            line-height: 1.1;
-        }
+    .order-btn {
+      width: 100%; background: var(--accent); color: #fff; border: none;
+      padding: 0.7rem; border-radius: 10px; font-weight: 700; font-size: 0.92rem;
+      cursor: pointer; transition: opacity 0.2s;
+    }
+    .order-btn:hover { opacity: 0.9; }
 
-        .brand-text span {
-            font-size: 11px;
-            color: var(--primary);
-            letter-spacing: 1px;
-            font-weight: 700;
-        }
+    /* نافذة الطلب المنبثقة (Modal) */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.78);
+      z-index: 1000; justify-content: center; align-items: center; padding: 1rem;
+    }
+    .modal {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      max-width: 440px; width: 100%; padding: 1.5rem; position: relative;
+    }
+    .modal h2 { font-size: 1.25rem; margin-bottom: 0.3rem; color: #fff; }
+    .modal p { font-size: 0.85rem; color: var(--muted); margin-bottom: 1rem; }
+    .modal label { display: block; font-size: 0.85rem; margin-bottom: 0.35rem; color: #cbd5e1; }
+    .modal select, .modal input {
+      width: 100%; padding: 0.65rem; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--bg); color: #fff; margin-bottom: 1rem; font-size: 0.92rem;
+    }
+    .modal-actions { display: flex; gap: 0.6rem; }
+    .btn-send { flex: 2; background: var(--accent); color: #fff; border: none; padding: 0.75rem; border-radius: 8px; font-weight: bold; cursor: pointer; }
+    .btn-close { flex: 1; background: #334155; color: #fff; border: none; padding: 0.75rem; border-radius: 8px; cursor: pointer; }
 
-        .nav-controls {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        .currency-switch {
-            background: var(--bg-input);
-            border: 1px solid var(--border);
-            color: var(--text-main);
-            padding: 7px 12px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-weight: 700;
-            font-size: 13px;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .wallet-badge {
-            background: rgba(16, 185, 129, 0.15);
-            border: 1px solid var(--accent);
-            color: var(--accent);
-            padding: 6px 14px;
-            border-radius: 8px;
-            font-weight: 700;
-            font-size: 14px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            cursor: pointer;
-        }
-
-        .btn {
-            padding: 8px 16px;
-            border-radius: 8px;
-            border: none;
-            cursor: pointer;
-            font-weight: 700;
-            font-size: 14px;
-            transition: 0.2s;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-        }
-
-        .btn-primary {
-            background: linear-gradient(135deg, var(--primary), var(--secondary));
-            color: #fff;
-        }
-
-        .btn-primary:hover {
-            opacity: 0.9;
-            transform: translateY(-1px);
-        }
-
-        .btn-success {
-            background: var(--accent);
-            color: #fff;
-        }
-
-        .btn-danger {
-            background: var(--danger);
-            color: #fff;
-        }
-
-        .btn-outline {
-            background: transparent;
-            border: 1px solid var(--border);
-            color: var(--text-main);
-        }
-
-        /* Announcement Bar */
-        .ticker {
-            background: linear-gradient(90deg, #1e293b, #0f172a);
-            border-bottom: 1px solid var(--border);
-            padding: 8px 15px;
-            text-align: center;
-            font-size: 13px;
-            color: var(--primary);
-            font-weight: 600;
-        }
-
-        /* Main Container */
-        .container {
-            max-width: 1200px;
-            margin: 25px auto;
-            padding: 0 20px;
-        }
-
-        /* Search & Categories */
-        .filter-bar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 15px;
-            margin-bottom: 25px;
-        }
-
-        .categories {
-            display: flex;
-            gap: 10px;
-            overflow-x: auto;
-            padding-bottom: 5px;
-        }
-
-        .cat-btn {
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            color: var(--text-muted);
-            padding: 8px 18px;
-            border-radius: 20px;
-            cursor: pointer;
-            font-weight: 700;
-            font-size: 14px;
-            white-space: nowrap;
-            transition: 0.2s;
-        }
-
-        .cat-btn.active, .cat-btn:hover {
-            background: var(--primary);
-            color: #0b0f19;
-            border-color: var(--primary);
-        }
-
-        .search-box {
-            position: relative;
-            min-width: 260px;
-            flex: 1;
-            max-width: 350px;
-        }
-
-        .search-box input {
-            width: 100%;
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            color: #fff;
-            padding: 10px 40px 10px 15px;
-            border-radius: 10px;
-            outline: none;
-        }
-
-        .search-box i {
-            position: absolute;
-            right: 14px;
-            top: 50%;
-            transform: translateY(-50%);
-            color: var(--text-muted);
-        }
-
-        /* Products Grid */
-        .products-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-            gap: 20px;
-        }
-
-        .product-card {
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: 16px;
-            padding: 20px;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            transition: 0.3s;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .product-card:hover {
-            transform: translateY(-4px);
-            border-color: var(--primary);
-            box-shadow: 0 10px 25px rgba(0, 210, 255, 0.1);
-        }
-
-        .card-badge {
-            position: absolute;
-            top: 12px;
-            left: 12px;
-            background: rgba(0, 210, 255, 0.15);
-            color: var(--primary);
-            padding: 3px 10px;
-            border-radius: 6px;
-            font-size: 11px;
-            font-weight: 700;
-        }
-
-        .product-icon {
-            width: 55px;
-            height: 55px;
-            background: var(--bg-input);
-            border-radius: 14px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 26px;
-            color: var(--primary);
-            margin-bottom: 15px;
-        }
-
-        .product-title {
-            font-size: 17px;
-            font-weight: 700;
-            margin-bottom: 6px;
-        }
-
-        .product-desc {
-            font-size: 13px;
-            color: var(--text-muted);
-            margin-bottom: 15px;
-        }
-
-        .price-box {
-            background: var(--bg-input);
-            padding: 10px 12px;
-            border-radius: 10px;
-            margin-bottom: 15px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .price-usd {
-            font-size: 18px;
-            font-weight: 900;
-            color: var(--accent);
-        }
-
-        .price-syp {
-            font-size: 13px;
-            font-weight: 700;
-            color: var(--warning);
-        }
-
-        /* Modals */
-        .modal {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.8);
-            backdrop-filter: blur(5px);
-            z-index: 2000;
-            align-items: center;
-            justify-content: center;
-            padding: 15px;
-        }
-
-        .modal.active {
-            display: flex;
-        }
-
-        .modal-content {
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: 16px;
-            width: 100%;
-            max-width: 480px;
-            padding: 25px;
-            position: relative;
-            max-height: 90vh;
-            overflow-y: auto;
-        }
-
-        .modal-lg {
-            max-width: 850px;
-        }
-
-        .modal-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-            padding-bottom: 12px;
-            border-bottom: 1px solid var(--border);
-        }
-
-        .close-btn {
-            background: none;
-            border: none;
-            color: var(--text-muted);
-            font-size: 22px;
-            cursor: pointer;
-        }
-
-        .form-group {
-            margin-bottom: 15px;
-        }
-
-        .form-group label {
-            display: block;
-            margin-bottom: 6px;
-            font-size: 13px;
-            font-weight: 700;
-            color: var(--text-muted);
-        }
-
-        .form-control {
-            width: 100%;
-            background: var(--bg-input);
-            border: 1px solid var(--border);
-            color: #fff;
-            padding: 10px 14px;
-            border-radius: 8px;
-            outline: none;
-            font-size: 14px;
-        }
-
-        .form-control:focus {
-            border-color: var(--primary);
-        }
-
-        /* Admin Tabs */
-        .admin-tabs {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 20px;
-            border-bottom: 1px solid var(--border);
-            padding-bottom: 10px;
-            flex-wrap: wrap;
-        }
-
-        .tab-btn {
-            background: var(--bg-input);
-            color: var(--text-muted);
-            border: none;
-            padding: 8px 15px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-weight: 700;
-        }
-
-        .tab-btn.active {
-            background: var(--primary);
-            color: #0b0f19;
-        }
-
-        .admin-section {
-            display: none;
-        }
-
-        .admin-section.active {
-            display: block;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 10px;
-            font-size: 13px;
-        }
-
-        th, td {
-            padding: 10px;
-            text-align: right;
-            border-bottom: 1px solid var(--border);
-        }
-
-        th {
-            background: var(--bg-input);
-            color: var(--primary);
-        }
-
-        footer {
-            text-align: center;
-            padding: 25px;
-            color: var(--text-muted);
-            font-size: 13px;
-            border-top: 1px solid var(--border);
-            margin-top: 50px;
-        }
-
-        .security-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            background: rgba(16, 185, 129, 0.1);
-            color: var(--accent);
-            padding: 5px 12px;
-            border-radius: 20px;
-            font-size: 12px;
-            margin-bottom: 10px;
-        }
-    </style>
+    footer {
+      text-align: center; padding: 1.6rem 1rem; border-top: 1px solid var(--border);
+      color: var(--muted); font-size: 0.88rem; background: var(--surface);
+    }
+  </style>
 </head>
 <body>
 
-    <!-- Header -->
-    <header>
-        <div class="nav-container">
-            <a href="#" class="brand">
-                <div class="brand-icon"><i class="fas fa-bolt"></i></div>
-                <div class="brand-text">
-                    <h1>هيا ستوري</h1>
-                    <span>HAYA STORY</span>
-                </div>
-            </a>
+  <header>
+    <h1>HAYA <span>STORY</span> | هيا ستوري</h1>
+    <p>الموسوعة المتكاملة لشحن الألعاب بالـ ID، البطاقات العالمية، اشتراكات البرامج والأرقام الافتراضية</p>
+    <div class="search-box">
+      <input type="text" id="searchInput" onkeyup="searchProducts()" placeholder="ابحث عن لعبة أو بطاقة (مثال: ببجي، فري فاير، ريزر، جوجل، واتساب...)" />
+    </div>
+  </header>
 
-            <div class="nav-controls">
-                <button class="currency-switch" onclick="toggleCurrency()">
-                    <i class="fas fa-coins"></i>
-                    <span id="currencyLabel">العملة: الكل ($ + ل.س)</span>
-                </button>
-
-                <div id="userSection">
-                    <button class="btn btn-primary" onclick="openModal('authModal')">
-                        <i class="fas fa-user"></i> دخول / تسجيل
-                    </button>
-                </div>
-            </div>
-        </div>
-    </header>
-
-    <!-- Announcement Ticker -->
-    <div class="ticker" id="tickerText">
-        🔥 أهلاً بكم في متجر هيا ستوري (HAYA STORY) — شحن فوري للألعاب، بطاقات رقمية، وأرقام تفعيل عالمية على مدار 24 ساعة!
+  <div class="container">
+    <div class="filters">
+      <button class="filter-btn active" onclick="filterItems('all', this)">الموسوعة الكاملة (24)</button>
+      <button class="filter-btn" onclick="filterItems('game', this)">شحن الألعاب (10)</button>
+      <button class="filter-btn" onclick="filterItems('card', this)">بطاقات ومنصات (6)</button>
+      <button class="filter-btn" onclick="filterItems('app', this)">الدردشة والبث (5)</button>
+      <button class="filter-btn" onclick="filterItems('num', this)">برامج وأرقام تفعيل (3)</button>
     </div>
 
-    <!-- Main Store Content -->
-    <div class="container">
-        <div class="filter-bar">
-            <div class="categories">
-                <button class="cat-btn active" onclick="filterCategory('all', this)">الكل</button>
-                <button class="cat-btn" onclick="filterCategory('numbers', this)">📱 أرقام إلكترونية</button>
-                <button class="cat-btn" onclick="filterCategory('games', this)">🎮 شحن ألعاب</button>
-                <button class="cat-btn" onclick="filterCategory('cards', this)">💳 بطاقات رقمية</button>
-            </div>
+    <div class="grid" id="store-grid"></div>
+  </div>
 
-            <div class="search-box">
-                <i class="fas fa-search"></i>
-                <input type="text" id="searchInput" placeholder="ابحث عن لعبة، بطاقة، أو دولة..." onkeyup="renderProducts()">
-            </div>
-        </div>
+  <!-- نافذة إتمام الطلب -->
+  <div class="modal-overlay" id="orderModal">
+    <div class="modal">
+      <h2 id="modalTitle">طلب شحن</h2>
+      <p id="modalDesc">اختر الفئة المطلوبة وأدخل البيانات لإرسال الطلب مباشرة إلى واتساب</p>
+      
+      <label for="pkgSelect">اختر الباقة / الفئة:</label>
+      <select id="pkgSelect"></select>
 
-        <div class="products-grid" id="productsGrid"></div>
+      <div id="idFieldGroup">
+        <label for="playerId" id="idLabel">معرّف اللاعب (Player ID):</label>
+        <input type="text" id="playerId" placeholder="اكتب رقم الـ ID بدقة هنا..." />
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn-send" onclick="sendWhatsApp()">إرسال الطلب عبر واتساب</button>
+        <button class="btn-close" onclick="closeModal()">إلغاء</button>
+      </div>
     </div>
+  </div>
 
-    <!-- Footer -->
-    <footer>
-        <div class="security-badge">
-            <i class="fas fa-shield-alt"></i> نظام محمي ومشفر بالكامل — HAYA STORY Security
-        </div>
-        <p>جميع الحقوق محفوظة © 2026 متجر هيا ستوري | HAYA STORY</p>
-        <p style="margin-top: 8px;">
-            <a href="javascript:void(0)" onclick="openAdminLogin()" style="color: var(--text-muted); text-decoration: none; font-size: 12px;">
-                <i class="fas fa-lock"></i> إدارة المتجر
-            </a>
-        </p>
-    </footer>
+  <footer>
+    جميع الحقوق محفوظة © HAYA STORY 2026 | خدمة العملاء والطلبات الفورية: 0953445723
+  </footer>
 
-    <!-- Auth Modal (Login / Register) -->
-    <div class="modal" id="authModal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h3><i class="fas fa-user-shield"></i> حساب الزبون</h3>
-                <button class="close-btn" onclick="closeModal('authModal')">&times;</button>
+  <script>
+    // قاعدة بيانات الموسوعة الشاملة (متوافقة 100% مع مواقع التزويد المعتمدة)
+    const products = [
+      // 1. الألعاب (10 أصناف شاملة)
+      {
+        cat: 'game', badge: 'ألعاب', bClass: 'b-game', method: 'شحن مباشر بالـ ID', needId: true, idText: 'أدخل Player ID في ببجي:',
+        title: 'شدات ببجي موبايل (PUBG Mobile UC)',
+        desc: 'شحن رسمي وفوري لجميع الحسابات العالمية عبر Midasbuy.',
+        packages: ['60 UC', '325 UC', '660 UC', '1800 UC', '3850 UC', '8100 UC', 'اشتراك Prime', 'اشتراك Prime Plus']
+      },
+      {
+        cat: 'game', badge: 'ألعاب', bClass: 'b-game', method: 'شحن بالـ ID / أكواد', needId: true, idText: 'أدخل Player ID في فري فاير (أو اكتب كود):',
+        title: 'جواهر فري فاير (Free Fire Diamonds)',
+        desc: 'جميع فئات الجواهر والعضويات الأسبوعية والشهرية عبر Garena.',
+        packages: ['100 جوهرة', '210 جوهرة', '310 جوهرة', '530 جوهرة', '1080 جوهرة', '2200 جوهرة', 'عضوية أسبوعية', 'عضوية شهرية', 'تصريح بويا (Booyah Pass)']
+      },
+      {
+        cat: 'game', badge: 'ألعاب', bClass: 'b-game', method: 'شحن عبر Supercell ID', needId: true, idText: 'أدخل إيميل Supercell ID أو تاغ القرية:',
+        title: 'كلاش أوف كلانس (Clash of Clans)',
+        desc: 'شحن جواهر وتذاكر ذهبية وفعاليات موسمية رسمية.',
+        packages: ['80 جوهرة', '500 جوهرة', '1200 جوهرة', '2500 جوهرة', '6500 جوهرة', '14000 جوهرة', 'التذكرة الذهبية (Gold Pass)']
+      },
+      {
+        cat: 'game', badge: 'ألعاب', bClass: 'b-game', method: 'شحن بالـ IGG ID', needId: true, idText: 'أدخل رقم IGG ID الخاص بحسابك:',
+        title: 'لوردس موبايل (Lords Mobile Diamonds)',
+        desc: 'شحن ألماس لشراء أي حزمة داخل اللعبة بسهولة وأمان.',
+        packages: ['205 ألماسة', '515 ألماسة', '1030 ألماسة', '2060 ألماسة', '3090 ألماسة', '5150 ألماسة', '10300 ألماسة']
+      },
+      {
+        cat: 'game', badge: 'ألعاب', bClass: 'b-game', method: 'شحن مباشر بالـ ID', needId: true, idText: 'أدخل رقم اللاعب في جواكر:',
+        title: 'توكنز جواكر (Jawaker Tokens)',
+        desc: 'شحن توكنز ومسرعات واشتراكات باشا فورية.',
+        packages: ['10,000 توكنز', '25,000 توكنز', '60,000 توكنز', '150,000 توكنز', '400,000 توكنز', '1,000,000 توكنز', 'اشتراك باشا شهري']
+      },
+      {
+        cat: 'game', badge: 'ألعاب', bClass: 'b-game', method: 'كود رقمي فوري', needId: false,
+        title: 'بطاقات روبلوكس (Roblox Robux)',
+        desc: 'قسائم رقمية عالمية تضاف مباشرة إلى رصيد حسابك في روبلوكس.',
+        packages: ['400 Robux (5$)', '800 Robux (10$)', '1700 Robux (20$)', '2000 Robux (25$)', '4500 Robux (50$)', '10000 Robux (100$)']
+      },
+      {
+        cat: 'game', badge: 'ألعاب', bClass: 'b-game', method: 'شحن بالـ ID + Zone', needId: true, idText: 'أدخل User ID مع رقم السيرفر (Zone ID):',
+        title: 'موبايل ليجندز (Mobile Legends)',
+        desc: 'شحن ألماس وتذكرة ستارلايت وتوايلايت باس فوري.',
+        packages: ['86 ألماسة', '172 ألماسة', '257 ألماسة', '514 ألماسة', '706 ألماسة', '1050 ألماسة', '2195 ألماسة', 'Starlight Pass']
+      },
+      {
+        cat: 'game', badge: 'ألعاب', bClass: 'b-game', method: 'شحن بالـ ID', needId: true, idText: 'أدخل رقم اللاعب في EA FC Mobile:',
+        title: 'فيفا موبايل (EA SPORTS FC Mobile)',
+        desc: 'شحن نقاط FC Points وتصريح النجم لجميع الحسابات.',
+        packages: ['100 FC Points', '520 FC Points', '1070 FC Points', '2200 FC Points', '5750 FC Points', '12000 FC Points', 'Star Pass']
+      },
+      {
+        cat: 'game', badge: 'ألعاب', bClass: 'b-game', method: 'شحن بالـ ID / أكواد', needId: true, idText: 'أدخل Player ID في كول أوف ديوتي:',
+        title: 'كول أوف ديوتي موبايل (Call of Duty CP)',
+        desc: 'شحن نقاط CP لفتح الباتل باس والأسلحة الأسطورية.',
+        packages: ['80 CP', '420 CP', '880 CP', '2400 CP', '5000 CP', '10800 CP']
+      },
+      {
+        cat: 'game', badge: 'ألعاب', bClass: 'b-game', method: 'كود تفعيل رسمي', needId: false,
+        title: 'ماين كرافت (Minecraft Java & Bedrock)',
+        desc: 'أكواد تفعيل النسخة الأصلية للكمبيوتر أو عملات Minecoins.',
+        packages: ['تفعيل نسخة PC الأصلية', '1720 Minecoins', '3500 Minecoins']
+      },
+
+      // 2. البطاقات والمنصات (6 أصناف شاملة)
+      {
+        cat: 'card', badge: 'بطاقات ومنصات', bClass: 'b-card', method: 'كود رقمي فوري', needId: false,
+        title: 'بطاقات ريزر جولد (Razer Gold Global)',
+        desc: 'البطاقة الذهبية الأشمل لشحن مئات الألعاب والتطبيقات عالمياً.',
+        packages: ['1$', '2$', '5$', '10$', '15$', '20$', '25$', '50$', '100$']
+      },
+      {
+        cat: 'card', badge: 'بطاقات ومنصات', bClass: 'b-card', method: 'كود رقمي فوري', needId: false,
+        title: 'بطاقات جوجل بلاي (Google Play)',
+        desc: 'بطاقات شحن متجر الأندرويد (متوفر أمريكي، إماراتي، سعودي).',
+        packages: ['5$ أمريكي', '10$ أمريكي', '15$ أمريكي', '25$ أمريكي', '50$ أمريكي', '100$ أمريكي', 'فئات إماراتي / سعودي']
+      },
+      {
+        cat: 'card', badge: 'بطاقات ومنصات', bClass: 'b-card', method: 'كود رقمي فوري', needId: false,
+        title: 'بطاقات آبل آيتونز (Apple iTunes)',
+        desc: 'بطاقات شحن حسابات App Store و iCloud (أمريكي / إماراتي / سعودي).',
+        packages: ['5$', '10$', '15$', '20$', '25$', '50$', '100$']
+      },
+      {
+        cat: 'card', badge: 'بطاقات ومنصات', bClass: 'b-card', method: 'كود رقمي فوري', needId: false,
+        title: 'بلايستيشن ستور (PlayStation PSN)',
+        desc: 'بطاقات شحن المحفظة واشتراكات بلس (أمريكي، إماراتي، سعودي).',
+        packages: ['10$', '20$', '25$', '50$', '100$', 'اشتراك PS Plus شهر / 3 أشهر / سنة']
+      },
+      {
+        cat: 'card', badge: 'بطاقات ومنصات', bClass: 'b-card', method: 'كود رقمي فوري', needId: false,
+        title: 'بطاقات ستيم (Steam Wallet)',
+        desc: 'بطاقات شحن ألعاب الكمبيوتر (عالمي، أمريكي، أوروبي، تركي).',
+        packages: ['5$', '10$', '20$', '25$', '50$', '100$']
+      },
+      {
+        cat: 'card', badge: 'بطاقات ومنصات', bClass: 'b-card', method: 'كود رقمي فوري', needId: false,
+        title: 'بطاقات إكس بوكس (Xbox & Game Pass)',
+        desc: 'رصيد متجر إكس بوكس واشتراكات Game Pass Ultimate.',
+        packages: ['10$', '15$', '25$', '50$', 'Game Pass شهر', 'Game Pass 3 أشهر']
+      },
+
+      // 3. تطبيقات الدردشة والبث (5 أصناف شاملة)
+      {
+        cat: 'app', badge: 'دردشة وبث', bClass: 'b-app', method: 'شحن مباشر بالـ ID', needId: true, idText: 'أدخل اسم المستخدم (Username) في تيك توك:',
+        title: 'عملات تيك توك (TikTok Coins)',
+        desc: 'شحن عملات لدعم البثوث المباشرة بأسرع وقت.',
+        packages: ['70 عملة', '350 عملة', '700 عملة', '1400 عملة', '3500 عملة', '7000 عملة', '17500 عملة']
+      },
+      {
+        cat: 'app', badge: 'دردشة وبث', bClass: 'b-app', method: 'شحن بالـ ID / أكواد', needId: true, idText: 'أدخل رقم ID في يلا لودو:',
+        title: 'يلا لودو (Yalla Ludo Diamonds & Gold)',
+        desc: 'شحن ألماس وذهب وعضويات VIP فورية.',
+        packages: ['830 ألماسة', '2320 ألماسة', '5150 ألماسة', '13580 ألماسة', '27640 ألماسة', 'شحن ذهب بجميع الفئات']
+      },
+      {
+        cat: 'app', badge: 'دردشة وبث', bClass: 'b-app', method: 'شحن مباشر بالـ ID', needId: true, idText: 'أدخل Bigo ID الخاص بك:',
+        title: 'بيجو لايف (Bigo Live Diamonds)',
+        desc: 'شحن ألماس بيجو لايف مباشر لجميع الحسابات.',
+        packages: ['42 ألماسة', '210 ألماسة', '420 ألماسة', '840 ألماسة', '2100 ألماسة', '4200 ألماسة', '8400 ألماسة']
+      },
+      {
+        cat: 'app', badge: 'دردشة وبث', bClass: 'b-app', method: 'شحن بالـ ID / تفعيل', needId: true, idText: 'أدخل رقم الحساب أو الإيميل:',
+        title: 'تانجو، سول شيل، وأهلاً شات',
+        desc: 'شحن عملات وجواهر أشهر تطبيقات الدردشة الصوتية.',
+        packages: ['تنجو (Tango Coins)', 'سول شيل (SoulChill)', 'أهلاً شات (Ahlan)', 'لايكي (Likee Diamonds)']
+      },
+      {
+        cat: 'app', badge: 'دردشة وبث', bClass: 'b-app', method: 'كود قسيمة رسمي', needId: false,
+        title: 'بطاقات شاهد VIP ونتفليكس (Netflix)',
+        desc: 'قسائم اشتراك رسمية للمسلسلات والأفلام والمباريات.',
+        packages: ['شاهد VIP شهر', 'شاهد VIP 3 أشهر', 'شاهد رياضة شهر', 'بطاقة نتفليكس 15$', 'بطاقة نتفليكس 30$']
+      },
+
+      // 4. البرامج والأرقام الافتراضية (3 أصناف شاملة)
+      {
+        cat: 'num', badge: 'أرقام وبرامج', bClass: 'b-num', method: 'تفعيل فوري بكود SMS', needId: false,
+        title: 'أرقام افتراضية لتفعيل الحسابات',
+        desc: 'أرقام دولية لاستقبال كود التفعيل لمرة واحدة أو استئجار شهري.',
+        packages: ['رقم تفعيل واتساب (WhatsApp)', 'رقم تفعيل تيليجرام (Telegram)', 'رقم تفعيل فيسبوك / جوجل', 'رقم تفعيل سناب شات / تيك توك']
+      },
+      {
+        cat: 'num', badge: 'أرقام وبرامج', bClass: 'b-num', method: 'تفعيل رسمي', needId: false,
+        title: 'تطبيقات المونتاج والتصميم والذكاء الاصطناعي',
+        desc: 'تفعيل النسخ المدفوعة لإنشاء المحتوى باحترافية.',
+        packages: ['CapCut Pro (شهر / سنة)', 'Canva Pro (سنة كاملة)', 'ChatGPT Plus', 'Suno AI Pro']
+      },
+      {
+        cat: 'num', badge: 'أرقام وبرامج', bClass: 'b-num', method: 'مفتاح تفعيل أصلي', needId: false,
+        title: 'برامج الحماية و VPN وويندوز',
+        desc: 'مفاتيح ترخيص أصلية 100% تعمل بدون انقطاع.',
+        packages: ['مفتاح Windows 10/11 Pro', 'مفتاح Office 2021 / 365', 'اشتراك VPN مدفوع (سنة)', 'حماية Kaspersky (سنة)']
+      }
+    ];
+
+    const grid = document.getElementById('store-grid');
+    let currentProduct = null;
+
+    function renderProducts(list) {
+      grid.innerHTML = '';
+      list.forEach((item, index) => {
+        const tagsHtml = item.packages.map(p => `<span>${p}</span>`).join('');
+        grid.innerHTML += `
+          <div class="card" data-cat="${item.cat}">
+            <div>
+              <div class="card-top">
+                <span class="badge ${item.bClass}">${item.badge}</span>
+                <span class="method-tag">${item.method}</span>
+              </div>
+              <h3>${item.title}</h3>
+              <p>${item.desc}</p>
+              <div class="pkg-list">
+                <strong>الفئات والباقات المتوفرة:</strong>
+                <div class="pkg-tags">${tagsHtml}</div>
+              </div>
             </div>
-            <div class="form-group">
-                <label>الاسم الكامل</label>
-                <input type="text" id="authName" class="form-control" placeholder="أدخل اسمك">
-            </div>
-            <div class="form-group">
-                <label>رقم الهاتف أو البريد الإلكتروني</label>
-                <input type="text" id="authPhone" class="form-control" placeholder="09xxxxxxxx أو email@example.com">
-            </div>
-            <div class="form-group">
-                <label>كلمة المرور</label>
-                <input type="password" id="authPass" class="form-control" placeholder="••••••••">
-            </div>
-            <button class="btn btn-primary" style="width: 100%;" onclick="loginUser()">دخول / إنشاء حساب فوري</button>
-        </div>
-    </div>
+            <button class="order-btn" onclick="openModal('${item.title.replace(/'/g, "\\'")}')">اختر الباقة واطلب الآن</button>
+          </div>
+        `;
+      });
+    }
 
-    <!-- Deposit Modal (شحن الرصيد) -->
-    <div class="modal" id="depositModal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h3><i class="fas fa-wallet"></i> شحن رصيد المحفظة</h3>
-                <button class="close-btn" onclick="closeModal('depositModal')">&times;</button>
-            </div>
-            <div class="form-group">
-                <label>اختر طريقة التحويل</label>
-                <select id="depMethod" class="form-control" onchange="updateDepositInfo()">
-                    <option value="sham">شام كاش (Sham Cash)</option>
-                    <option value="syriatel">سيرياتيل كاش (Syriatel Cash)</option>
-                    <option value="usdt">USDT (TRC20 - شحن آلي)</option>
-                </select>
-            </div>
-            <div id="depAccountInfo" style="background: var(--bg-input); padding: 12px; border-radius: 8px; margin-bottom: 15px; font-size: 13px; color: var(--primary);">
-                رقم حساب شام كاش للتحويل: <strong>0953445723</strong>
-            </div>
-            <div class="form-group">
-                <label>المبلغ المحول (بالدولار $)</label>
-                <input type="number" id="depAmount" class="form-control" placeholder="مثال: 10" step="0.5">
-            </div>
-            <div class="form-group">
-                <label>رقم عملية التحويل / رقم الإشعار (لمنع التكرار)</label>
-                <input type="text" id="depTxId" class="form-control" placeholder="أدخل رقم الإشعار بدقة">
-            </div>
-            <button class="btn btn-success" style="width: 100%;" onclick="submitDeposit()">
-                <i class="fas fa-check-circle"></i> إرسال طلب الشحن
-            </button>
-        </div>
-    </div>
+    function filterItems(cat, btn) {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('searchInput').value = '';
+      if (cat === 'all') {
+        renderProducts(products);
+      } else {
+        renderProducts(products.filter(p => p.cat === cat));
+      }
+    }
 
-    <!-- Buy Modal -->
-    <div class="modal" id="buyModal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h3 id="buyTitle">إتمام الطلب</h3>
-                <button class="close-btn" onclick="closeModal('buyModal')">&times;</button>
-            </div>
-            <div id="buyDetails" style="margin-bottom: 15px; font-size: 14px; color: var(--text-muted);"></div>
-            <div class="form-group">
-                <label id="buyInputLabel">أدخل البيانات المطلوبة (ID اللاعب أو رقم الواتساب)</label>
-                <input type="text" id="buyTargetInput" class="form-control" placeholder="اكتب هنا...">
-            </div>
-            <div class="price-box">
-                <span>المبلغ المطلوب:</span>
-                <div>
-                    <span class="price-usd" id="buyPriceUsd">$0</span>
-                    <span class="price-syp" id="buyPriceSyp">(0 ل.س)</span>
-                </div>
-            </div>
-            <button class="btn btn-primary" style="width: 100%;" onclick="confirmPurchase()">
-                <i class="fas fa-bolt"></i> شراء فوري من الرصيد
-            </button>
-        </div>
-    </div>
+    function searchProducts() {
+      const q = document.getElementById('searchInput').value.toLowerCase().trim();
+      const filtered = products.filter(p =>
+        p.title.toLowerCase().includes(q) ||
+        p.desc.toLowerCase().includes(q) ||
+        p.packages.some(pkg => pkg.toLowerCase().includes(q))
+      );
+      renderProducts(filtered);
+    }
 
-    <!-- Admin Panel Modal -->
-    <div class="modal" id="adminModal">
-        <div class="modal-content modal-lg">
-            <div class="modal-header">
-                <h3><i class="fas fa-cogs"></i> لوحة تحكم هيا ستوري (Admin)</h3>
-                <button class="close-btn" onclick="closeModal('adminModal')">&times;</button>
-            </div>
+    function openModal(title) {
+      currentProduct = products.find(p => p.title === title);
+      if (!currentProduct) return;
 
-            <div class="admin-tabs">
-                <button class="tab-btn active" onclick="switchAdminTab('tabSettings', this)">⚙️ الأسعار والإعدادات</button>
-                <button class="tab-btn" onclick="switchAdminTab('tabProducts', this)">📦 إدارة المنتجات</button>
-                <button class="tab-btn" onclick="switchAdminTab('tabDeposits', this)">💰 طلبات الشحن</button>
-                <button class="tab-btn" onclick="switchAdminTab('tabOrders', this)">🛒 الطلبات المنفذة</button>
-                <button class="tab-btn" onclick="switchAdminTab('tabApi', this)">🔌 ربط الموردين (API)</button>
-            </div>
+      document.getElementById('modalTitle').innerText = currentProduct.title;
+      const select = document.getElementById('pkgSelect');
+      select.innerHTML = currentProduct.packages.map(pkg => `<option value="${pkg}">${pkg}</option>`).join('');
 
-            <!-- Tab 1: Settings -->
-            <div id="tabSettings" class="admin-section active">
-                <div class="form-group">
-                    <label>سعر صرف الدولار مقابل الليرة السورية (ل.س)</label>
-                    <input type="number" id="adminExchangeRate" class="form-control" value="15000">
-                </div>
-                <div class="form-group">
-                    <label>شريط الإعلانات المتحرك أعلى المتجر</label>
-                    <input type="text" id="adminTicker" class="form-control">
-                </div>
-                <div class="form-group">
-                    <label>رقم واتساب الإدارة لاستلام الإشعارات</label>
-                    <input type="text" id="adminWhatsapp" class="form-control" value="963953445723">
-                </div>
-                <button class="btn btn-success" onclick="saveSettings()">حفظ وتحديث المتجر فوراً</button>
-            </div>
+      const idGroup = document.getElementById('idFieldGroup');
+      const idInput = document.getElementById('playerId');
+      if (currentProduct.needId) {
+        idGroup.style.display = 'block';
+        document.getElementById('idLabel').innerText = currentProduct.idText || 'معرّف اللاعب (ID):';
+        idInput.value = '';
+      } else {
+        idGroup.style.display = 'none';
+      }
 
-            <!-- Tab 2: Products -->
-            <div id="tabProducts" class="admin-section">
-                <div style="background: var(--bg-input); padding: 15px; border-radius: 10px; margin-bottom: 15px;">
-                    <h4 style="margin-bottom: 10px; color: var(--primary);">+ إضافة منتج / باقة جديدة</h4>
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px;">
-                        <input type="text" id="newProdName" class="form-control" placeholder="اسم المنتج (مثال: شدات ببجي 60)">
-                        <select id="newProdCat" class="form-control">
-                            <option value="numbers">أرقام إلكترونية</option>
-                            <option value="games">شحن ألعاب</option>
-                            <option value="cards">بطاقات رقمية</option>
-                        </select>
-                        <input type="number" id="newProdPrice" class="form-control" placeholder="السعر بالدولار ($)" step="0.1">
-                        <input type="text" id="newProdPrompt" class="form-control" placeholder="المطلوب من الزبون (مثال: ID اللاعب)">
-                    </div>
-                    <button class="btn btn-primary" style="margin-top: 10px;" onclick="addProduct()">إضافة المنتج</button>
-                </div>
-                <div id="adminProductsList"></div>
-            </div>
+      document.getElementById('orderModal').style.display = 'flex';
+    }
 
-            <!-- Tab 3: Deposits -->
-            <div id="tabDeposits" class="admin-section">
-                <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 10px;">
-                    راجع رقم العملية، وعند الضغط على "قبول" ينزل الرصيد فوراً بحساب الزبون:
-                </p>
-                <table>
-                    <thead>
-                        <tr>
-                            <th>الزبون</th>
-                            <th>الطريقة</th>
-                            <th>المبلغ</th>
-                            <th>رقم الإشعار</th>
-                            <th>الإجراء</th>
-                        </tr>
-                    </thead>
-                    <tbody id="adminDepositsList"></tbody>
-                </table>
-            </div>
+    function closeModal() {
+      document.getElementById('orderModal').style.display = 'none';
+    }
 
-            <!-- Tab 4: Orders -->
-            <div id="tabOrders" class="admin-section">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>الزبون</th>
-                            <th>المنتج</th>
-                            <th>البيانات (ID/رقم)</th>
-                            <th>السعر</th>
-                            <th>الحالة</th>
-                        </tr>
-                    </thead>
-                    <tbody id="adminOrdersList"></tbody>
-                </table>
-            </div>
+    function sendWhatsApp() {
+      if (!currentProduct) return;
+      const selectedPkg = document.getElementById('pkgSelect').value;
+      const playerId = document.getElementById('playerId').value.trim();
 
-            <!-- Tab 5: API Integration -->
-            <div id="tabApi" class="admin-section">
-                <div style="background: rgba(245, 158, 11, 0.1); border: 1px solid var(--warning); padding: 12px; border-radius: 8px; margin-bottom: 15px; font-size: 13px; color: var(--warning);">
-                    <i class="fas fa-shield-alt"></i> تنبيه أمني: في المرحلة الثالثة سنربط هذه المفاتيح بالسيرفر السحابي المشفر حتى لا تظهر في كود المتصفح نهائياً.
-                </div>
-                <div class="form-group">
-                    <label>مزود الأرقام الإلكترونية (5sim / SMS-Activate)</label>
-                    <select class="form-control">
-                        <option>5sim.net (API v1)</option>
-                        <option>SMS-Activate.guru</option>
-                        <option>GrizzlySMS</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label>مفتاح الربط (API Key) - للأرقام</label>
-                    <input type="password" class="form-control" placeholder="أدخل الـ API Key الخاص بحسابك">
-                </div>
-                <div class="form-group">
-                    <label>نسبة الربح التلقائية على أسعار المورد (%)</label>
-                    <input type="number" class="form-control" value="25">
-                </div>
-                <button class="btn btn-primary" onclick="alert('تم حفظ إعدادات الربط المبدئية!')">حفظ إعدادات المورد</button>
-            </div>
-        </div>
-    </div>
+      let msg = `مرحباً متجر HAYA STORY، أرغب بطلب:\n`;
+      msg += `• المنتج: ${currentProduct.title}\n`;
+      msg += `• الفئة المطلوبة: ${selectedPkg}\n`;
+      if (currentProduct.needId && playerId) {
+        msg += `• الـ ID / الحساب: ${playerId}\n`;
+      }
+      msg += `يرجى تزويدي بالسعر وطريقة الدفع.`;
 
-    <script>
-        // البيانات الافتراضية للمتجر (تُحفظ محلياً للتجربة وستُربط بـ Firebase بالمرحلة الثانية)
-        let storeData = JSON.parse(localStorage.getItem('hayaStoryData')) || {
-            exchangeRate: 15000,
-            whatsapp: '963953445723',
-            ticker: '🔥 أهلاً بكم في متجر هيا ستوري (HAYA STORY) — شحن فوري للألعاب، بطاقات رقمية، وأرقام تفعيل عالمية على مدار 24 ساعة!',
-            products: [
-                { id: 1, name: 'رقم واتساب أمريكي (+1)', cat: 'numbers', price: 1.5, desc: 'تفعيل فوري واستلام الكود مباشرة داخل الموقع', prompt: 'اكتب رقم واتساب احتياطي للتواصل (اختياري)', icon: 'fab fa-whatsapp' },
-                { id: 2, name: 'رقم تلغرام روسي / أوروبي', cat: 'numbers', price: 1.2, desc: 'سحب لحظي ومضمون 100%', prompt: 'ملاحظات إضافية', icon: 'fab fa-telegram' },
-                { id: 3, name: 'شحن ببجي موبايل 60 شدة', cat: 'games', price: 1.0, desc: 'شحن فوري عن طريق الـ ID خلال ثواني', prompt: 'أدخل ID حساب ببجي بدقة', icon: 'fas fa-gamepad' },
-                { id: 4, name: 'شحن ببجي موبايل 325 شدة', cat: 'games', price: 4.8, desc: 'شحن رسمي ومضمون بالـ ID', prompt: 'أدخل ID حساب ببجي بدقة', icon: 'fas fa-crosshairs' },
-                { id: 5, name: 'بطاقة غوغل بلاي 10$ (أمريكي)', cat: 'cards', price: 10.5, desc: 'يصلك الكود فوراً بعد الشراء', prompt: 'رقم الواتساب لإرسال نسخة من الكود', icon: 'fab fa-google-play' },
-                { id: 6, name: 'بطاقة ريزر غولد 5$ عالمي', cat: 'cards', price: 5.3, desc: 'كود رقمي أصلي 100%', prompt: 'رقم الواتساب لإرسال نسخة من الكود', icon: 'fas fa-credit-card' }
-            ],
-            deposits: [],
-            orders: [],
-            usedTxIds: []
-        };
+      const url = `https://wa.me/963953445723?text=${encodeURIComponent(msg)}`;
+      window.open(url, '_blank');
+      closeModal();
+    }
 
-        let currentUser = JSON.parse(localStorage.getItem('hayaStoryUser')) || null;
-        let currentCategory = 'all';
-        let currencyMode = 'both'; // 'both', 'usd', 'syp'
-        let selectedProduct = null;
-
-        function saveData() {
-            localStorage.setItem('hayaStoryData', JSON.stringify(storeData));
-            renderProducts();
-            updateUserUI();
-        }
-
-        // تحديث واجهة المستخدم والحساب
-        function updateUserUI() {
-            const userSection = document.getElementById('userSection');
-            document.getElementById('tickerText').innerText = storeData.ticker;
-
-            if (currentUser) {
-                const sypBal = (currentUser.balance * storeData.exchangeRate).toLocaleString();
-                userSection.innerHTML = `
-                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                        <div class="wallet-badge" onclick="openModal('depositModal')" title="اضغط لشحن الرصيد">
-                            <i class="fas fa-wallet"></i>
-                            <span>$${currentUser.balance.toFixed(2)} (${sypBal} ل.س)</span>
-                            <i class="fas fa-plus-circle"></i>
-                        </div>
-                        <button class="btn btn-outline" onclick="logoutUser()" title="تسجيل خروج">
-                            <i class="fas fa-sign-out-alt"></i> ${currentUser.name}
-                        </button>
-                    </div>
-                `;
-            } else {
-                userSection.innerHTML = `
-                    <button class="btn btn-primary" onclick="openModal('authModal')">
-                        <i class="fas fa-user"></i> دخول / تسجيل
-                    </button>
-                `;
-            }
-        }
-
-        // تسجيل دخول الزبون
-        function loginUser() {
-            const name = document.getElementById('authName').value.trim();
-            const phone = document.getElementById('authPhone').value.trim();
-            const pass = document.getElementById('authPass').value.trim();
-
-            if (!name || !phone || !pass) {
-                alert('يرجى تعبئة جميع الحقول!');
-                return;
-            }
-
-            currentUser = { name, phone, balance: 0 };
-            localStorage.setItem('hayaStoryUser', JSON.stringify(currentUser));
-            closeModal('authModal');
-            updateUserUI();
-            alert('أهلاً بك يا ' + name + ' في متجر هيا ستوري! تم إنشاء محفظتك بنجاح.');
-        }
-
-        function logoutUser() {
-            currentUser = null;
-            localStorage.removeItem('hayaStoryUser');
-            updateUserUI();
-        }
-
-        // تبديل عرض العملة
-        function toggleCurrency() {
-            const label = document.getElementById('currencyLabel');
-            if (currencyMode === 'both') {
-                currencyMode = 'usd';
-                label.innerText = 'العملة: دولار ($)';
-            } else if (currencyMode === 'usd') {
-                currencyMode = 'syp';
-                label.innerText = 'العملة: ليرة سورية (ل.س)';
-            } else {
-                currencyMode = 'both';
-                label.innerText = 'العملة: الكل ($ + ل.س)';
-            }
-            renderProducts();
-        }
-
-        // عرض المنتجات
-        function renderProducts() {
-            const grid = document.getElementById('productsGrid');
-            const search = document.getElementById('searchInput').value.toLowerCase();
-            grid.innerHTML = '';
-
-            const catNames = { numbers: 'أرقام إلكترونية', games: 'شحن ألعاب', cards: 'بطاقات رقمية' };
-
-            storeData.products.forEach(prod => {
-                if (currentCategory !== 'all' && prod.cat !== currentCategory) return;
-                if (search && !prod.name.toLowerCase().includes(search) && !prod.desc.toLowerCase().includes(search)) return;
-
-                const sypPrice = (prod.price * storeData.exchangeRate).toLocaleString();
-                let priceHtml = '';
-                if (currencyMode === 'both') {
-                    priceHtml = `<span class="price-usd">$${prod.price.toFixed(2)}</span><span class="price-syp">${sypPrice} ل.س</span>`;
-                } else if (currencyMode === 'usd') {
-                    priceHtml = `<span class="price-usd">$${prod.price.toFixed(2)}</span>`;
-                } else {
-                    priceHtml = `<span class="price-syp" style="font-size:16px;">${sypPrice} ل.س</span>`;
-                }
-
-                grid.innerHTML += `
-                    <div class="product-card">
-                        <span class="card-badge">${catNames[prod.cat] || 'خدمة'}</span>
-                        <div>
-                            <div class="product-icon"><i class="${prod.icon || 'fas fa-bolt'}"></i></div>
-                            <h3 class="product-title">${prod.name}</h3>
-                            <p class="product-desc">${prod.desc}</p>
-                        </div>
-                        <div>
-                            <div class="price-box">${priceHtml}</div>
-                            <button class="btn btn-primary" style="width:100%;" onclick="openBuyModal(${prod.id})">
-                                <i class="fas fa-shopping-cart"></i> طلب الآن
-                            </button>
-                        </div>
-                    </div>
-                `;
-            });
-        }
-
-        function filterCategory(cat, btn) {
-            currentCategory = cat;
-            document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            renderProducts();
-        }
-
-        // شحن الرصيد
-        function updateDepositInfo() {
-            const method = document.getElementById('depMethod').value;
-            const info = document.getElementById('depAccountInfo');
-            if (method === 'sham') {
-                info.innerHTML = 'رقم حساب شام كاش للتحويل: <strong>0953445723</strong>';
-            } else if (method === 'syriatel') {
-                info.innerHTML = 'رمز/رقم سيرياتيل كاش للتحويل: <strong>0953445723</strong>';
-            } else {
-                info.innerHTML = 'عنوان محفظة USDT (TRC20): <strong>TYourWalletAddressHere12345</strong>';
-            }
-        }
-
-        function submitDeposit() {
-            if (!currentUser) {
-                alert('يرجى تسجيل الدخول أولاً!');
-                return;
-            }
-            const method = document.getElementById('depMethod').value;
-            const amount = parseFloat(document.getElementById('depAmount').value);
-            const txId = document.getElementById('depTxId').value.trim();
-
-            if (!amount || amount <= 0 || !txId) {
-                alert('يرجى إدخال المبلغ ورقم العملية بشكل صحيح!');
-                return;
-            }
-
-            if (storeData.usedTxIds.includes(txId)) {
-                alert('⚠️ خطأ أمني: رقم عملية التحويل هذا مستخدم مسبقاً!');
-                return;
-            }
-
-            storeData.usedTxIds.push(txId);
-            storeData.deposits.push({
-                id: Date.now(),
-                user: currentUser.name,
-                phone: currentUser.phone,
-                method,
-                amount,
-                txId,
-                status: 'pending'
-            });
-
-            saveData();
-            closeModal('depositModal');
-            alert('✅ تم إرسال طلب الشحن بنجاح! سيتم إضافة الرصيد لحسابك فور مطابقة رقم العملية.');
-        }
-
-        // الشراء من الرصيد
-        function openBuyModal(prodId) {
-            if (!currentUser) {
-                openModal('authModal');
-                return;
-            }
-            selectedProduct = storeData.products.find(p => p.id === prodId);
-            document.getElementById('buyTitle').innerText = selectedProduct.name;
-            document.getElementById('buyDetails').innerText = selectedProduct.desc;
-            document.getElementById('buyInputLabel').innerText = selectedProduct.prompt;
-            document.getElementById('buyPriceUsd').innerText = '$' + selectedProduct.price.toFixed(2);
-            document.getElementById('buyPriceSyp').innerText = `(${(selectedProduct.price * storeData.exchangeRate).toLocaleString()} ل.س)`;
-            openModal('buyModal');
-        }
-
-        function confirmPurchase() {
-            const targetVal = document.getElementById('buyTargetInput').value.trim();
-            if (!targetVal) {
-                alert('يرجى إدخال البيانات المطلوبة لإتمام الطلب!');
-                return;
-            }
-
-            if (currentUser.balance < selectedProduct.price) {
-                alert('❌ رصيدك الحالي غير كافٍ! يرجى شحن محفظتك أولاً.');
-                closeModal('buyModal');
-                openModal('depositModal');
-                return;
-            }
-
-            currentUser.balance -= selectedProduct.price;
-            localStorage.setItem('hayaStoryUser', JSON.stringify(currentUser));
-
-            storeData.orders.push({
-                id: Date.now(),
-                user: currentUser.name,
-                product: selectedProduct.name,
-                target: targetVal,
-                price: selectedProduct.price,
-                status: 'مكتمل ✅'
-            });
-
-            saveData();
-            closeModal('buyModal');
-            alert('🎉 تم تنفيذ طلبك بنجاح! يمكنك متابعة الكود أو حالة الطلب من حسابك.');
-        }
-
-        // لوحة التحكم
-        function openAdminLogin() {
-            const pass = prompt('أدخل كلمة مرور لوحة التحكم (للتجربة: admin123):');
-            if (pass === 'admin123') {
-                document.getElementById('adminExchangeRate').value = storeData.exchangeRate;
-                document.getElementById('adminTicker').value = storeData.ticker;
-                document.getElementById('adminWhatsapp').value = storeData.whatsapp;
-                renderAdminData();
-                openModal('adminModal');
-            } else if (pass !== null) {
-                alert('كلمة المرور غير صحيحة!');
-            }
-        }
-
-        function switchAdminTab(tabId, btn) {
-            document.querySelectorAll('.admin-section').forEach(s => s.classList.remove('active'));
-            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-            document.getElementById(tabId).classList.add('active');
-            btn.classList.add('active');
-        }
-
-        function saveSettings() {
-            storeData.exchangeRate = parseFloat(document.getElementById('adminExchangeRate').value) || 15000;
-            storeData.ticker = document.getElementById('adminTicker').value;
-            storeData.whatsapp = document.getElementById('adminWhatsapp').value;
-            saveData();
-            alert('✅ تم تحديث الأسعار والإعدادات بنجاح!');
-        }
-
-        function addProduct() {
-            const name = document.getElementById('newProdName').value.trim();
-            const cat = document.getElementById('newProdCat').value;
-            const price = parseFloat(document.getElementById('newProdPrice').value);
-            const promptText = document.getElementById('newProdPrompt').value.trim() || 'أدخل البيانات المطلوبة';
-
-            if (!name || !price) {
-                alert('يرجى إدخال اسم المنتج والسعر!');
-                return;
-            }
-
-            const icons = { numbers: 'fas fa-sim-card', games: 'fas fa-gamepad', cards: 'fas fa-credit-card' };
-            storeData.products.push({
-                id: Date.now(),
-                name,
-                cat,
-                price,
-                desc: 'تسليم فوري ومضمون من متجر هيا ستوري',
-                prompt: promptText,
-                icon: icons[cat]
-            });
-
-            saveData();
-            renderAdminData();
-            alert('✅ تمت إضافة المنتج للمتجر!');
-        }
-
-        function deleteProduct(id) {
-            if (confirm('هل أنت متأكد من حذف هذا المنتج؟')) {
-                storeData.products = storeData.products.filter(p => p.id !== id);
-                saveData();
-                renderAdminData();
-            }
-        }
-
-        function approveDeposit(depId) {
-            const dep = storeData.deposits.find(d => d.id === depId);
-            if (dep && dep.status === 'pending') {
-                dep.status = 'approved';
-                if (currentUser && currentUser.phone === dep.phone) {
-                    currentUser.balance += dep.amount;
-                    localStorage.setItem('hayaStoryUser', JSON.stringify(currentUser));
-                }
-                saveData();
-                renderAdminData();
-                alert('✅ تم قبول الشحن وإضافة $' + dep.amount + ' لحساب الزبون!');
-            }
-        }
-
-        function renderAdminData() {
-            // قائمة المنتجات
-            const prodList = document.getElementById('adminProductsList');
-            prodList.innerHTML = '<table><thead><tr><th>المنتج</th><th>السعر ($)</th><th>حذف</th></tr></thead><tbody>' +
-                storeData.products.map(p => `
-                    <tr>
-                        <td>${p.name}</td>
-                        <td>$${p.price}</td>
-                        <td><button class="btn btn-danger" style="padding:4px 8px;" onclick="deleteProduct(${p.id})"><i class="fas fa-trash"></i></button></td>
-                    </tr>
-                `).join('') + '</tbody></table>';
-
-            // طلبات الشحن
-            const depList = document.getElementById('adminDepositsList');
-            depList.innerHTML = storeData.deposits.map(d => `
-                <tr>
-                    <td>${d.user} (${d.phone})</td>
-                    <td>${d.method}</td>
-                    <td>$${d.amount}</td>
-                    <td>${d.txId}</td>
-                    <td>
-                        ${d.status === 'pending' 
-                            ? `<button class="btn btn-success" style="padding:4px 10px;" onclick="approveDeposit(${d.id})">قبول</button>` 
-                            : '<span style="color:var(--accent);">مقبول ✅</span>'}
-                    </td>
-                </tr>
-            `).join('');
-
-            // الطلبات المنفذة
-            const ordList = document.getElementById('adminOrdersList');
-            ordList.innerHTML = storeData.orders.map(o => `
-                <tr>
-                    <td>${o.user}</td>
-                    <td>${o.product}</td>
-                    <td>${o.target}</td>
-                    <td>$${o.price}</td>
-                    <td>${o.status}</td>
-                </tr>
-            `).join('');
-        }
-
-        function openModal(id) { document.getElementById(id).classList.add('active'); }
-        function closeModal(id) { document.getElementById(id).classList.remove('active'); }
-
-        // تشغيل المتجر عند الفتح
-        renderProducts();
-        updateUserUI();
-    </script>
+    // تشغيل العرض الأولي
+    renderProducts(products);
+  </script>
 </body>
 </html>
