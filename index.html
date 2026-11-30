@@ -111,12 +111,11 @@
       position: relative; overflow: hidden;
     }
     .app-icon-wrap {
-      width: 86px; height: 86px; border-radius: 22px; overflow: hidden; z-index: 2;
+      width: 88px; height: 88px; border-radius: 22px; overflow: hidden; z-index: 2;
       box-shadow: 0 8px 20px rgba(0,0,0,0.65); border: 2px solid rgba(255,255,255,0.25);
       background: #0f172a; display: flex; align-items: center; justify-content: center;
     }
     .app-icon-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .app-icon-wrap img.pad-logo { object-fit: contain; padding: 14px; }
     .brand-info {
       padding: 0.85rem 0.65rem; background: var(--surface); flex: 1;
       display: flex; flex-direction: column; justify-content: space-between;
@@ -156,7 +155,6 @@
       display: flex; align-items: center; justify-content: center;
     }
     .sub-icon-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .sub-icon-box img.pad-logo { object-fit: contain; padding: 8px; }
     .back-btn {
       background: #1e293b; color: #fff; border: 1px solid #334155; padding: 0.6rem 1.2rem;
       border-radius: 11px; cursor: pointer; font-weight: bold; font-size: 0.9rem;
@@ -189,7 +187,6 @@
       background: #0f172a; display: flex; align-items: center; justify-content: center;
     }
     .pkg-icon-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .pkg-icon-box img.pad-logo { object-fit: contain; padding: 10px; }
     .pkg-body {
       padding: 0.95rem 0.85rem; text-align: center; display: flex; flex-direction: column;
       gap: 0.65rem; flex: 1; justify-content: space-between; background: var(--surface);
@@ -356,9 +353,8 @@
   </footer>
 
   <script>
-    // دالة توليد الأيقونة المرسومة الواضحة للبطاقات التي لا تملك رابط صورة شغال
-    function makeArtIcon(shortLabel, bgColor, textColor) {
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><rect width="160" height="160" rx="28" fill="${bgColor}"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="${textColor}" font-family="Segoe UI, Arial, sans-serif" font-weight="900" font-size="22">${shortLabel}</text></svg>`;
+    function makeBadge(label, bg, fg) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><rect width="160" height="160" rx="28" fill="${bg}"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="${fg}" font-family="Segoe UI, Arial, sans-serif" font-weight="900" font-size="22">${label}</text></svg>`;
       return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
     }
 
@@ -366,8 +362,8 @@
       // 1. قسم الألعاب
       {
         id: 'pubg', cat: 'game', name: 'ببجي موبايل', en: 'PUBG MOBILE',
-        img: 'https://play-lh.googleusercontent.com/JRd05pyBH41qjgsJuWduRJpDeZG0Hnb0yjf2nWqO7VaGKL10-G5UIygxED-WNOc3pg=w240-h480',
-        pad: false, gradient: 'linear-gradient(135deg, #78350f 0%, #d97706 100%)',
+        img: makeBadge('PUBG', '#92400e', '#fbbf24'),
+        gradient: 'linear-gradient(135deg, #78350f 0%, #d97706 100%)',
         method: 'شحن مباشر بالـ ID', needId: true, idLabel: 'أدخل Player ID في ببجي:',
         items: [
           { title: '60 شدة (UC)', sub: 'شحن فوري مباشر', price: '1$' },
@@ -382,8 +378,8 @@
       },
       {
         id: 'freefire', cat: 'game', name: 'فري فاير', en: 'FREE FIRE',
-        img: makeArtIcon('FREE FIRE', '#991b1b', '#fbbf24'),
-        pad: false, gradient: 'linear-gradient(135deg, #7f1d1d 0%, #dc2626 100%)',
+        img: makeBadge('FREE FIRE', '#991b1b', '#fbbf24'),
+        gradient: 'linear-gradient(135deg, #7f1d1d 0%, #dc2626 100%)',
         method: 'شحن مباشر بالـ ID', needId: true, idLabel: 'أدخل Player ID في فري فاير:',
         items: [
           { title: '100 جوهرة', sub: 'شحن فوري بالـ ID', price: '1.2$' },
@@ -398,8 +394,8 @@
       },
       {
         id: 'jawaker', cat: 'game', name: 'جواكر', en: 'JAWAKER',
-        img: makeArtIcon('JAWAKER', '#7f1d1d', '#ffffff'),
-        pad: false, gradient: 'linear-gradient(135deg, #7f1d1d 0%, #b91c1c 100%)',
+        img: makeBadge('JAWAKER', '#7f1d1d', '#ffffff'),
+        gradient: 'linear-gradient(135deg, #7f1d1d 0%, #b91c1c 100%)',
         method: 'شحن مباشر برقم اللاعب', needId: true, idLabel: 'أدخل رقم اللاعب في جواكر:',
         items: [
           { title: '10,000 توكنز', sub: 'Jawaker Tokens', price: '1.5$' },
@@ -412,8 +408,8 @@
       },
       {
         id: 'coc', cat: 'game', name: 'كلاش أوف كلانس', en: 'CLASH OF CLANS',
-        img: 'https://play-lh.googleusercontent.com/LByrur1mTmPeNr0ljI-uAUcct1rzmTve5Esau1SwoAzjBXQUby6uHIfHbF9TAT51mgHm=w240-h480',
-        pad: false, gradient: 'linear-gradient(135deg, #064e3b 0%, #10b981 100%)',
+        img: makeBadge('CLASH', '#064e3b', '#34d399'),
+        gradient: 'linear-gradient(135deg, #064e3b 0%, #10b981 100%)',
         method: 'شحن عبر Supercell ID', needId: true, idLabel: 'أدخل إيميل Supercell ID أو تاغ القرية:',
         items: [
           { title: '80 جوهرة', sub: 'جواهر كلاش أوف كلانس', price: '1.2$' },
@@ -426,8 +422,8 @@
       },
       {
         id: 'lords', cat: 'game', name: 'لوردس موبايل', en: 'LORDS MOBILE',
-        img: makeArtIcon('LORDS', '#1e3a8a', '#fbbf24'),
-        pad: false, gradient: 'linear-gradient(135deg, #172554 0%, #2563eb 100%)',
+        img: makeBadge('LORDS', '#1e3a8a', '#fbbf24'),
+        gradient: 'linear-gradient(135deg, #172554 0%, #2563eb 100%)',
         method: 'شحن بالـ IGG ID', needId: true, idLabel: 'أدخل رقم IGG ID الخاص بحسابك:',
         items: [
           { title: '205 ألماسة', sub: 'Lords Diamonds', price: '2.2$' },
@@ -440,8 +436,8 @@
       },
       {
         id: 'roblox', cat: 'game', name: 'روبلوكس', en: 'ROBLOX',
-        img: makeArtIcon('ROBLOX', '#111827', '#ffffff'),
-        pad: false, gradient: 'linear-gradient(135deg, #111827 0%, #374151 100%)',
+        img: makeBadge('ROBLOX', '#111827', '#ffffff'),
+        gradient: 'linear-gradient(135deg, #111827 0%, #374151 100%)',
         method: 'كود قسيمة فوري', needId: false,
         items: [
           { title: '400 Robux', sub: 'بطاقة 5 دولار', price: '5.5$' },
@@ -453,8 +449,8 @@
       },
       {
         id: 'mlbb', cat: 'game', name: 'موبايل ليجندز', en: 'MOBILE LEGENDS',
-        img: makeArtIcon('MLBB', '#312e81', '#38bdf8'),
-        pad: false, gradient: 'linear-gradient(135deg, #1e1b4b 0%, #4f46e5 100%)',
+        img: makeBadge('MLBB', '#312e81', '#38bdf8'),
+        gradient: 'linear-gradient(135deg, #1e1b4b 0%, #4f46e5 100%)',
         method: 'شحن بالـ ID + Zone', needId: true, idLabel: 'أدخل User ID مع رقم السيرفر:',
         items: [
           { title: '86 ألماسة', sub: 'Diamonds', price: '1.8$' },
@@ -467,8 +463,8 @@
       },
       {
         id: 'fcmobile', cat: 'game', name: 'فيفا موبايل', en: 'EA FC MOBILE',
-        img: makeArtIcon('FC MOBILE', '#064e3b', '#34d399'),
-        pad: false, gradient: 'linear-gradient(135deg, #022c22 0%, #059669 100%)',
+        img: makeBadge('FC MOBILE', '#064e3b', '#34d399'),
+        gradient: 'linear-gradient(135deg, #022c22 0%, #059669 100%)',
         method: 'شحن بالـ ID', needId: true, idLabel: 'أدخل رقم اللاعب في FC Mobile:',
         items: [
           { title: '100 FC Points', sub: 'نقاط فيفا', price: '1.2$' },
@@ -481,8 +477,8 @@
       },
       {
         id: 'cod', cat: 'game', name: 'كول أوف ديوتي', en: 'CALL OF DUTY',
-        img: makeArtIcon('COD CP', '#18181b', '#f59e0b'),
-        pad: false, gradient: 'linear-gradient(135deg, #18181b 0%, #52525b 100%)',
+        img: makeBadge('COD CP', '#18181b', '#f59e0b'),
+        gradient: 'linear-gradient(135deg, #18181b 0%, #52525b 100%)',
         method: 'شحن بالـ ID', needId: true, idLabel: 'أدخل Player ID في كول أوف ديوتي:',
         items: [
           { title: '80 CP', sub: 'نقاط COD', price: '1.2$' },
@@ -496,8 +492,8 @@
       // 2. البطاقات العالمية
       {
         id: 'razer', cat: 'card', name: 'ريزر جولد', en: 'RAZER GOLD',
-        img: 'https://cdn.simpleicons.org/razer/44D62C',
-        pad: true, gradient: 'linear-gradient(135deg, #052e16 0%, #15803d 100%)',
+        img: makeBadge('RAZER', '#052e16', '#4ade80'),
+        gradient: 'linear-gradient(135deg, #052e16 0%, #15803d 100%)',
         method: 'كود رقمي عالمي', needId: false,
         items: [
           { title: 'ريزر جولد 1$', sub: 'Razer Gold Global', price: '1.15$' },
@@ -511,8 +507,8 @@
       },
       {
         id: 'googleplay', cat: 'card', name: 'جوجل بلاي', en: 'GOOGLE PLAY',
-        img: 'https://cdn.simpleicons.org/googleplay/34A853',
-        pad: true, gradient: 'linear-gradient(135deg, #0c4a6e 0%, #0284c7 100%)',
+        img: makeBadge('G-PLAY', '#0c4a6e', '#38bdf8'),
+        gradient: 'linear-gradient(135deg, #0c4a6e 0%, #0284c7 100%)',
         method: 'كود رقمي فوري', needId: false,
         items: [
           { title: 'جوجل بلاي 5$', sub: 'متجر أمريكي US', price: '5.5$' },
@@ -525,8 +521,8 @@
       },
       {
         id: 'itunes', cat: 'card', name: 'آبل آيتونز', en: 'APPLE ITUNES',
-        img: 'https://cdn.simpleicons.org/apple/ffffff',
-        pad: true, gradient: 'linear-gradient(135deg, #0f172a 0%, #334155 100%)',
+        img: makeBadge('ITUNES', '#0f172a', '#ffffff'),
+        gradient: 'linear-gradient(135deg, #0f172a 0%, #334155 100%)',
         method: 'كود رقمي فوري', needId: false,
         items: [
           { title: 'آيتونز 5$', sub: 'App Store US', price: '5.5$' },
@@ -539,8 +535,8 @@
       },
       {
         id: 'psn', cat: 'card', name: 'بلايستيشن', en: 'PLAYSTATION',
-        img: 'https://cdn.simpleicons.org/playstation/ffffff',
-        pad: true, gradient: 'linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%)',
+        img: makeBadge('PSN', '#1e3a8a', '#93c5fd'),
+        gradient: 'linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%)',
         method: 'كود رقمي فوري', needId: false,
         items: [
           { title: 'بلايستيشن 10$', sub: 'PSN Store US', price: '10.8$' },
@@ -553,8 +549,8 @@
       },
       {
         id: 'steam', cat: 'card', name: 'ستيم', en: 'STEAM',
-        img: 'https://cdn.simpleicons.org/steam/ffffff',
-        pad: true, gradient: 'linear-gradient(135deg, #090d16 0%, #1e3a8a 100%)',
+        img: makeBadge('STEAM', '#090d16', '#38bdf8'),
+        gradient: 'linear-gradient(135deg, #090d16 0%, #1e3a8a 100%)',
         method: 'كود رقمي فوري', needId: false,
         items: [
           { title: 'ستيم 5$', sub: 'Steam Global', price: '5.5$' },
@@ -568,8 +564,8 @@
       // 3. التطبيقات والبرامج
       {
         id: 'tiktok', cat: 'app', name: 'تيك توك', en: 'TIKTOK',
-        img: 'https://cdn.simpleicons.org/tiktok/ffffff',
-        pad: true, gradient: 'linear-gradient(135deg, #500724 0%, #be185d 100%)',
+        img: makeBadge('TIKTOK', '#500724', '#f472b6'),
+        gradient: 'linear-gradient(135deg, #500724 0%, #be185d 100%)',
         method: 'شحن مباشر باليوزر', needId: true, idLabel: 'أدخل اسم المستخدم (Username) في تيك توك:',
         items: [
           { title: '70 عملة تيك توك', sub: 'TikTok Coins', price: '1.1$' },
@@ -582,8 +578,8 @@
       },
       {
         id: 'yallaludo', cat: 'app', name: 'يلا لودو', en: 'YALLA LUDO',
-        img: makeArtIcon('YALLA LUDO', '#78350f', '#fbbf24'),
-        pad: false, gradient: 'linear-gradient(135deg, #78350f 0%, #d97706 100%)',
+        img: makeBadge('LUDO', '#78350f', '#fbbf24'),
+        gradient: 'linear-gradient(135deg, #78350f 0%, #d97706 100%)',
         method: 'شحن بالـ ID', needId: true, idLabel: 'أدخل رقم ID في يلا لودو:',
         items: [
           { title: '830 ألماسة', sub: 'ألماس يلا لودو', price: '2.2$' },
@@ -595,8 +591,8 @@
       },
       {
         id: 'streaming', cat: 'app', name: 'شاهد ونتفليكس', en: 'NETFLIX & SHAHID',
-        img: 'https://cdn.simpleicons.org/netflix/E50914',
-        pad: true, gradient: 'linear-gradient(135deg, #2e1065 0%, #6d28d9 100%)',
+        img: makeBadge('TV / VIP', '#2e1065', '#f87171'),
+        gradient: 'linear-gradient(135deg, #2e1065 0%, #6d28d9 100%)',
         method: 'قسائم اشتراك رسمية', needId: false,
         items: [
           { title: 'شاهد VIP شهر', sub: 'قسيمة تفعيل رسمية', price: '4.5$' },
@@ -608,8 +604,8 @@
       },
       {
         id: 'numbers', cat: 'app', name: 'أرقام تفعيل واتساب وتيليجرام', en: 'VIRTUAL NUMBERS',
-        img: 'https://cdn.simpleicons.org/whatsapp/25D366',
-        pad: true, gradient: 'linear-gradient(135deg, #064e3b 0%, #0d9488 100%)',
+        img: makeBadge('NUMBERS', '#064e3b', '#34d399'),
+        gradient: 'linear-gradient(135deg, #064e3b 0%, #0d9488 100%)',
         method: 'استقبال كود SMS فوري', needId: false,
         items: [
           { title: 'رقم تفعيل واتساب', sub: 'كود تفعيل فوري لمرة واحدة', price: '1.5$' },
@@ -621,8 +617,8 @@
       },
       {
         id: 'ai_apps', cat: 'app', name: 'أدوات الذكاء الاصطناعي والتصميم', en: 'AI & DESIGN PRO',
-        img: 'https://cdn.simpleicons.org/openai/10A37F',
-        pad: true, gradient: 'linear-gradient(135deg, #0369a1 0%, #312e81 100%)',
+        img: makeBadge('AI PRO', '#0369a1', '#38bdf8'),
+        gradient: 'linear-gradient(135deg, #0369a1 0%, #312e81 100%)',
         method: 'تفعيل اشتراكات رسمية', needId: false,
         items: [
           { title: 'ChatGPT Plus (شهر)', sub: 'اشتراك الذكاء الاصطناعي', price: '22$' },
@@ -638,12 +634,11 @@
     let activePackage = null;
 
     function createCardHTML(brand) {
-      const cls = brand.pad ? 'pad-logo' : '';
       return `
         <div class="brand-card" onclick="openBrand('${brand.id}')">
           <div class="brand-cover" style="background: ${brand.gradient}">
             <div class="app-icon-wrap">
-              <img src="${brand.img}" alt="${brand.name}" class="${cls}" />
+              <img src="${brand.img}" alt="${brand.name}" />
             </div>
           </div>
           <div class="brand-info">
@@ -723,12 +718,10 @@
       activeBrand = catalog.find(b => b.id === brandId);
       if (!activeBrand) return;
 
-      const cls = activeBrand.pad ? 'pad-logo' : '';
-
       document.getElementById('homeView').style.display = 'none';
       document.getElementById('categoryView').style.display = 'block';
 
-      document.getElementById('catImgBox').innerHTML = `<img src="${activeBrand.img}" alt="${activeBrand.name}" class="${cls}" />`;
+      document.getElementById('catImgBox').innerHTML = `<img src="${activeBrand.img}" alt="${activeBrand.name}" />`;
       document.getElementById('catTitle').innerText = `قسم ${activeBrand.name} (${activeBrand.en})`;
       document.getElementById('catSubtitle').innerText = `طريقة التسليم: ${activeBrand.method} — اختر الفئة المطلوبة أدناه`;
 
@@ -741,7 +734,7 @@
             <div class="pkg-cover" style="background: ${activeBrand.gradient}">
               <span class="pkg-badge">${activeBrand.name}</span>
               <div class="pkg-icon-box">
-                <img src="${activeBrand.img}" alt="${activeBrand.name}" class="${cls}" />
+                <img src="${activeBrand.img}" alt="${activeBrand.name}" />
               </div>
             </div>
             <div class="pkg-body">
