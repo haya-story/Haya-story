@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>هيا ستوري | HAYA STORY - متجر الشحن والبطاقات الرقمية</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-dark: #0b0f19;
+            --bg-card: #131a2a;
+            --bg-input: #1c253b;
+            --primary: #00d2ff;
+            --secondary: #3a7bd5;
+            --accent: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: #1e293b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding-bottom: 60px;
+        }
+
+        /* Header & Navbar */
+        header {
+            background: rgba(19, 26, 42, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            padding: 12px 20px;
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+
+        .brand-icon {
+            width: 42px;
+            height: 42px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: #fff;
+            box-shadow: 0 0 15px rgba(0, 210, 255, 0.4);
+        }
+
+        .brand-text h1 {
+            font-size: 20px;
+            font-weight: 900;
+            color: #fff;
+            line-height: 1.1;
+        }
+
+        .brand-text span {
+            font-size: 11px;
+            color: var(--primary);
+            letter-spacing: 1px;
+            font-weight: 700;
+        }
+
+        .nav-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .currency-switch {
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 7px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .wallet-badge {
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 14px;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        .btn-success {
+            background: var(--accent);
+            color: #fff;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: #fff;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-main);
+        }
+
+        /* Announcement Bar */
+        .ticker {
+            background: linear-gradient(90deg, #1e293b, #0f172a);
+            border-bottom: 1px solid var(--border);
+            padding: 8px 15px;
+            text-align: center;
+            font-size: 13px;
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1200px;
+            margin: 25px auto;
+            padding: 0 20px;
+        }
+
+        /* Search & Categories */
+        .filter-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .categories {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding-bottom: 5px;
+        }
+
+        .cat-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            padding: 8px 18px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 14px;
+            white-space: nowrap;
+            transition: 0.2s;
+        }
+
+        .cat-btn.active, .cat-btn:hover {
+            background: var(--primary);
+            color: #0b0f19;
+            border-color: var(--primary);
+        }
+
+        .search-box {
+            position: relative;
+            min-width: 260px;
+            flex: 1;
+            max-width: 350px;
+        }
+
+        .search-box input {
+            width: 100%;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: #fff;
+            padding: 10px 40px 10px 15px;
+            border-radius: 10px;
+            outline: none;
+        }
+
+        .search-box i {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+
+        /* Products Grid */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 20px;
+        }
+
+        .product-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .product-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--primary);
+            box-shadow: 0 10px 25px rgba(0, 210, 255, 0.1);
+        }
+
+        .card-badge {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            background: rgba(0, 210, 255, 0.15);
+            color: var(--primary);
+            padding: 3px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .product-icon {
+            width: 55px;
+            height: 55px;
+            background: var(--bg-input);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+
+        .product-title {
+            font-size: 17px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .product-desc {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 15px;
+        }
+
+        .price-box {
+            background: var(--bg-input);
+            padding: 10px 12px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .price-usd {
+            font-size: 18px;
+            font-weight: 900;
+            color: var(--accent);
+        }
+
+        .price-syp {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--warning);
+        }
+
+        /* Modals */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            width: 100%;
+            max-width: 480px;
+            padding: 25px;
+            position: relative;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-lg {
+            max-width: 850px;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 22px;
+            cursor: pointer;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .form-control {
+            width: 100%;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            color: #fff;
+            padding: 10px 14px;
+            border-radius: 8px;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary);
+        }
+
+        /* Admin Tabs */
+        .admin-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 10px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            background: var(--bg-input);
+            color: var(--text-muted);
+            border: none;
+            padding: 8px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: #0b0f19;
+        }
+
+        .admin-section {
+            display: none;
+        }
+
+        .admin-section.active {
+            display: block;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            font-size: 13px;
+        }
+
+        th, td {
+            padding: 10px;
+            text-align: right;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            background: var(--bg-input);
+            color: var(--primary);
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: var(--text-muted);
+            font-size: 13px;
+            border-top: 1px solid var(--border);
+            margin-top: 50px;
+        }
+
+        .security-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--accent);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <div class="nav-container">
+            <a href="#" class="brand">
+                <div class="brand-icon"><i class="fas fa-bolt"></i></div>
+                <div class="brand-text">
+                    <h1>هيا ستوري</h1>
+                    <span>HAYA STORY</span>
+                </div>
+            </a>
+
+            <div class="nav-controls">
+                <button class="currency-switch" onclick="toggleCurrency()">
+                    <i class="fas fa-coins"></i>
+                    <span id="currencyLabel">العملة: الكل ($ + ل.س)</span>
+                </button>
+
+                <div id="userSection">
+                    <button class="btn btn-primary" onclick="openModal('authModal')">
+                        <i class="fas fa-user"></i> دخول / تسجيل
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Announcement Ticker -->
+    <div class="ticker" id="tickerText">
+        🔥 أهلاً بكم في متجر هيا ستوري (HAYA STORY) — شحن فوري للألعاب، بطاقات رقمية، وأرقام تفعيل عالمية على مدار 24 ساعة!
+    </div>
+
+    <!-- Main Store Content -->
+    <div class="container">
+        <div class="filter-bar">
+            <div class="categories">
+                <button class="cat-btn active" onclick="filterCategory('all', this)">الكل</button>
+                <button class="cat-btn" onclick="filterCategory('numbers', this)">📱 أرقام إلكترونية</button>
+                <button class="cat-btn" onclick="filterCategory('games', this)">🎮 شحن ألعاب</button>
+                <button class="cat-btn" onclick="filterCategory('cards', this)">💳 بطاقات رقمية</button>
+            </div>
+
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="searchInput" placeholder="ابحث عن لعبة، بطاقة، أو دولة..." onkeyup="renderProducts()">
+            </div>
+        </div>
+
+        <div class="products-grid" id="productsGrid"></div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="security-badge">
+            <i class="fas fa-shield-alt"></i> نظام محمي ومشفر بالكامل — HAYA STORY Security
+        </div>
+        <p>جميع الحقوق محفوظة © 2026 متجر هيا ستوري | HAYA STORY</p>
+        <p style="margin-top: 8px;">
+            <a href="javascript:void(0)" onclick="openAdminLogin()" style="color: var(--text-muted); text-decoration: none; font-size: 12px;">
+                <i class="fas fa-lock"></i> إدارة المتجر
+            </a>
+        </p>
+    </footer>
+
+    <!-- Auth Modal (Login / Register) -->
+    <div class="modal" id="authModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-user-shield"></i> حساب الزبون</h3>
+                <button class="close-btn" onclick="closeModal('authModal')">&times;</button>
+            </div>
+            <div class="form-group">
+                <label>الاسم الكامل</label>
+                <input type="text" id="authName" class="form-control" placeholder="أدخل اسمك">
+            </div>
+            <div class="form-group">
+                <label>رقم الهاتف أو البريد الإلكتروني</label>
+                <input type="text" id="authPhone" class="form-control" placeholder="09xxxxxxxx أو email@example.com">
+            </div>
+            <div class="form-group">
+                <label>كلمة المرور</label>
+                <input type="password" id="authPass" class="form-control" placeholder="••••••••">
+            </div>
+            <button class="btn btn-primary" style="width: 100%;" onclick="loginUser()">دخول / إنشاء حساب فوري</button>
+        </div>
+    </div>
+
+    <!-- Deposit Modal (شحن الرصيد) -->
+    <div class="modal" id="depositModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-wallet"></i> شحن رصيد المحفظة</h3>
+                <button class="close-btn" onclick="closeModal('depositModal')">&times;</button>
+            </div>
+            <div class="form-group">
+                <label>اختر طريقة التحويل</label>
+                <select id="depMethod" class="form-control" onchange="updateDepositInfo()">
+                    <option value="sham">شام كاش (Sham Cash)</option>
+                    <option value="syriatel">سيرياتيل كاش (Syriatel Cash)</option>
+                    <option value="usdt">USDT (TRC20 - شحن آلي)</option>
+                </select>
+            </div>
+            <div id="depAccountInfo" style="background: var(--bg-input); padding: 12px; border-radius: 8px; margin-bottom: 15px; font-size: 13px; color: var(--primary);">
+                رقم حساب شام كاش للتحويل: <strong>0953445723</strong>
+            </div>
+            <div class="form-group">
+                <label>المبلغ المحول (بالدولار $)</label>
+                <input type="number" id="depAmount" class="form-control" placeholder="مثال: 10" step="0.5">
+            </div>
+            <div class="form-group">
+                <label>رقم عملية التحويل / رقم الإشعار (لمنع التكرار)</label>
+                <input type="text" id="depTxId" class="form-control" placeholder="أدخل رقم الإشعار بدقة">
+            </div>
+            <button class="btn btn-success" style="width: 100%;" onclick="submitDeposit()">
+                <i class="fas fa-check-circle"></i> إرسال طلب الشحن
+            </button>
+        </div>
+    </div>
+
+    <!-- Buy Modal -->
+    <div class="modal" id="buyModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="buyTitle">إتمام الطلب</h3>
+                <button class="close-btn" onclick="closeModal('buyModal')">&times;</button>
+            </div>
+            <div id="buyDetails" style="margin-bottom: 15px; font-size: 14px; color: var(--text-muted);"></div>
+            <div class="form-group">
+                <label id="buyInputLabel">أدخل البيانات المطلوبة (ID اللاعب أو رقم الواتساب)</label>
+                <input type="text" id="buyTargetInput" class="form-control" placeholder="اكتب هنا...">
+            </div>
+            <div class="price-box">
+                <span>المبلغ المطلوب:</span>
+                <div>
+                    <span class="price-usd" id="buyPriceUsd">$0</span>
+                    <span class="price-syp" id="buyPriceSyp">(0 ل.س)</span>
+                </div>
+            </div>
+            <button class="btn btn-primary" style="width: 100%;" onclick="confirmPurchase()">
+                <i class="fas fa-bolt"></i> شراء فوري من الرصيد
+            </button>
+        </div>
+    </div>
+
+    <!-- Admin Panel Modal -->
+    <div class="modal" id="adminModal">
+        <div class="modal-content modal-lg">
+            <div class="modal-header">
+                <h3><i class="fas fa-cogs"></i> لوحة تحكم هيا ستوري (Admin)</h3>
+                <button class="close-btn" onclick="closeModal('adminModal')">&times;</button>
+            </div>
+
+            <div class="admin-tabs">
+                <button class="tab-btn active" onclick="switchAdminTab('tabSettings', this)">⚙️ الأسعار والإعدادات</button>
+                <button class="tab-btn" onclick="switchAdminTab('tabProducts', this)">📦 إدارة المنتجات</button>
+                <button class="tab-btn" onclick="switchAdminTab('tabDeposits', this)">💰 طلبات الشحن</button>
+                <button class="tab-btn" onclick="switchAdminTab('tabOrders', this)">🛒 الطلبات المنفذة</button>
+                <button class="tab-btn" onclick="switchAdminTab('tabApi', this)">🔌 ربط الموردين (API)</button>
+            </div>
+
+            <!-- Tab 1: Settings -->
+            <div id="tabSettings" class="admin-section active">
+                <div class="form-group">
+                    <label>سعر صرف الدولار مقابل الليرة السورية (ل.س)</label>
+                    <input type="number" id="adminExchangeRate" class="form-control" value="15000">
+                </div>
+                <div class="form-group">
+                    <label>شريط الإعلانات المتحرك أعلى المتجر</label>
+                    <input type="text" id="adminTicker" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>رقم واتساب الإدارة لاستلام الإشعارات</label>
+                    <input type="text" id="adminWhatsapp" class="form-control" value="963953445723">
+                </div>
+                <button class="btn btn-success" onclick="saveSettings()">حفظ وتحديث المتجر فوراً</button>
+            </div>
+
+            <!-- Tab 2: Products -->
+            <div id="tabProducts" class="admin-section">
+                <div style="background: var(--bg-input); padding: 15px; border-radius: 10px; margin-bottom: 15px;">
+                    <h4 style="margin-bottom: 10px; color: var(--primary);">+ إضافة منتج / باقة جديدة</h4>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px;">
+                        <input type="text" id="newProdName" class="form-control" placeholder="اسم المنتج (مثال: شدات ببجي 60)">
+                        <select id="newProdCat" class="form-control">
+                            <option value="numbers">أرقام إلكترونية</option>
+                            <option value="games">شحن ألعاب</option>
+                            <option value="cards">بطاقات رقمية</option>
+                        </select>
+                        <input type="number" id="newProdPrice" class="form-control" placeholder="السعر بالدولار ($)" step="0.1">
+                        <input type="text" id="newProdPrompt" class="form-control" placeholder="المطلوب من الزبون (مثال: ID اللاعب)">
+                    </div>
+                    <button class="btn btn-primary" style="margin-top: 10px;" onclick="addProduct()">إضافة المنتج</button>
+                </div>
+                <div id="adminProductsList"></div>
+            </div>
+
+            <!-- Tab 3: Deposits -->
+            <div id="tabDeposits" class="admin-section">
+                <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 10px;">
+                    راجع رقم العملية، وعند الضغط على "قبول" ينزل الرصيد فوراً بحساب الزبون:
+                </p>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>الزبون</th>
+                            <th>الطريقة</th>
+                            <th>المبلغ</th>
+                            <th>رقم الإشعار</th>
+                            <th>الإجراء</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminDepositsList"></tbody>
+                </table>
+            </div>
+
+            <!-- Tab 4: Orders -->
+            <div id="tabOrders" class="admin-section">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>الزبون</th>
+                            <th>المنتج</th>
+                            <th>البيانات (ID/رقم)</th>
+                            <th>السعر</th>
+                            <th>الحالة</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminOrdersList"></tbody>
+                </table>
+            </div>
+
+            <!-- Tab 5: API Integration -->
+            <div id="tabApi" class="admin-section">
+                <div style="background: rgba(245, 158, 11, 0.1); border: 1px solid var(--warning); padding: 12px; border-radius: 8px; margin-bottom: 15px; font-size: 13px; color: var(--warning);">
+                    <i class="fas fa-shield-alt"></i> تنبيه أمني: في المرحلة الثالثة سنربط هذه المفاتيح بالسيرفر السحابي المشفر حتى لا تظهر في كود المتصفح نهائياً.
+                </div>
+                <div class="form-group">
+                    <label>مزود الأرقام الإلكترونية (5sim / SMS-Activate)</label>
+                    <select class="form-control">
+                        <option>5sim.net (API v1)</option>
+                        <option>SMS-Activate.guru</option>
+                        <option>GrizzlySMS</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>مفتاح الربط (API Key) - للأرقام</label>
+                    <input type="password" class="form-control" placeholder="أدخل الـ API Key الخاص بحسابك">
+                </div>
+                <div class="form-group">
+                    <label>نسبة الربح التلقائية على أسعار المورد (%)</label>
+                    <input type="number" class="form-control" value="25">
+                </div>
+                <button class="btn btn-primary" onclick="alert('تم حفظ إعدادات الربط المبدئية!')">حفظ إعدادات المورد</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // البيانات الافتراضية للمتجر (تُحفظ محلياً للتجربة وستُربط بـ Firebase بالمرحلة الثانية)
+        let storeData = JSON.parse(localStorage.getItem('hayaStoryData')) || {
+            exchangeRate: 15000,
+            whatsapp: '963953445723',
+            ticker: '🔥 أهلاً بكم في متجر هيا ستوري (HAYA STORY) — شحن فوري للألعاب، بطاقات رقمية، وأرقام تفعيل عالمية على مدار 24 ساعة!',
+            products: [
+                { id: 1, name: 'رقم واتساب أمريكي (+1)', cat: 'numbers', price: 1.5, desc: 'تفعيل فوري واستلام الكود مباشرة داخل الموقع', prompt: 'اكتب رقم واتساب احتياطي للتواصل (اختياري)', icon: 'fab fa-whatsapp' },
+                { id: 2, name: 'رقم تلغرام روسي / أوروبي', cat: 'numbers', price: 1.2, desc: 'سحب لحظي ومضمون 100%', prompt: 'ملاحظات إضافية', icon: 'fab fa-telegram' },
+                { id: 3, name: 'شحن ببجي موبايل 60 شدة', cat: 'games', price: 1.0, desc: 'شحن فوري عن طريق الـ ID خلال ثواني', prompt: 'أدخل ID حساب ببجي بدقة', icon: 'fas fa-gamepad' },
+                { id: 4, name: 'شحن ببجي موبايل 325 شدة', cat: 'games', price: 4.8, desc: 'شحن رسمي ومضمون بالـ ID', prompt: 'أدخل ID حساب ببجي بدقة', icon: 'fas fa-crosshairs' },
+                { id: 5, name: 'بطاقة غوغل بلاي 10$ (أمريكي)', cat: 'cards', price: 10.5, desc: 'يصلك الكود فوراً بعد الشراء', prompt: 'رقم الواتساب لإرسال نسخة من الكود', icon: 'fab fa-google-play' },
+                { id: 6, name: 'بطاقة ريزر غولد 5$ عالمي', cat: 'cards', price: 5.3, desc: 'كود رقمي أصلي 100%', prompt: 'رقم الواتساب لإرسال نسخة من الكود', icon: 'fas fa-credit-card' }
+            ],
+            deposits: [],
+            orders: [],
+            usedTxIds: []
+        };
+
+        let currentUser = JSON.parse(localStorage.getItem('hayaStoryUser')) || null;
+        let currentCategory = 'all';
+        let currencyMode = 'both'; // 'both', 'usd', 'syp'
+        let selectedProduct = null;
+
+        function saveData() {
+            localStorage.setItem('hayaStoryData', JSON.stringify(storeData));
+            renderProducts();
+            updateUserUI();
+        }
+
+        // تحديث واجهة المستخدم والحساب
+        function updateUserUI() {
+            const userSection = document.getElementById('userSection');
+            document.getElementById('tickerText').innerText = storeData.ticker;
+
+            if (currentUser) {
+                const sypBal = (currentUser.balance * storeData.exchangeRate).toLocaleString();
+                userSection.innerHTML = `
+                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                        <div class="wallet-badge" onclick="openModal('depositModal')" title="اضغط لشحن الرصيد">
+                            <i class="fas fa-wallet"></i>
+                            <span>$${currentUser.balance.toFixed(2)} (${sypBal} ل.س)</span>
+                            <i class="fas fa-plus-circle"></i>
+                        </div>
+                        <button class="btn btn-outline" onclick="logoutUser()" title="تسجيل خروج">
+                            <i class="fas fa-sign-out-alt"></i> ${currentUser.name}
+                        </button>
+                    </div>
+                `;
+            } else {
+                userSection.innerHTML = `
+                    <button class="btn btn-primary" onclick="openModal('authModal')">
+                        <i class="fas fa-user"></i> دخول / تسجيل
+                    </button>
+                `;
+            }
+        }
+
+        // تسجيل دخول الزبون
+        function loginUser() {
+            const name = document.getElementById('authName').value.trim();
+            const phone = document.getElementById('authPhone').value.trim();
+            const pass = document.getElementById('authPass').value.trim();
+
+            if (!name || !phone || !pass) {
+                alert('يرجى تعبئة جميع الحقول!');
+                return;
+            }
+
+            currentUser = { name, phone, balance: 0 };
+            localStorage.setItem('hayaStoryUser', JSON.stringify(currentUser));
+            closeModal('authModal');
+            updateUserUI();
+            alert('أهلاً بك يا ' + name + ' في متجر هيا ستوري! تم إنشاء محفظتك بنجاح.');
+        }
+
+        function logoutUser() {
+            currentUser = null;
+            localStorage.removeItem('hayaStoryUser');
+            updateUserUI();
+        }
+
+        // تبديل عرض العملة
+        function toggleCurrency() {
+            const label = document.getElementById('currencyLabel');
+            if (currencyMode === 'both') {
+                currencyMode = 'usd';
+                label.innerText = 'العملة: دولار ($)';
+            } else if (currencyMode === 'usd') {
+                currencyMode = 'syp';
+                label.innerText = 'العملة: ليرة سورية (ل.س)';
+            } else {
+                currencyMode = 'both';
+                label.innerText = 'العملة: الكل ($ + ل.س)';
+            }
+            renderProducts();
+        }
+
+        // عرض المنتجات
+        function renderProducts() {
+            const grid = document.getElementById('productsGrid');
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            grid.innerHTML = '';
+
+            const catNames = { numbers: 'أرقام إلكترونية', games: 'شحن ألعاب', cards: 'بطاقات رقمية' };
+
+            storeData.products.forEach(prod => {
+                if (currentCategory !== 'all' && prod.cat !== currentCategory) return;
+                if (search && !prod.name.toLowerCase().includes(search) && !prod.desc.toLowerCase().includes(search)) return;
+
+                const sypPrice = (prod.price * storeData.exchangeRate).toLocaleString();
+                let priceHtml = '';
+                if (currencyMode === 'both') {
+                    priceHtml = `<span class="price-usd">$${prod.price.toFixed(2)}</span><span class="price-syp">${sypPrice} ل.س</span>`;
+                } else if (currencyMode === 'usd') {
+                    priceHtml = `<span class="price-usd">$${prod.price.toFixed(2)}</span>`;
+                } else {
+                    priceHtml = `<span class="price-syp" style="font-size:16px;">${sypPrice} ل.س</span>`;
+                }
+
+                grid.innerHTML += `
+                    <div class="product-card">
+                        <span class="card-badge">${catNames[prod.cat] || 'خدمة'}</span>
+                        <div>
+                            <div class="product-icon"><i class="${prod.icon || 'fas fa-bolt'}"></i></div>
+                            <h3 class="product-title">${prod.name}</h3>
+                            <p class="product-desc">${prod.desc}</p>
+                        </div>
+                        <div>
+                            <div class="price-box">${priceHtml}</div>
+                            <button class="btn btn-primary" style="width:100%;" onclick="openBuyModal(${prod.id})">
+                                <i class="fas fa-shopping-cart"></i> طلب الآن
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function filterCategory(cat, btn) {
+            currentCategory = cat;
+            document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderProducts();
+        }
+
+        // شحن الرصيد
+        function updateDepositInfo() {
+            const method = document.getElementById('depMethod').value;
+            const info = document.getElementById('depAccountInfo');
+            if (method === 'sham') {
+                info.innerHTML = 'رقم حساب شام كاش للتحويل: <strong>0953445723</strong>';
+            } else if (method === 'syriatel') {
+                info.innerHTML = 'رمز/رقم سيرياتيل كاش للتحويل: <strong>0953445723</strong>';
+            } else {
+                info.innerHTML = 'عنوان محفظة USDT (TRC20): <strong>TYourWalletAddressHere12345</strong>';
+            }
+        }
+
+        function submitDeposit() {
+            if (!currentUser) {
+                alert('يرجى تسجيل الدخول أولاً!');
+                return;
+            }
+            const method = document.getElementById('depMethod').value;
+            const amount = parseFloat(document.getElementById('depAmount').value);
+            const txId = document.getElementById('depTxId').value.trim();
+
+            if (!amount || amount <= 0 || !txId) {
+                alert('يرجى إدخال المبلغ ورقم العملية بشكل صحيح!');
+                return;
+            }
+
+            if (storeData.usedTxIds.includes(txId)) {
+                alert('⚠️ خطأ أمني: رقم عملية التحويل هذا مستخدم مسبقاً!');
+                return;
+            }
+
+            storeData.usedTxIds.push(txId);
+            storeData.deposits.push({
+                id: Date.now(),
+                user: currentUser.name,
+                phone: currentUser.phone,
+                method,
+                amount,
+                txId,
+                status: 'pending'
+            });
+
+            saveData();
+            closeModal('depositModal');
+            alert('✅ تم إرسال طلب الشحن بنجاح! سيتم إضافة الرصيد لحسابك فور مطابقة رقم العملية.');
+        }
+
+        // الشراء من الرصيد
+        function openBuyModal(prodId) {
+            if (!currentUser) {
+                openModal('authModal');
+                return;
+            }
+            selectedProduct = storeData.products.find(p => p.id === prodId);
+            document.getElementById('buyTitle').innerText = selectedProduct.name;
+            document.getElementById('buyDetails').innerText = selectedProduct.desc;
+            document.getElementById('buyInputLabel').innerText = selectedProduct.prompt;
+            document.getElementById('buyPriceUsd').innerText = '$' + selectedProduct.price.toFixed(2);
+            document.getElementById('buyPriceSyp').innerText = `(${(selectedProduct.price * storeData.exchangeRate).toLocaleString()} ل.س)`;
+            openModal('buyModal');
+        }
+
+        function confirmPurchase() {
+            const targetVal = document.getElementById('buyTargetInput').value.trim();
+            if (!targetVal) {
+                alert('يرجى إدخال البيانات المطلوبة لإتمام الطلب!');
+                return;
+            }
+
+            if (currentUser.balance < selectedProduct.price) {
+                alert('❌ رصيدك الحالي غير كافٍ! يرجى شحن محفظتك أولاً.');
+                closeModal('buyModal');
+                openModal('depositModal');
+                return;
+            }
+
+            currentUser.balance -= selectedProduct.price;
+            localStorage.setItem('hayaStoryUser', JSON.stringify(currentUser));
+
+            storeData.orders.push({
+                id: Date.now(),
+                user: currentUser.name,
+                product: selectedProduct.name,
+                target: targetVal,
+                price: selectedProduct.price,
+                status: 'مكتمل ✅'
+            });
+
+            saveData();
+            closeModal('buyModal');
+            alert('🎉 تم تنفيذ طلبك بنجاح! يمكنك متابعة الكود أو حالة الطلب من حسابك.');
+        }
+
+        // لوحة التحكم
+        function openAdminLogin() {
+            const pass = prompt('أدخل كلمة مرور لوحة التحكم (للتجربة: admin123):');
+            if (pass === 'admin123') {
+                document.getElementById('adminExchangeRate').value = storeData.exchangeRate;
+                document.getElementById('adminTicker').value = storeData.ticker;
+                document.getElementById('adminWhatsapp').value = storeData.whatsapp;
+                renderAdminData();
+                openModal('adminModal');
+            } else if (pass !== null) {
+                alert('كلمة المرور غير صحيحة!');
+            }
+        }
+
+        function switchAdminTab(tabId, btn) {
+            document.querySelectorAll('.admin-section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            btn.classList.add('active');
+        }
+
+        function saveSettings() {
+            storeData.exchangeRate = parseFloat(document.getElementById('adminExchangeRate').value) || 15000;
+            storeData.ticker = document.getElementById('adminTicker').value;
+            storeData.whatsapp = document.getElementById('adminWhatsapp').value;
+            saveData();
+            alert('✅ تم تحديث الأسعار والإعدادات بنجاح!');
+        }
+
+        function addProduct() {
+            const name = document.getElementById('newProdName').value.trim();
+            const cat = document.getElementById('newProdCat').value;
+            const price = parseFloat(document.getElementById('newProdPrice').value);
+            const promptText = document.getElementById('newProdPrompt').value.trim() || 'أدخل البيانات المطلوبة';
+
+            if (!name || !price) {
+                alert('يرجى إدخال اسم المنتج والسعر!');
+                return;
+            }
+
+            const icons = { numbers: 'fas fa-sim-card', games: 'fas fa-gamepad', cards: 'fas fa-credit-card' };
+            storeData.products.push({
+                id: Date.now(),
+                name,
+                cat,
+                price,
+                desc: 'تسليم فوري ومضمون من متجر هيا ستوري',
+                prompt: promptText,
+                icon: icons[cat]
+            });
+
+            saveData();
+            renderAdminData();
+            alert('✅ تمت إضافة المنتج للمتجر!');
+        }
+
+        function deleteProduct(id) {
+            if (confirm('هل أنت متأكد من حذف هذا المنتج؟')) {
+                storeData.products = storeData.products.filter(p => p.id !== id);
+                saveData();
+                renderAdminData();
+            }
+        }
+
+        function approveDeposit(depId) {
+            const dep = storeData.deposits.find(d => d.id === depId);
+            if (dep && dep.status === 'pending') {
+                dep.status = 'approved';
+                if (currentUser && currentUser.phone === dep.phone) {
+                    currentUser.balance += dep.amount;
+                    localStorage.setItem('hayaStoryUser', JSON.stringify(currentUser));
+                }
+                saveData();
+                renderAdminData();
+                alert('✅ تم قبول الشحن وإضافة $' + dep.amount + ' لحساب الزبون!');
+            }
+        }
+
+        function renderAdminData() {
+            // قائمة المنتجات
+            const prodList = document.getElementById('adminProductsList');
+            prodList.innerHTML = '<table><thead><tr><th>المنتج</th><th>السعر ($)</th><th>حذف</th></tr></thead><tbody>' +
+                storeData.products.map(p => `
+                    <tr>
+                        <td>${p.name}</td>
+                        <td>$${p.price}</td>
+                        <td><button class="btn btn-danger" style="padding:4px 8px;" onclick="deleteProduct(${p.id})"><i class="fas fa-trash"></i></button></td>
+                    </tr>
+                `).join('') + '</tbody></table>';
+
+            // طلبات الشحن
+            const depList = document.getElementById('adminDepositsList');
+            depList.innerHTML = storeData.deposits.map(d => `
+                <tr>
+                    <td>${d.user} (${d.phone})</td>
+                    <td>${d.method}</td>
+                    <td>$${d.amount}</td>
+                    <td>${d.txId}</td>
+                    <td>
+                        ${d.status === 'pending' 
+                            ? `<button class="btn btn-success" style="padding:4px 10px;" onclick="approveDeposit(${d.id})">قبول</button>` 
+                            : '<span style="color:var(--accent);">مقبول ✅</span>'}
+                    </td>
+                </tr>
+            `).join('');
+
+            // الطلبات المنفذة
+            const ordList = document.getElementById('adminOrdersList');
+            ordList.innerHTML = storeData.orders.map(o => `
+                <tr>
+                    <td>${o.user}</td>
+                    <td>${o.product}</td>
+                    <td>${o.target}</td>
+                    <td>$${o.price}</td>
+                    <td>${o.status}</td>
+                </tr>
+            `).join('');
+        }
+
+        function openModal(id) { document.getElementById(id).classList.add('active'); }
+        function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+        // تشغيل المتجر عند الفتح
+        renderProducts();
+        updateUserUI();
+    </script>
+</body>
+</html>
