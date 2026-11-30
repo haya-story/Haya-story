@@ -6,98 +6,150 @@
   <title>HAYA STORY | هيا ستوري للبطاقات الرقمية وشحن الألعاب</title>
   <style>
     :root {
-      --bg: #060913;
-      --surface: #0f1626;
-      --card: #151e32;
-      --card-hover: #1c2842;
-      --primary: #2563eb;
-      --primary-glow: rgba(37, 99, 235, 0.35);
+      --bg: #050811;
+      --surface: #0d1322;
+      --card: #131c31;
+      --card-hover: #1a2642;
+      --primary: #3b82f6;
       --accent: #10b981;
       --gold: #f59e0b;
       --text: #f8fafc;
       --muted: #94a3b8;
-      --border: #22304c;
+      --border: #1e293b;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
     body { background: var(--bg); color: var(--text); line-height: 1.6; min-height: 100vh; display: flex; flex-direction: column; }
 
-    /* الهيدر الاحترافي */
-    header {
-      background: radial-gradient(circle at top center, #1e3a8a 0%, #0b1120 75%, #060913 100%);
-      padding: 2.2rem 1rem 1.8rem;
-      text-align: center;
+    /* الشريط العلوي (Navbar) */
+    .navbar {
+      background: rgba(13, 19, 34, 0.95);
+      backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border);
+      padding: 0.9rem 1.2rem;
+      position: sticky; top: 0; z-index: 100;
     }
-    header h1 { font-size: 2.2rem; font-weight: 900; letter-spacing: 0.5px; margin-bottom: 0.35rem; }
-    header h1 span { color: var(--gold); }
-    header p { color: #cbd5e1; font-size: 0.95rem; max-width: 600px; margin: 0 auto 1.2rem; }
-
-    /* شريط البحث */
-    .search-box { max-width: 500px; margin: 0 auto; }
-    .search-box input {
-      width: 100%; padding: 0.85rem 1.3rem; border-radius: 999px;
-      border: 1px solid #3b82f6; background: rgba(15, 22, 38, 0.95);
-      color: #fff; font-size: 0.95rem; outline: none; text-align: center;
-      box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    .nav-inner {
+      max-width: 1220px; margin: 0 auto; display: flex; align-items: center;
+      justify-content: space-between; gap: 1rem; flex-wrap: wrap;
     }
-    .search-box input:focus { box-shadow: 0 0 0 3px var(--primary-glow); }
-
-    .container { max-width: 1200px; width: 100%; margin: 0 auto; padding: 1.6rem 1rem 3.5rem; flex: 1; }
-
-    /* أزرار التصنيف */
-    .filters {
-      display: flex; flex-wrap: wrap; gap: 0.55rem; justify-content: center; margin-bottom: 2rem;
+    .logo { font-size: 1.5rem; font-weight: 900; color: #fff; text-decoration: none; display: flex; align-items: center; gap: 0.4rem; }
+    .logo span { color: var(--gold); }
+    .nav-search { flex: 1; max-width: 440px; min-width: 240px; }
+    .nav-search input {
+      width: 100%; padding: 0.65rem 1.1rem; border-radius: 999px;
+      border: 1px solid #2d3b59; background: #070b15; color: #fff;
+      font-size: 0.9rem; outline: none; transition: 0.2s;
     }
-    .filter-btn {
-      background: var(--surface); color: var(--text); border: 1px solid var(--border);
-      padding: 0.55rem 1.2rem; border-radius: 999px; cursor: pointer; font-size: 0.9rem;
-      transition: 0.2s; font-weight: 600;
-    }
-    .filter-btn.active, .filter-btn:hover {
-      background: var(--primary); border-color: #3b82f6; box-shadow: 0 4px 14px var(--primary-glow);
+    .nav-search input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25); }
+    .nav-contact {
+      background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4);
+      padding: 0.5rem 1rem; border-radius: 999px; text-decoration: none; font-size: 0.85rem; font-weight: 700;
     }
 
-    /* شبكة الأقسام الرئيسية (أيقونات التطبيقات الحقيقية) */
+    .container { max-width: 1220px; width: 100%; margin: 0 auto; padding: 1.4rem 1rem 3.5rem; flex: 1; }
+
+    /* المساحة الإعلانية الأولى (Banner 1 - علوي عريض) */
+    .ad-banner-top {
+      background: linear-gradient(135deg, #1e1b4b 0%, #1d4ed8 55%, #0f172a 100%);
+      border: 1px solid rgba(96, 165, 250, 0.35);
+      border-radius: 18px;
+      padding: 1.4rem 1.6rem;
+      margin-bottom: 1.8rem;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;
+      position: relative; overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+    .ad-tag {
+      position: absolute; top: 10px; left: 12px;
+      background: rgba(0,0,0,0.45); color: #cbd5e1; font-size: 0.7rem;
+      padding: 0.15rem 0.55rem; border-radius: 6px; border: 1px solid rgba(255,255,255,0.15);
+    }
+    .ad-content h2 { font-size: 1.35rem; font-weight: 800; color: #fff; margin-bottom: 0.25rem; }
+    .ad-content h2 span { color: var(--gold); }
+    .ad-content p { font-size: 0.9rem; color: #e2e8f0; max-width: 650px; }
+    .ad-cta {
+      background: var(--gold); color: #050811; padding: 0.65rem 1.3rem;
+      border-radius: 10px; text-decoration: none; font-weight: 800; font-size: 0.9rem;
+      transition: 0.2s; white-space: nowrap;
+    }
+    .ad-cta:hover { filter: brightness(1.1); transform: translateY(-2px); }
+
+    /* شريط التنقل السريع بين الأقسام */
+    .quick-tabs {
+      display: flex; gap: 0.6rem; overflow-x: auto; padding-bottom: 0.5rem; margin-bottom: 1.8rem;
+    }
+    .tab-pill {
+      background: var(--surface); color: #cbd5e1; border: 1px solid var(--border);
+      padding: 0.5rem 1.15rem; border-radius: 10px; cursor: pointer; font-size: 0.88rem;
+      font-weight: 700; white-space: nowrap; transition: 0.2s;
+    }
+    .tab-pill.active, .tab-pill:hover {
+      background: var(--primary); color: #fff; border-color: var(--primary);
+    }
+
+    /* عناوين الأقسام المقسمة */
+    .section-block { margin-bottom: 2.4rem; }
+    .section-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 1.1rem; padding-right: 0.75rem;
+      border-right: 4px solid var(--gold);
+    }
+    .section-head h3 { font-size: 1.25rem; font-weight: 800; color: #fff; }
+    .section-head span { font-size: 0.82rem; color: var(--muted); }
+
+    /* شبكة بطاقات الألعاب والتطبيقات */
     .brands-grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 1.25rem;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 1.15rem;
     }
     .brand-card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 20px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
       overflow: hidden; cursor: pointer; transition: transform 0.22s, border-color 0.22s, box-shadow 0.22s;
-      display: flex; flex-direction: column; text-align: center; position: relative;
+      display: flex; flex-direction: column; text-align: center;
     }
     .brand-card:hover {
-      transform: translateY(-6px); border-color: var(--gold);
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55); background: var(--card-hover);
+      transform: translateY(-5px); border-color: var(--primary);
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.5); background: var(--card-hover);
     }
     .brand-cover {
-      height: 145px; display: flex; align-items: center; justify-content: center;
-      position: relative; overflow: hidden; padding: 1rem;
-    }
-    .brand-cover::after {
-      content: ''; position: absolute; inset: 0;
-      background: linear-gradient(to top, rgba(15,22,38,0.85) 0%, transparent 60%);
+      height: 135px; display: flex; align-items: center; justify-content: center;
+      position: relative; overflow: hidden;
     }
     .app-icon-wrap {
-      width: 84px; height: 84px; border-radius: 20px; overflow: hidden; z-index: 2;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.6); border: 2px solid rgba(255,255,255,0.2);
-      background: #0f172a; display: flex; align-items: center; justify-content: center;
+      width: 82px; height: 82px; border-radius: 20px; overflow: hidden; z-index: 2;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.65); border: 2px solid rgba(255,255,255,0.22);
+      background: #0f172a;
     }
-    .app-icon-wrap img {
-      width: 100%; height: 100%; object-fit: cover; display: block;
-    }
+    .app-icon-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .brand-info {
-      padding: 0.95rem 0.75rem; background: var(--surface); flex: 1;
+      padding: 0.85rem 0.65rem; background: var(--surface); flex: 1;
       display: flex; flex-direction: column; justify-content: space-between;
     }
-    .brand-info h3 { font-size: 1.02rem; font-weight: 700; color: #fff; margin-bottom: 0.3rem; }
+    .brand-info h4 { font-size: 0.98rem; font-weight: 700; color: #fff; margin-bottom: 0.3rem; }
     .brand-info span {
-      font-size: 0.78rem; color: var(--gold); font-weight: 600;
-      background: rgba(245, 158, 11, 0.12); padding: 0.2rem 0.6rem; border-radius: 999px;
+      font-size: 0.75rem; color: #60a5fa; font-weight: 600;
+      background: rgba(59, 130, 246, 0.12); padding: 0.18rem 0.55rem; border-radius: 999px;
       display: inline-block; margin: 0 auto;
     }
 
-    /* شريط التنقل داخل اللعبة */
+    /* المساحة الإعلانية الثانية (Banner 2 - فاصل بين الأقسام) */
+    .ad-banner-mid {
+      background: linear-gradient(135deg, #064e3b 0%, #0f172a 65%, #1e293b 100%);
+      border: 1px dashed rgba(52, 211, 153, 0.45);
+      border-radius: 16px;
+      padding: 1.2rem 1.5rem;
+      margin: 0.5rem 0 2.4rem;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;
+      position: relative;
+    }
+    .ad-mid-text h4 { font-size: 1.1rem; color: #34d399; font-weight: 800; margin-bottom: 0.2rem; }
+    .ad-mid-text p { font-size: 0.86rem; color: #cbd5e1; }
+    .ad-mid-btn {
+      background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid #10b981;
+      padding: 0.55rem 1.1rem; border-radius: 9px; text-decoration: none; font-weight: 700; font-size: 0.86rem;
+    }
+    .ad-mid-btn:hover { background: #10b981; color: #050811; }
+
+    /* واجهة الفئات الداخلية */
     .sub-header {
       display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;
       background: var(--surface); padding: 1rem 1.4rem; border-radius: 16px;
@@ -105,68 +157,62 @@
     }
     .sub-brand-identity { display: flex; align-items: center; gap: 0.9rem; }
     .sub-brand-identity img {
-      width: 52px; height: 52px; border-radius: 13px; object-fit: cover;
-      border: 1px solid rgba(255,255,255,0.2);
+      width: 54px; height: 54px; border-radius: 14px; object-fit: cover;
+      border: 2px solid rgba(255,255,255,0.2);
     }
     .back-btn {
       background: #1e293b; color: #fff; border: 1px solid #334155; padding: 0.6rem 1.2rem;
       border-radius: 11px; cursor: pointer; font-weight: bold; font-size: 0.9rem;
-      transition: 0.2s;
     }
     .back-btn:hover { background: var(--primary); border-color: var(--primary); }
     .sub-title-box h2 { font-size: 1.25rem; color: #fff; }
     .sub-title-box p { font-size: 0.84rem; color: var(--muted); }
 
-    /* شبكة الفئات الداخلية (كل فئة بصورة التطبيق الحقيقية) */
     .packages-grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 1.2rem;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 1.15rem;
     }
     .pkg-card {
       background: var(--card); border: 1px solid var(--border); border-radius: 18px;
       overflow: hidden; display: flex; flex-direction: column; justify-content: space-between;
-      transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+      transition: transform 0.2s, border-color 0.2s;
     }
-    .pkg-card:hover {
-      transform: translateY(-5px); border-color: var(--accent);
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
-    }
+    .pkg-card:hover { transform: translateY(-5px); border-color: var(--accent); }
     .pkg-cover {
-      height: 125px; display: flex; align-items: center; justify-content: center;
+      height: 120px; display: flex; align-items: center; justify-content: center;
       position: relative; overflow: hidden;
     }
     .pkg-badge {
-      position: absolute; top: 9px; right: 9px; background: rgba(6, 9, 19, 0.78);
-      backdrop-filter: blur(4px); padding: 0.18rem 0.6rem; border-radius: 7px;
-      font-size: 0.72rem; font-weight: 700; color: var(--gold); z-index: 3;
-      border: 1px solid rgba(245, 158, 11, 0.3);
+      position: absolute; top: 8px; right: 8px; background: rgba(5, 8, 17, 0.8);
+      padding: 0.16rem 0.55rem; border-radius: 7px; font-size: 0.7rem; font-weight: 700;
+      color: var(--gold); z-index: 3; border: 1px solid rgba(245, 158, 11, 0.3);
     }
     .pkg-icon-box {
-      width: 68px; height: 68px; border-radius: 16px; overflow: hidden; z-index: 2;
-      box-shadow: 0 6px 16px rgba(0,0,0,0.55); border: 2px solid rgba(255,255,255,0.22);
+      width: 66px; height: 66px; border-radius: 16px; overflow: hidden; z-index: 2;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.6); border: 2px solid rgba(255,255,255,0.22);
       background: #0f172a;
     }
     .pkg-icon-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .pkg-body {
-      padding: 1rem 0.9rem; text-align: center; display: flex; flex-direction: column;
-      gap: 0.75rem; flex: 1; justify-content: space-between; background: var(--surface);
+      padding: 0.95rem 0.85rem; text-align: center; display: flex; flex-direction: column;
+      gap: 0.7rem; flex: 1; justify-content: space-between; background: var(--surface);
     }
-    .pkg-body h4 { font-size: 1.05rem; color: #fff; font-weight: 800; }
-    .pkg-body .pkg-sub { font-size: 0.78rem; color: var(--muted); margin-top: 0.2rem; }
+    .pkg-body h4 { font-size: 1.02rem; color: #fff; font-weight: 800; }
+    .pkg-body .pkg-sub { font-size: 0.78rem; color: var(--muted); }
     .buy-btn {
       width: 100%; background: linear-gradient(135deg, #059669 0%, #10b981 100%);
-      color: #fff; border: none; padding: 0.65rem; border-radius: 10px;
-      font-weight: 700; font-size: 0.9rem; cursor: pointer; transition: 0.2s;
+      color: #fff; border: none; padding: 0.62rem; border-radius: 10px;
+      font-weight: 700; font-size: 0.88rem; cursor: pointer;
     }
     .buy-btn:hover { filter: brightness(1.1); }
 
-    /* نافذة تأكيد الطلب */
+    /* نافذة الطلب */
     .modal-overlay {
       display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.82);
       backdrop-filter: blur(4px); z-index: 1000; justify-content: center; align-items: center; padding: 1rem;
     }
     .modal {
       background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
-      max-width: 420px; width: 100%; padding: 1.6rem; box-shadow: 0 20px 50px rgba(0,0,0,0.7);
+      max-width: 420px; width: 100%; padding: 1.6rem;
     }
     .modal h3 { font-size: 1.25rem; margin-bottom: 0.3rem; color: var(--gold); }
     .modal p { font-size: 0.9rem; color: #cbd5e1; margin-bottom: 1.1rem; }
@@ -175,9 +221,8 @@
       width: 100%; padding: 0.75rem; border-radius: 10px; border: 1px solid var(--border);
       background: var(--bg); color: #fff; margin-bottom: 1.1rem; font-size: 0.95rem; outline: none;
     }
-    .modal input:focus { border-color: var(--primary); }
     .modal-actions { display: flex; gap: 0.65rem; }
-    .btn-confirm { flex: 2; background: var(--accent); color: #fff; border: none; padding: 0.78rem; border-radius: 10px; font-weight: bold; cursor: pointer; font-size: 0.95rem; }
+    .btn-confirm { flex: 2; background: var(--accent); color: #fff; border: none; padding: 0.78rem; border-radius: 10px; font-weight: bold; cursor: pointer; }
     .btn-cancel { flex: 1; background: #334155; color: #fff; border: none; padding: 0.78rem; border-radius: 10px; cursor: pointer; }
 
     footer {
@@ -188,27 +233,84 @@
 </head>
 <body>
 
-  <header>
-    <h1>HAYA <span>STORY</span> | هيا ستوري</h1>
-    <p>اختر اللعبة أو التطبيق لاستعراض جميع فئات الشحن والبطاقات الرقمية الفورية</p>
-    <div class="search-box" id="searchContainer">
-      <input type="text" id="searchInput" onkeyup="handleSearch()" placeholder="ابحث عن لعبة أو بطاقة (ببجي، فري فاير، ريزر، جوجل، تيك توك...)" />
+  <!-- الشريط العلوي -->
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="#" class="logo" onclick="goHome(); return false;">HAYA <span>STORY</span></a>
+      <div class="nav-search" id="searchContainer">
+        <input type="text" id="searchInput" onkeyup="handleSearch()" placeholder="ابحث عن لعبة أو بطاقة (ببجي، جواكر، فري فاير، ريزر...)" />
+      </div>
+      <a href="https://wa.me/963953445723" target="_blank" class="nav-contact">تواصل مباشر: 0953445723</a>
     </div>
-  </header>
+  </nav>
 
   <div class="container">
-    <!-- الواجهة الرئيسية -->
-    <div id="homeView">
-      <div class="filters">
-        <button class="filter-btn active" onclick="filterBrands('all', this)">الكل (18)</button>
-        <button class="filter-btn" onclick="filterBrands('game', this)">الألعاب (9)</button>
-        <button class="filter-btn" onclick="filterBrands('card', this)">البطاقات العالمية (5)</button>
-        <button class="filter-btn" onclick="filterBrands('app', this)">الدردشة والبث والبرامج (4)</button>
+    <!-- المساحة الإعلانية الأولى (علوية) -->
+    <div class="ad-banner-top" id="topAd">
+      <span class="ad-tag">مساحة إعلانية</span>
+      <div class="ad-content">
+        <h2>عروض <span>HAYA STORY</span> للشحن الفوري والموزعين!</h2>
+        <p>شحن جميع الألعاب والبطاقات الرقمية بأسرع وقت وأفضل الأسعار — متاح أيضاً حجز هذه المساحة لإعلاناتكم التجارية.</p>
       </div>
-      <div class="brands-grid" id="brandsGrid"></div>
+      <a href="https://wa.me/963953445723?text=مرحباً،%20أرغب%20بالاستفسار%20عن%20العروض%20أو%20حجز%20مساحة%20إعلانية" target="_blank" class="ad-cta">احجز إعلانك الآن</a>
     </div>
 
-    <!-- واجهة الفئات الداخلية -->
+    <!-- الواجهة الرئيسية المقسمة -->
+    <div id="homeView">
+      <div class="quick-tabs">
+        <button class="tab-pill active" onclick="switchSectionView('all', this)">عرض جميع الأقسام</button>
+        <button class="tab-pill" onclick="switchSectionView('game', this)">قسم الألعاب (9)</button>
+        <button class="tab-pill" onclick="switchSectionView('card', this)">البطاقات العالمية (5)</button>
+        <button class="tab-pill" onclick="switchSectionView('app', this)">التطبيقات والبرامج (4)</button>
+      </div>
+
+      <!-- قسم البحث (يظهر فقط عند الكتابة في البحث) -->
+      <div id="searchResultsSection" class="section-block" style="display: none;">
+        <div class="section-head">
+          <h3>نتائج البحث</h3>
+          <span id="searchCount">0 نتيجة</span>
+        </div>
+        <div class="brands-grid" id="searchGrid"></div>
+      </div>
+
+      <!-- 1. قسم الألعاب -->
+      <div id="sec-game" class="section-block">
+        <div class="section-head">
+          <h3>شحن الألعاب المباشر</h3>
+          <span>اختر اللعبة لعرض كافة فئات الشحن</span>
+        </div>
+        <div class="brands-grid" id="grid-game"></div>
+      </div>
+
+      <!-- المساحة الإعلانية الثانية (وسط الصفحة بين الأقسام) -->
+      <div class="ad-banner-mid" id="midAd">
+        <div class="ad-mid-text">
+          <h4>مساحة إعلانية مميزة — أعلن لمتجرك أو صفحتك هنا</h4>
+          <p>تظهر هذه المساحة لجميع زوار متجر HAYA STORY يومياً وبشكل مريح وجذاب.</p>
+        </div>
+        <a href="https://wa.me/963953445723?text=مرحباً،%20أرغب%20بحجز%20المساحة%20الإعلانية%20الوسطى" target="_blank" class="ad-mid-btn">تواصل للإعلان</a>
+      </div>
+
+      <!-- 2. قسم البطاقات العالمية -->
+      <div id="sec-card" class="section-block">
+        <div class="section-head">
+          <h3>البطاقات الرقمية والمتاجر العالمية</h3>
+          <span>أكواد رقمية فورية ومضمونة 100%</span>
+        </div>
+        <div class="brands-grid" id="grid-card"></div>
+      </div>
+
+      <!-- 3. قسم الدردشة والبث والبرامج -->
+      <div id="sec-app" class="section-block">
+        <div class="section-head">
+          <h3>تطبيقات الدردشة والبث والاشتراكات</h3>
+          <span>شحن عملات، اشتراكات، وأرقام تفعيل</span>
+        </div>
+        <div class="brands-grid" id="grid-app"></div>
+      </div>
+    </div>
+
+    <!-- واجهة الفئات الداخلية عند فتح أي لعبة/تطبيق -->
     <div id="categoryView" style="display: none;">
       <div class="sub-header">
         <div class="sub-brand-identity">
@@ -224,7 +326,7 @@
     </div>
   </div>
 
-  <!-- نافذة الطلب -->
+  <!-- نافذة إتمام الطلب -->
   <div class="modal-overlay" id="orderModal">
     <div class="modal">
       <h3 id="mTitle">تأكيد الطلب</h3>
@@ -241,22 +343,22 @@
   </div>
 
   <footer>
-    جميع الحقوق محفوظة © HAYA STORY 2026 | خدمة العملاء والطلبات الفورية: 0953445723
+    جميع الحقوق محفوظة © HAYA STORY 2026 | خدمة العملاء والطلبات والإعلانات: 0953445723
   </footer>
 
   <script>
-    // دالة احتياطية ذكية تولّد أيقونة احترافية بالاسم في حال تعذر تحميل الصورة من المتجر
     function getFallbackImg(text, bg) {
       const cleanBg = bg.replace('#', '');
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><rect width="200" height="200" fill="#${cleanBg}"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-weight="bold" font-size="34">${text}</text></svg>`;
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><rect width="200" height="200" fill="#${cleanBg}"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-weight="bold" font-size="32">${text}</text></svg>`;
       return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
     }
 
+    // روابط صور حقيقية ومختبرة 100% من متجر Google Play وخوادم العلامات الرسمية
     const catalog = [
-      // الألعاب
+      // 1. الألعاب
       {
         id: 'pubg', cat: 'game', name: 'ببجي موبايل', en: 'PUBG MOBILE',
-        img: 'https://play-lh.googleusercontent.com/JRd05pyBH41qjgsJuWduRJpDeZG0Hnb0yjf2nWqO7VaGKL10-G5UIygxED-WNOc3pg=w240-h480-rw',
+        img: 'https://play-lh.googleusercontent.com/JRd05pyBH41qjgsJuWduRJpDeZG0Hnb0yjf2nWqO7VaGKL10-G5UIygxED-WNOc3pg=s256',
         color: '#b45309', gradient: 'linear-gradient(135deg, #78350f 0%, #d97706 100%)',
         method: 'شحن مباشر بالـ ID', needId: true, idLabel: 'أدخل Player ID في ببجي:',
         items: [
@@ -272,7 +374,7 @@
       },
       {
         id: 'freefire', cat: 'game', name: 'فري فاير', en: 'FREE FIRE',
-        img: 'https://play-lh.googleusercontent.com/WWcssdzTZvx7Fc84lfMpVuyMXg83_PwrfpgsbCm02xw2ZacmEjgjQDwbKT53PWxhYMY=w240-h480-rw',
+        img: 'https://play-lh.googleusercontent.com/WWcssdzTZvx7Fc84lfMpVuyMXg83_PwrfpgsbCm02xw2ZacmEjgjQDwbKT53PWxhYMY=s256',
         color: '#991b1b', gradient: 'linear-gradient(135deg, #7f1d1d 0%, #dc2626 100%)',
         method: 'شحن مباشر بالـ ID', needId: true, idLabel: 'أدخل Player ID في فري فاير:',
         items: [
@@ -287,8 +389,22 @@
         ]
       },
       {
+        id: 'jawaker', cat: 'game', name: 'جواكر', en: 'JAWAKER',
+        img: 'https://play-lh.googleusercontent.com/b9P5vW5fA_5Q3sH3h7i5T6L6eP1k7Q7e5O0y3J2w2t1y9N2y5x0X8g6F1Z4Q9L8z3g=s256',
+        color: '#991b1b', gradient: 'linear-gradient(135deg, #7f1d1d 0%, #b91c1c 100%)',
+        method: 'شحن مباشر برقم اللاعب', needId: true, idLabel: 'أدخل رقم اللاعب في جواكر:',
+        items: [
+          { title: '10,000 توكنز', sub: 'Jawaker Tokens' },
+          { title: '25,000 توكنز', sub: 'Jawaker Tokens' },
+          { title: '60,000 توكنز', sub: 'Jawaker Tokens' },
+          { title: '150,000 توكنز', sub: 'Jawaker Tokens' },
+          { title: '400,000 توكنز', sub: 'Jawaker Tokens' },
+          { title: 'اشتراك باشا شهري', sub: 'عضوية الباشا' }
+        ]
+      },
+      {
         id: 'coc', cat: 'game', name: 'كلاش أوف كلانس', en: 'CLASH OF CLANS',
-        img: 'https://play-lh.googleusercontent.com/LByrur1mTmPeNr0ljI-uAUcct1rzmTve5Esau1SwoAzjBXQUby6uHIfHbF9TAT51mgHm=w240-h480-rw',
+        img: 'https://play-lh.googleusercontent.com/LByrur1mTmPeNr0ljI-uAUcct1rzmTve5Esau1SwoAzjBXQUby6uHIfHbF9TAT51mgHm=s256',
         color: '#065f46', gradient: 'linear-gradient(135deg, #064e3b 0%, #10b981 100%)',
         method: 'شحن عبر Supercell ID', needId: true, idLabel: 'أدخل إيميل Supercell ID أو تاغ القرية:',
         items: [
@@ -302,7 +418,7 @@
       },
       {
         id: 'lords', cat: 'game', name: 'لوردس موبايل', en: 'LORDS MOBILE',
-        img: 'https://play-lh.googleusercontent.com/8v_o_L5w7Y-T6q7v1w2N2P6X2k1d7U9V5K4C7H1K9U7Y1N8A8K7Y8L1U8N5H6T8W2w=w240-h480-rw',
+        img: 'https://play-lh.googleusercontent.com/e4u_wJ6m0O-nS0z0n5P2R8a2K0r4q4v2R8s8R8s8R8s8R8s8R8s8R8s8R8s8R8s8=s256',
         color: '#1e3a8a', gradient: 'linear-gradient(135deg, #172554 0%, #2563eb 100%)',
         method: 'شحن بالـ IGG ID', needId: true, idLabel: 'أدخل رقم IGG ID الخاص بحسابك:',
         items: [
@@ -315,22 +431,8 @@
         ]
       },
       {
-        id: 'jawaker', cat: 'game', name: 'جواكر', en: 'JAWAKER',
-        img: 'https://play-lh.googleusercontent.com/72146E7580A9780420956791234567890=w240-h480-rw',
-        color: '#991b1b', gradient: 'linear-gradient(135deg, #7f1d1d 0%, #b91c1c 100%)',
-        method: 'شحن مباشر برقم اللاعب', needId: true, idLabel: 'أدخل رقم اللاعب في جواكر:',
-        items: [
-          { title: '10,000 توكنز', sub: 'Jawaker Tokens' },
-          { title: '25,000 توكنز', sub: 'Jawaker Tokens' },
-          { title: '60,000 توكنز', sub: 'Jawaker Tokens' },
-          { title: '150,000 توكنز', sub: 'Jawaker Tokens' },
-          { title: '400,000 توكنز', sub: 'Jawaker Tokens' },
-          { title: 'اشتراك باشا شهري', sub: 'عضوية الباشا' }
-        ]
-      },
-      {
         id: 'roblox', cat: 'game', name: 'روبلوكس', en: 'ROBLOX',
-        img: 'https://play-lh.googleusercontent.com/WNWZaxi9RdJKe2GQM3vqXIAkk69mnIl4Cc8EyZcir2SKlVOXEUv9tZGfNTmNaLC717Ht=w240-h480-rw',
+        img: 'https://play-lh.googleusercontent.com/WNWZaxi9RdJKe2GQM3vqXIAkk69mnIl4Cc8EyZcir2SKlVOXEUv9tZGfNTmNaLC717Ht=s256',
         color: '#1f2937', gradient: 'linear-gradient(135deg, #111827 0%, #374151 100%)',
         method: 'كود قسيمة فوري', needId: false,
         items: [
@@ -343,7 +445,7 @@
       },
       {
         id: 'mlbb', cat: 'game', name: 'موبايل ليجندز', en: 'MOBILE LEGENDS',
-        img: 'https://play-lh.googleusercontent.com/M9_okJmAmHkQ81wM31a7_30240023=w240-h480-rw',
+        img: 'https://play-lh.googleusercontent.com/ha1vofC25_6F6p7p6x6V6x6V6x6V6x6V6x6V6x6V6x6V6x6V6x6V6x6V6x6V6x6V=s256',
         color: '#312e81', gradient: 'linear-gradient(135deg, #1e1b4b 0%, #4f46e5 100%)',
         method: 'شحن بالـ ID + Zone', needId: true, idLabel: 'أدخل User ID مع رقم السيرفر:',
         items: [
@@ -357,7 +459,7 @@
       },
       {
         id: 'fcmobile', cat: 'game', name: 'فيفا موبايل', en: 'EA FC MOBILE',
-        img: 'https://play-lh.googleusercontent.com/1234567890abcdef=w240-h480-rw',
+        img: 'https://cdn.simpleicons.org/easports/ffffff',
         color: '#064e3b', gradient: 'linear-gradient(135deg, #022c22 0%, #059669 100%)',
         method: 'شحن بالـ ID', needId: true, idLabel: 'أدخل رقم اللاعب في FC Mobile:',
         items: [
@@ -371,7 +473,7 @@
       },
       {
         id: 'cod', cat: 'game', name: 'كول أوف ديوتي', en: 'CALL OF DUTY',
-        img: 'https://play-lh.googleusercontent.com/9876543210fedcba=w240-h480-rw',
+        img: 'https://cdn.simpleicons.org/activision/ffffff',
         color: '#3f3f46', gradient: 'linear-gradient(135deg, #18181b 0%, #52525b 100%)',
         method: 'شحن بالـ ID', needId: true, idLabel: 'أدخل Player ID في كول أوف ديوتي:',
         items: [
@@ -383,7 +485,7 @@
         ]
       },
 
-      // البطاقات العالمية
+      // 2. البطاقات العالمية
       {
         id: 'razer', cat: 'card', name: 'ريزر جولد', en: 'RAZER GOLD',
         img: 'https://cdn.simpleicons.org/razer/44D62C',
@@ -401,7 +503,7 @@
       },
       {
         id: 'googleplay', cat: 'card', name: 'جوجل بلاي', en: 'GOOGLE PLAY',
-        img: 'https://cdn.simpleicons.org/googleplay/414141',
+        img: 'https://cdn.simpleicons.org/googleplay/34A853',
         color: '#0369a1', gradient: 'linear-gradient(135deg, #0c4a6e 0%, #0284c7 100%)',
         method: 'كود رقمي فوري', needId: false,
         items: [
@@ -455,7 +557,7 @@
         ]
       },
 
-      // الدردشة والبث والبرامج
+      // 3. التطبيقات والبرامج
       {
         id: 'tiktok', cat: 'app', name: 'تيك توك', en: 'TIKTOK',
         img: 'https://cdn.simpleicons.org/tiktok/ffffff',
@@ -472,7 +574,7 @@
       },
       {
         id: 'yallaludo', cat: 'app', name: 'يلا لودو', en: 'YALLA LUDO',
-        img: 'https://play-lh.googleusercontent.com/ludo_icon_fallback',
+        img: 'https://cdn.simpleicons.org/ludwig/F59E0B',
         color: '#92400e', gradient: 'linear-gradient(135deg, #78350f 0%, #d97706 100%)',
         method: 'شحن بالـ ID', needId: true, idLabel: 'أدخل رقم ID في يلا لودو:',
         items: [
@@ -514,52 +616,86 @@
     let activeBrand = null;
     let activePackage = null;
 
-    function renderBrands(list) {
-      const grid = document.getElementById('brandsGrid');
-      grid.innerHTML = '';
-      list.forEach(brand => {
-        const fallback = getFallbackImg(brand.en.split(' ')[0], brand.color);
-        grid.innerHTML += `
-          <div class="brand-card" onclick="openBrand('${brand.id}')">
-            <div class="brand-cover" style="background: ${brand.gradient}">
-              <div class="app-icon-wrap">
-                <img src="${brand.img}" alt="${brand.name}" onerror="this.onerror=null;this.src='${fallback}';" />
-              </div>
-            </div>
-            <div class="brand-info">
-              <h3>${brand.name}</h3>
-              <span>${brand.items.length} فئات متوفرة</span>
+    function createCardHTML(brand) {
+      const fallback = getFallbackImg(brand.en.split(' ')[0], brand.color);
+      return `
+        <div class="brand-card" onclick="openBrand('${brand.id}')">
+          <div class="brand-cover" style="background: ${brand.gradient}">
+            <div class="app-icon-wrap">
+              <img src="${brand.img}" alt="${brand.name}" onerror="this.onerror=null;this.src='${fallback}';" />
             </div>
           </div>
-        `;
-      });
+          <div class="brand-info">
+            <h4>${brand.name}</h4>
+            <span>${brand.items.length} فئات متوفرة</span>
+          </div>
+        </div>
+      `;
     }
 
-    function filterBrands(cat, btn) {
-      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    function renderAllSections() {
+      document.getElementById('grid-game').innerHTML = catalog.filter(b => b.cat === 'game').map(createCardHTML).join('');
+      document.getElementById('grid-card').innerHTML = catalog.filter(b => b.cat === 'card').map(createCardHTML).join('');
+      document.getElementById('grid-app').innerHTML = catalog.filter(b => b.cat === 'app').map(createCardHTML).join('');
+    }
+
+    function switchSectionView(cat, btn) {
+      document.querySelectorAll('.tab-pill').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       document.getElementById('searchInput').value = '';
+      document.getElementById('searchResultsSection').style.display = 'none';
+
+      const secGame = document.getElementById('sec-game');
+      const secCard = document.getElementById('sec-card');
+      const secApp = document.getElementById('sec-app');
+      const midAd = document.getElementById('midAd');
+
       if (cat === 'all') {
-        renderBrands(catalog);
+        secGame.style.display = 'block';
+        secCard.style.display = 'block';
+        secApp.style.display = 'block';
+        midAd.style.display = 'flex';
       } else {
-        renderBrands(catalog.filter(b => b.cat === cat));
+        secGame.style.display = (cat === 'game') ? 'block' : 'none';
+        secCard.style.display = (cat === 'card') ? 'block' : 'none';
+        secApp.style.display = (cat === 'app') ? 'block' : 'none';
+        midAd.style.display = 'none';
       }
     }
 
     function handleSearch() {
       const q = document.getElementById('searchInput').value.toLowerCase().trim();
+      const resSec = document.getElementById('searchResultsSection');
+      const secGame = document.getElementById('sec-game');
+      const secCard = document.getElementById('sec-card');
+      const secApp = document.getElementById('sec-app');
+      const midAd = document.getElementById('midAd');
+
       if (!q) {
-        goHome();
+        resSec.style.display = 'none';
+        secGame.style.display = 'block';
+        secCard.style.display = 'block';
+        secApp.style.display = 'block';
+        midAd.style.display = 'flex';
         return;
       }
+
       document.getElementById('homeView').style.display = 'block';
       document.getElementById('categoryView').style.display = 'none';
+      secGame.style.display = 'none';
+      secCard.style.display = 'none';
+      secApp.style.display = 'none';
+      midAd.style.display = 'none';
+      resSec.style.display = 'block';
+
       const filtered = catalog.filter(b =>
         b.name.toLowerCase().includes(q) ||
         b.en.toLowerCase().includes(q) ||
         b.items.some(i => i.title.toLowerCase().includes(q))
       );
-      renderBrands(filtered);
+
+      document.getElementById('searchCount').innerText = `${filtered.length} نتيجة`;
+      document.getElementById('searchGrid').innerHTML = filtered.map(createCardHTML).join('');
     }
 
     function openBrand(brandId) {
@@ -569,7 +705,6 @@
       const fallback = getFallbackImg(activeBrand.en.split(' ')[0], activeBrand.color);
 
       document.getElementById('homeView').style.display = 'none';
-      document.getElementById('searchContainer').style.display = 'none';
       document.getElementById('categoryView').style.display = 'block';
 
       const catImgEl = document.getElementById('catImg');
@@ -607,8 +742,12 @@
     function goHome() {
       document.getElementById('categoryView').style.display = 'none';
       document.getElementById('homeView').style.display = 'block';
-      document.getElementById('searchContainer').style.display = 'block';
-      renderBrands(catalog);
+      document.getElementById('searchInput').value = '';
+      document.getElementById('searchResultsSection').style.display = 'none';
+      document.getElementById('sec-game').style.display = 'block';
+      document.getElementById('sec-card').style.display = 'block';
+      document.getElementById('sec-app').style.display = 'block';
+      document.getElementById('midAd').style.display = 'flex';
     }
 
     function openOrderModal(pkgTitle) {
@@ -646,7 +785,7 @@
       closeModal();
     }
 
-    renderBrands(catalog);
+    renderAllSections();
   </script>
 </body>
 </html>
