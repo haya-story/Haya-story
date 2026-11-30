@@ -356,9 +356,9 @@
   </footer>
 
   <script>
-    // دالة ترجع بطاقة شعار نظيفة مكتوبة بالخط العريض في حال لم يتوفر رابط صورة خارجي
-    function makeCleanBadge(shortLabel, bgColor, textColor) {
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><rect width="160" height="160" rx="28" fill="${bgColor}"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="${textColor}" font-family="Segoe UI, Arial, sans-serif" font-weight="900" font-size="23">${shortLabel}</text></svg>`;
+    // دالة توليد الأيقونة المرسومة الواضحة للبطاقات التي لا تملك رابط صورة شغال
+    function makeArtIcon(shortLabel, bgColor, textColor) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><rect width="160" height="160" rx="28" fill="${bgColor}"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="${textColor}" font-family="Segoe UI, Arial, sans-serif" font-weight="900" font-size="22">${shortLabel}</text></svg>`;
       return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
     }
 
@@ -382,7 +382,7 @@
       },
       {
         id: 'freefire', cat: 'game', name: 'فري فاير', en: 'FREE FIRE',
-        img: makeCleanBadge('FREE FIRE', '#991b1b', '#fbbf24'),
+        img: makeArtIcon('FREE FIRE', '#991b1b', '#fbbf24'),
         pad: false, gradient: 'linear-gradient(135deg, #7f1d1d 0%, #dc2626 100%)',
         method: 'شحن مباشر بالـ ID', needId: true, idLabel: 'أدخل Player ID في فري فاير:',
         items: [
@@ -398,7 +398,7 @@
       },
       {
         id: 'jawaker', cat: 'game', name: 'جواكر', en: 'JAWAKER',
-        img: makeCleanBadge('JAWAKER', '#7f1d1d', '#ffffff'),
+        img: makeArtIcon('JAWAKER', '#7f1d1d', '#ffffff'),
         pad: false, gradient: 'linear-gradient(135deg, #7f1d1d 0%, #b91c1c 100%)',
         method: 'شحن مباشر برقم اللاعب', needId: true, idLabel: 'أدخل رقم اللاعب في جواكر:',
         items: [
@@ -426,7 +426,7 @@
       },
       {
         id: 'lords', cat: 'game', name: 'لوردس موبايل', en: 'LORDS MOBILE',
-        img: makeCleanBadge('LORDS', '#1e3a8a', '#fbbf24'),
+        img: makeArtIcon('LORDS', '#1e3a8a', '#fbbf24'),
         pad: false, gradient: 'linear-gradient(135deg, #172554 0%, #2563eb 100%)',
         method: 'شحن بالـ IGG ID', needId: true, idLabel: 'أدخل رقم IGG ID الخاص بحسابك:',
         items: [
@@ -440,7 +440,7 @@
       },
       {
         id: 'roblox', cat: 'game', name: 'روبلوكس', en: 'ROBLOX',
-        img: makeCleanBadge('ROBLOX', '#111827', '#ffffff'),
+        img: makeArtIcon('ROBLOX', '#111827', '#ffffff'),
         pad: false, gradient: 'linear-gradient(135deg, #111827 0%, #374151 100%)',
         method: 'كود قسيمة فوري', needId: false,
         items: [
@@ -453,7 +453,7 @@
       },
       {
         id: 'mlbb', cat: 'game', name: 'موبايل ليجندز', en: 'MOBILE LEGENDS',
-        img: makeCleanBadge('MLBB', '#312e81', '#38bdf8'),
+        img: makeArtIcon('MLBB', '#312e81', '#38bdf8'),
         pad: false, gradient: 'linear-gradient(135deg, #1e1b4b 0%, #4f46e5 100%)',
         method: 'شحن بالـ ID + Zone', needId: true, idLabel: 'أدخل User ID مع رقم السيرفر:',
         items: [
@@ -467,7 +467,7 @@
       },
       {
         id: 'fcmobile', cat: 'game', name: 'فيفا موبايل', en: 'EA FC MOBILE',
-        img: makeCleanBadge('FC MOBILE', '#064e3b', '#34d399'),
+        img: makeArtIcon('FC MOBILE', '#064e3b', '#34d399'),
         pad: false, gradient: 'linear-gradient(135deg, #022c22 0%, #059669 100%)',
         method: 'شحن بالـ ID', needId: true, idLabel: 'أدخل رقم اللاعب في FC Mobile:',
         items: [
@@ -481,7 +481,7 @@
       },
       {
         id: 'cod', cat: 'game', name: 'كول أوف ديوتي', en: 'CALL OF DUTY',
-        img: makeCleanBadge('COD CP', '#18181b', '#f59e0b'),
+        img: makeArtIcon('COD CP', '#18181b', '#f59e0b'),
         pad: false, gradient: 'linear-gradient(135deg, #18181b 0%, #52525b 100%)',
         method: 'شحن بالـ ID', needId: true, idLabel: 'أدخل Player ID في كول أوف ديوتي:',
         items: [
@@ -582,7 +582,7 @@
       },
       {
         id: 'yallaludo', cat: 'app', name: 'يلا لودو', en: 'YALLA LUDO',
-        img: makeCleanBadge('YALLA LUDO', '#78350f', '#fbbf24'),
+        img: makeArtIcon('YALLA LUDO', '#78350f', '#fbbf24'),
         pad: false, gradient: 'linear-gradient(135deg, #78350f 0%, #d97706 100%)',
         method: 'شحن بالـ ID', needId: true, idLabel: 'أدخل رقم ID في يلا لودو:',
         items: [
