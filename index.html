@@ -20,7 +20,6 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
     body { background: var(--bg); color: var(--text); line-height: 1.6; min-height: 100vh; display: flex; flex-direction: column; }
 
-    /* الشريط العلوي */
     .navbar {
       background: rgba(13, 19, 34, 0.96);
       backdrop-filter: blur(8px);
@@ -48,7 +47,6 @@
 
     .container { max-width: 1220px; width: 100%; margin: 0 auto; padding: 1.4rem 1rem 3.5rem; flex: 1; }
 
-    /* المساحة الإعلانية الأولى */
     .ad-banner-top {
       background: linear-gradient(135deg, #1e1b4b 0%, #1d4ed8 55%, #0f172a 100%);
       border: 1px solid rgba(96, 165, 250, 0.35);
@@ -71,7 +69,6 @@
     }
     .ad-cta:hover { filter: brightness(1.1); transform: translateY(-2px); }
 
-    /* أزرار التنقل بين الأقسام */
     .quick-tabs {
       display: flex; gap: 0.6rem; overflow-x: auto; padding-bottom: 0.5rem; margin-bottom: 1.8rem;
     }
@@ -84,7 +81,6 @@
       background: var(--primary); color: #fff; border-color: var(--primary);
     }
 
-    /* عناوين الأقسام */
     .section-block { margin-bottom: 2.4rem; }
     .section-head {
       display: flex; align-items: center; justify-content: space-between;
@@ -93,7 +89,6 @@
     .section-head h3 { font-size: 1.25rem; font-weight: 800; color: #fff; }
     .section-head span { font-size: 0.82rem; color: var(--muted); }
 
-    /* شبكة البطاقات */
     .brands-grid {
       display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 1.15rem;
     }
@@ -127,7 +122,6 @@
       display: inline-block; margin: 0 auto;
     }
 
-    /* المساحة الإعلانية الثانية */
     .ad-banner-mid {
       background: linear-gradient(135deg, #064e3b 0%, #0f172a 65%, #1e293b 100%);
       border: 1px dashed rgba(52, 211, 153, 0.45);
@@ -142,7 +136,6 @@
     }
     .ad-mid-btn:hover { background: #10b981; color: #050811; }
 
-    /* واجهة الفئات الداخلية */
     .sub-header {
       display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;
       background: var(--surface); padding: 1rem 1.4rem; border-radius: 16px;
@@ -211,7 +204,6 @@
     }
     .buy-btn:hover { filter: brightness(1.1); }
 
-    /* نافذة الطلب */
     .modal-overlay {
       display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.82);
       backdrop-filter: blur(4px); z-index: 1000; justify-content: center; align-items: center; padding: 1rem;
@@ -239,7 +231,6 @@
 </head>
 <body>
 
-  <!-- الشريط العلوي -->
   <nav class="navbar">
     <div class="nav-inner">
       <a href="#" class="logo" onclick="goHome(); return false;">HAYA <span>STORY</span></a>
@@ -251,7 +242,6 @@
   </nav>
 
   <div class="container">
-    <!-- المساحة الإعلانية الأولى -->
     <div class="ad-banner-top" id="topAd">
       <span class="ad-tag">مساحة إعلانية</span>
       <div class="ad-content">
@@ -261,7 +251,6 @@
       <a href="https://wa.me/963953445723?text=مرحباً،%20أرغب%20بالاستفسار%20عن%20العروض%20أو%20حجز%20مساحة%20إعلانية" target="_blank" class="ad-cta">احجز إعلانك الآن</a>
     </div>
 
-    <!-- الواجهة الرئيسية -->
     <div id="homeView">
       <div class="quick-tabs">
         <button class="tab-pill active" onclick="switchSectionView('all', this)">عرض جميع الأقسام</button>
@@ -270,7 +259,6 @@
         <button class="tab-pill" onclick="switchSectionView('app', this)">التطبيقات والبرامج (5)</button>
       </div>
 
-      <!-- نتائج البحث -->
       <div id="searchResultsSection" class="section-block" style="display: none;">
         <div class="section-head">
           <h3>نتائج البحث</h3>
@@ -279,7 +267,6 @@
         <div class="brands-grid" id="searchGrid"></div>
       </div>
 
-      <!-- 1. قسم الألعاب -->
       <div id="sec-game" class="section-block">
         <div class="section-head">
           <h3>شحن الألعاب المباشر</h3>
@@ -288,7 +275,6 @@
         <div class="brands-grid" id="grid-game"></div>
       </div>
 
-      <!-- المساحة الإعلانية الثانية -->
       <div class="ad-banner-mid" id="midAd">
         <div class="ad-mid-text">
           <h4>مساحة إعلانية مميزة — أعلن لمتجرك أو صفحتك هنا</h4>
@@ -297,7 +283,6 @@
         <a href="https://wa.me/963953445723?text=مرحباً،%20أرغب%20بحجز%20المساحة%20الإعلانية%20الوسطى" target="_blank" class="ad-mid-btn">تواصل للإعلان</a>
       </div>
 
-      <!-- 2. قسم البطاقات العالمية -->
       <div id="sec-card" class="section-block">
         <div class="section-head">
           <h3>البطاقات الرقمية والمتاجر العالمية</h3>
@@ -306,7 +291,6 @@
         <div class="brands-grid" id="grid-card"></div>
       </div>
 
-      <!-- 3. قسم التطبيقات والبرامج -->
       <div id="sec-app" class="section-block">
         <div class="section-head">
           <h3>تطبيقات الدردشة، الذكاء الاصطناعي، وأرقام التفعيل</h3>
@@ -316,7 +300,6 @@
       </div>
     </div>
 
-    <!-- واجهة الفئات الداخلية -->
     <div id="categoryView" style="display: none;">
       <div class="sub-header">
         <div class="sub-brand-identity">
@@ -332,7 +315,6 @@
     </div>
   </div>
 
-  <!-- نافذة الطلب -->
   <div class="modal-overlay" id="orderModal">
     <div class="modal">
       <h3 id="mTitle">تأكيد الطلب</h3>
@@ -353,16 +335,26 @@
   </footer>
 
   <script>
-    function makeBadge(label, bg, fg) {
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><rect width="160" height="160" rx="28" fill="${bg}"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="${fg}" font-family="Segoe UI, Arial, sans-serif" font-weight="900" font-size="22">${label}</text></svg>`;
-      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    // يجرب المسارات والامتدادات تلقائياً من دون نقل الملفات داخل GitHub
+    function tryNextSrc(imgEl, slug) {
+      const step = Number(imgEl.dataset.step || 0);
+      const candidates = [
+        `${slug}.jpg.jfif`,
+        `images/${slug}.jpg.jfif`,
+        `${slug}.jpg`,
+        `images/${slug}.jpg`
+      ];
+      if (step < candidates.length) {
+        imgEl.dataset.step = String(step + 1);
+        imgEl.src = candidates[step];
+      } else {
+        imgEl.onerror = null;
+      }
     }
 
     const catalog = [
-      // 1. قسم الألعاب
       {
-        id: 'pubg', cat: 'game', name: 'ببجي موبايل', en: 'PUBG MOBILE',
-        img: makeBadge('PUBG', '#92400e', '#fbbf24'),
+        id: 'pubg', slug: 'pubg', cat: 'game', name: 'ببجي موبايل', en: 'PUBG MOBILE',
         gradient: 'linear-gradient(135deg, #78350f 0%, #d97706 100%)',
         method: 'شحن مباشر بالـ ID', needId: true, idLabel: 'أدخل Player ID في ببجي:',
         items: [
@@ -377,8 +369,7 @@
         ]
       },
       {
-        id: 'freefire', cat: 'game', name: 'فري فاير', en: 'FREE FIRE',
-        img: makeBadge('FREE FIRE', '#991b1b', '#fbbf24'),
+        id: 'freefire', slug: 'freefire', cat: 'game', name: 'فري فاير', en: 'FREE FIRE',
         gradient: 'linear-gradient(135deg, #7f1d1d 0%, #dc2626 100%)',
         method: 'شحن مباشر بالـ ID', needId: true, idLabel: 'أدخل Player ID في فري فاير:',
         items: [
@@ -393,8 +384,7 @@
         ]
       },
       {
-        id: 'jawaker', cat: 'game', name: 'جواكر', en: 'JAWAKER',
-        img: makeBadge('JAWAKER', '#7f1d1d', '#ffffff'),
+        id: 'jawaker', slug: 'jawaker', cat: 'game', name: 'جواكر', en: 'JAWAKER',
         gradient: 'linear-gradient(135deg, #7f1d1d 0%, #b91c1c 100%)',
         method: 'شحن مباشر برقم اللاعب', needId: true, idLabel: 'أدخل رقم اللاعب في جواكر:',
         items: [
@@ -407,8 +397,7 @@
         ]
       },
       {
-        id: 'coc', cat: 'game', name: 'كلاش أوف كلانس', en: 'CLASH OF CLANS',
-        img: makeBadge('CLASH', '#064e3b', '#34d399'),
+        id: 'coc', slug: 'coc', cat: 'game', name: 'كلاش أوف كلانس', en: 'CLASH OF CLANS',
         gradient: 'linear-gradient(135deg, #064e3b 0%, #10b981 100%)',
         method: 'شحن عبر Supercell ID', needId: true, idLabel: 'أدخل إيميل Supercell ID أو تاغ القرية:',
         items: [
@@ -421,8 +410,7 @@
         ]
       },
       {
-        id: 'lords', cat: 'game', name: 'لوردس موبايل', en: 'LORDS MOBILE',
-        img: makeBadge('LORDS', '#1e3a8a', '#fbbf24'),
+        id: 'lords', slug: 'lords', cat: 'game', name: 'لوردس موبايل', en: 'LORDS MOBILE',
         gradient: 'linear-gradient(135deg, #172554 0%, #2563eb 100%)',
         method: 'شحن بالـ IGG ID', needId: true, idLabel: 'أدخل رقم IGG ID الخاص بحسابك:',
         items: [
@@ -435,8 +423,7 @@
         ]
       },
       {
-        id: 'roblox', cat: 'game', name: 'روبلوكس', en: 'ROBLOX',
-        img: makeBadge('ROBLOX', '#111827', '#ffffff'),
+        id: 'roblox', slug: 'roblox', cat: 'game', name: 'روبلوكس', en: 'ROBLOX',
         gradient: 'linear-gradient(135deg, #111827 0%, #374151 100%)',
         method: 'كود قسيمة فوري', needId: false,
         items: [
@@ -448,8 +435,7 @@
         ]
       },
       {
-        id: 'mlbb', cat: 'game', name: 'موبايل ليجندز', en: 'MOBILE LEGENDS',
-        img: makeBadge('MLBB', '#312e81', '#38bdf8'),
+        id: 'mlbb', slug: 'mlbb', cat: 'game', name: 'موبايل ليجندز', en: 'MOBILE LEGENDS',
         gradient: 'linear-gradient(135deg, #1e1b4b 0%, #4f46e5 100%)',
         method: 'شحن بالـ ID + Zone', needId: true, idLabel: 'أدخل User ID مع رقم السيرفر:',
         items: [
@@ -462,8 +448,7 @@
         ]
       },
       {
-        id: 'fcmobile', cat: 'game', name: 'فيفا موبايل', en: 'EA FC MOBILE',
-        img: makeBadge('FC MOBILE', '#064e3b', '#34d399'),
+        id: 'fcmobile', slug: 'fcmobile', cat: 'game', name: 'فيفا موبايل', en: 'EA FC MOBILE',
         gradient: 'linear-gradient(135deg, #022c22 0%, #059669 100%)',
         method: 'شحن بالـ ID', needId: true, idLabel: 'أدخل رقم اللاعب في FC Mobile:',
         items: [
@@ -476,8 +461,7 @@
         ]
       },
       {
-        id: 'cod', cat: 'game', name: 'كول أوف ديوتي', en: 'CALL OF DUTY',
-        img: makeBadge('COD CP', '#18181b', '#f59e0b'),
+        id: 'cod', slug: 'cod', cat: 'game', name: 'كول أوف ديوتي', en: 'CALL OF DUTY',
         gradient: 'linear-gradient(135deg, #18181b 0%, #52525b 100%)',
         method: 'شحن بالـ ID', needId: true, idLabel: 'أدخل Player ID في كول أوف ديوتي:',
         items: [
@@ -488,11 +472,8 @@
           { title: '5000 CP', sub: 'نقاط COD', price: '52$' }
         ]
       },
-
-      // 2. البطاقات العالمية
       {
-        id: 'razer', cat: 'card', name: 'ريزر جولد', en: 'RAZER GOLD',
-        img: makeBadge('RAZER', '#052e16', '#4ade80'),
+        id: 'razer', slug: 'razer', cat: 'card', name: 'ريزر جولد', en: 'RAZER GOLD',
         gradient: 'linear-gradient(135deg, #052e16 0%, #15803d 100%)',
         method: 'كود رقمي عالمي', needId: false,
         items: [
@@ -506,8 +487,7 @@
         ]
       },
       {
-        id: 'googleplay', cat: 'card', name: 'جوجل بلاي', en: 'GOOGLE PLAY',
-        img: makeBadge('G-PLAY', '#0c4a6e', '#38bdf8'),
+        id: 'googleplay', slug: 'googleplay', cat: 'card', name: 'جوجل بلاي', en: 'GOOGLE PLAY',
         gradient: 'linear-gradient(135deg, #0c4a6e 0%, #0284c7 100%)',
         method: 'كود رقمي فوري', needId: false,
         items: [
@@ -520,8 +500,7 @@
         ]
       },
       {
-        id: 'itunes', cat: 'card', name: 'آبل آيتونز', en: 'APPLE ITUNES',
-        img: makeBadge('ITUNES', '#0f172a', '#ffffff'),
+        id: 'itunes', slug: 'itunes', cat: 'card', name: 'آبل آيتونز', en: 'APPLE ITUNES',
         gradient: 'linear-gradient(135deg, #0f172a 0%, #334155 100%)',
         method: 'كود رقمي فوري', needId: false,
         items: [
@@ -534,8 +513,7 @@
         ]
       },
       {
-        id: 'psn', cat: 'card', name: 'بلايستيشن', en: 'PLAYSTATION',
-        img: makeBadge('PSN', '#1e3a8a', '#93c5fd'),
+        id: 'psn', slug: 'psn', cat: 'card', name: 'بلايستيشن', en: 'PLAYSTATION',
         gradient: 'linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%)',
         method: 'كود رقمي فوري', needId: false,
         items: [
@@ -548,8 +526,7 @@
         ]
       },
       {
-        id: 'steam', cat: 'card', name: 'ستيم', en: 'STEAM',
-        img: makeBadge('STEAM', '#090d16', '#38bdf8'),
+        id: 'steam', slug: 'steam', cat: 'card', name: 'ستيم', en: 'STEAM',
         gradient: 'linear-gradient(135deg, #090d16 0%, #1e3a8a 100%)',
         method: 'كود رقمي فوري', needId: false,
         items: [
@@ -560,11 +537,8 @@
           { title: 'ستيم 100$', sub: 'Steam Global', price: '103$' }
         ]
       },
-
-      // 3. التطبيقات والبرامج
       {
-        id: 'tiktok', cat: 'app', name: 'تيك توك', en: 'TIKTOK',
-        img: makeBadge('TIKTOK', '#500724', '#f472b6'),
+        id: 'tiktok', slug: 'tiktok', cat: 'app', name: 'تيك توك', en: 'TIKTOK',
         gradient: 'linear-gradient(135deg, #500724 0%, #be185d 100%)',
         method: 'شحن مباشر باليوزر', needId: true, idLabel: 'أدخل اسم المستخدم (Username) في تيك توك:',
         items: [
@@ -577,8 +551,7 @@
         ]
       },
       {
-        id: 'yallaludo', cat: 'app', name: 'يلا لودو', en: 'YALLA LUDO',
-        img: makeBadge('LUDO', '#78350f', '#fbbf24'),
+        id: 'yallaludo', slug: 'yallaludo', cat: 'app', name: 'يلا لودو', en: 'YALLA LUDO',
         gradient: 'linear-gradient(135deg, #78350f 0%, #d97706 100%)',
         method: 'شحن بالـ ID', needId: true, idLabel: 'أدخل رقم ID في يلا لودو:',
         items: [
@@ -590,8 +563,7 @@
         ]
       },
       {
-        id: 'streaming', cat: 'app', name: 'شاهد ونتفليكس', en: 'NETFLIX & SHAHID',
-        img: makeBadge('TV / VIP', '#2e1065', '#f87171'),
+        id: 'streaming', slug: 'streaming', cat: 'app', name: 'شاهد ونتفليكس', en: 'NETFLIX & SHAHID',
         gradient: 'linear-gradient(135deg, #2e1065 0%, #6d28d9 100%)',
         method: 'قسائم اشتراك رسمية', needId: false,
         items: [
@@ -603,8 +575,7 @@
         ]
       },
       {
-        id: 'numbers', cat: 'app', name: 'أرقام تفعيل واتساب وتيليجرام', en: 'VIRTUAL NUMBERS',
-        img: makeBadge('NUMBERS', '#064e3b', '#34d399'),
+        id: 'numbers', slug: 'numbers', cat: 'app', name: 'أرقام تفعيل واتساب وتيليجرام', en: 'VIRTUAL NUMBERS',
         gradient: 'linear-gradient(135deg, #064e3b 0%, #0d9488 100%)',
         method: 'استقبال كود SMS فوري', needId: false,
         items: [
@@ -616,8 +587,7 @@
         ]
       },
       {
-        id: 'ai_apps', cat: 'app', name: 'أدوات الذكاء الاصطناعي والتصميم', en: 'AI & DESIGN PRO',
-        img: makeBadge('AI PRO', '#0369a1', '#38bdf8'),
+        id: 'ai_apps', slug: 'ai_apps', cat: 'app', name: 'أدوات الذكاء الاصطناعي والتصميم', en: 'AI & DESIGN PRO',
         gradient: 'linear-gradient(135deg, #0369a1 0%, #312e81 100%)',
         method: 'تفعيل اشتراكات رسمية', needId: false,
         items: [
@@ -638,7 +608,7 @@
         <div class="brand-card" onclick="openBrand('${brand.id}')">
           <div class="brand-cover" style="background: ${brand.gradient}">
             <div class="app-icon-wrap">
-              <img src="${brand.img}" alt="${brand.name}" />
+              <img src="${brand.slug}.jpg.jfif" data-step="1" alt="${brand.name}" onerror="tryNextSrc(this, '${brand.slug}')" />
             </div>
           </div>
           <div class="brand-info">
@@ -721,7 +691,7 @@
       document.getElementById('homeView').style.display = 'none';
       document.getElementById('categoryView').style.display = 'block';
 
-      document.getElementById('catImgBox').innerHTML = `<img src="${activeBrand.img}" alt="${activeBrand.name}" />`;
+      document.getElementById('catImgBox').innerHTML = `<img src="${activeBrand.slug}.jpg.jfif" data-step="1" alt="${activeBrand.name}" onerror="tryNextSrc(this, '${activeBrand.slug}')" />`;
       document.getElementById('catTitle').innerText = `قسم ${activeBrand.name} (${activeBrand.en})`;
       document.getElementById('catSubtitle').innerText = `طريقة التسليم: ${activeBrand.method} — اختر الفئة المطلوبة أدناه`;
 
@@ -734,7 +704,7 @@
             <div class="pkg-cover" style="background: ${activeBrand.gradient}">
               <span class="pkg-badge">${activeBrand.name}</span>
               <div class="pkg-icon-box">
-                <img src="${activeBrand.img}" alt="${activeBrand.name}" />
+                <img src="${activeBrand.slug}.jpg.jfif" data-step="1" alt="${activeBrand.name}" onerror="tryNextSrc(this, '${activeBrand.slug}')" />
               </div>
             </div>
             <div class="pkg-body">
