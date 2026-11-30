@@ -335,15 +335,24 @@
   </footer>
 
   <script>
-    // يجرب المسارات والامتدادات تلقائياً من دون نقل الملفات داخل GitHub
     function tryNextSrc(imgEl, slug) {
       const step = Number(imgEl.dataset.step || 0);
-      const candidates = [
-        `${slug}.jpg.jfif`,
-        `images/${slug}.jpg.jfif`,
-        `${slug}.jpg`,
-        `images/${slug}.jpg`
-      ];
+      const aliases = slug === 'coc'
+        ? ['coc', 'clash', 'clashofclans', 'clash-of-clans']
+        : [slug];
+
+      const candidates = [];
+      aliases.forEach(name => {
+        candidates.push(
+          `${name}.jpg.jfif`,
+          `images/${name}.jpg.jfif`,
+          `${name}.jpg`,
+          `images/${name}.jpg`,
+          `${name}.png`,
+          `images/${name}.png`
+        );
+      });
+
       if (step < candidates.length) {
         imgEl.dataset.step = String(step + 1);
         imgEl.src = candidates[step];
@@ -608,7 +617,7 @@
         <div class="brand-card" onclick="openBrand('${brand.id}')">
           <div class="brand-cover" style="background: ${brand.gradient}">
             <div class="app-icon-wrap">
-              <img src="${brand.slug}.jpg.jfif" data-step="1" alt="${brand.name}" onerror="tryNextSrc(this, '${brand.slug}')" />
+              <img src="${brand.slug}.jpg.jfif" data-step="0" alt="${brand.name}" onerror="tryNextSrc(this, '${brand.slug}')" />
             </div>
           </div>
           <div class="brand-info">
@@ -691,7 +700,7 @@
       document.getElementById('homeView').style.display = 'none';
       document.getElementById('categoryView').style.display = 'block';
 
-      document.getElementById('catImgBox').innerHTML = `<img src="${activeBrand.slug}.jpg.jfif" data-step="1" alt="${activeBrand.name}" onerror="tryNextSrc(this, '${activeBrand.slug}')" />`;
+      document.getElementById('catImgBox').innerHTML = `<img src="${activeBrand.slug}.jpg.jfif" data-step="0" alt="${activeBrand.name}" onerror="tryNextSrc(this, '${activeBrand.slug}')" />`;
       document.getElementById('catTitle').innerText = `قسم ${activeBrand.name} (${activeBrand.en})`;
       document.getElementById('catSubtitle').innerText = `طريقة التسليم: ${activeBrand.method} — اختر الفئة المطلوبة أدناه`;
 
@@ -704,7 +713,7 @@
             <div class="pkg-cover" style="background: ${activeBrand.gradient}">
               <span class="pkg-badge">${activeBrand.name}</span>
               <div class="pkg-icon-box">
-                <img src="${activeBrand.slug}.jpg.jfif" data-step="1" alt="${activeBrand.name}" onerror="tryNextSrc(this, '${activeBrand.slug}')" />
+                <img src="${activeBrand.slug}.jpg.jfif" data-step="0" alt="${activeBrand.name}" onerror="tryNextSrc(this, '${activeBrand.slug}')" />
               </div>
             </div>
             <div class="pkg-body">
