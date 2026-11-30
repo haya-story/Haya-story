@@ -3,134 +3,144 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HAYA STORY | الموسوعة الشاملة للبطاقات الرقمية وشحن الألعاب</title>
+  <title>HAYA STORY | هيا ستوري للبطاقات الرقمية وشحن الألعاب</title>
   <style>
     :root {
-      --bg: #080d1a;
+      --bg: #070b14;
       --surface: #111827;
       --card: #162033;
-      --card-hover: #1e2b45;
+      --card-hover: #1e2c46;
       --primary: #2563eb;
-      --primary-light: #3b82f6;
       --accent: #10b981;
       --gold: #f59e0b;
       --text: #f8fafc;
       --muted: #94a3b8;
-      --border: #24324d;
+      --border: #23314d;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
-    body { background: var(--bg); color: var(--text); line-height: 1.6; }
+    body { background: var(--bg); color: var(--text); line-height: 1.6; min-height: 100vh; display: flex; flex-direction: column; }
 
     /* الهيدر */
     header {
       background: linear-gradient(135deg, #090e1c 0%, #172554 50%, #1e3a8a 100%);
-      padding: 2.2rem 1rem 1.8rem;
+      padding: 1.8rem 1rem;
       text-align: center;
       border-bottom: 1px solid var(--border);
     }
-    header h1 { font-size: 2.1rem; font-weight: 800; letter-spacing: 0.5px; margin-bottom: 0.3rem; }
+    header h1 { font-size: 2rem; font-weight: 800; letter-spacing: 0.5px; margin-bottom: 0.3rem; }
     header h1 span { color: var(--gold); }
-    header p { color: #cbd5e1; font-size: 0.98rem; max-width: 680px; margin: 0 auto 1.2rem; }
+    header p { color: #cbd5e1; font-size: 0.95rem; max-width: 600px; margin: 0 auto 1rem; }
 
     /* شريط البحث */
-    .search-box {
-      max-width: 520px;
-      margin: 0 auto;
-      position: relative;
-    }
+    .search-box { max-width: 480px; margin: 0 auto; }
     .search-box input {
-      width: 100%;
-      padding: 0.8rem 1.2rem;
-      border-radius: 999px;
-      border: 1px solid var(--primary-light);
-      background: rgba(15, 23, 42, 0.9);
-      color: #fff;
-      font-size: 0.95rem;
-      outline: none;
+      width: 100%; padding: 0.75rem 1.2rem; border-radius: 999px;
+      border: 1px solid #3b82f6; background: rgba(15, 23, 42, 0.9);
+      color: #fff; font-size: 0.92rem; outline: none; text-align: center;
     }
-    .search-box input::placeholder { color: #94a3b8; }
 
-    /* الحاوية والأقسام */
-    .container { max-width: 1220px; margin: 0 auto; padding: 1.5rem 1rem 3.5rem; }
+    .container { max-width: 1180px; width: 100%; margin: 0 auto; padding: 1.5rem 1rem 3rem; flex: 1; }
+
+    /* أزرار التصنيف في الرئيسية */
     .filters {
-      display: flex; flex-wrap: wrap; gap: 0.55rem; justify-content: center; margin-bottom: 1.8rem;
+      display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; margin-bottom: 1.8rem;
     }
     .filter-btn {
       background: var(--surface); color: var(--text); border: 1px solid var(--border);
-      padding: 0.55rem 1.1rem; border-radius: 999px; cursor: pointer; font-size: 0.9rem;
+      padding: 0.5rem 1.1rem; border-radius: 999px; cursor: pointer; font-size: 0.9rem;
       transition: 0.2s; font-weight: 600;
     }
-    .filter-btn.active, .filter-btn:hover { background: var(--primary); border-color: var(--primary-light); }
+    .filter-btn.active, .filter-btn:hover { background: var(--primary); border-color: #3b82f6; }
 
-    /* الشبكة والبطاقات */
-    .grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.25rem;
+    /* شبكة الأقسام الرئيسية (صور الألعاب والبرامج) */
+    .brands-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 1.1rem;
     }
-    .card {
+    .brand-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+      overflow: hidden; cursor: pointer; transition: transform 0.22s, border-color 0.22s, box-shadow 0.22s;
+      display: flex; flex-direction: column; text-align: center;
+    }
+    .brand-card:hover {
+      transform: translateY(-5px); border-color: var(--gold);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+    }
+    .brand-art {
+      height: 135px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 1rem; position: relative; color: #fff;
+    }
+    .brand-art .icon-emoji { font-size: 2.8rem; margin-bottom: 0.3rem; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.4)); }
+    .brand-art .art-code { font-size: 0.85rem; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; opacity: 0.95; }
+    .brand-info { padding: 0.9rem 0.7rem; background: var(--surface); flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+    .brand-info h3 { font-size: 1rem; color: #fff; margin-bottom: 0.3rem; }
+    .brand-info span { font-size: 0.78rem; color: var(--gold); font-weight: 600; }
+
+    /* شريط التنقل داخل اللعبة */
+    .sub-header {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;
+      background: var(--surface); padding: 1rem 1.3rem; border-radius: 14px;
+      border: 1px solid var(--border); margin-bottom: 1.5rem;
+    }
+    .back-btn {
+      background: #1e293b; color: #fff; border: 1px solid #334155; padding: 0.55rem 1.1rem;
+      border-radius: 10px; cursor: pointer; font-weight: bold; font-size: 0.9rem; display: flex; align-items: center; gap: 0.4rem;
+    }
+    .back-btn:hover { background: var(--primary); border-color: var(--primary); }
+    .sub-title-box h2 { font-size: 1.3rem; color: #fff; }
+    .sub-title-box p { font-size: 0.85rem; color: var(--muted); }
+
+    /* شبكة الفئات داخل اللعبة (كل فئة ببطاقة مستقلة مع صورتها) */
+    .packages-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 1.1rem;
+    }
+    .pkg-card {
       background: var(--card); border: 1px solid var(--border); border-radius: 16px;
-      padding: 1.3rem; display: flex; flex-direction: column; justify-content: space-between;
+      overflow: hidden; display: flex; flex-direction: column; justify-content: space-between;
       transition: transform 0.2s, border-color 0.2s;
     }
-    .card:hover { transform: translateY(-4px); border-color: var(--primary-light); background: var(--card-hover); }
-    .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; }
-    .badge {
-      font-size: 0.76rem; padding: 0.22rem 0.65rem; border-radius: 6px; font-weight: 700;
+    .pkg-card:hover { transform: translateY(-4px); border-color: var(--accent); }
+    .pkg-art {
+      height: 115px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      position: relative; color: #fff; padding: 0.8rem; text-align: center;
     }
-    .b-game { background: rgba(59, 130, 246, 0.18); color: #60a5fa; }
-    .b-card { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
-    .b-app { background: rgba(168, 85, 247, 0.18); color: #c084fc; }
-    .b-num { background: rgba(16, 185, 129, 0.18); color: #34d399; }
-    .method-tag { font-size: 0.74rem; color: var(--muted); background: #0f172a; padding: 0.2rem 0.55rem; border-radius: 6px; border: 1px solid var(--border); }
-
-    .card h3 { font-size: 1.15rem; margin-bottom: 0.35rem; color: #fff; }
-    .card p { color: var(--muted); font-size: 0.86rem; margin-bottom: 0.85rem; }
-
-    /* قائمة الفئات */
-    .pkg-list {
-      background: rgba(8, 13, 26, 0.65);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 0.65rem 0.75rem;
-      margin-bottom: 1rem;
-      font-size: 0.82rem;
-      color: #e2e8f0;
+    .pkg-art .pkg-badge {
+      position: absolute; top: 8px; right: 8px; background: rgba(0,0,0,0.55);
+      padding: 0.15rem 0.55rem; border-radius: 6px; font-size: 0.72rem; font-weight: bold; color: var(--gold);
     }
-    .pkg-list strong { display: block; color: var(--gold); margin-bottom: 0.3rem; font-size: 0.8rem; }
-    .pkg-tags { display: flex; flex-wrap: wrap; gap: 0.35rem; }
-    .pkg-tags span {
-      background: #1e293b; padding: 0.18rem 0.5rem; border-radius: 5px; font-size: 0.78rem; border: 1px solid #334155;
+    .pkg-art .pkg-icon { font-size: 2.2rem; margin-bottom: 0.25rem; }
+    .pkg-art .pkg-brand-name { font-size: 0.78rem; font-weight: 700; opacity: 0.9; }
+    .pkg-body { padding: 0.95rem; text-align: center; display: flex; flex-direction: column; gap: 0.7rem; flex: 1; justify-content: space-between; }
+    .pkg-body h4 { font-size: 1.05rem; color: #fff; font-weight: 700; }
+    .pkg-body .pkg-sub { font-size: 0.78rem; color: var(--muted); }
+    .buy-btn {
+      width: 100%; background: var(--accent); color: #fff; border: none; padding: 0.6rem;
+      border-radius: 9px; font-weight: 700; font-size: 0.88rem; cursor: pointer; transition: 0.2s;
     }
+    .buy-btn:hover { opacity: 0.9; }
 
-    .order-btn {
-      width: 100%; background: var(--accent); color: #fff; border: none;
-      padding: 0.7rem; border-radius: 10px; font-weight: 700; font-size: 0.92rem;
-      cursor: pointer; transition: opacity 0.2s;
-    }
-    .order-btn:hover { opacity: 0.9; }
-
-    /* نافذة الطلب المنبثقة (Modal) */
+    /* نافذة تأكيد الطلب */
     .modal-overlay {
-      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.78);
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8);
       z-index: 1000; justify-content: center; align-items: center; padding: 1rem;
     }
     .modal {
       background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
-      max-width: 440px; width: 100%; padding: 1.5rem; position: relative;
+      max-width: 420px; width: 100%; padding: 1.5rem;
     }
-    .modal h2 { font-size: 1.25rem; margin-bottom: 0.3rem; color: #fff; }
-    .modal p { font-size: 0.85rem; color: var(--muted); margin-bottom: 1rem; }
-    .modal label { display: block; font-size: 0.85rem; margin-bottom: 0.35rem; color: #cbd5e1; }
-    .modal select, .modal input {
-      width: 100%; padding: 0.65rem; border-radius: 8px; border: 1px solid var(--border);
-      background: var(--bg); color: #fff; margin-bottom: 1rem; font-size: 0.92rem;
+    .modal h3 { font-size: 1.2rem; margin-bottom: 0.3rem; color: var(--gold); }
+    .modal p { font-size: 0.88rem; color: #cbd5e1; margin-bottom: 1rem; }
+    .modal label { display: block; font-size: 0.85rem; margin-bottom: 0.4rem; color: #fff; }
+    .modal input {
+      width: 100%; padding: 0.7rem; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--bg); color: #fff; margin-bottom: 1rem; font-size: 0.95rem;
     }
     .modal-actions { display: flex; gap: 0.6rem; }
-    .btn-send { flex: 2; background: var(--accent); color: #fff; border: none; padding: 0.75rem; border-radius: 8px; font-weight: bold; cursor: pointer; }
-    .btn-close { flex: 1; background: #334155; color: #fff; border: none; padding: 0.75rem; border-radius: 8px; cursor: pointer; }
+    .btn-confirm { flex: 2; background: var(--accent); color: #fff; border: none; padding: 0.75rem; border-radius: 9px; font-weight: bold; cursor: pointer; }
+    .btn-cancel { flex: 1; background: #334155; color: #fff; border: none; padding: 0.75rem; border-radius: 9px; cursor: pointer; }
 
     footer {
-      text-align: center; padding: 1.6rem 1rem; border-top: 1px solid var(--border);
-      color: var(--muted); font-size: 0.88rem; background: var(--surface);
+      text-align: center; padding: 1.4rem 1rem; border-top: 1px solid var(--border);
+      color: var(--muted); font-size: 0.86rem; background: var(--surface);
     }
   </style>
 </head>
@@ -138,41 +148,49 @@
 
   <header>
     <h1>HAYA <span>STORY</span> | هيا ستوري</h1>
-    <p>الموسوعة المتكاملة لشحن الألعاب بالـ ID، البطاقات العالمية، اشتراكات البرامج والأرقام الافتراضية</p>
-    <div class="search-box">
-      <input type="text" id="searchInput" onkeyup="searchProducts()" placeholder="ابحث عن لعبة أو بطاقة (مثال: ببجي، فري فاير، ريزر، جوجل، واتساب...)" />
+    <p>اضغط على أي لعبة أو بطاقة لاستعراض جميع الفئات المتوفرة بالصور والشحن الفوري</p>
+    <div class="search-box" id="searchContainer">
+      <input type="text" id="searchInput" onkeyup="handleSearch()" placeholder="ابحث عن لعبة أو بطاقة (ببجي، فري فاير، ريزر، جوجل...)" />
     </div>
   </header>
 
   <div class="container">
-    <div class="filters">
-      <button class="filter-btn active" onclick="filterItems('all', this)">الموسوعة الكاملة (24)</button>
-      <button class="filter-btn" onclick="filterItems('game', this)">شحن الألعاب (10)</button>
-      <button class="filter-btn" onclick="filterItems('card', this)">بطاقات ومنصات (6)</button>
-      <button class="filter-btn" onclick="filterItems('app', this)">الدردشة والبث (5)</button>
-      <button class="filter-btn" onclick="filterItems('num', this)">برامج وأرقام تفعيل (3)</button>
+    <!-- الواجهة الرئيسية: الألعاب والمنصات -->
+    <div id="homeView">
+      <div class="filters">
+        <button class="filter-btn active" onclick="filterBrands('all', this)">الكل (18)</button>
+        <button class="filter-btn" onclick="filterBrands('game', this)">الألعاب (9)</button>
+        <button class="filter-btn" onclick="filterBrands('card', this)">البطاقات العالمية (5)</button>
+        <button class="filter-btn" onclick="filterBrands('app', this)">الدردشة والبث (4)</button>
+      </div>
+      <div class="brands-grid" id="brandsGrid"></div>
     </div>
 
-    <div class="grid" id="store-grid"></div>
+    <!-- واجهة الفئات الداخلية: تظهر عند الضغط على أي لعبة -->
+    <div id="categoryView" style="display: none;">
+      <div class="sub-header">
+        <button class="back-btn" onclick="goHome()">➜ رجوع للأقسام الرئيسية</button>
+        <div class="sub-title-box">
+          <h2 id="catTitle">اسم اللعبة</h2>
+          <p id="catSubtitle">اختر الفئة المطلوبة للشحن الفوري</p>
+        </div>
+      </div>
+      <div class="packages-grid" id="packagesGrid"></div>
+    </div>
   </div>
 
-  <!-- نافذة إتمام الطلب -->
+  <!-- نافذة إدخال الـ ID وإرسال الطلب -->
   <div class="modal-overlay" id="orderModal">
     <div class="modal">
-      <h2 id="modalTitle">طلب شحن</h2>
-      <p id="modalDesc">اختر الفئة المطلوبة وأدخل البيانات لإرسال الطلب مباشرة إلى واتساب</p>
-      
-      <label for="pkgSelect">اختر الباقة / الفئة:</label>
-      <select id="pkgSelect"></select>
-
-      <div id="idFieldGroup">
-        <label for="playerId" id="idLabel">معرّف اللاعب (Player ID):</label>
-        <input type="text" id="playerId" placeholder="اكتب رقم الـ ID بدقة هنا..." />
+      <h3 id="mTitle">تأكيد الطلب</h3>
+      <p id="mPkgName">الباقة المختارة</p>
+      <div id="mIdBox">
+        <label id="mIdLabel">معرّف اللاعب (Player ID):</label>
+        <input type="text" id="mPlayerId" placeholder="اكتب رقم الـ ID هنا بدقة..." />
       </div>
-
       <div class="modal-actions">
-        <button class="btn-send" onclick="sendWhatsApp()">إرسال الطلب عبر واتساب</button>
-        <button class="btn-close" onclick="closeModal()">إلغاء</button>
+        <button class="btn-confirm" onclick="submitOrder()">إرسال عبر واتساب</button>
+        <button class="btn-cancel" onclick="closeModal()">إلغاء</button>
       </div>
     </div>
   </div>
@@ -182,225 +200,349 @@
   </footer>
 
   <script>
-    // قاعدة بيانات الموسوعة الشاملة (متوافقة 100% مع مواقع التزويد المعتمدة)
-    const products = [
-      // 1. الألعاب (10 أصناف شاملة)
+    const catalog = [
       {
-        cat: 'game', badge: 'ألعاب', bClass: 'b-game', method: 'شحن مباشر بالـ ID', needId: true, idText: 'أدخل Player ID في ببجي:',
-        title: 'شدات ببجي موبايل (PUBG Mobile UC)',
-        desc: 'شحن رسمي وفوري لجميع الحسابات العالمية عبر Midasbuy.',
-        packages: ['60 UC', '325 UC', '660 UC', '1800 UC', '3850 UC', '8100 UC', 'اشتراك Prime', 'اشتراك Prime Plus']
+        id: 'pubg', cat: 'game', name: 'ببجي موبايل', en: 'PUBG MOBILE', icon: '🪂',
+        gradient: 'linear-gradient(135deg, #b45309 0%, #f59e0b 100%)',
+        method: 'شحن مباشر بالـ ID', needId: true, idLabel: 'أدخل Player ID في ببجي:',
+        items: [
+          { title: 'شحن 60 شدة', sub: '60 UC مباشر' },
+          { title: 'شحن 325 شدة', sub: '300 + 25 UC' },
+          { title: 'شحن 660 شدة', sub: '600 + 60 UC' },
+          { title: 'شحن 1800 شدة', sub: '1500 + 300 UC' },
+          { title: 'شحن 3850 شدة', sub: '3000 + 850 UC' },
+          { title: 'شحن 8100 شدة', sub: '6000 + 2100 UC' },
+          { title: 'اشتراك Prime', sub: 'اشتراك شهري' },
+          { title: 'اشتراك Prime Plus', sub: 'اشتراك شهري بلس' }
+        ]
       },
       {
-        cat: 'game', badge: 'ألعاب', bClass: 'b-game', method: 'شحن بالـ ID / أكواد', needId: true, idText: 'أدخل Player ID في فري فاير (أو اكتب كود):',
-        title: 'جواهر فري فاير (Free Fire Diamonds)',
-        desc: 'جميع فئات الجواهر والعضويات الأسبوعية والشهرية عبر Garena.',
-        packages: ['100 جوهرة', '210 جوهرة', '310 جوهرة', '530 جوهرة', '1080 جوهرة', '2200 جوهرة', 'عضوية أسبوعية', 'عضوية شهرية', 'تصريح بويا (Booyah Pass)']
+        id: 'freefire', cat: 'game', name: 'فري فاير', en: 'FREE FIRE', icon: '🔥',
+        gradient: 'linear-gradient(135deg, #991b1b 0%, #ef4444 100%)',
+        method: 'شحن مباشر بالـ ID', needId: true, idLabel: 'أدخل Player ID في فري فاير:',
+        items: [
+          { title: '100 جوهرة', sub: 'شحن فوري بالـ ID' },
+          { title: '210 جوهرة', sub: 'شحن فوري بالـ ID' },
+          { title: '310 جوهرة', sub: 'شحن فوري بالـ ID' },
+          { title: '530 جوهرة', sub: 'شحن فوري بالـ ID' },
+          { title: '1080 جوهرة', sub: 'شحن فوري بالـ ID' },
+          { title: '2200 جوهرة', sub: 'شحن فوري بالـ ID' },
+          { title: 'عضوية أسبوعية', sub: 'Weekly Membership' },
+          { title: 'عضوية شهرية', sub: 'Monthly Membership' }
+        ]
       },
       {
-        cat: 'game', badge: 'ألعاب', bClass: 'b-game', method: 'شحن عبر Supercell ID', needId: true, idText: 'أدخل إيميل Supercell ID أو تاغ القرية:',
-        title: 'كلاش أوف كلانس (Clash of Clans)',
-        desc: 'شحن جواهر وتذاكر ذهبية وفعاليات موسمية رسمية.',
-        packages: ['80 جوهرة', '500 جوهرة', '1200 جوهرة', '2500 جوهرة', '6500 جوهرة', '14000 جوهرة', 'التذكرة الذهبية (Gold Pass)']
+        id: 'coc', cat: 'game', name: 'كلاش أوف كلانس', en: 'CLASH OF CLANS', icon: '⚔️',
+        gradient: 'linear-gradient(135deg, #065f46 0%, #10b981 100%)',
+        method: 'شحن عبر Supercell ID', needId: true, idLabel: 'أدخل إيميل Supercell ID أو تاغ القرية:',
+        items: [
+          { title: '80 جوهرة', sub: 'جواهر كلاش أوف كلانس' },
+          { title: '500 جوهرة', sub: 'جواهر كلاش أوف كلانس' },
+          { title: '1200 جوهرة', sub: 'جواهر كلاش أوف كلانس' },
+          { title: '2500 جوهرة', sub: 'جواهر كلاش أوف كلانس' },
+          { title: '6500 جوهرة', sub: 'جواهر كلاش أوف كلانس' },
+          { title: 'التذكرة الذهبية', sub: 'Gold Pass الموسمية' }
+        ]
       },
       {
-        cat: 'game', badge: 'ألعاب', bClass: 'b-game', method: 'شحن بالـ IGG ID', needId: true, idText: 'أدخل رقم IGG ID الخاص بحسابك:',
-        title: 'لوردس موبايل (Lords Mobile Diamonds)',
-        desc: 'شحن ألماس لشراء أي حزمة داخل اللعبة بسهولة وأمان.',
-        packages: ['205 ألماسة', '515 ألماسة', '1030 ألماسة', '2060 ألماسة', '3090 ألماسة', '5150 ألماسة', '10300 ألماسة']
+        id: 'lords', cat: 'game', name: 'لوردس موبايل', en: 'LORDS MOBILE', icon: '👑',
+        gradient: 'linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%)',
+        method: 'شحن بالـ IGG ID', needId: true, idLabel: 'أدخل رقم IGG ID الخاص بحسابك:',
+        items: [
+          { title: '205 ألماسة', sub: 'Diamonds' },
+          { title: '515 ألماسة', sub: 'Diamonds' },
+          { title: '1030 ألماسة', sub: 'Diamonds' },
+          { title: '2060 ألماسة', sub: 'Diamonds' },
+          { title: '3090 ألماسة', sub: 'Diamonds' },
+          { title: '5150 ألماسة', sub: 'Diamonds' }
+        ]
       },
       {
-        cat: 'game', badge: 'ألعاب', bClass: 'b-game', method: 'شحن مباشر بالـ ID', needId: true, idText: 'أدخل رقم اللاعب في جواكر:',
-        title: 'توكنز جواكر (Jawaker Tokens)',
-        desc: 'شحن توكنز ومسرعات واشتراكات باشا فورية.',
-        packages: ['10,000 توكنز', '25,000 توكنز', '60,000 توكنز', '150,000 توكنز', '400,000 توكنز', '1,000,000 توكنز', 'اشتراك باشا شهري']
+        id: 'jawaker', cat: 'game', name: 'جواكر', en: 'JAWAKER', icon: '🃏',
+        gradient: 'linear-gradient(135deg, #7f1d1d 0%, #b91c1c 100%)',
+        method: 'شحن مباشر برقم اللاعب', needId: true, idLabel: 'أدخل رقم اللاعب في جواكر:',
+        items: [
+          { title: '10,000 توكنز', sub: 'Jawaker Tokens' },
+          { title: '25,000 توكنز', sub: 'Jawaker Tokens' },
+          { title: '60,000 توكنز', sub: 'Jawaker Tokens' },
+          { title: '150,000 توكنز', sub: 'Jawaker Tokens' },
+          { title: '400,000 توكنز', sub: 'Jawaker Tokens' },
+          { title: 'اشتراك باشا شهري', sub: 'عضوية الباشا' }
+        ]
       },
       {
-        cat: 'game', badge: 'ألعاب', bClass: 'b-game', method: 'كود رقمي فوري', needId: false,
-        title: 'بطاقات روبلوكس (Roblox Robux)',
-        desc: 'قسائم رقمية عالمية تضاف مباشرة إلى رصيد حسابك في روبلوكس.',
-        packages: ['400 Robux (5$)', '800 Robux (10$)', '1700 Robux (20$)', '2000 Robux (25$)', '4500 Robux (50$)', '10000 Robux (100$)']
+        id: 'roblox', cat: 'game', name: 'روبلوكس', en: 'ROBLOX', icon: '🧱',
+        gradient: 'linear-gradient(135deg, #1f2937 0%, #4b5563 100%)',
+        method: 'كود قسيمة فوري', needId: false,
+        items: [
+          { title: '400 Robux', sub: 'بطاقة 5 دولار' },
+          { title: '800 Robux', sub: 'بطاقة 10 دولار' },
+          { title: '1700 Robux', sub: 'بطاقة 20 دولار' },
+          { title: '2000 Robux', sub: 'بطاقة 25 دولار' },
+          { title: '4500 Robux', sub: 'بطاقة 50 دولار' }
+        ]
       },
       {
-        cat: 'game', badge: 'ألعاب', bClass: 'b-game', method: 'شحن بالـ ID + Zone', needId: true, idText: 'أدخل User ID مع رقم السيرفر (Zone ID):',
-        title: 'موبايل ليجندز (Mobile Legends)',
-        desc: 'شحن ألماس وتذكرة ستارلايت وتوايلايت باس فوري.',
-        packages: ['86 ألماسة', '172 ألماسة', '257 ألماسة', '514 ألماسة', '706 ألماسة', '1050 ألماسة', '2195 ألماسة', 'Starlight Pass']
+        id: 'mlbb', cat: 'game', name: 'موبايل ليجندز', en: 'MOBILE LEGENDS', icon: '🛡️',
+        gradient: 'linear-gradient(135deg, #312e81 0%, #6366f1 100%)',
+        method: 'شحن بالـ ID + Zone', needId: true, idLabel: 'أدخل User ID مع رقم السيرفر:',
+        items: [
+          { title: '86 ألماسة', sub: 'Diamonds' },
+          { title: '172 ألماسة', sub: 'Diamonds' },
+          { title: '257 ألماسة', sub: 'Diamonds' },
+          { title: '514 ألماسة', sub: 'Diamonds' },
+          { title: '1050 ألماسة', sub: 'Diamonds' },
+          { title: 'Starlight Pass', sub: 'تذكرة ستارلايت' }
+        ]
       },
       {
-        cat: 'game', badge: 'ألعاب', bClass: 'b-game', method: 'شحن بالـ ID', needId: true, idText: 'أدخل رقم اللاعب في EA FC Mobile:',
-        title: 'فيفا موبايل (EA SPORTS FC Mobile)',
-        desc: 'شحن نقاط FC Points وتصريح النجم لجميع الحسابات.',
-        packages: ['100 FC Points', '520 FC Points', '1070 FC Points', '2200 FC Points', '5750 FC Points', '12000 FC Points', 'Star Pass']
+        id: 'fcmobile', cat: 'game', name: 'فيفا موبايل', en: 'EA FC MOBILE', icon: '⚽',
+        gradient: 'linear-gradient(135deg, #064e3b 0%, #059669 100%)',
+        method: 'شحن بالـ ID', needId: true, idLabel: 'أدخل رقم اللاعب في FC Mobile:',
+        items: [
+          { title: '100 FC Points', sub: 'نقاط فيفا' },
+          { title: '520 FC Points', sub: 'نقاط فيفا' },
+          { title: '1070 FC Points', sub: 'نقاط فيفا' },
+          { title: '2200 FC Points', sub: 'نقاط فيفا' },
+          { title: '5750 FC Points', sub: 'نقاط فيفا' },
+          { title: 'Star Pass', sub: 'تصريح النجم' }
+        ]
       },
       {
-        cat: 'game', badge: 'ألعاب', bClass: 'b-game', method: 'شحن بالـ ID / أكواد', needId: true, idText: 'أدخل Player ID في كول أوف ديوتي:',
-        title: 'كول أوف ديوتي موبايل (Call of Duty CP)',
-        desc: 'شحن نقاط CP لفتح الباتل باس والأسلحة الأسطورية.',
-        packages: ['80 CP', '420 CP', '880 CP', '2400 CP', '5000 CP', '10800 CP']
-      },
-      {
-        cat: 'game', badge: 'ألعاب', bClass: 'b-game', method: 'كود تفعيل رسمي', needId: false,
-        title: 'ماين كرافت (Minecraft Java & Bedrock)',
-        desc: 'أكواد تفعيل النسخة الأصلية للكمبيوتر أو عملات Minecoins.',
-        packages: ['تفعيل نسخة PC الأصلية', '1720 Minecoins', '3500 Minecoins']
-      },
-
-      // 2. البطاقات والمنصات (6 أصناف شاملة)
-      {
-        cat: 'card', badge: 'بطاقات ومنصات', bClass: 'b-card', method: 'كود رقمي فوري', needId: false,
-        title: 'بطاقات ريزر جولد (Razer Gold Global)',
-        desc: 'البطاقة الذهبية الأشمل لشحن مئات الألعاب والتطبيقات عالمياً.',
-        packages: ['1$', '2$', '5$', '10$', '15$', '20$', '25$', '50$', '100$']
-      },
-      {
-        cat: 'card', badge: 'بطاقات ومنصات', bClass: 'b-card', method: 'كود رقمي فوري', needId: false,
-        title: 'بطاقات جوجل بلاي (Google Play)',
-        desc: 'بطاقات شحن متجر الأندرويد (متوفر أمريكي، إماراتي، سعودي).',
-        packages: ['5$ أمريكي', '10$ أمريكي', '15$ أمريكي', '25$ أمريكي', '50$ أمريكي', '100$ أمريكي', 'فئات إماراتي / سعودي']
-      },
-      {
-        cat: 'card', badge: 'بطاقات ومنصات', bClass: 'b-card', method: 'كود رقمي فوري', needId: false,
-        title: 'بطاقات آبل آيتونز (Apple iTunes)',
-        desc: 'بطاقات شحن حسابات App Store و iCloud (أمريكي / إماراتي / سعودي).',
-        packages: ['5$', '10$', '15$', '20$', '25$', '50$', '100$']
-      },
-      {
-        cat: 'card', badge: 'بطاقات ومنصات', bClass: 'b-card', method: 'كود رقمي فوري', needId: false,
-        title: 'بلايستيشن ستور (PlayStation PSN)',
-        desc: 'بطاقات شحن المحفظة واشتراكات بلس (أمريكي، إماراتي، سعودي).',
-        packages: ['10$', '20$', '25$', '50$', '100$', 'اشتراك PS Plus شهر / 3 أشهر / سنة']
-      },
-      {
-        cat: 'card', badge: 'بطاقات ومنصات', bClass: 'b-card', method: 'كود رقمي فوري', needId: false,
-        title: 'بطاقات ستيم (Steam Wallet)',
-        desc: 'بطاقات شحن ألعاب الكمبيوتر (عالمي، أمريكي، أوروبي، تركي).',
-        packages: ['5$', '10$', '20$', '25$', '50$', '100$']
-      },
-      {
-        cat: 'card', badge: 'بطاقات ومنصات', bClass: 'b-card', method: 'كود رقمي فوري', needId: false,
-        title: 'بطاقات إكس بوكس (Xbox & Game Pass)',
-        desc: 'رصيد متجر إكس بوكس واشتراكات Game Pass Ultimate.',
-        packages: ['10$', '15$', '25$', '50$', 'Game Pass شهر', 'Game Pass 3 أشهر']
-      },
-
-      // 3. تطبيقات الدردشة والبث (5 أصناف شاملة)
-      {
-        cat: 'app', badge: 'دردشة وبث', bClass: 'b-app', method: 'شحن مباشر بالـ ID', needId: true, idText: 'أدخل اسم المستخدم (Username) في تيك توك:',
-        title: 'عملات تيك توك (TikTok Coins)',
-        desc: 'شحن عملات لدعم البثوث المباشرة بأسرع وقت.',
-        packages: ['70 عملة', '350 عملة', '700 عملة', '1400 عملة', '3500 عملة', '7000 عملة', '17500 عملة']
-      },
-      {
-        cat: 'app', badge: 'دردشة وبث', bClass: 'b-app', method: 'شحن بالـ ID / أكواد', needId: true, idText: 'أدخل رقم ID في يلا لودو:',
-        title: 'يلا لودو (Yalla Ludo Diamonds & Gold)',
-        desc: 'شحن ألماس وذهب وعضويات VIP فورية.',
-        packages: ['830 ألماسة', '2320 ألماسة', '5150 ألماسة', '13580 ألماسة', '27640 ألماسة', 'شحن ذهب بجميع الفئات']
-      },
-      {
-        cat: 'app', badge: 'دردشة وبث', bClass: 'b-app', method: 'شحن مباشر بالـ ID', needId: true, idText: 'أدخل Bigo ID الخاص بك:',
-        title: 'بيجو لايف (Bigo Live Diamonds)',
-        desc: 'شحن ألماس بيجو لايف مباشر لجميع الحسابات.',
-        packages: ['42 ألماسة', '210 ألماسة', '420 ألماسة', '840 ألماسة', '2100 ألماسة', '4200 ألماسة', '8400 ألماسة']
-      },
-      {
-        cat: 'app', badge: 'دردشة وبث', bClass: 'b-app', method: 'شحن بالـ ID / تفعيل', needId: true, idText: 'أدخل رقم الحساب أو الإيميل:',
-        title: 'تانجو، سول شيل، وأهلاً شات',
-        desc: 'شحن عملات وجواهر أشهر تطبيقات الدردشة الصوتية.',
-        packages: ['تنجو (Tango Coins)', 'سول شيل (SoulChill)', 'أهلاً شات (Ahlan)', 'لايكي (Likee Diamonds)']
-      },
-      {
-        cat: 'app', badge: 'دردشة وبث', bClass: 'b-app', method: 'كود قسيمة رسمي', needId: false,
-        title: 'بطاقات شاهد VIP ونتفليكس (Netflix)',
-        desc: 'قسائم اشتراك رسمية للمسلسلات والأفلام والمباريات.',
-        packages: ['شاهد VIP شهر', 'شاهد VIP 3 أشهر', 'شاهد رياضة شهر', 'بطاقة نتفليكس 15$', 'بطاقة نتفليكس 30$']
+        id: 'cod', cat: 'game', name: 'كول أوف ديوتي', en: 'CALL OF DUTY', icon: '🎯',
+        gradient: 'linear-gradient(135deg, #3f3f46 0%, #71717a 100%)',
+        method: 'شحن بالـ ID', needId: true, idLabel: 'أدخل Player ID في كول أوف ديوتي:',
+        items: [
+          { title: '80 CP', sub: 'نقاط COD' },
+          { title: '420 CP', sub: 'نقاط COD' },
+          { title: '880 CP', sub: 'نقاط COD' },
+          { title: '2400 CP', sub: 'نقاط COD' },
+          { title: '5000 CP', sub: 'نقاط COD' }
+        ]
       },
 
-      // 4. البرامج والأرقام الافتراضية (3 أصناف شاملة)
+      // البطاقات العالمية
       {
-        cat: 'num', badge: 'أرقام وبرامج', bClass: 'b-num', method: 'تفعيل فوري بكود SMS', needId: false,
-        title: 'أرقام افتراضية لتفعيل الحسابات',
-        desc: 'أرقام دولية لاستقبال كود التفعيل لمرة واحدة أو استئجار شهري.',
-        packages: ['رقم تفعيل واتساب (WhatsApp)', 'رقم تفعيل تيليجرام (Telegram)', 'رقم تفعيل فيسبوك / جوجل', 'رقم تفعيل سناب شات / تيك توك']
+        id: 'razer', cat: 'card', name: 'ريزر جولد', en: 'RAZER GOLD', icon: '🐍',
+        gradient: 'linear-gradient(135deg, #052e16 0%, #16a34a 100%)',
+        method: 'كود رقمي عالمي', needId: false,
+        items: [
+          { title: 'ريزر جولد 1$', sub: 'Razer Gold Global' },
+          { title: 'ريزر جولد 2$', sub: 'Razer Gold Global' },
+          { title: 'ريزر جولد 5$', sub: 'Razer Gold Global' },
+          { title: 'ريزر جولد 10$', sub: 'Razer Gold Global' },
+          { title: 'ريزر جولد 20$', sub: 'Razer Gold Global' },
+          { title: 'ريزر جولد 50$', sub: 'Razer Gold Global' },
+          { title: 'ريزر جولد 100$', sub: 'Razer Gold Global' }
+        ]
       },
       {
-        cat: 'num', badge: 'أرقام وبرامج', bClass: 'b-num', method: 'تفعيل رسمي', needId: false,
-        title: 'تطبيقات المونتاج والتصميم والذكاء الاصطناعي',
-        desc: 'تفعيل النسخ المدفوعة لإنشاء المحتوى باحترافية.',
-        packages: ['CapCut Pro (شهر / سنة)', 'Canva Pro (سنة كاملة)', 'ChatGPT Plus', 'Suno AI Pro']
+        id: 'googleplay', cat: 'card', name: 'جوجل بلاي', en: 'GOOGLE PLAY', icon: '▶️',
+        gradient: 'linear-gradient(135deg, #0369a1 0%, #0ea5e9 100%)',
+        method: 'كود رقمي فوري', needId: false,
+        items: [
+          { title: 'جوجل بلاي 5$', sub: 'متجر أمريكي US' },
+          { title: 'جوجل بلاي 10$', sub: 'متجر أمريكي US' },
+          { title: 'جوجل بلاي 15$', sub: 'متجر أمريكي US' },
+          { title: 'جوجل بلاي 25$', sub: 'متجر أمريكي US' },
+          { title: 'جوجل بلاي 50$', sub: 'متجر أمريكي US' },
+          { title: 'جوجل بلاي 100$', sub: 'متجر أمريكي US' }
+        ]
       },
       {
-        cat: 'num', badge: 'أرقام وبرامج', bClass: 'b-num', method: 'مفتاح تفعيل أصلي', needId: false,
-        title: 'برامج الحماية و VPN وويندوز',
-        desc: 'مفاتيح ترخيص أصلية 100% تعمل بدون انقطاع.',
-        packages: ['مفتاح Windows 10/11 Pro', 'مفتاح Office 2021 / 365', 'اشتراك VPN مدفوع (سنة)', 'حماية Kaspersky (سنة)']
+        id: 'itunes', cat: 'card', name: 'آبل آيتونز', en: 'APPLE ITUNES', icon: '🍎',
+        gradient: 'linear-gradient(135deg, #1e293b 0%, #475569 100%)',
+        method: 'كود رقمي فوري', needId: false,
+        items: [
+          { title: 'آيتونز 5$', sub: 'App Store US' },
+          { title: 'آيتونز 10$', sub: 'App Store US' },
+          { title: 'آيتونز 20$', sub: 'App Store US' },
+          { title: 'آيتونز 25$', sub: 'App Store US' },
+          { title: 'آيتونز 50$', sub: 'App Store US' },
+          { title: 'آيتونز 100$', sub: 'App Store US' }
+        ]
+      },
+      {
+        id: 'psn', cat: 'card', name: 'بلايستيشن', en: 'PLAYSTATION', icon: '🎮',
+        gradient: 'linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%)',
+        method: 'كود رقمي فوري', needId: false,
+        items: [
+          { title: 'بلايستيشن 10$', sub: 'PSN Store' },
+          { title: 'بلايستيشن 20$', sub: 'PSN Store' },
+          { title: 'بلايستيشن 50$', sub: 'PSN Store' },
+          { title: 'بلايستيشن 100$', sub: 'PSN Store' },
+          { title: 'اشتراك بلس شهر', sub: 'PS Plus' },
+          { title: 'اشتراك بلس سنة', sub: 'PS Plus' }
+        ]
+      },
+      {
+        id: 'steam', cat: 'card', name: 'ستيم', en: 'STEAM WALLET', icon: '🚂',
+        gradient: 'linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%)',
+        method: 'كود رقمي فوري', needId: false,
+        items: [
+          { title: 'ستيم 5$', sub: 'Steam Global' },
+          { title: 'ستيم 10$', sub: 'Steam Global' },
+          { title: 'ستيم 20$', sub: 'Steam Global' },
+          { title: 'ستيم 50$', sub: 'Steam Global' },
+          { title: 'ستيم 100$', sub: 'Steam Global' }
+        ]
+      },
+
+      // الدردشة والبث والبرامج
+      {
+        id: 'tiktok', cat: 'app', name: 'تيك توك', en: 'TIKTOK COINS', icon: '🎵',
+        gradient: 'linear-gradient(135deg, #831843 0%, #db2777 100%)',
+        method: 'شحن مباشر باليوزر', needId: true, idLabel: 'أدخل اسم المستخدم (Username) في تيك توك:',
+        items: [
+          { title: '70 عملة تيك توك', sub: 'TikTok Coins' },
+          { title: '350 عملة تيك توك', sub: 'TikTok Coins' },
+          { title: '700 عملة تيك توك', sub: 'TikTok Coins' },
+          { title: '1400 عملة تيك توك', sub: 'TikTok Coins' },
+          { title: '3500 عملة تيك توك', sub: 'TikTok Coins' },
+          { title: '7000 عملة تيك توك', sub: 'TikTok Coins' }
+        ]
+      },
+      {
+        id: 'yallaludo', cat: 'app', name: 'يلا لودو', en: 'YALLA LUDO', icon: '🎲',
+        gradient: 'linear-gradient(135deg, #92400e 0%, #d97706 100%)',
+        method: 'شحن بالـ ID', needId: true, idLabel: 'أدخل رقم ID في يلا لودو:',
+        items: [
+          { title: '830 ألماسة', sub: 'ألماس يلا لودو' },
+          { title: '2320 ألماسة', sub: 'ألماس يلا لودو' },
+          { title: '5150 ألماسة', sub: 'ألماس يلا لودو' },
+          { title: '13580 ألماسة', sub: 'ألماس يلا لودو' },
+          { title: 'شحن ذهب يلا لودو', sub: 'جميع فئات الذهب' }
+        ]
+      },
+      {
+        id: 'streaming', cat: 'app', name: 'شاهد ونتفليكس', en: 'SHAHID & NETFLIX', icon: '🎬',
+        gradient: 'linear-gradient(135deg, #4c1d95 0%, #7c3aed 100%)',
+        method: 'قسائم اشتراك رسمية', needId: false,
+        items: [
+          { title: 'شاهد VIP شهر', sub: 'قسيمة تفعيل رسمية' },
+          { title: 'شاهد VIP 3 أشهر', sub: 'قسيمة تفعيل رسمية' },
+          { title: 'شاهد رياضة شهر', sub: 'مباريات ودوريات' },
+          { title: 'نتفليكس 15$', sub: 'بطاقة شحن Netflix' },
+          { title: 'نتفليكس 30$', sub: 'بطاقة شحن Netflix' }
+        ]
+      },
+      {
+        id: 'numbers', cat: 'app', name: 'أرقام وبرامج تفعيل', en: 'VIRTUAL NUMBERS & APPS', icon: '📱',
+        gradient: 'linear-gradient(135deg, #065f46 0%, #0d9488 100%)',
+        method: 'تفعيل فوري', needId: false,
+        items: [
+          { title: 'رقم تفعيل واتساب', sub: 'كود SMS فوري' },
+          { title: 'رقم تفعيل تيليجرام', sub: 'كود SMS فوري' },
+          { title: 'CapCut Pro', sub: 'اشتراك مونتاج احترافي' },
+          { title: 'Canva Pro', sub: 'اشتراك تصميم سنة' },
+          { title: 'مفتاح Windows / Office', sub: 'ترخيص أصلي' }
+        ]
       }
     ];
 
-    const grid = document.getElementById('store-grid');
-    let currentProduct = null;
+    let activeBrand = null;
+    let activePackage = null;
 
-    function renderProducts(list) {
+    function renderBrands(list) {
+      const grid = document.getElementById('brandsGrid');
       grid.innerHTML = '';
-      list.forEach((item, index) => {
-        const tagsHtml = item.packages.map(p => `<span>${p}</span>`).join('');
+      list.forEach(brand => {
         grid.innerHTML += `
-          <div class="card" data-cat="${item.cat}">
-            <div>
-              <div class="card-top">
-                <span class="badge ${item.bClass}">${item.badge}</span>
-                <span class="method-tag">${item.method}</span>
-              </div>
-              <h3>${item.title}</h3>
-              <p>${item.desc}</p>
-              <div class="pkg-list">
-                <strong>الفئات والباقات المتوفرة:</strong>
-                <div class="pkg-tags">${tagsHtml}</div>
-              </div>
+          <div class="brand-card" onclick="openBrand('${brand.id}')">
+            <div class="brand-art" style="background: ${brand.gradient}">
+              <div class="icon-emoji">${brand.icon}</div>
+              <div class="art-code">${brand.en}</div>
             </div>
-            <button class="order-btn" onclick="openModal('${item.title.replace(/'/g, "\\'")}')">اختر الباقة واطلب الآن</button>
+            <div class="brand-info">
+              <h3>${brand.name}</h3>
+              <span>${brand.items.length} فئات متوفرة ◀</span>
+            </div>
           </div>
         `;
       });
     }
 
-    function filterItems(cat, btn) {
+    function filterBrands(cat, btn) {
       document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       document.getElementById('searchInput').value = '';
       if (cat === 'all') {
-        renderProducts(products);
+        renderBrands(catalog);
       } else {
-        renderProducts(products.filter(p => p.cat === cat));
+        renderBrands(catalog.filter(b => b.cat === cat));
       }
     }
 
-    function searchProducts() {
+    function handleSearch() {
       const q = document.getElementById('searchInput').value.toLowerCase().trim();
-      const filtered = products.filter(p =>
-        p.title.toLowerCase().includes(q) ||
-        p.desc.toLowerCase().includes(q) ||
-        p.packages.some(pkg => pkg.toLowerCase().includes(q))
+      if (!q) {
+        goHome();
+        return;
+      }
+      document.getElementById('homeView').style.display = 'block';
+      document.getElementById('categoryView').style.display = 'none';
+      const filtered = catalog.filter(b =>
+        b.name.toLowerCase().includes(q) ||
+        b.en.toLowerCase().includes(q) ||
+        b.items.some(i => i.title.toLowerCase().includes(q))
       );
-      renderProducts(filtered);
+      renderBrands(filtered);
     }
 
-    function openModal(title) {
-      currentProduct = products.find(p => p.title === title);
-      if (!currentProduct) return;
+    function openBrand(brandId) {
+      activeBrand = catalog.find(b => b.id === brandId);
+      if (!activeBrand) return;
 
-      document.getElementById('modalTitle').innerText = currentProduct.title;
-      const select = document.getElementById('pkgSelect');
-      select.innerHTML = currentProduct.packages.map(pkg => `<option value="${pkg}">${pkg}</option>`).join('');
+      document.getElementById('homeView').style.display = 'none';
+      document.getElementById('searchContainer').style.display = 'none';
+      document.getElementById('categoryView').style.display = 'block';
 
-      const idGroup = document.getElementById('idFieldGroup');
-      const idInput = document.getElementById('playerId');
-      if (currentProduct.needId) {
-        idGroup.style.display = 'block';
-        document.getElementById('idLabel').innerText = currentProduct.idText || 'معرّف اللاعب (ID):';
-        idInput.value = '';
+      document.getElementById('catTitle').innerText = `${activeBrand.icon} قسم ${activeBrand.name} (${activeBrand.en})`;
+      document.getElementById('catSubtitle').innerText = `طريقة التسليم: ${activeBrand.method} — اختر الباقة المطلوبة أدناه`;
+
+      const pkgGrid = document.getElementById('packagesGrid');
+      pkgGrid.innerHTML = '';
+
+      activeBrand.items.forEach(item => {
+        pkgGrid.innerHTML += `
+          <div class="pkg-card">
+            <div class="pkg-art" style="background: ${activeBrand.gradient}">
+              <span class="pkg-badge">${activeBrand.name}</span>
+              <div class="pkg-icon">${activeBrand.icon}</div>
+              <div class="pkg-brand-name">${activeBrand.en}</div>
+            </div>
+            <div class="pkg-body">
+              <div>
+                <h4>${item.title}</h4>
+                <div class="pkg-sub">${item.sub}</div>
+              </div>
+              <button class="buy-btn" onclick="openOrderModal('${item.title.replace(/'/g, "\\'")}')">شراء الآن</button>
+            </div>
+          </div>
+        `;
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goHome() {
+      document.getElementById('categoryView').style.display = 'none';
+      document.getElementById('homeView').style.display = 'block';
+      document.getElementById('searchContainer').style.display = 'block';
+      renderBrands(catalog);
+    }
+
+    function openOrderModal(pkgTitle) {
+      activePackage = pkgTitle;
+      document.getElementById('mTitle').innerText = `طلب شحن ${activeBrand.name}`;
+      document.getElementById('mPkgName').innerText = `الفئة المختارة: ${pkgTitle}`;
+
+      const idBox = document.getElementById('mIdBox');
+      if (activeBrand.needId) {
+        idBox.style.display = 'block';
+        document.getElementById('mIdLabel').innerText = activeBrand.idLabel || 'معرّف اللاعب (ID):';
+        document.getElementById('mPlayerId').value = '';
       } else {
-        idGroup.style.display = 'none';
+        idBox.style.display = 'none';
       }
 
       document.getElementById('orderModal').style.display = 'flex';
@@ -410,26 +552,22 @@
       document.getElementById('orderModal').style.display = 'none';
     }
 
-    function sendWhatsApp() {
-      if (!currentProduct) return;
-      const selectedPkg = document.getElementById('pkgSelect').value;
-      const playerId = document.getElementById('playerId').value.trim();
-
-      let msg = `مرحباً متجر HAYA STORY، أرغب بطلب:\n`;
-      msg += `• المنتج: ${currentProduct.title}\n`;
-      msg += `• الفئة المطلوبة: ${selectedPkg}\n`;
-      if (currentProduct.needId && playerId) {
-        msg += `• الـ ID / الحساب: ${playerId}\n`;
+    function submitOrder() {
+      const pid = document.getElementById('mPlayerId').value.trim();
+      let text = `مرحباً متجر HAYA STORY، أرغب بشراء:\n`;
+      text += `• القسم: ${activeBrand.name}\n`;
+      text += `• الفئة: ${activePackage}\n`;
+      if (activeBrand.needId && pid) {
+        text += `• الـ ID / الحساب: ${pid}\n`;
       }
-      msg += `يرجى تزويدي بالسعر وطريقة الدفع.`;
+      text += `يرجى إرسال السعر وطريقة الدفع.`;
 
-      const url = `https://wa.me/963953445723?text=${encodeURIComponent(msg)}`;
-      window.open(url, '_blank');
+      window.open(`https://wa.me/963953445723?text=${encodeURIComponent(text)}`, '_blank');
       closeModal();
     }
 
-    // تشغيل العرض الأولي
-    renderProducts(products);
+    // بدء التشغيل
+    renderBrands(catalog);
   </script>
 </body>
 </html>
