@@ -20,9 +20,9 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
     body { background: var(--bg); color: var(--text); line-height: 1.6; min-height: 100vh; display: flex; flex-direction: column; }
 
-    /* الشريط العلوي (Navbar) */
+    /* الشريط العلوي */
     .navbar {
-      background: rgba(13, 19, 34, 0.95);
+      background: rgba(13, 19, 34, 0.96);
       backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border);
       padding: 0.9rem 1.2rem;
@@ -32,7 +32,7 @@
       max-width: 1220px; margin: 0 auto; display: flex; align-items: center;
       justify-content: space-between; gap: 1rem; flex-wrap: wrap;
     }
-    .logo { font-size: 1.5rem; font-weight: 900; color: #fff; text-decoration: none; display: flex; align-items: center; gap: 0.4rem; }
+    .logo { font-size: 1.55rem; font-weight: 900; color: #fff; text-decoration: none; display: flex; align-items: center; gap: 0.35rem; }
     .logo span { color: var(--gold); }
     .nav-search { flex: 1; max-width: 440px; min-width: 240px; }
     .nav-search input {
@@ -48,16 +48,13 @@
 
     .container { max-width: 1220px; width: 100%; margin: 0 auto; padding: 1.4rem 1rem 3.5rem; flex: 1; }
 
-    /* المساحة الإعلانية الأولى (Banner 1 - علوي عريض) */
+    /* المساحة الإعلانية الأولى */
     .ad-banner-top {
       background: linear-gradient(135deg, #1e1b4b 0%, #1d4ed8 55%, #0f172a 100%);
       border: 1px solid rgba(96, 165, 250, 0.35);
-      border-radius: 18px;
-      padding: 1.4rem 1.6rem;
-      margin-bottom: 1.8rem;
+      border-radius: 18px; padding: 1.4rem 1.6rem; margin-bottom: 1.8rem;
       display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;
-      position: relative; overflow: hidden;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      position: relative; overflow: hidden; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
     }
     .ad-tag {
       position: absolute; top: 10px; left: 12px;
@@ -74,7 +71,7 @@
     }
     .ad-cta:hover { filter: brightness(1.1); transform: translateY(-2px); }
 
-    /* شريط التنقل السريع بين الأقسام */
+    /* أزرار التنقل بين الأقسام */
     .quick-tabs {
       display: flex; gap: 0.6rem; overflow-x: auto; padding-bottom: 0.5rem; margin-bottom: 1.8rem;
     }
@@ -87,19 +84,18 @@
       background: var(--primary); color: #fff; border-color: var(--primary);
     }
 
-    /* عناوين الأقسام المقسمة */
+    /* عناوين الأقسام */
     .section-block { margin-bottom: 2.4rem; }
     .section-head {
       display: flex; align-items: center; justify-content: space-between;
-      margin-bottom: 1.1rem; padding-right: 0.75rem;
-      border-right: 4px solid var(--gold);
+      margin-bottom: 1.1rem; padding-right: 0.75rem; border-right: 4px solid var(--gold);
     }
     .section-head h3 { font-size: 1.25rem; font-weight: 800; color: #fff; }
     .section-head span { font-size: 0.82rem; color: var(--muted); }
 
-    /* شبكة بطاقات الألعاب والتطبيقات */
+    /* شبكة البطاقات */
     .brands-grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 1.15rem;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 1.15rem;
     }
     .brand-card {
       background: var(--card); border: 1px solid var(--border); border-radius: 18px;
@@ -111,15 +107,15 @@
       box-shadow: 0 12px 26px rgba(0, 0, 0, 0.5); background: var(--card-hover);
     }
     .brand-cover {
-      height: 135px; display: flex; align-items: center; justify-content: center;
+      height: 138px; display: flex; align-items: center; justify-content: center;
       position: relative; overflow: hidden;
     }
     .app-icon-wrap {
-      width: 82px; height: 82px; border-radius: 20px; overflow: hidden; z-index: 2;
+      width: 84px; height: 84px; border-radius: 20px; overflow: hidden; z-index: 2;
       box-shadow: 0 8px 20px rgba(0,0,0,0.65); border: 2px solid rgba(255,255,255,0.22);
-      background: #0f172a;
+      background: #0f172a; display: flex; align-items: center; justify-content: center;
     }
-    .app-icon-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .app-icon-wrap svg { width: 100%; height: 100%; display: block; }
     .brand-info {
       padding: 0.85rem 0.65rem; background: var(--surface); flex: 1;
       display: flex; flex-direction: column; justify-content: space-between;
@@ -131,15 +127,12 @@
       display: inline-block; margin: 0 auto;
     }
 
-    /* المساحة الإعلانية الثانية (Banner 2 - فاصل بين الأقسام) */
+    /* المساحة الإعلانية الثانية */
     .ad-banner-mid {
       background: linear-gradient(135deg, #064e3b 0%, #0f172a 65%, #1e293b 100%);
       border: 1px dashed rgba(52, 211, 153, 0.45);
-      border-radius: 16px;
-      padding: 1.2rem 1.5rem;
-      margin: 0.5rem 0 2.4rem;
+      border-radius: 16px; padding: 1.2rem 1.5rem; margin: 0.5rem 0 2.4rem;
       display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;
-      position: relative;
     }
     .ad-mid-text h4 { font-size: 1.1rem; color: #34d399; font-weight: 800; margin-bottom: 0.2rem; }
     .ad-mid-text p { font-size: 0.86rem; color: #cbd5e1; }
@@ -156,10 +149,11 @@
       border: 1px solid var(--border); margin-bottom: 1.6rem;
     }
     .sub-brand-identity { display: flex; align-items: center; gap: 0.9rem; }
-    .sub-brand-identity img {
-      width: 54px; height: 54px; border-radius: 14px; object-fit: cover;
-      border: 2px solid rgba(255,255,255,0.2);
+    .sub-icon-box {
+      width: 56px; height: 56px; border-radius: 14px; overflow: hidden;
+      border: 2px solid rgba(255,255,255,0.2); flex-shrink: 0;
     }
+    .sub-icon-box svg { width: 100%; height: 100%; display: block; }
     .back-btn {
       background: #1e293b; color: #fff; border: 1px solid #334155; padding: 0.6rem 1.2rem;
       border-radius: 11px; cursor: pointer; font-weight: bold; font-size: 0.9rem;
@@ -169,7 +163,7 @@
     .sub-title-box p { font-size: 0.84rem; color: var(--muted); }
 
     .packages-grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 1.15rem;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 1.15rem;
     }
     .pkg-card {
       background: var(--card); border: 1px solid var(--border); border-radius: 18px;
@@ -182,22 +176,32 @@
       position: relative; overflow: hidden;
     }
     .pkg-badge {
-      position: absolute; top: 8px; right: 8px; background: rgba(5, 8, 17, 0.8);
+      position: absolute; top: 8px; right: 8px; background: rgba(5, 8, 17, 0.82);
       padding: 0.16rem 0.55rem; border-radius: 7px; font-size: 0.7rem; font-weight: 700;
       color: var(--gold); z-index: 3; border: 1px solid rgba(245, 158, 11, 0.3);
     }
     .pkg-icon-box {
-      width: 66px; height: 66px; border-radius: 16px; overflow: hidden; z-index: 2;
+      width: 68px; height: 68px; border-radius: 16px; overflow: hidden; z-index: 2;
       box-shadow: 0 6px 16px rgba(0,0,0,0.6); border: 2px solid rgba(255,255,255,0.22);
-      background: #0f172a;
     }
-    .pkg-icon-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .pkg-icon-box svg { width: 100%; height: 100%; display: block; }
     .pkg-body {
       padding: 0.95rem 0.85rem; text-align: center; display: flex; flex-direction: column;
-      gap: 0.7rem; flex: 1; justify-content: space-between; background: var(--surface);
+      gap: 0.65rem; flex: 1; justify-content: space-between; background: var(--surface);
     }
     .pkg-body h4 { font-size: 1.02rem; color: #fff; font-weight: 800; }
     .pkg-body .pkg-sub { font-size: 0.78rem; color: var(--muted); }
+    .pkg-price {
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: #fbbf24;
+      font-weight: 800;
+      font-size: 0.92rem;
+      padding: 0.3rem 0.6rem;
+      border-radius: 8px;
+      margin: 0.2rem auto 0;
+      display: inline-block;
+    }
     .buy-btn {
       width: 100%; background: linear-gradient(135deg, #059669 0%, #10b981 100%);
       color: #fff; border: none; padding: 0.62rem; border-radius: 10px;
@@ -215,7 +219,7 @@
       max-width: 420px; width: 100%; padding: 1.6rem;
     }
     .modal h3 { font-size: 1.25rem; margin-bottom: 0.3rem; color: var(--gold); }
-    .modal p { font-size: 0.9rem; color: #cbd5e1; margin-bottom: 1.1rem; }
+    .modal p { font-size: 0.92rem; color: #cbd5e1; margin-bottom: 1.1rem; }
     .modal label { display: block; font-size: 0.86rem; margin-bottom: 0.4rem; color: #fff; font-weight: 600; }
     .modal input {
       width: 100%; padding: 0.75rem; border-radius: 10px; border: 1px solid var(--border);
@@ -238,14 +242,14 @@
     <div class="nav-inner">
       <a href="#" class="logo" onclick="goHome(); return false;">HAYA <span>STORY</span></a>
       <div class="nav-search" id="searchContainer">
-        <input type="text" id="searchInput" onkeyup="handleSearch()" placeholder="ابحث عن لعبة أو بطاقة (ببجي، جواكر، فري فاير، ريزر...)" />
+        <input type="text" id="searchInput" onkeyup="handleSearch()" placeholder="ابحث عن لعبة أو بطاقة (ببجي، جواكر، فري فاير، ريزر، واتساب...)" />
       </div>
       <a href="https://wa.me/963953445723" target="_blank" class="nav-contact">تواصل مباشر: 0953445723</a>
     </div>
   </nav>
 
   <div class="container">
-    <!-- المساحة الإعلانية الأولى (علوية) -->
+    <!-- المساحة الإعلانية الأولى -->
     <div class="ad-banner-top" id="topAd">
       <span class="ad-tag">مساحة إعلانية</span>
       <div class="ad-content">
@@ -255,16 +259,16 @@
       <a href="https://wa.me/963953445723?text=مرحباً،%20أرغب%20بالاستفسار%20عن%20العروض%20أو%20حجز%20مساحة%20إعلانية" target="_blank" class="ad-cta">احجز إعلانك الآن</a>
     </div>
 
-    <!-- الواجهة الرئيسية المقسمة -->
+    <!-- الواجهة الرئيسية -->
     <div id="homeView">
       <div class="quick-tabs">
         <button class="tab-pill active" onclick="switchSectionView('all', this)">عرض جميع الأقسام</button>
         <button class="tab-pill" onclick="switchSectionView('game', this)">قسم الألعاب (9)</button>
         <button class="tab-pill" onclick="switchSectionView('card', this)">البطاقات العالمية (5)</button>
-        <button class="tab-pill" onclick="switchSectionView('app', this)">التطبيقات والبرامج (4)</button>
+        <button class="tab-pill" onclick="switchSectionView('app', this)">التطبيقات والبرامج (5)</button>
       </div>
 
-      <!-- قسم البحث (يظهر فقط عند الكتابة في البحث) -->
+      <!-- نتائج البحث -->
       <div id="searchResultsSection" class="section-block" style="display: none;">
         <div class="section-head">
           <h3>نتائج البحث</h3>
@@ -277,12 +281,12 @@
       <div id="sec-game" class="section-block">
         <div class="section-head">
           <h3>شحن الألعاب المباشر</h3>
-          <span>اختر اللعبة لعرض كافة فئات الشحن</span>
+          <span>اختر اللعبة لعرض كافة الفئات والأسعار</span>
         </div>
         <div class="brands-grid" id="grid-game"></div>
       </div>
 
-      <!-- المساحة الإعلانية الثانية (وسط الصفحة بين الأقسام) -->
+      <!-- المساحة الإعلانية الثانية -->
       <div class="ad-banner-mid" id="midAd">
         <div class="ad-mid-text">
           <h4>مساحة إعلانية مميزة — أعلن لمتجرك أو صفحتك هنا</h4>
@@ -300,21 +304,21 @@
         <div class="brands-grid" id="grid-card"></div>
       </div>
 
-      <!-- 3. قسم الدردشة والبث والبرامج -->
+      <!-- 3. قسم التطبيقات والبرامج -->
       <div id="sec-app" class="section-block">
         <div class="section-head">
-          <h3>تطبيقات الدردشة والبث والاشتراكات</h3>
-          <span>شحن عملات، اشتراكات، وأرقام تفعيل</span>
+          <h3>تطبيقات الدردشة، الذكاء الاصطناعي، وأرقام التفعيل</h3>
+          <span>تم فصل الأرقام الافتراضية عن أدوات الذكاء الاصطناعي لسهولة الاختيار</span>
         </div>
         <div class="brands-grid" id="grid-app"></div>
       </div>
     </div>
 
-    <!-- واجهة الفئات الداخلية عند فتح أي لعبة/تطبيق -->
+    <!-- واجهة الفئات الداخلية -->
     <div id="categoryView" style="display: none;">
       <div class="sub-header">
         <div class="sub-brand-identity">
-          <img id="catImg" src="" alt="" />
+          <div class="sub-icon-box" id="catSvgBox"></div>
           <div class="sub-title-box">
             <h2 id="catTitle">اسم اللعبة</h2>
             <p id="catSubtitle">اختر الفئة المطلوبة للشحن الفوري</p>
@@ -326,7 +330,7 @@
     </div>
   </div>
 
-  <!-- نافذة إتمام الطلب -->
+  <!-- نافذة الطلب -->
   <div class="modal-overlay" id="orderModal">
     <div class="modal">
       <h3 id="mTitle">تأكيد الطلب</h3>
@@ -347,268 +351,279 @@
   </footer>
 
   <script>
-    function getFallbackImg(text, bg) {
-      const cleanBg = bg.replace('#', '');
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><rect width="200" height="200" fill="#${cleanBg}"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-weight="bold" font-size="32">${text}</text></svg>`;
-      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
-    }
+    // مكتبة الشعارات المدمجة (SVG) - مضمونة الظهور 100% بدون أي روابط خارجية معطلة
+    const ICONS = {
+      pubg: `<svg viewBox="0 0 100 100"><defs><linearGradient id="g_pubg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#92400e"/></linearGradient></defs><rect width="100" height="100" fill="url(#g_pubg)"/><path d="M32 38 L50 24 L68 38 L68 58 C68 66 59 72 50 72 C41 72 32 66 32 58 Z" fill="#1e293b" stroke="#fbbf24" stroke-width="3"/><rect x="37" y="42" width="26" height="9" rx="3" fill="#38bdf8"/><text x="50" y="88" text-anchor="middle" fill="#fff" font-family="Arial" font-weight="900" font-size="13">PUBG</text></svg>`,
+      freefire: `<svg viewBox="0 0 100 100"><defs><linearGradient id="g_ff" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ef4444"/><stop offset="100%" stop-color="#7f1d1d"/></linearGradient></defs><rect width="100" height="100" fill="url(#g_ff)"/><path d="M52 20 C62 34 72 44 66 62 C63 70 55 75 48 75 C36 75 30 64 34 50 C36 43 42 38 44 32 C45 40 50 42 52 20 Z" fill="#fbbf24"/><path d="M50 42 C55 50 58 56 54 65 C51 70 44 70 42 63 C40 57 45 50 50 42 Z" fill="#fff"/><text x="50" y="90" text-anchor="middle" fill="#fff" font-family="Arial" font-weight="900" font-size="12">FREE FIRE</text></svg>`,
+      jawaker: `<svg viewBox="0 0 100 100"><defs><linearGradient id="g_jaw" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#dc2626"/><stop offset="100%" stop-color="#450a0a"/></linearGradient></defs><rect width="100" height="100" fill="url(#g_jaw)"/><rect x="30" y="20" width="40" height="54" rx="6" fill="#fff" stroke="#fbbf24" stroke-width="2.5"/><path d="M50 34 C44 34 40 39 40 44 C40 51 50 59 50 59 C50 59 60 51 60 44 C60 39 56 34 50 34 Z" fill="#dc2626"/><text x="50" y="89" text-anchor="middle" fill="#fbbf24" font-family="Arial" font-weight="900" font-size="12">JAWAKER</text></svg>`,
+      coc: `<svg viewBox="0 0 100 100"><defs><linearGradient id="g_coc" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#10b981"/><stop offset="100%" stop-color="#064e3b"/></linearGradient></defs><rect width="100" height="100" fill="url(#g_coc)"/><path d="M28 28 L72 72 M72 28 L28 72" stroke="#e2e8f0" stroke-width="8" stroke-linecap="round"/><path d="M24 32 L32 24 M76 32 L68 24" stroke="#fbbf24" stroke-width="5" stroke-linecap="round"/><circle cx="50" cy="50" r="14" fill="#1e293b" stroke="#fbbf24" stroke-width="3"/><text x="50" y="89" text-anchor="middle" fill="#fff" font-family="Arial" font-weight="900" font-size="12">CLASH</text></svg>`,
+      lords: `<svg viewBox="0 0 100 100"><defs><linearGradient id="g_lords" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#2563eb"/><stop offset="100%" stop-color="#172554"/></linearGradient></defs><rect width="100" height="100" fill="url(#g_lords)"/><path d="M24 62 L28 34 L42 48 L50 28 L58 48 L72 34 L76 62 Z" fill="#fbbf24" stroke="#fff" stroke-width="2"/><rect x="24" y="65" width="52" height="7" rx="3" fill="#f59e0b"/><text x="50" y="89" text-anchor="middle" fill="#fff" font-family="Arial" font-weight="900" font-size="12">LORDS</text></svg>`,
+      roblox: `<svg viewBox="0 0 100 100"><defs><linearGradient id="g_rob" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#475569"/><stop offset="100%" stop-color="#0f172a"/></linearGradient></defs><rect width="100" height="100" fill="url(#g_rob)"/><g transform="rotate(14 50 46)"><rect x="27" y="23" width="46" height="46" rx="6" fill="#fff"/><rect x="43" y="39" width="14" height="14" fill="#0f172a"/></g><text x="50" y="89" text-anchor="middle" fill="#fff" font-family="Arial" font-weight="900" font-size="12">ROBLOX</text></svg>`,
+      mlbb: `<svg viewBox="0 0 100 100"><defs><linearGradient id="g_ml" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#6366f1"/><stop offset="100%" stop-color="#1e1b4b"/></linearGradient></defs><rect width="100" height="100" fill="url(#g_ml)"/><path d="M30 24 L50 18 L70 24 L66 56 L50 72 L34 56 Z" fill="#1e293b" stroke="#38bdf8" stroke-width="3"/><polygon points="50,30 58,45 50,60 42,45" fill="#fbbf24"/><text x="50" y="89" text-anchor="middle" fill="#fff" font-family="Arial" font-weight="900" font-size="12">MLBB</text></svg>`,
+      fcmobile: `<svg viewBox="0 0 100 100"><defs><linearGradient id="g_fc" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#059669"/><stop offset="100%" stop-color="#022c22"/></linearGradient></defs><rect width="100" height="100" fill="url(#g_fc)"/><circle cx="50" cy="45" r="23" fill="#fff" stroke="#10b981" stroke-width="3"/><polygon points="50,33 59,40 56,51 44,51 41,40" fill="#0f172a"/><text x="50" y="88" text-anchor="middle" fill="#fff" font-family="Arial" font-weight="900" font-size="12">FC MOBILE</text></svg>`,
+      cod: `<svg viewBox="0 0 100 100"><defs><linearGradient id="g_cod" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#52525b"/><stop offset="100%" stop-color="#18181b"/></linearGradient></defs><rect width="100" height="100" fill="url(#g_cod)"/><circle cx="50" cy="46" r="22" fill="none" stroke="#f59e0b" stroke-width="3.5"/><line x1="50" y1="18" x2="50" y2="74" stroke="#f59e0b" stroke-width="3"/><line x1="22" y1="46" x2="78" y2="46" stroke="#f59e0b" stroke-width="3"/><circle cx="50" cy="46" r="5" fill="#ef4444"/><text x="50" y="89" text-anchor="middle" fill="#fff" font-family="Arial" font-weight="900" font-size="12">COD MOBILE</text></svg>`,
+      razer: `<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#052e16"/><circle cx="50" cy="46" r="24" fill="none" stroke="#44D62C" stroke-width="5"/><path d="M40 42 C45 34 55 34 60 42 C64 49 56 58 50 58 C44 58 38 50 44 45" fill="none" stroke="#44D62C" stroke-width="4" stroke-linecap="round"/><text x="50" y="89" text-anchor="middle" fill="#44D62C" font-family="Arial" font-weight="900" font-size="12">RAZER GOLD</text></svg>`,
+      googleplay: `<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#0f172a"/><polygon points="34,24 72,46 34,68" fill="#38bdf8"/><polygon points="34,24 56,46 34,46" fill="#34d399"/><polygon points="34,68 56,46 34,46" fill="#f43f5e"/><polygon points="56,46 72,46 62,52" fill="#fbbf24"/><text x="50" y="89" text-anchor="middle" fill="#fff" font-family="Arial" font-weight="900" font-size="11">GOOGLE PLAY</text></svg>`,
+      itunes: `<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#1e293b"/><path d="M58 36 C54 36 51 38 49 38 C47 38 44 36 40 36 C34 36 29 41 29 49 C29 58 36 68 41 68 C44 68 46 66 49 66 C52 66 54 68 57 68 C62 68 68 59 68 52 C62 50 61 42 67 39 C64 37 61 36 58 36 Z" fill="#fff"/><path d="M50 34 C50 28 54 24 59 23 C59 29 55 34 50 34 Z" fill="#38bdf8"/><text x="50" y="89" text-anchor="middle" fill="#fff" font-family="Arial" font-weight="900" font-size="12">APPLE</text></svg>`,
+      psn: `<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#1d4ed8"/><text x="50" y="54" text-anchor="middle" fill="#fff" font-family="Arial" font-weight="900" font-size="28">PSN</text><path d="M26 64 Q50 72 74 64" fill="none" stroke="#60a5fa" stroke-width="4" stroke-linecap="round"/><text x="50" y="89" text-anchor="middle" fill="#fff" font-family="Arial" font-weight="900" font-size="11">PLAYSTATION</text></svg>`,
+      steam: `<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#0f172a"/><circle cx="58" cy="38" r="14" fill="none" stroke="#38bdf8" stroke-width="5"/><circle cx="36" cy="58" r="10" fill="#fff"/><line x1="36" y1="58" x2="54" y2="42" stroke="#fff" stroke-width="7" stroke-linecap="round"/><text x="50" y="89" text-anchor="middle" fill="#fff" font-family="Arial" font-weight="900" font-size="12">STEAM</text></svg>`,
+      tiktok: `<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#090d16"/><path d="M54 24 V56 C54 62 49 67 43 67 C37 67 32 62 32 56 C32 50 37 45 43 45 V52 C40 52 39 54 39 56 C39 58 41 60 43 60 C45 60 47 58 47 56 V24 H54 C55 31 60 36 67 37 V44 C61 44 57 42 54 39 Z" fill="#fff"/><text x="50" y="89" text-anchor="middle" fill="#f43f5e" font-family="Arial" font-weight="900" font-size="12">TIKTOK</text></svg>`,
+      yallaludo: `<svg viewBox="0 0 100 100"><defs><linearGradient id="g_ludo" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs><rect width="100" height="100" fill="url(#g_ludo)"/><rect x="28" y="24" width="44" height="44" rx="10" fill="#fff"/><circle cx="39" cy="35" r="4" fill="#ef4444"/><circle cx="61" cy="35" r="4" fill="#2563eb"/><circle cx="50" cy="46" r="4" fill="#10b981"/><circle cx="39" cy="57" r="4" fill="#f59e0b"/><circle cx="61" cy="57" r="4" fill="#ef4444"/><text x="50" y="89" text-anchor="middle" fill="#fff" font-family="Arial" font-weight="900" font-size="11">YALLA LUDO</text></svg>`,
+      streaming: `<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#2e1065"/><rect x="24" y="26" width="52" height="38" rx="6" fill="#0f172a" stroke="#a855f7" stroke-width="3"/><polygon points="45,37 45,53 59,45" fill="#ef4444"/><text x="50" y="89" text-anchor="middle" fill="#fff" font-family="Arial" font-weight="900" font-size="11">SHAHID &amp; TV</text></svg>`,
+      whatsapp_num: `<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#064e3b"/><circle cx="50" cy="46" r="24" fill="#25D366"/><path d="M41 37 C43 37 45 42 45 43 C45 44 43 46 43 46 C45 50 48 53 52 55 C52 55 54 53 55 53 C56 53 61 55 61 57 C61 59 58 61 55 61 C47 61 37 51 37 43 C37 40 39 37 41 37 Z" fill="#fff"/><text x="50" y="89" text-anchor="middle" fill="#34d399" font-family="Arial" font-weight="900" font-size="11">NUMBERS</text></svg>`,
+      ai_tools: `<svg viewBox="0 0 100 100"><defs><linearGradient id="g_ai" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0ea5e9"/><stop offset="100%" stop-color="#312e81"/></linearGradient></defs><rect width="100" height="100" fill="url(#g_ai)"/><circle cx="50" cy="46" r="20" fill="none" stroke="#38bdf8" stroke-width="3.5"/><path d="M50 20 V28 M50 64 V72 M24 46 H32 M68 46 H76 M32 28 L38 34 M62 58 L68 64 M68 28 L62 34 M38 58 L32 64" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/><circle cx="50" cy="46" r="8" fill="#fff"/><text x="50" y="89" text-anchor="middle" fill="#fff" font-family="Arial" font-weight="900" font-size="11">AI &amp; DESIGN</text></svg>`
+    };
 
-    // روابط صور حقيقية ومختبرة 100% من متجر Google Play وخوادم العلامات الرسمية
+    // قاعدة البيانات مع الأسعار الواضحة لكل فئة (يمكنك تعديل أي سعر بسهولة من هنا)
     const catalog = [
-      // 1. الألعاب
+      // 1. قسم الألعاب
       {
-        id: 'pubg', cat: 'game', name: 'ببجي موبايل', en: 'PUBG MOBILE',
-        img: 'https://play-lh.googleusercontent.com/JRd05pyBH41qjgsJuWduRJpDeZG0Hnb0yjf2nWqO7VaGKL10-G5UIygxED-WNOc3pg=s256',
-        color: '#b45309', gradient: 'linear-gradient(135deg, #78350f 0%, #d97706 100%)',
+        id: 'pubg', cat: 'game', name: 'ببجي موبايل', en: 'PUBG MOBILE', iconKey: 'pubg',
+        gradient: 'linear-gradient(135deg, #78350f 0%, #d97706 100%)',
         method: 'شحن مباشر بالـ ID', needId: true, idLabel: 'أدخل Player ID في ببجي:',
         items: [
-          { title: 'شحن 60 شدة', sub: '60 UC مباشر' },
-          { title: 'شحن 325 شدة', sub: '300 + 25 UC' },
-          { title: 'شحن 660 شدة', sub: '600 + 60 UC' },
-          { title: 'شحن 1800 شدة', sub: '1500 + 300 UC' },
-          { title: 'شحن 3850 شدة', sub: '3000 + 850 UC' },
-          { title: 'شحن 8100 شدة', sub: '6000 + 2100 UC' },
-          { title: 'اشتراك Prime', sub: 'اشتراك شهري' },
-          { title: 'اشتراك Prime Plus', sub: 'اشتراك شهري بلس' }
+          { title: '60 شدة (UC)', sub: 'شحن فوري مباشر', price: '1$' },
+          { title: '325 شدة (UC)', sub: '300 + 25 شدة مجانية', price: '5$' },
+          { title: '660 شدة (UC)', sub: '600 + 60 شدة مجانية', price: '10$' },
+          { title: '1800 شدة (UC)', sub: '1500 + 300 شدة مجانية', price: '25$' },
+          { title: '3850 شدة (UC)', sub: '3000 + 850 شدة مجانية', price: '50$' },
+          { title: '8100 شدة (UC)', sub: '6000 + 2100 شدة مجانية', price: '100$' },
+          { title: 'اشتراك Prime', sub: 'اشتراك شهري', price: '1.5$' },
+          { title: 'اشتراك Prime Plus', sub: 'اشتراك شهري بلس', price: '10$' }
         ]
       },
       {
-        id: 'freefire', cat: 'game', name: 'فري فاير', en: 'FREE FIRE',
-        img: 'https://play-lh.googleusercontent.com/WWcssdzTZvx7Fc84lfMpVuyMXg83_PwrfpgsbCm02xw2ZacmEjgjQDwbKT53PWxhYMY=s256',
-        color: '#991b1b', gradient: 'linear-gradient(135deg, #7f1d1d 0%, #dc2626 100%)',
+        id: 'freefire', cat: 'game', name: 'فري فاير', en: 'FREE FIRE', iconKey: 'freefire',
+        gradient: 'linear-gradient(135deg, #7f1d1d 0%, #dc2626 100%)',
         method: 'شحن مباشر بالـ ID', needId: true, idLabel: 'أدخل Player ID في فري فاير:',
         items: [
-          { title: '100 جوهرة', sub: 'شحن فوري بالـ ID' },
-          { title: '210 جوهرة', sub: 'شحن فوري بالـ ID' },
-          { title: '310 جوهرة', sub: 'شحن فوري بالـ ID' },
-          { title: '530 جوهرة', sub: 'شحن فوري بالـ ID' },
-          { title: '1080 جوهرة', sub: 'شحن فوري بالـ ID' },
-          { title: '2200 جوهرة', sub: 'شحن فوري بالـ ID' },
-          { title: 'عضوية أسبوعية', sub: 'Weekly Membership' },
-          { title: 'عضوية شهرية', sub: 'Monthly Membership' }
+          { title: '100 جوهرة', sub: 'شحن فوري بالـ ID', price: '1.2$' },
+          { title: '210 جوهرة', sub: 'شحن فوري بالـ ID', price: '2.3$' },
+          { title: '310 جوهرة', sub: 'شحن فوري بالـ ID', price: '3.4$' },
+          { title: '530 جوهرة', sub: 'شحن فوري بالـ ID', price: '5.5$' },
+          { title: '1080 جوهرة', sub: 'شحن فوري بالـ ID', price: '10.8$' },
+          { title: '2200 جوهرة', sub: 'شحن فوري بالـ ID', price: '21.5$' },
+          { title: 'عضوية أسبوعية', sub: 'Weekly Membership', price: '2.2$' },
+          { title: 'عضوية شهرية', sub: 'Monthly Membership', price: '10.5$' }
         ]
       },
       {
-        id: 'jawaker', cat: 'game', name: 'جواكر', en: 'JAWAKER',
-        img: 'https://play-lh.googleusercontent.com/b9P5vW5fA_5Q3sH3h7i5T6L6eP1k7Q7e5O0y3J2w2t1y9N2y5x0X8g6F1Z4Q9L8z3g=s256',
-        color: '#991b1b', gradient: 'linear-gradient(135deg, #7f1d1d 0%, #b91c1c 100%)',
+        id: 'jawaker', cat: 'game', name: 'جواكر', en: 'JAWAKER', iconKey: 'jawaker',
+        gradient: 'linear-gradient(135deg, #7f1d1d 0%, #b91c1c 100%)',
         method: 'شحن مباشر برقم اللاعب', needId: true, idLabel: 'أدخل رقم اللاعب في جواكر:',
         items: [
-          { title: '10,000 توكنز', sub: 'Jawaker Tokens' },
-          { title: '25,000 توكنز', sub: 'Jawaker Tokens' },
-          { title: '60,000 توكنز', sub: 'Jawaker Tokens' },
-          { title: '150,000 توكنز', sub: 'Jawaker Tokens' },
-          { title: '400,000 توكنز', sub: 'Jawaker Tokens' },
-          { title: 'اشتراك باشا شهري', sub: 'عضوية الباشا' }
+          { title: '10,000 توكنز', sub: 'Jawaker Tokens', price: '1.5$' },
+          { title: '25,000 توكنز', sub: 'Jawaker Tokens', price: '3.5$' },
+          { title: '60,000 توكنز', sub: 'Jawaker Tokens', price: '7.5$' },
+          { title: '150,000 توكنز', sub: 'Jawaker Tokens', price: '18$' },
+          { title: '400,000 توكنز', sub: 'Jawaker Tokens', price: '45$' },
+          { title: 'اشتراك باشا شهري', sub: 'عضوية الباشا', price: '8$' }
         ]
       },
       {
-        id: 'coc', cat: 'game', name: 'كلاش أوف كلانس', en: 'CLASH OF CLANS',
-        img: 'https://play-lh.googleusercontent.com/LByrur1mTmPeNr0ljI-uAUcct1rzmTve5Esau1SwoAzjBXQUby6uHIfHbF9TAT51mgHm=s256',
-        color: '#065f46', gradient: 'linear-gradient(135deg, #064e3b 0%, #10b981 100%)',
+        id: 'coc', cat: 'game', name: 'كلاش أوف كلانس', en: 'CLASH OF CLANS', iconKey: 'coc',
+        gradient: 'linear-gradient(135deg, #064e3b 0%, #10b981 100%)',
         method: 'شحن عبر Supercell ID', needId: true, idLabel: 'أدخل إيميل Supercell ID أو تاغ القرية:',
         items: [
-          { title: '80 جوهرة', sub: 'جواهر كلاش أوف كلانس' },
-          { title: '500 جوهرة', sub: 'جواهر كلاش أوف كلانس' },
-          { title: '1200 جوهرة', sub: 'جواهر كلاش أوف كلانس' },
-          { title: '2500 جوهرة', sub: 'جواهر كلاش أوف كلانس' },
-          { title: '6500 جوهرة', sub: 'جواهر كلاش أوف كلانس' },
-          { title: 'التذكرة الذهبية', sub: 'Gold Pass الموسمية' }
+          { title: '80 جوهرة', sub: 'جواهر كلاش أوف كلانس', price: '1.2$' },
+          { title: '500 جوهرة', sub: 'جواهر كلاش أوف كلانس', price: '5.5$' },
+          { title: '1200 جوهرة', sub: 'جواهر كلاش أوف كلانس', price: '11$' },
+          { title: '2500 جوهرة', sub: 'جواهر كلاش أوف كلانس', price: '22$' },
+          { title: '6500 جوهرة', sub: 'جواهر كلاش أوف كلانس', price: '52$' },
+          { title: 'التذكرة الذهبية', sub: 'Gold Pass الموسمية', price: '7.5$' }
         ]
       },
       {
-        id: 'lords', cat: 'game', name: 'لوردس موبايل', en: 'LORDS MOBILE',
-        img: 'https://play-lh.googleusercontent.com/e4u_wJ6m0O-nS0z0n5P2R8a2K0r4q4v2R8s8R8s8R8s8R8s8R8s8R8s8R8s8R8s8=s256',
-        color: '#1e3a8a', gradient: 'linear-gradient(135deg, #172554 0%, #2563eb 100%)',
+        id: 'lords', cat: 'game', name: 'لوردس موبايل', en: 'LORDS MOBILE', iconKey: 'lords',
+        gradient: 'linear-gradient(135deg, #172554 0%, #2563eb 100%)',
         method: 'شحن بالـ IGG ID', needId: true, idLabel: 'أدخل رقم IGG ID الخاص بحسابك:',
         items: [
-          { title: '205 ألماسة', sub: 'Lords Diamonds' },
-          { title: '515 ألماسة', sub: 'Lords Diamonds' },
-          { title: '1030 ألماسة', sub: 'Lords Diamonds' },
-          { title: '2060 ألماسة', sub: 'Lords Diamonds' },
-          { title: '3090 ألماسة', sub: 'Lords Diamonds' },
-          { title: '5150 ألماسة', sub: 'Lords Diamonds' }
+          { title: '205 ألماسة', sub: 'Lords Diamonds', price: '2.2$' },
+          { title: '515 ألماسة', sub: 'Lords Diamonds', price: '5.3$' },
+          { title: '1030 ألماسة', sub: 'Lords Diamonds', price: '10.5$' },
+          { title: '2060 ألماسة', sub: 'Lords Diamonds', price: '21$' },
+          { title: '3090 ألماسة', sub: 'Lords Diamonds', price: '31$' },
+          { title: '5150 ألماسة', sub: 'Lords Diamonds', price: '51$' }
         ]
       },
       {
-        id: 'roblox', cat: 'game', name: 'روبلوكس', en: 'ROBLOX',
-        img: 'https://play-lh.googleusercontent.com/WNWZaxi9RdJKe2GQM3vqXIAkk69mnIl4Cc8EyZcir2SKlVOXEUv9tZGfNTmNaLC717Ht=s256',
-        color: '#1f2937', gradient: 'linear-gradient(135deg, #111827 0%, #374151 100%)',
+        id: 'roblox', cat: 'game', name: 'روبلوكس', en: 'ROBLOX', iconKey: 'roblox',
+        gradient: 'linear-gradient(135deg, #111827 0%, #374151 100%)',
         method: 'كود قسيمة فوري', needId: false,
         items: [
-          { title: '400 Robux', sub: 'بطاقة 5 دولار' },
-          { title: '800 Robux', sub: 'بطاقة 10 دولار' },
-          { title: '1700 Robux', sub: 'بطاقة 20 دولار' },
-          { title: '2000 Robux', sub: 'بطاقة 25 دولار' },
-          { title: '4500 Robux', sub: 'بطاقة 50 دولار' }
+          { title: '400 Robux', sub: 'بطاقة 5 دولار', price: '5.5$' },
+          { title: '800 Robux', sub: 'بطاقة 10 دولار', price: '10.8$' },
+          { title: '1700 Robux', sub: 'بطاقة 20 دولار', price: '21.5$' },
+          { title: '2000 Robux', sub: 'بطاقة 25 دولار', price: '26.5$' },
+          { title: '4500 Robux', sub: 'بطاقة 50 دولار', price: '52$' }
         ]
       },
       {
-        id: 'mlbb', cat: 'game', name: 'موبايل ليجندز', en: 'MOBILE LEGENDS',
-        img: 'https://play-lh.googleusercontent.com/ha1vofC25_6F6p7p6x6V6x6V6x6V6x6V6x6V6x6V6x6V6x6V6x6V6x6V6x6V6x6V=s256',
-        color: '#312e81', gradient: 'linear-gradient(135deg, #1e1b4b 0%, #4f46e5 100%)',
+        id: 'mlbb', cat: 'game', name: 'موبايل ليجندز', en: 'MOBILE LEGENDS', iconKey: 'mlbb',
+        gradient: 'linear-gradient(135deg, #1e1b4b 0%, #4f46e5 100%)',
         method: 'شحن بالـ ID + Zone', needId: true, idLabel: 'أدخل User ID مع رقم السيرفر:',
         items: [
-          { title: '86 ألماسة', sub: 'Diamonds' },
-          { title: '172 ألماسة', sub: 'Diamonds' },
-          { title: '257 ألماسة', sub: 'Diamonds' },
-          { title: '514 ألماسة', sub: 'Diamonds' },
-          { title: '1050 ألماسة', sub: 'Diamonds' },
-          { title: 'Starlight Pass', sub: 'تذكرة ستارلايت' }
+          { title: '86 ألماسة', sub: 'Diamonds', price: '1.8$' },
+          { title: '172 ألماسة', sub: 'Diamonds', price: '3.5$' },
+          { title: '257 ألماسة', sub: 'Diamonds', price: '5.2$' },
+          { title: '514 ألماسة', sub: 'Diamonds', price: '10.2$' },
+          { title: '1050 ألماسة', sub: 'Diamonds', price: '20$' },
+          { title: 'Starlight Pass', sub: 'تذكرة ستارلايت', price: '6.5$' }
         ]
       },
       {
-        id: 'fcmobile', cat: 'game', name: 'فيفا موبايل', en: 'EA FC MOBILE',
-        img: 'https://cdn.simpleicons.org/easports/ffffff',
-        color: '#064e3b', gradient: 'linear-gradient(135deg, #022c22 0%, #059669 100%)',
+        id: 'fcmobile', cat: 'game', name: 'فيفا موبايل', en: 'EA FC MOBILE', iconKey: 'fcmobile',
+        gradient: 'linear-gradient(135deg, #022c22 0%, #059669 100%)',
         method: 'شحن بالـ ID', needId: true, idLabel: 'أدخل رقم اللاعب في FC Mobile:',
         items: [
-          { title: '100 FC Points', sub: 'نقاط فيفا' },
-          { title: '520 FC Points', sub: 'نقاط فيفا' },
-          { title: '1070 FC Points', sub: 'نقاط فيفا' },
-          { title: '2200 FC Points', sub: 'نقاط فيفا' },
-          { title: '5750 FC Points', sub: 'نقاط فيفا' },
-          { title: 'Star Pass', sub: 'تصريح النجم' }
+          { title: '100 FC Points', sub: 'نقاط فيفا', price: '1.2$' },
+          { title: '520 FC Points', sub: 'نقاط فيفا', price: '5.5$' },
+          { title: '1070 FC Points', sub: 'نقاط فيفا', price: '10.8$' },
+          { title: '2200 FC Points', sub: 'نقاط فيفا', price: '21.5$' },
+          { title: '5750 FC Points', sub: 'نقاط فيفا', price: '52$' },
+          { title: 'Star Pass', sub: 'تصريح النجم', price: '11$' }
         ]
       },
       {
-        id: 'cod', cat: 'game', name: 'كول أوف ديوتي', en: 'CALL OF DUTY',
-        img: 'https://cdn.simpleicons.org/activision/ffffff',
-        color: '#3f3f46', gradient: 'linear-gradient(135deg, #18181b 0%, #52525b 100%)',
+        id: 'cod', cat: 'game', name: 'كول أوف ديوتي', en: 'CALL OF DUTY', iconKey: 'cod',
+        gradient: 'linear-gradient(135deg, #18181b 0%, #52525b 100%)',
         method: 'شحن بالـ ID', needId: true, idLabel: 'أدخل Player ID في كول أوف ديوتي:',
         items: [
-          { title: '80 CP', sub: 'نقاط COD' },
-          { title: '420 CP', sub: 'نقاط COD' },
-          { title: '880 CP', sub: 'نقاط COD' },
-          { title: '2400 CP', sub: 'نقاط COD' },
-          { title: '5000 CP', sub: 'نقاط COD' }
+          { title: '80 CP', sub: 'نقاط COD', price: '1.2$' },
+          { title: '420 CP', sub: 'نقاط COD', price: '5.5$' },
+          { title: '880 CP', sub: 'نقاط COD', price: '10.8$' },
+          { title: '2400 CP', sub: 'نقاط COD', price: '26.5$' },
+          { title: '5000 CP', sub: 'نقاط COD', price: '52$' }
         ]
       },
 
       // 2. البطاقات العالمية
       {
-        id: 'razer', cat: 'card', name: 'ريزر جولد', en: 'RAZER GOLD',
-        img: 'https://cdn.simpleicons.org/razer/44D62C',
-        color: '#052e16', gradient: 'linear-gradient(135deg, #052e16 0%, #15803d 100%)',
+        id: 'razer', cat: 'card', name: 'ريزر جولد', en: 'RAZER GOLD', iconKey: 'razer',
+        gradient: 'linear-gradient(135deg, #052e16 0%, #15803d 100%)',
         method: 'كود رقمي عالمي', needId: false,
         items: [
-          { title: 'ريزر جولد 1$', sub: 'Razer Gold Global' },
-          { title: 'ريزر جولد 2$', sub: 'Razer Gold Global' },
-          { title: 'ريزر جولد 5$', sub: 'Razer Gold Global' },
-          { title: 'ريزر جولد 10$', sub: 'Razer Gold Global' },
-          { title: 'ريزر جولد 20$', sub: 'Razer Gold Global' },
-          { title: 'ريزر جولد 50$', sub: 'Razer Gold Global' },
-          { title: 'ريزر جولد 100$', sub: 'Razer Gold Global' }
+          { title: 'ريزر جولد 1$', sub: 'Razer Gold Global', price: '1.15$' },
+          { title: 'ريزر جولد 2$', sub: 'Razer Gold Global', price: '2.25$' },
+          { title: 'ريزر جولد 5$', sub: 'Razer Gold Global', price: '5.4$' },
+          { title: 'ريزر جولد 10$', sub: 'Razer Gold Global', price: '10.6$' },
+          { title: 'ريزر جولد 20$', sub: 'Razer Gold Global', price: '21$' },
+          { title: 'ريزر جولد 50$', sub: 'Razer Gold Global', price: '52$' },
+          { title: 'ريزر جولد 100$', sub: 'Razer Gold Global', price: '103$' }
         ]
       },
       {
-        id: 'googleplay', cat: 'card', name: 'جوجل بلاي', en: 'GOOGLE PLAY',
-        img: 'https://cdn.simpleicons.org/googleplay/34A853',
-        color: '#0369a1', gradient: 'linear-gradient(135deg, #0c4a6e 0%, #0284c7 100%)',
+        id: 'googleplay', cat: 'card', name: 'جوجل بلاي', en: 'GOOGLE PLAY', iconKey: 'googleplay',
+        gradient: 'linear-gradient(135deg, #0c4a6e 0%, #0284c7 100%)',
         method: 'كود رقمي فوري', needId: false,
         items: [
-          { title: 'جوجل بلاي 5$', sub: 'متجر أمريكي US' },
-          { title: 'جوجل بلاي 10$', sub: 'متجر أمريكي US' },
-          { title: 'جوجل بلاي 15$', sub: 'متجر أمريكي US' },
-          { title: 'جوجل بلاي 25$', sub: 'متجر أمريكي US' },
-          { title: 'جوجل بلاي 50$', sub: 'متجر أمريكي US' },
-          { title: 'جوجل بلاي 100$', sub: 'متجر أمريكي US' }
+          { title: 'جوجل بلاي 5$', sub: 'متجر أمريكي US', price: '5.5$' },
+          { title: 'جوجل بلاي 10$', sub: 'متجر أمريكي US', price: '10.8$' },
+          { title: 'جوجل بلاي 15$', sub: 'متجر أمريكي US', price: '16$' },
+          { title: 'جوجل بلاي 25$', sub: 'متجر أمريكي US', price: '26.5$' },
+          { title: 'جوجل بلاي 50$', sub: 'متجر أمريكي US', price: '52$' },
+          { title: 'جوجل بلاي 100$', sub: 'متجر أمريكي US', price: '103$' }
         ]
       },
       {
-        id: 'itunes', cat: 'card', name: 'آبل آيتونز', en: 'APPLE ITUNES',
-        img: 'https://cdn.simpleicons.org/apple/ffffff',
-        color: '#1e293b', gradient: 'linear-gradient(135deg, #0f172a 0%, #334155 100%)',
+        id: 'itunes', cat: 'card', name: 'آبل آيتونز', en: 'APPLE ITUNES', iconKey: 'itunes',
+        gradient: 'linear-gradient(135deg, #0f172a 0%, #334155 100%)',
         method: 'كود رقمي فوري', needId: false,
         items: [
-          { title: 'آيتونز 5$', sub: 'App Store US' },
-          { title: 'آيتونز 10$', sub: 'App Store US' },
-          { title: 'آيتونز 20$', sub: 'App Store US' },
-          { title: 'آيتونز 25$', sub: 'App Store US' },
-          { title: 'آيتونز 50$', sub: 'App Store US' },
-          { title: 'آيتونز 100$', sub: 'App Store US' }
+          { title: 'آيتونز 5$', sub: 'App Store US', price: '5.5$' },
+          { title: 'آيتونز 10$', sub: 'App Store US', price: '10.8$' },
+          { title: 'آيتونز 20$', sub: 'App Store US', price: '21.2$' },
+          { title: 'آيتونز 25$', sub: 'App Store US', price: '26.5$' },
+          { title: 'آيتونز 50$', sub: 'App Store US', price: '52$' },
+          { title: 'آيتونز 100$', sub: 'App Store US', price: '103$' }
         ]
       },
       {
-        id: 'psn', cat: 'card', name: 'بلايستيشن', en: 'PLAYSTATION',
-        img: 'https://cdn.simpleicons.org/playstation/ffffff',
-        color: '#1d4ed8', gradient: 'linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%)',
+        id: 'psn', cat: 'card', name: 'بلايستيشن', en: 'PLAYSTATION', iconKey: 'psn',
+        gradient: 'linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%)',
         method: 'كود رقمي فوري', needId: false,
         items: [
-          { title: 'بلايستيشن 10$', sub: 'PSN Store' },
-          { title: 'بلايستيشن 20$', sub: 'PSN Store' },
-          { title: 'بلايستيشن 50$', sub: 'PSN Store' },
-          { title: 'بلايستيشن 100$', sub: 'PSN Store' },
-          { title: 'اشتراك بلس شهر', sub: 'PS Plus' },
-          { title: 'اشتراك بلس سنة', sub: 'PS Plus' }
+          { title: 'بلايستيشن 10$', sub: 'PSN Store US', price: '10.8$' },
+          { title: 'بلايستيشن 20$', sub: 'PSN Store US', price: '21.2$' },
+          { title: 'بلايستيشن 50$', sub: 'PSN Store US', price: '52$' },
+          { title: 'بلايستيشن 100$', sub: 'PSN Store US', price: '103$' },
+          { title: 'اشتراك بلس شهر', sub: 'PS Plus Essential', price: '11$' },
+          { title: 'اشتراك بلس سنة', sub: 'PS Plus Essential', price: '82$' }
         ]
       },
       {
-        id: 'steam', cat: 'card', name: 'ستيم', en: 'STEAM',
-        img: 'https://cdn.simpleicons.org/steam/ffffff',
-        color: '#0f172a', gradient: 'linear-gradient(135deg, #090d16 0%, #1e3a8a 100%)',
+        id: 'steam', cat: 'card', name: 'ستيم', en: 'STEAM', iconKey: 'steam',
+        gradient: 'linear-gradient(135deg, #090d16 0%, #1e3a8a 100%)',
         method: 'كود رقمي فوري', needId: false,
         items: [
-          { title: 'ستيم 5$', sub: 'Steam Global' },
-          { title: 'ستيم 10$', sub: 'Steam Global' },
-          { title: 'ستيم 20$', sub: 'Steam Global' },
-          { title: 'ستيم 50$', sub: 'Steam Global' },
-          { title: 'ستيم 100$', sub: 'Steam Global' }
+          { title: 'ستيم 5$', sub: 'Steam Global', price: '5.5$' },
+          { title: 'ستيم 10$', sub: 'Steam Global', price: '10.8$' },
+          { title: 'ستيم 20$', sub: 'Steam Global', price: '21.2$' },
+          { title: 'ستيم 50$', sub: 'Steam Global', price: '52$' },
+          { title: 'ستيم 100$', sub: 'Steam Global', price: '103$' }
         ]
       },
 
-      // 3. التطبيقات والبرامج
+      // 3. التطبيقات والبرامج (تم فصل الأرقام الافتراضية عن أدوات الذكاء الاصطناعي)
       {
-        id: 'tiktok', cat: 'app', name: 'تيك توك', en: 'TIKTOK',
-        img: 'https://cdn.simpleicons.org/tiktok/ffffff',
-        color: '#831843', gradient: 'linear-gradient(135deg, #500724 0%, #be185d 100%)',
+        id: 'tiktok', cat: 'app', name: 'تيك توك', en: 'TIKTOK', iconKey: 'tiktok',
+        gradient: 'linear-gradient(135deg, #500724 0%, #be185d 100%)',
         method: 'شحن مباشر باليوزر', needId: true, idLabel: 'أدخل اسم المستخدم (Username) في تيك توك:',
         items: [
-          { title: '70 عملة تيك توك', sub: 'TikTok Coins' },
-          { title: '350 عملة تيك توك', sub: 'TikTok Coins' },
-          { title: '700 عملة تيك توك', sub: 'TikTok Coins' },
-          { title: '1400 عملة تيك توك', sub: 'TikTok Coins' },
-          { title: '3500 عملة تيك توك', sub: 'TikTok Coins' },
-          { title: '7000 عملة تيك توك', sub: 'TikTok Coins' }
+          { title: '70 عملة تيك توك', sub: 'TikTok Coins', price: '1.1$' },
+          { title: '350 عملة تيك توك', sub: 'TikTok Coins', price: '5.2$' },
+          { title: '700 عملة تيك توك', sub: 'TikTok Coins', price: '10.3$' },
+          { title: '1400 عملة تيك توك', sub: 'TikTok Coins', price: '20.5$' },
+          { title: '3500 عملة تيك توك', sub: 'TikTok Coins', price: '51$' },
+          { title: '7000 عملة تيك توك', sub: 'TikTok Coins', price: '101$' }
         ]
       },
       {
-        id: 'yallaludo', cat: 'app', name: 'يلا لودو', en: 'YALLA LUDO',
-        img: 'https://cdn.simpleicons.org/ludwig/F59E0B',
-        color: '#92400e', gradient: 'linear-gradient(135deg, #78350f 0%, #d97706 100%)',
+        id: 'yallaludo', cat: 'app', name: 'يلا لودو', en: 'YALLA LUDO', iconKey: 'yallaludo',
+        gradient: 'linear-gradient(135deg, #78350f 0%, #d97706 100%)',
         method: 'شحن بالـ ID', needId: true, idLabel: 'أدخل رقم ID في يلا لودو:',
         items: [
-          { title: '830 ألماسة', sub: 'ألماس يلا لودو' },
-          { title: '2320 ألماسة', sub: 'ألماس يلا لودو' },
-          { title: '5150 ألماسة', sub: 'ألماس يلا لودو' },
-          { title: '13580 ألماسة', sub: 'ألماس يلا لودو' },
-          { title: 'شحن ذهب يلا لودو', sub: 'جميع فئات الذهب' }
+          { title: '830 ألماسة', sub: 'ألماس يلا لودو', price: '2.2$' },
+          { title: '2320 ألماسة', sub: 'ألماس يلا لودو', price: '5.4$' },
+          { title: '5150 ألماسة', sub: 'ألماس يلا لودو', price: '10.8$' },
+          { title: '13580 ألماسة', sub: 'ألماس يلا لودو', price: '26.5$' },
+          { title: 'شحن ذهب 1M', sub: 'ذهب يلا لودو', price: '2.5$' }
         ]
       },
       {
-        id: 'streaming', cat: 'app', name: 'شاهد ونتفليكس', en: 'NETFLIX & SHAHID',
-        img: 'https://cdn.simpleicons.org/netflix/E50914',
-        color: '#4c1d95', gradient: 'linear-gradient(135deg, #2e1065 0%, #6d28d9 100%)',
+        id: 'streaming', cat: 'app', name: 'شاهد ونتفليكس', en: 'NETFLIX & SHAHID', iconKey: 'streaming',
+        gradient: 'linear-gradient(135deg, #2e1065 0%, #6d28d9 100%)',
         method: 'قسائم اشتراك رسمية', needId: false,
         items: [
-          { title: 'شاهد VIP شهر', sub: 'قسيمة تفعيل رسمية' },
-          { title: 'شاهد VIP 3 أشهر', sub: 'قسيمة تفعيل رسمية' },
-          { title: 'شاهد رياضة شهر', sub: 'مباريات ودوريات' },
-          { title: 'نتفليكس 15$', sub: 'بطاقة شحن Netflix' },
-          { title: 'نتفليكس 30$', sub: 'بطاقة شحن Netflix' }
+          { title: 'شاهد VIP شهر', sub: 'قسيمة تفعيل رسمية', price: '4.5$' },
+          { title: 'شاهد VIP 3 أشهر', sub: 'قسيمة تفعيل رسمية', price: '12$' },
+          { title: 'شاهد رياضة شهر', sub: 'مباريات ودوريات', price: '9$' },
+          { title: 'نتفليكس 15$', sub: 'بطاقة شحن Netflix', price: '16$' },
+          { title: 'نتفليكس 30$', sub: 'بطاقة شحن Netflix', price: '31.5$' }
         ]
       },
       {
-        id: 'numbers', cat: 'app', name: 'أرقام وبرامج تفعيل', en: 'WHATSAPP & APPS',
-        img: 'https://cdn.simpleicons.org/whatsapp/25D366',
-        color: '#065f46', gradient: 'linear-gradient(135deg, #064e3b 0%, #0d9488 100%)',
-        method: 'تفعيل فوري', needId: false,
+        id: 'numbers', cat: 'app', name: 'أرقام تفعيل واتساب وتيليجرام', en: 'VIRTUAL NUMBERS', iconKey: 'whatsapp_num',
+        gradient: 'linear-gradient(135deg, #064e3b 0%, #0d9488 100%)',
+        method: 'استقبال كود SMS فوري', needId: false,
         items: [
-          { title: 'رقم تفعيل واتساب', sub: 'كود SMS فوري' },
-          { title: 'رقم تفعيل تيليجرام', sub: 'كود SMS فوري' },
-          { title: 'CapCut Pro', sub: 'اشتراك مونتاج احترافي' },
-          { title: 'Canva Pro', sub: 'اشتراك تصميم سنة' },
-          { title: 'مفتاح Windows / Office', sub: 'ترخيص أصلي' }
+          { title: 'رقم تفعيل واتساب', sub: 'كود تفعيل فوري لمرة واحدة', price: '1.5$' },
+          { title: 'رقم تفعيل واتساب أعمال', sub: 'WhatsApp Business', price: '2$' },
+          { title: 'رقم تفعيل تيليجرام', sub: 'كود تفعيل Telegram', price: '1.5$' },
+          { title: 'رقم تفعيل فيسبوك / جوجل', sub: 'تفعيل حسابات التواصل', price: '1$' },
+          { title: 'رقم تفعيل تيك توك / سناب', sub: 'تفعيل حسابات التواصل', price: '1$' }
+        ]
+      },
+      {
+        id: 'ai_apps', cat: 'app', name: 'أدوات الذكاء الاصطناعي والتصميم', en: 'AI & DESIGN PRO', iconKey: 'ai_tools',
+        gradient: 'linear-gradient(135deg, #0369a1 0%, #312e81 100%)',
+        method: 'تفعيل اشتراكات رسمية', needId: false,
+        items: [
+          { title: 'ChatGPT Plus (شهر)', sub: 'اشتراك الذكاء الاصطناعي', price: '22$' },
+          { title: 'Canva Pro (سنة كاملة)', sub: 'تفعيل على إيميلك الشخصي', price: '5$' },
+          { title: 'CapCut Pro (شهر)', sub: 'مونتاج احترافي بدون علامة', price: '8$' },
+          { title: 'Suno AI Pro (شهر)', sub: 'توليد الصوتيات والموسيقى', price: '12$' },
+          { title: 'مفتاح Windows / Office', sub: 'ترخيص أصلي مدى الحياة', price: '6$' }
         ]
       }
     ];
@@ -617,12 +632,11 @@
     let activePackage = null;
 
     function createCardHTML(brand) {
-      const fallback = getFallbackImg(brand.en.split(' ')[0], brand.color);
       return `
         <div class="brand-card" onclick="openBrand('${brand.id}')">
           <div class="brand-cover" style="background: ${brand.gradient}">
             <div class="app-icon-wrap">
-              <img src="${brand.img}" alt="${brand.name}" onerror="this.onerror=null;this.src='${fallback}';" />
+              ${ICONS[brand.iconKey]}
             </div>
           </div>
           <div class="brand-info">
@@ -702,15 +716,10 @@
       activeBrand = catalog.find(b => b.id === brandId);
       if (!activeBrand) return;
 
-      const fallback = getFallbackImg(activeBrand.en.split(' ')[0], activeBrand.color);
-
       document.getElementById('homeView').style.display = 'none';
       document.getElementById('categoryView').style.display = 'block';
 
-      const catImgEl = document.getElementById('catImg');
-      catImgEl.src = activeBrand.img;
-      catImgEl.onerror = function() { this.onerror = null; this.src = fallback; };
-
+      document.getElementById('catSvgBox').innerHTML = ICONS[activeBrand.iconKey];
       document.getElementById('catTitle').innerText = `قسم ${activeBrand.name} (${activeBrand.en})`;
       document.getElementById('catSubtitle').innerText = `طريقة التسليم: ${activeBrand.method} — اختر الفئة المطلوبة أدناه`;
 
@@ -723,15 +732,16 @@
             <div class="pkg-cover" style="background: ${activeBrand.gradient}">
               <span class="pkg-badge">${activeBrand.name}</span>
               <div class="pkg-icon-box">
-                <img src="${activeBrand.img}" alt="${activeBrand.name}" onerror="this.onerror=null;this.src='${fallback}';" />
+                ${ICONS[activeBrand.iconKey]}
               </div>
             </div>
             <div class="pkg-body">
               <div>
                 <h4>${item.title}</h4>
                 <div class="pkg-sub">${item.sub}</div>
+                <div class="pkg-price">السعر: ${item.price}</div>
               </div>
-              <button class="buy-btn" onclick="openOrderModal('${item.title.replace(/'/g, "\\'")}')">شراء الآن</button>
+              <button class="buy-btn" onclick="openOrderModal('${item.title.replace(/'/g, "\\'")}', '${item.price}')">شراء الآن</button>
             </div>
           </div>
         `;
@@ -750,10 +760,10 @@
       document.getElementById('midAd').style.display = 'flex';
     }
 
-    function openOrderModal(pkgTitle) {
-      activePackage = pkgTitle;
+    function openOrderModal(pkgTitle, pkgPrice) {
+      activePackage = { title: pkgTitle, price: pkgPrice };
       document.getElementById('mTitle').innerText = `طلب شحن ${activeBrand.name}`;
-      document.getElementById('mPkgName').innerText = `الفئة المختارة: ${pkgTitle}`;
+      document.getElementById('mPkgName').innerText = `الفئة: ${pkgTitle} — السعر: ${pkgPrice}`;
 
       const idBox = document.getElementById('mIdBox');
       if (activeBrand.needId) {
@@ -775,11 +785,12 @@
       const pid = document.getElementById('mPlayerId').value.trim();
       let text = `مرحباً متجر HAYA STORY، أرغب بشراء:\n`;
       text += `• القسم: ${activeBrand.name}\n`;
-      text += `• الفئة: ${activePackage}\n`;
+      text += `• الفئة: ${activePackage.title}\n`;
+      text += `• السعر المعروض: ${activePackage.price}\n`;
       if (activeBrand.needId && pid) {
         text += `• الـ ID / الحساب: ${pid}\n`;
       }
-      text += `يرجى إرسال السعر وطريقة الدفع.`;
+      text += `يرجى تأكيد الطلب وتزويدي بطريقة الدفع.`;
 
       window.open(`https://wa.me/963953445723?text=${encodeURIComponent(text)}`, '_blank');
       closeModal();
