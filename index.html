@@ -109,8 +109,9 @@
       width: 88px; height: 88px; border-radius: 22px; overflow: hidden; z-index: 2;
       box-shadow: 0 8px 20px rgba(0,0,0,0.65); border: 2px solid rgba(255,255,255,0.25);
       background: #0f172a; display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 0.85rem; color: #fff; padding: 0.25rem;
     }
-    .app-icon-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .app-icon-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 20px; }
     .brand-info {
       padding: 0.85rem 0.65rem; background: var(--surface); flex: 1;
       display: flex; flex-direction: column; justify-content: space-between;
@@ -146,6 +147,7 @@
       width: 58px; height: 58px; border-radius: 15px; overflow: hidden;
       border: 2px solid rgba(255,255,255,0.22); flex-shrink: 0; background: #0f172a;
       display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 0.72rem; color: #fff;
     }
     .sub-icon-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .back-btn {
@@ -178,6 +180,7 @@
       width: 70px; height: 70px; border-radius: 17px; overflow: hidden; z-index: 2;
       box-shadow: 0 6px 16px rgba(0,0,0,0.6); border: 2px solid rgba(255,255,255,0.22);
       background: #0f172a; display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 0.75rem; color: #fff;
     }
     .pkg-icon-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .pkg-body {
@@ -335,7 +338,7 @@
   </footer>
 
   <script>
-    function tryNextSrc(imgEl, slug) {
+    function tryNextSrc(imgEl, slug, badgeText) {
       const step = Number(imgEl.dataset.step || 0);
       const aliases = slug === 'coc'
         ? ['coc', 'clash', 'clashofclans', 'clash-of-clans']
@@ -348,6 +351,8 @@
           `images/${name}.jpg.jfif`,
           `${name}.jpg`,
           `images/${name}.jpg`,
+          `${name}.jpeg`,
+          `images/${name}.jpeg`,
           `${name}.png`,
           `images/${name}.png`
         );
@@ -358,12 +363,15 @@
         imgEl.src = candidates[step];
       } else {
         imgEl.onerror = null;
+        if (imgEl.parentElement) {
+          imgEl.parentElement.innerText = badgeText;
+        }
       }
     }
 
     const catalog = [
       {
-        id: 'pubg', slug: 'pubg', cat: 'game', name: 'ببجي موبايل', en: 'PUBG MOBILE',
+        id: 'pubg', slug: 'pubg', badge: 'PUBG', cat: 'game', name: 'ببجي موبايل', en: 'PUBG MOBILE',
         gradient: 'linear-gradient(135deg, #78350f 0%, #d97706 100%)',
         method: 'شحن مباشر بالـ ID', needId: true, idLabel: 'أدخل Player ID في ببجي:',
         items: [
@@ -378,7 +386,7 @@
         ]
       },
       {
-        id: 'freefire', slug: 'freefire', cat: 'game', name: 'فري فاير', en: 'FREE FIRE',
+        id: 'freefire', slug: 'freefire', badge: 'FREE FIRE', cat: 'game', name: 'فري فاير', en: 'FREE FIRE',
         gradient: 'linear-gradient(135deg, #7f1d1d 0%, #dc2626 100%)',
         method: 'شحن مباشر بالـ ID', needId: true, idLabel: 'أدخل Player ID في فري فاير:',
         items: [
@@ -393,7 +401,7 @@
         ]
       },
       {
-        id: 'jawaker', slug: 'jawaker', cat: 'game', name: 'جواكر', en: 'JAWAKER',
+        id: 'jawaker', slug: 'jawaker', badge: 'JAWAKER', cat: 'game', name: 'جواكر', en: 'JAWAKER',
         gradient: 'linear-gradient(135deg, #7f1d1d 0%, #b91c1c 100%)',
         method: 'شحن مباشر برقم اللاعب', needId: true, idLabel: 'أدخل رقم اللاعب في جواكر:',
         items: [
@@ -406,7 +414,7 @@
         ]
       },
       {
-        id: 'coc', slug: 'coc', cat: 'game', name: 'كلاش أوف كلانس', en: 'CLASH OF CLANS',
+        id: 'coc', slug: 'coc', badge: 'CLASH', cat: 'game', name: 'كلاش أوف كلانس', en: 'CLASH OF CLANS',
         gradient: 'linear-gradient(135deg, #064e3b 0%, #10b981 100%)',
         method: 'شحن عبر Supercell ID', needId: true, idLabel: 'أدخل إيميل Supercell ID أو تاغ القرية:',
         items: [
@@ -419,7 +427,7 @@
         ]
       },
       {
-        id: 'lords', slug: 'lords', cat: 'game', name: 'لوردس موبايل', en: 'LORDS MOBILE',
+        id: 'lords', slug: 'lords', badge: 'LORDS', cat: 'game', name: 'لوردس موبايل', en: 'LORDS MOBILE',
         gradient: 'linear-gradient(135deg, #172554 0%, #2563eb 100%)',
         method: 'شحن بالـ IGG ID', needId: true, idLabel: 'أدخل رقم IGG ID الخاص بحسابك:',
         items: [
@@ -432,7 +440,7 @@
         ]
       },
       {
-        id: 'roblox', slug: 'roblox', cat: 'game', name: 'روبلوكس', en: 'ROBLOX',
+        id: 'roblox', slug: 'roblox', badge: 'ROBLOX', cat: 'game', name: 'روبلوكس', en: 'ROBLOX',
         gradient: 'linear-gradient(135deg, #111827 0%, #374151 100%)',
         method: 'كود قسيمة فوري', needId: false,
         items: [
@@ -444,7 +452,7 @@
         ]
       },
       {
-        id: 'mlbb', slug: 'mlbb', cat: 'game', name: 'موبايل ليجندز', en: 'MOBILE LEGENDS',
+        id: 'mlbb', slug: 'mlbb', badge: 'MLBB', cat: 'game', name: 'موبايل ليجندز', en: 'MOBILE LEGENDS',
         gradient: 'linear-gradient(135deg, #1e1b4b 0%, #4f46e5 100%)',
         method: 'شحن بالـ ID + Zone', needId: true, idLabel: 'أدخل User ID مع رقم السيرفر:',
         items: [
@@ -457,7 +465,7 @@
         ]
       },
       {
-        id: 'fcmobile', slug: 'fcmobile', cat: 'game', name: 'فيفا موبايل', en: 'EA FC MOBILE',
+        id: 'fcmobile', slug: 'fcmobile', badge: 'FC MOBILE', cat: 'game', name: 'فيفا موبايل', en: 'EA FC MOBILE',
         gradient: 'linear-gradient(135deg, #022c22 0%, #059669 100%)',
         method: 'شحن بالـ ID', needId: true, idLabel: 'أدخل رقم اللاعب في FC Mobile:',
         items: [
@@ -470,7 +478,7 @@
         ]
       },
       {
-        id: 'cod', slug: 'cod', cat: 'game', name: 'كول أوف ديوتي', en: 'CALL OF DUTY',
+        id: 'cod', slug: 'cod', badge: 'COD CP', cat: 'game', name: 'كول أوف ديوتي', en: 'CALL OF DUTY',
         gradient: 'linear-gradient(135deg, #18181b 0%, #52525b 100%)',
         method: 'شحن بالـ ID', needId: true, idLabel: 'أدخل Player ID في كول أوف ديوتي:',
         items: [
@@ -482,7 +490,7 @@
         ]
       },
       {
-        id: 'razer', slug: 'razer', cat: 'card', name: 'ريزر جولد', en: 'RAZER GOLD',
+        id: 'razer', slug: 'razer', badge: 'RAZER', cat: 'card', name: 'ريزر جولد', en: 'RAZER GOLD',
         gradient: 'linear-gradient(135deg, #052e16 0%, #15803d 100%)',
         method: 'كود رقمي عالمي', needId: false,
         items: [
@@ -496,7 +504,7 @@
         ]
       },
       {
-        id: 'googleplay', slug: 'googleplay', cat: 'card', name: 'جوجل بلاي', en: 'GOOGLE PLAY',
+        id: 'googleplay', slug: 'googleplay', badge: 'GOOGLE PLAY', cat: 'card', name: 'جوجل بلاي', en: 'GOOGLE PLAY',
         gradient: 'linear-gradient(135deg, #0c4a6e 0%, #0284c7 100%)',
         method: 'كود رقمي فوري', needId: false,
         items: [
@@ -509,7 +517,7 @@
         ]
       },
       {
-        id: 'itunes', slug: 'itunes', cat: 'card', name: 'آبل آيتونز', en: 'APPLE ITUNES',
+        id: 'itunes', slug: 'itunes', badge: 'ITUNES', cat: 'card', name: 'آبل آيتونز', en: 'APPLE ITUNES',
         gradient: 'linear-gradient(135deg, #0f172a 0%, #334155 100%)',
         method: 'كود رقمي فوري', needId: false,
         items: [
@@ -522,7 +530,7 @@
         ]
       },
       {
-        id: 'psn', slug: 'psn', cat: 'card', name: 'بلايستيشن', en: 'PLAYSTATION',
+        id: 'psn', slug: 'psn', badge: 'PSN', cat: 'card', name: 'بلايستيشن', en: 'PLAYSTATION',
         gradient: 'linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%)',
         method: 'كود رقمي فوري', needId: false,
         items: [
@@ -535,7 +543,7 @@
         ]
       },
       {
-        id: 'steam', slug: 'steam', cat: 'card', name: 'ستيم', en: 'STEAM',
+        id: 'steam', slug: 'steam', badge: 'STEAM', cat: 'card', name: 'ستيم', en: 'STEAM',
         gradient: 'linear-gradient(135deg, #090d16 0%, #1e3a8a 100%)',
         method: 'كود رقمي فوري', needId: false,
         items: [
@@ -547,7 +555,7 @@
         ]
       },
       {
-        id: 'tiktok', slug: 'tiktok', cat: 'app', name: 'تيك توك', en: 'TIKTOK',
+        id: 'tiktok', slug: 'tiktok', badge: 'TIKTOK', cat: 'app', name: 'تيك توك', en: 'TIKTOK',
         gradient: 'linear-gradient(135deg, #500724 0%, #be185d 100%)',
         method: 'شحن مباشر باليوزر', needId: true, idLabel: 'أدخل اسم المستخدم (Username) في تيك توك:',
         items: [
@@ -560,7 +568,7 @@
         ]
       },
       {
-        id: 'yallaludo', slug: 'yallaludo', cat: 'app', name: 'يلا لودو', en: 'YALLA LUDO',
+        id: 'yallaludo', slug: 'yallaludo', badge: 'YALLA LUDO', cat: 'app', name: 'يلا لودو', en: 'YALLA LUDO',
         gradient: 'linear-gradient(135deg, #78350f 0%, #d97706 100%)',
         method: 'شحن بالـ ID', needId: true, idLabel: 'أدخل رقم ID في يلا لودو:',
         items: [
@@ -572,7 +580,7 @@
         ]
       },
       {
-        id: 'streaming', slug: 'streaming', cat: 'app', name: 'شاهد ونتفليكس', en: 'NETFLIX & SHAHID',
+        id: 'streaming', slug: 'streaming', badge: 'STREAMING', cat: 'app', name: 'شاهد ونتفليكس', en: 'NETFLIX & SHAHID',
         gradient: 'linear-gradient(135deg, #2e1065 0%, #6d28d9 100%)',
         method: 'قسائم اشتراك رسمية', needId: false,
         items: [
@@ -584,7 +592,7 @@
         ]
       },
       {
-        id: 'numbers', slug: 'numbers', cat: 'app', name: 'أرقام تفعيل واتساب وتيليجرام', en: 'VIRTUAL NUMBERS',
+        id: 'numbers', slug: 'numbers', badge: 'NUMBERS', cat: 'app', name: 'أرقام تفعيل واتساب وتيليجرام', en: 'VIRTUAL NUMBERS',
         gradient: 'linear-gradient(135deg, #064e3b 0%, #0d9488 100%)',
         method: 'استقبال كود SMS فوري', needId: false,
         items: [
@@ -596,7 +604,7 @@
         ]
       },
       {
-        id: 'ai_apps', slug: 'ai_apps', cat: 'app', name: 'أدوات الذكاء الاصطناعي والتصميم', en: 'AI & DESIGN PRO',
+        id: 'ai_apps', slug: 'ai_apps', badge: 'AI & PRO', cat: 'app', name: 'أدوات الذكاء الاصطناعي والتصميم', en: 'AI & DESIGN PRO',
         gradient: 'linear-gradient(135deg, #0369a1 0%, #312e81 100%)',
         method: 'تفعيل اشتراكات رسمية', needId: false,
         items: [
@@ -617,7 +625,7 @@
         <div class="brand-card" onclick="openBrand('${brand.id}')">
           <div class="brand-cover" style="background: ${brand.gradient}">
             <div class="app-icon-wrap">
-              <img src="${brand.slug}.jpg.jfif" data-step="0" alt="${brand.name}" onerror="tryNextSrc(this, '${brand.slug}')" />
+              <img src="${brand.slug}.jpg.jfif" data-step="0" alt="${brand.name}" onerror="tryNextSrc(this, '${brand.slug}', '${brand.badge}')" />
             </div>
           </div>
           <div class="brand-info">
@@ -700,7 +708,7 @@
       document.getElementById('homeView').style.display = 'none';
       document.getElementById('categoryView').style.display = 'block';
 
-      document.getElementById('catImgBox').innerHTML = `<img src="${activeBrand.slug}.jpg.jfif" data-step="0" alt="${activeBrand.name}" onerror="tryNextSrc(this, '${activeBrand.slug}')" />`;
+      document.getElementById('catImgBox').innerHTML = `<img src="${activeBrand.slug}.jpg.jfif" data-step="0" alt="${activeBrand.name}" onerror="tryNextSrc(this, '${activeBrand.slug}', '${activeBrand.badge}')" />`;
       document.getElementById('catTitle').innerText = `قسم ${activeBrand.name} (${activeBrand.en})`;
       document.getElementById('catSubtitle').innerText = `طريقة التسليم: ${activeBrand.method} — اختر الفئة المطلوبة أدناه`;
 
@@ -713,7 +721,7 @@
             <div class="pkg-cover" style="background: ${activeBrand.gradient}">
               <span class="pkg-badge">${activeBrand.name}</span>
               <div class="pkg-icon-box">
-                <img src="${activeBrand.slug}.jpg.jfif" data-step="0" alt="${activeBrand.name}" onerror="tryNextSrc(this, '${activeBrand.slug}')" />
+                <img src="${activeBrand.slug}.jpg.jfif" data-step="0" alt="${activeBrand.name}" onerror="tryNextSrc(this, '${activeBrand.slug}', '${activeBrand.badge}')" />
               </div>
             </div>
             <div class="pkg-body">
