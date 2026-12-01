@@ -32,7 +32,7 @@
     }
     .logo { font-size: 1.5rem; font-weight: 900; color: #fff; text-decoration: none; display: flex; align-items: center; gap: 0.35rem; }
     .logo span { color: var(--gold); }
-    .nav-search { flex: 1; max-width: 380px; min-width: 200px; }
+    .nav-search { flex: 1; max-width: 360px; min-width: 190px; }
     .nav-search input {
       width: 100%; padding: 0.62rem 1.05rem; border-radius: 999px;
       border: 1px solid #2d3b59; background: #070b15; color: #fff;
@@ -60,6 +60,9 @@
     }
     .nav-btn-red {
       background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4);
+    }
+    .nav-btn-gold {
+      background: rgba(245, 158, 11, 0.16); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.45);
     }
     .nav-contact {
       background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4);
@@ -246,6 +249,22 @@
     }
     .order-row:last-child { border-bottom: none; }
 
+    .admin-panel-box {
+      background: var(--surface); border: 1px solid rgba(245, 158, 11, 0.45);
+      border-radius: 16px; padding: 1.15rem 1.25rem; margin-bottom: 2rem;
+    }
+    .admin-grid-2 {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin-top: 0.8rem;
+    }
+    .admin-card-sub {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 0.9rem;
+    }
+    .admin-card-sub h4 { font-size: 0.95rem; color: var(--gold); margin-bottom: 0.55rem; }
+    .admin-mini-input {
+      width: 100%; padding: 0.55rem 0.75rem; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--bg); color: #fff; font-size: 0.85rem; margin-bottom: 0.55rem; outline: none;
+    }
+
     .modal-overlay {
       display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85);
       z-index: 1000; justify-content: center; align-items: center; padding: 1rem;
@@ -290,6 +309,7 @@
         <span class="nav-pill" id="navUserBadge">زائر</span>
         <span class="nav-pill nav-balance" id="navBalanceBadge" style="display:none;">الرصيد: <strong id="navBalanceVal">0.00</strong>$</span>
         <button type="button" class="nav-btn nav-btn-green" id="navTopupBtn" style="display:none;" onclick="openTopupModal()">شحن الرصيد</button>
+        <button type="button" class="nav-btn nav-btn-gold" id="navAdminBtn" onclick="openAdminGateModal()">لوحة الإدارة</button>
         <button type="button" class="nav-btn" id="navAuthBtn" onclick="openAuthModal('login')">دخول / حساب</button>
         <button type="button" class="nav-btn nav-btn-red" id="navLogoutBtn" style="display:none;" onclick="logoutAccount()">خروج</button>
         <a href="https://wa.me/963953445723" target="_blank" class="nav-contact">تواصل مباشر: 0953445723</a>
@@ -308,6 +328,25 @@
     </div>
 
     <div id="homeView">
+      <div id="adminDashboardSection" class="admin-panel-box" style="display:none;">
+        <div class="section-head">
+          <h3>لوحة الإدارة — مصادقة ثنائية مفعّلة (<span id="adminVerifiedEmail">easyxx1111999@gmail.com</span>)</h3>
+          <button type="button" class="nav-btn nav-btn-red" onclick="lockAdminSession()">قفل الجلسة الإدارية</button>
+        </div>
+        <div class="admin-grid-2">
+          <div class="admin-card-sub">
+            <h4>إدارة رصيد مستخدم (UID)</h4>
+            <input type="text" id="adminTargetUid" class="admin-mini-input" placeholder="أدخل UID المستخدم في Firestore" />
+            <input type="number" id="adminTargetBalance" class="admin-mini-input" step="0.01" placeholder="الرصيد الجديد بالدولار مثال: 25.00" />
+            <button type="button" class="buy-btn" onclick="adminUpdateUserBalance()">تحديث الرصيد</button>
+          </div>
+          <div class="admin-card-sub">
+            <h4>إشعارات الشحن والطلبات الأخيرة</h4>
+            <div id="adminReceiptsFeed" style="font-size:0.8rem; color:#cbd5e1; max-height:160px; overflow-y:auto;">جارٍ التحميل...</div>
+          </div>
+        </div>
+      </div>
+
       <div class="quick-tabs">
         <button class="tab-pill active" onclick="switchSectionView('all', this)">عرض جميع الأقسام</button>
         <button class="tab-pill" onclick="switchSectionView('game', this)">قسم الألعاب (9)</button>
@@ -445,6 +484,21 @@
     </div>
   </div>
 
+  <!-- Admin 2FA OTP Modal -->
+  <div class="modal-overlay" id="adminOtpModal">
+    <div class="modal">
+      <h3>المصادقة الثنائية للوحة الإدارة</h3>
+      <p>سيتم إرسال رمز تحقق مكون من 6 أرقام إلى بريد الجيميل المعتمد: <strong>easyxx1111999@gmail.com</strong></p>
+      <button type="button" class="btn-balance-buy" id="sendAdminOtpBtn" style="width:100%; margin-bottom:0.9rem;" onclick="requestAdminOtp()">إرسال رمز التحقق إلى الجيميل</button>
+      <label>رمز التحقق (6 أرقام)</label>
+      <input type="text" id="adminOtpCodeInput" maxlength="6" placeholder="أدخل الرمز الذي وصل على الجيميل" />
+      <div class="modal-actions">
+        <button type="button" class="btn-confirm" id="verifyAdminOtpBtn" onclick="verifyAdminOtp()">تأكيد ودخول اللوحة</button>
+        <button type="button" class="btn-cancel" onclick="closeAdminOtpModal()">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast-msg" id="toastBox"></div>
 
   <footer>
@@ -498,11 +552,17 @@
     }
 
     function handleImgFallback(imgEl, slug, badgeText) {
-      if (!imgEl.dataset.fallbackTried) {
-        imgEl.dataset.fallbackTried = '1';
-        const altSrc = `images/${slug}.jpg`;
-        imgEl.dataset.origSrc = altSrc;
-        imgEl.src = altSrc;
+      const step = Number(imgEl.dataset.fbStep || '0');
+      const candidates = [
+        `images/${slug}.jpg`,
+        `${slug}.jpg.jfif`,
+        `images/${slug}.jpg.jfif`
+      ];
+      if (step < candidates.length) {
+        imgEl.dataset.fbStep = String(step + 1);
+        const nextSrc = candidates[step];
+        imgEl.dataset.origSrc = nextSrc;
+        imgEl.src = nextSrc;
         return;
       }
       imgEl.onerror = null;
@@ -769,7 +829,7 @@
       box.innerText = msg;
       box.style.display = 'block';
       clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => { box.style.display = 'none'; }, 4000);
+      showToast._t = setTimeout(() => { box.style.display = 'none'; }, 4500);
     }
 
     function parsePriceNum(priceStr) {
@@ -984,6 +1044,26 @@
       document.getElementById('topupModal').style.display = 'none';
     }
 
+    function openAdminGateModal() {
+      if (!window.__hayaCurrentUser) {
+        showToast('سجّل دخولك أولاً بحسابك، ثم اطلب رمز التحقق المرسل إلى easyxx1111999@gmail.com.');
+        openAuthModal('login');
+        return;
+      }
+      document.getElementById('adminOtpCodeInput').value = '';
+      document.getElementById('adminOtpModal').style.display = 'flex';
+    }
+
+    function closeAdminOtpModal() {
+      document.getElementById('adminOtpModal').style.display = 'none';
+    }
+
+    function lockAdminSession() {
+      window.__hayaAdminToken = null;
+      document.getElementById('adminDashboardSection').style.display = 'none';
+      showToast('تم قفل جلسة لوحة الإدارة.');
+    }
+
     renderAllSections();
   </script>
 
@@ -1020,6 +1100,7 @@
     };
 
     const BACKEND_VERIFY_URL = "https://haya-story-api.easyxx1111995.workers.dev";
+    const ADMIN_EMAIL = "easyxx1111999@gmail.com";
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
@@ -1034,7 +1115,7 @@
       return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
     }
 
-    async function callWorker(endpoint, payload) {
+    async function callWorker(endpoint, payload, extraHeaders = {}) {
       const user = auth.currentUser;
       if (!user) throw new Error("يرجى تسجيل الدخول أولاً.");
       const idToken = await user.getIdToken(true);
@@ -1042,7 +1123,8 @@
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "Authorization": `Bearer ${idToken}`
+          "Authorization": `Bearer ${idToken}`,
+          ...extraHeaders
         },
         body: JSON.stringify(payload)
       });
@@ -1082,6 +1164,8 @@
     };
 
     window.logoutAccount = async function () {
+      window.__hayaAdminToken = null;
+      document.getElementById("adminDashboardSection").style.display = "none";
       await signOut(auth);
       showToast("تم تسجيل الخروج.");
     };
@@ -1130,6 +1214,66 @@
       }
     };
 
+    window.requestAdminOtp = async function () {
+      const btn = document.getElementById("sendAdminOtpBtn");
+      btn.disabled = true;
+      try {
+        const res = await callWorker("/admin/request-otp", { email: ADMIN_EMAIL });
+        showToast(res.message || `تم إرسال رمز التحقق إلى ${ADMIN_EMAIL}`);
+      } catch (err) {
+        showToast(err.message || "تعذر إرسال رمز التحقق.");
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    window.verifyAdminOtp = async function () {
+      const otp = document.getElementById("adminOtpCodeInput").value.trim();
+      const btn = document.getElementById("verifyAdminOtpBtn");
+      btn.disabled = true;
+      try {
+        const res = await callWorker("/admin/verify-otp", { email: ADMIN_EMAIL, otp });
+        window.__hayaAdminToken = res.adminToken || "";
+        closeAdminOtpModal();
+        document.getElementById("adminDashboardSection").style.display = "block";
+        showToast("تم التحقق الثنائي وفتح لوحة الإدارة.");
+        await loadAdminFeed();
+      } catch (err) {
+        showToast(err.message || "رمز التحقق غير صحيح.");
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    async function loadAdminFeed() {
+      if (!window.__hayaAdminToken) return;
+      try {
+        const res = await callWorker("/admin/overview", {}, { "X-Admin-Session": window.__hayaAdminToken });
+        const feed = document.getElementById("adminReceiptsFeed");
+        const receipts = res.recentReceipts || [];
+        if (!receipts.length) {
+          feed.innerText = "لا توجد إشعارات حديثة.";
+          return;
+        }
+        feed.innerHTML = receipts.map(r =>
+          `<div style="padding:4px 0; border-bottom:1px solid rgba(255,255,255,0.06);">• ${r.method || ""} | ${r.refCode || ""} | <strong>${r.amount || 0}$</strong> | (${r.status || ""})</div>`
+        ).join("");
+      } catch (_) {}
+    }
+
+    window.adminUpdateUserBalance = async function () {
+      const targetUid = document.getElementById("adminTargetUid").value.trim();
+      const balance = Number(document.getElementById("adminTargetBalance").value);
+      try {
+        const res = await callWorker("/admin/set-balance", { targetUid, balance }, {
+          "X-Admin-Session": window.__hayaAdminToken || ""
+        });
+        showToast(res.message || "تم تحديث رصيد المستخدم.");
+      } catch (err) {
+        showToast(err.message || "تعذر تحديث الرصيد.");
+      }
+    };
+
     onAuthStateChanged(auth, (user) => {
       window.__hayaCurrentUser = user;
       const loggedIn = Boolean(user);
@@ -1144,6 +1288,8 @@
       if (unsubOrders) unsubOrders();
 
       if (!loggedIn) {
+        window.__hayaAdminToken = null;
+        document.getElementById("adminDashboardSection").style.display = "none";
         document.getElementById("navUserBadge").innerText = "زائر";
         document.getElementById("navBalanceVal").innerText = "0.00";
         document.getElementById("myOrdersList").innerHTML = "";
