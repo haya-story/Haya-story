@@ -81,7 +81,7 @@
       background: var(--primary); color: #fff; border-color: var(--primary);
     }
 
-    .section-block { margin-bottom: 2.1rem; content-visibility: auto; contain-intrinsic-size: 400px; }
+    .section-block { margin-bottom: 2.1rem; }
     .section-head {
       display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.4rem;
       margin-bottom: 1rem; padding-right: 0.7rem; border-right: 4px solid var(--gold);
@@ -105,22 +105,12 @@
     .app-icon-wrap {
       width: 84px; height: 84px; border-radius: 20px; overflow: hidden; z-index: 2;
       box-shadow: 0 6px 16px rgba(0,0,0,0.55); border: 2px solid rgba(255,255,255,0.22);
-      background: linear-gradient(110deg, #0f172a 25%, #1e293b 50%, #0f172a 75%);
-      background-size: 200% 100%;
-      animation: shimmer 1.2s infinite linear;
+      background: #0f172a;
       display: flex; align-items: center; justify-content: center;
-      font-weight: 900; font-size: 0.82rem; color: #fff;
+      font-weight: 900; font-size: 0.82rem; color: #fff; text-align: center; padding: 0.2rem;
     }
-    .app-icon-wrap.loaded { animation: none; background: #0f172a; }
     .app-icon-wrap img {
       width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 18px;
-      opacity: 0; transition: opacity 0.2s ease-in;
-    }
-    .app-icon-wrap img.ready { opacity: 1; }
-
-    @keyframes shimmer {
-      0% { background-position: 200% 0; }
-      100% { background-position: -200% 0; }
     }
 
     .brand-info {
@@ -157,7 +147,7 @@
       width: 56px; height: 56px; border-radius: 14px; overflow: hidden;
       border: 2px solid rgba(255,255,255,0.22); flex-shrink: 0; background: #0f172a;
       display: flex; align-items: center; justify-content: center;
-      font-weight: 900; font-size: 0.72rem; color: #fff;
+      font-weight: 900; font-size: 0.72rem; color: #fff; text-align: center; padding: 0.15rem;
     }
     .sub-icon-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .back-btn {
@@ -188,7 +178,7 @@
       width: 66px; height: 66px; border-radius: 16px; overflow: hidden; z-index: 2;
       box-shadow: 0 5px 14px rgba(0,0,0,0.55); border: 2px solid rgba(255,255,255,0.2);
       background: #0f172a; display: flex; align-items: center; justify-content: center;
-      font-weight: 900; font-size: 0.72rem; color: #fff;
+      font-weight: 900; font-size: 0.72rem; color: #fff; text-align: center; padding: 0.15rem;
     }
     .pkg-icon-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .pkg-body {
@@ -345,69 +335,44 @@
   </footer>
 
   <script>
-    const CACHE_NAME = 'hayastory-img-cache-v1';
-    const memoryUrlCache = {};
-    const objectUrlCache = {};
+    const CACHE_NAME = 'hayastory-img-cache-v3';
+    const foundSrcBySlug = {};
 
-    async function cacheImageUrl(url) {
-      if (!('caches' in window) || memoryUrlCache[url]) return;
-      memoryUrlCache[url] = true;
+    async function saveToCache(url) {
+      if (!('caches' in window) || !url || url.startsWith('blob:')) return;
       try {
         const cache = await caches.open(CACHE_NAME);
-        const existing = await cache.match(url);
-        if (!existing) {
-          await cache.add(url);
-        }
+        const exists = await cache.match(url);
+        if (!exists) await cache.add(url);
       } catch (_) {}
     }
 
-    async function hydrateFromCache(imgEl, srcUrl) {
-      if (!('caches' in window) || !srcUrl) return;
-      if (objectUrlCache[srcUrl]) {
-        imgEl.src = objectUrlCache[srcUrl];
-        return;
-      }
-      try {
-        const cache = await caches.open(CACHE_NAME);
-        const match = await cache.match(srcUrl);
-        if (match) {
-          const blob = await match.blob();
-          const objUrl = URL.createObjectURL(blob);
-          objectUrlCache[srcUrl] = objUrl;
-          imgEl.src = objUrl;
+    function onImgReady(imgEl, slug) {
+      const src = imgEl.getAttribute('src') || '';
+      if (src) foundSrcBySlug[slug] = src;
+      saveToCache(src);
+    }
+
+    function onImgError(imgEl, slug, badgeText) {
+      const step = Number(imgEl.dataset.step || 0);
+      const tryList = slug === 'coc'
+        ? ['coc.jpg.jpg', 'coc.jpg', 'coc.jpg.jfif', 'images/coc.jpg']
+        : [`${slug}.jpg.jfif`, `${slug}.jpg`, `images/${slug}.jpg.jfif`, `images/${slug}.jpg`];
+
+      if (step < tryList.length) {
+        imgEl.dataset.step = String(step + 1);
+        imgEl.src = tryList[step];
+      } else {
+        imgEl.onerror = null;
+        if (imgEl.parentElement) {
+          imgEl.parentElement.innerText = badgeText;
         }
-      } catch (_) {}
-    }
-
-    function markLoaded(imgEl) {
-      imgEl.classList.add('ready');
-      if (imgEl.parentElement) {
-        imgEl.parentElement.classList.add('loaded');
-      }
-      const originalSrc = imgEl.dataset.origSrc;
-      if (originalSrc && !originalSrc.startsWith('blob:')) {
-        cacheImageUrl(originalSrc);
-      }
-    }
-
-    function handleImgFallback(imgEl, slug, badgeText) {
-      if (!imgEl.dataset.fallbackTried) {
-        imgEl.dataset.fallbackTried = '1';
-        const altSrc = `images/${slug}.jpg`;
-        imgEl.dataset.origSrc = altSrc;
-        imgEl.src = altSrc;
-        return;
-      }
-      imgEl.onerror = null;
-      if (imgEl.parentElement) {
-        imgEl.parentElement.classList.add('loaded');
-        imgEl.parentElement.innerText = badgeText;
       }
     }
 
     const catalog = [
       {
-        id: 'pubg', slug: 'pubg', primaryImg: 'pubg.jpg', badge: 'PUBG', cat: 'game', name: 'ببجي موبايل', en: 'PUBG MOBILE',
+        id: 'pubg', slug: 'pubg', primaryImg: 'pubg.jpg.jfif', badge: 'PUBG', cat: 'game', name: 'ببجي موبايل', en: 'PUBG MOBILE',
         gradient: 'linear-gradient(135deg, #78350f 0%, #d97706 100%)',
         method: 'شحن مباشر بالـ ID', needId: true, idLabel: 'أدخل Player ID في ببجي:',
         items: [
@@ -422,7 +387,7 @@
         ]
       },
       {
-        id: 'freefire', slug: 'freefire', primaryImg: 'freefire.jpg', badge: 'FREE FIRE', cat: 'game', name: 'فري فاير', en: 'FREE FIRE',
+        id: 'freefire', slug: 'freefire', primaryImg: 'freefire.jpg.jfif', badge: 'FREE FIRE', cat: 'game', name: 'فري فاير', en: 'FREE FIRE',
         gradient: 'linear-gradient(135deg, #7f1d1d 0%, #dc2626 100%)',
         method: 'شحن مباشر بالـ ID', needId: true, idLabel: 'أدخل Player ID في فري فاير:',
         items: [
@@ -437,7 +402,7 @@
         ]
       },
       {
-        id: 'jawaker', slug: 'jawaker', primaryImg: 'jawaker.jpg', badge: 'JAWAKER', cat: 'game', name: 'جواكر', en: 'JAWAKER',
+        id: 'jawaker', slug: 'jawaker', primaryImg: 'jawaker.jpg.jfif', badge: 'JAWAKER', cat: 'game', name: 'جواكر', en: 'JAWAKER',
         gradient: 'linear-gradient(135deg, #7f1d1d 0%, #b91c1c 100%)',
         method: 'شحن مباشر برقم اللاعب', needId: true, idLabel: 'أدخل رقم اللاعب في جواكر:',
         items: [
@@ -450,7 +415,7 @@
         ]
       },
       {
-        id: 'coc', slug: 'coc', primaryImg: 'coc.jpg', badge: 'CLASH', cat: 'game', name: 'كلاش أوف كلانس', en: 'CLASH OF CLANS',
+        id: 'coc', slug: 'coc', primaryImg: 'coc.jpg.jpg', badge: 'CLASH', cat: 'game', name: 'كلاش أوف كلانس', en: 'CLASH OF CLANS',
         gradient: 'linear-gradient(135deg, #064e3b 0%, #10b981 100%)',
         method: 'شحن عبر Supercell ID', needId: true, idLabel: 'أدخل إيميل Supercell ID أو تاغ القرية:',
         items: [
@@ -463,7 +428,7 @@
         ]
       },
       {
-        id: 'lords', slug: 'lords', primaryImg: 'lords.jpg', badge: 'LORDS', cat: 'game', name: 'لوردس موبايل', en: 'LORDS MOBILE',
+        id: 'lords', slug: 'lords', primaryImg: 'lords.jpg.jfif', badge: 'LORDS', cat: 'game', name: 'لوردس موبايل', en: 'LORDS MOBILE',
         gradient: 'linear-gradient(135deg, #172554 0%, #2563eb 100%)',
         method: 'شحن بالـ IGG ID', needId: true, idLabel: 'أدخل رقم IGG ID الخاص بحسابك:',
         items: [
@@ -476,7 +441,7 @@
         ]
       },
       {
-        id: 'roblox', slug: 'roblox', primaryImg: 'roblox.jpg', badge: 'ROBLOX', cat: 'game', name: 'روبلوكس', en: 'ROBLOX',
+        id: 'roblox', slug: 'roblox', primaryImg: 'roblox.jpg.jfif', badge: 'ROBLOX', cat: 'game', name: 'روبلوكس', en: 'ROBLOX',
         gradient: 'linear-gradient(135deg, #111827 0%, #374151 100%)',
         method: 'كود قسيمة فوري', needId: false,
         items: [
@@ -488,7 +453,7 @@
         ]
       },
       {
-        id: 'mlbb', slug: 'mlbb', primaryImg: 'mlbb.jpg', badge: 'MLBB', cat: 'game', name: 'موبايل ليجندز', en: 'MOBILE LEGENDS',
+        id: 'mlbb', slug: 'mlbb', primaryImg: 'mlbb.jpg.jfif', badge: 'MLBB', cat: 'game', name: 'موبايل ليجندز', en: 'MOBILE LEGENDS',
         gradient: 'linear-gradient(135deg, #1e1b4b 0%, #4f46e5 100%)',
         method: 'شحن بالـ ID + Zone', needId: true, idLabel: 'أدخل User ID مع رقم السيرفر:',
         items: [
@@ -501,7 +466,7 @@
         ]
       },
       {
-        id: 'fcmobile', slug: 'fcmobile', primaryImg: 'fcmobile.jpg', badge: 'FC MOBILE', cat: 'game', name: 'فيفا موبايل', en: 'EA FC MOBILE',
+        id: 'fcmobile', slug: 'fcmobile', primaryImg: 'fcmobile.jpg.jfif', badge: 'FC MOBILE', cat: 'game', name: 'فيفا موبايل', en: 'EA FC MOBILE',
         gradient: 'linear-gradient(135deg, #022c22 0%, #059669 100%)',
         method: 'شحن بالـ ID', needId: true, idLabel: 'أدخل رقم اللاعب في FC Mobile:',
         items: [
@@ -514,7 +479,7 @@
         ]
       },
       {
-        id: 'cod', slug: 'cod', primaryImg: 'cod.jpg', badge: 'COD CP', cat: 'game', name: 'كول أوف ديوتي', en: 'CALL OF DUTY',
+        id: 'cod', slug: 'cod', primaryImg: 'cod.jpg.jfif', badge: 'COD CP', cat: 'game', name: 'كول أوف ديوتي', en: 'CALL OF DUTY',
         gradient: 'linear-gradient(135deg, #18181b 0%, #52525b 100%)',
         method: 'شحن بالـ ID', needId: true, idLabel: 'أدخل Player ID في كول أوف ديوتي:',
         items: [
@@ -526,7 +491,7 @@
         ]
       },
       {
-        id: 'razer', slug: 'razer', primaryImg: 'razer.jpg', badge: 'RAZER', cat: 'card', name: 'ريزر جولد', en: 'RAZER GOLD',
+        id: 'razer', slug: 'razer', primaryImg: 'razer.jpg.jfif', badge: 'RAZER', cat: 'card', name: 'ريزر جولد', en: 'RAZER GOLD',
         gradient: 'linear-gradient(135deg, #052e16 0%, #15803d 100%)',
         method: 'كود رقمي عالمي', needId: false,
         items: [
@@ -540,7 +505,7 @@
         ]
       },
       {
-        id: 'googleplay', slug: 'googleplay', primaryImg: 'googleplay.jpg', badge: 'GOOGLE PLAY', cat: 'card', name: 'جوجل بلاي', en: 'GOOGLE PLAY',
+        id: 'googleplay', slug: 'googleplay', primaryImg: 'googleplay.jpg.jfif', badge: 'GOOGLE PLAY', cat: 'card', name: 'جوجل بلاي', en: 'GOOGLE PLAY',
         gradient: 'linear-gradient(135deg, #0c4a6e 0%, #0284c7 100%)',
         method: 'كود رقمي فوري', needId: false,
         items: [
@@ -553,7 +518,7 @@
         ]
       },
       {
-        id: 'itunes', slug: 'itunes', primaryImg: 'itunes.jpg', badge: 'ITUNES', cat: 'card', name: 'آبل آيتونز', en: 'APPLE ITUNES',
+        id: 'itunes', slug: 'itunes', primaryImg: 'itunes.jpg.jfif', badge: 'ITUNES', cat: 'card', name: 'آبل آيتونز', en: 'APPLE ITUNES',
         gradient: 'linear-gradient(135deg, #0f172a 0%, #334155 100%)',
         method: 'كود رقمي فوري', needId: false,
         items: [
@@ -566,7 +531,7 @@
         ]
       },
       {
-        id: 'psn', slug: 'psn', primaryImg: 'psn.jpg', badge: 'PSN', cat: 'card', name: 'بلايستيشن', en: 'PLAYSTATION',
+        id: 'psn', slug: 'psn', primaryImg: 'psn.jpg.jfif', badge: 'PSN', cat: 'card', name: 'بلايستيشن', en: 'PLAYSTATION',
         gradient: 'linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%)',
         method: 'كود رقمي فوري', needId: false,
         items: [
@@ -579,7 +544,7 @@
         ]
       },
       {
-        id: 'steam', slug: 'steam', primaryImg: 'steam.jpg', badge: 'STEAM', cat: 'card', name: 'ستيم', en: 'STEAM',
+        id: 'steam', slug: 'steam', primaryImg: 'steam.jpg.jfif', badge: 'STEAM', cat: 'card', name: 'ستيم', en: 'STEAM',
         gradient: 'linear-gradient(135deg, #090d16 0%, #1e3a8a 100%)',
         method: 'كود رقمي فوري', needId: false,
         items: [
@@ -591,7 +556,7 @@
         ]
       },
       {
-        id: 'tiktok', slug: 'tiktok', primaryImg: 'tiktok.jpg', badge: 'TIKTOK', cat: 'app', name: 'تيك توك', en: 'TIKTOK',
+        id: 'tiktok', slug: 'tiktok', primaryImg: 'tiktok.jpg.jfif', badge: 'TIKTOK', cat: 'app', name: 'تيك توك', en: 'TIKTOK',
         gradient: 'linear-gradient(135deg, #500724 0%, #be185d 100%)',
         method: 'شحن مباشر باليوزر', needId: true, idLabel: 'أدخل اسم المستخدم (Username) في تيك توك:',
         items: [
@@ -604,7 +569,7 @@
         ]
       },
       {
-        id: 'yallaludo', slug: 'yallaludo', primaryImg: 'yallaludo.jpg', badge: 'YALLA LUDO', cat: 'app', name: 'يلا لودو', en: 'YALLA LUDO',
+        id: 'yallaludo', slug: 'yallaludo', primaryImg: 'yallaludo.jpg.jfif', badge: 'YALLA LUDO', cat: 'app', name: 'يلا لودو', en: 'YALLA LUDO',
         gradient: 'linear-gradient(135deg, #78350f 0%, #d97706 100%)',
         method: 'شحن بالـ ID', needId: true, idLabel: 'أدخل رقم ID في يلا لودو:',
         items: [
@@ -616,7 +581,7 @@
         ]
       },
       {
-        id: 'streaming', slug: 'streaming', primaryImg: 'streaming.jpg', badge: 'STREAMING', cat: 'app', name: 'شاهد ونتفليكس', en: 'NETFLIX & SHAHID',
+        id: 'streaming', slug: 'streaming', primaryImg: 'streaming.jpg.jfif', badge: 'STREAMING', cat: 'app', name: 'شاهد ونتفليكس', en: 'NETFLIX & SHAHID',
         gradient: 'linear-gradient(135deg, #2e1065 0%, #6d28d9 100%)',
         method: 'قسائم اشتراك رسمية', needId: false,
         items: [
@@ -628,7 +593,7 @@
         ]
       },
       {
-        id: 'numbers', slug: 'numbers', primaryImg: 'numbers.jpg', badge: 'NUMBERS', cat: 'app', name: 'أرقام تفعيل واتساب وتيليجرام', en: 'VIRTUAL NUMBERS',
+        id: 'numbers', slug: 'numbers', primaryImg: 'numbers.jpg.jfif', badge: 'NUMBERS', cat: 'app', name: 'أرقام تفعيل واتساب وتيليجرام', en: 'VIRTUAL NUMBERS',
         gradient: 'linear-gradient(135deg, #064e3b 0%, #0d9488 100%)',
         method: 'استقبال كود SMS فوري', needId: false,
         items: [
@@ -640,7 +605,7 @@
         ]
       },
       {
-        id: 'ai_apps', slug: 'ai_apps', primaryImg: 'ai_apps.jpg', badge: 'AI & PRO', cat: 'app', name: 'أدوات الذكاء الاصطناعي والتصميم', en: 'AI & DESIGN PRO',
+        id: 'ai_apps', slug: 'ai_apps', primaryImg: 'ai_apps.jpg.jfif', badge: 'AI & PRO', cat: 'app', name: 'أدوات الذكاء الاصطناعي والتصميم', en: 'AI & DESIGN PRO',
         gradient: 'linear-gradient(135deg, #0369a1 0%, #312e81 100%)',
         method: 'تفعيل اشتراكات رسمية', needId: false,
         items: [
@@ -656,13 +621,13 @@
     let activeBrand = null;
     let activePackage = null;
 
-    function createCardHTML(brand, idx) {
-      const loadingAttr = idx < 6 ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
+    function createCardHTML(brand) {
+      const startSrc = foundSrcBySlug[brand.slug] || brand.primaryImg;
       return `
         <div class="brand-card" onclick="openBrand('${brand.id}')">
           <div class="brand-cover" style="background: ${brand.gradient}">
             <div class="app-icon-wrap">
-              <img src="${brand.primaryImg}" data-orig-src="${brand.primaryImg}" alt="${brand.name}" width="84" height="84" decoding="async" ${loadingAttr} onload="markLoaded(this)" onerror="handleImgFallback(this, '${brand.slug}', '${brand.badge}')" />
+              <img src="${startSrc}" data-step="0" alt="${brand.name}" width="84" height="84" decoding="async" onload="onImgReady(this, '${brand.slug}')" onerror="onImgError(this, '${brand.slug}', '${brand.badge}')" />
             </div>
           </div>
           <div class="brand-info">
@@ -673,17 +638,10 @@
       `;
     }
 
-    function applyCachedImagesToDom() {
-      document.querySelectorAll('img[data-orig-src]').forEach(img => {
-        hydrateFromCache(img, img.dataset.origSrc);
-      });
-    }
-
     function renderAllSections() {
-      document.getElementById('grid-game').innerHTML = catalog.filter(b => b.cat === 'game').map((b, i) => createCardHTML(b, i)).join('');
-      document.getElementById('grid-card').innerHTML = catalog.filter(b => b.cat === 'card').map((b, i) => createCardHTML(b, i + 9)).join('');
-      document.getElementById('grid-app').innerHTML = catalog.filter(b => b.cat === 'app').map((b, i) => createCardHTML(b, i + 14)).join('');
-      applyCachedImagesToDom();
+      document.getElementById('grid-game').innerHTML = catalog.filter(b => b.cat === 'game').map(createCardHTML).join('');
+      document.getElementById('grid-card').innerHTML = catalog.filter(b => b.cat === 'card').map(createCardHTML).join('');
+      document.getElementById('grid-app').innerHTML = catalog.filter(b => b.cat === 'app').map(createCardHTML).join('');
     }
 
     function switchSectionView(cat, btn) {
@@ -708,7 +666,6 @@
         secApp.style.display = (cat === 'app') ? 'block' : 'none';
         midAd.style.display = 'none';
       }
-      applyCachedImagesToDom();
     }
 
     function handleSearch() {
@@ -743,8 +700,7 @@
       );
 
       document.getElementById('searchCount').innerText = `${filtered.length} نتيجة`;
-      document.getElementById('searchGrid').innerHTML = filtered.map((b, i) => createCardHTML(b, i)).join('');
-      applyCachedImagesToDom();
+      document.getElementById('searchGrid').innerHTML = filtered.map(createCardHTML).join('');
     }
 
     function openBrand(brandId) {
@@ -754,9 +710,9 @@
       document.getElementById('homeView').style.display = 'none';
       document.getElementById('categoryView').style.display = 'block';
 
-      const imgSrc = objectUrlCache[activeBrand.primaryImg] || activeBrand.primaryImg;
+      const imgSrc = foundSrcBySlug[activeBrand.slug] || activeBrand.primaryImg;
 
-      document.getElementById('catImgBox').innerHTML = `<img src="${imgSrc}" data-orig-src="${activeBrand.primaryImg}" alt="${activeBrand.name}" decoding="async" onerror="handleImgFallback(this, '${activeBrand.slug}', '${activeBrand.badge}')" />`;
+      document.getElementById('catImgBox').innerHTML = `<img src="${imgSrc}" data-step="0" alt="${activeBrand.name}" decoding="async" onload="onImgReady(this, '${activeBrand.slug}')" onerror="onImgError(this, '${activeBrand.slug}', '${activeBrand.badge}')" />`;
       document.getElementById('catTitle').innerText = `قسم ${activeBrand.name} (${activeBrand.en})`;
       document.getElementById('catSubtitle').innerText = `طريقة التسليم: ${activeBrand.method} — اختر الفئة المطلوبة أدناه`;
 
@@ -766,7 +722,7 @@
           <div class="pkg-cover" style="background: ${activeBrand.gradient}">
             <span class="pkg-badge">${activeBrand.name}</span>
             <div class="pkg-icon-box">
-              <img src="${imgSrc}" data-orig-src="${activeBrand.primaryImg}" alt="${activeBrand.name}" decoding="async" onerror="handleImgFallback(this, '${activeBrand.slug}', '${activeBrand.badge}')" />
+              <img src="${imgSrc}" data-step="0" alt="${activeBrand.name}" decoding="async" onload="onImgReady(this, '${activeBrand.slug}')" onerror="onImgError(this, '${activeBrand.slug}', '${activeBrand.badge}')" />
             </div>
           </div>
           <div class="pkg-body">
@@ -779,7 +735,6 @@
           </div>
         </div>
       `).join('');
-      applyCachedImagesToDom();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -792,7 +747,6 @@
       document.getElementById('sec-card').style.display = 'block';
       document.getElementById('sec-app').style.display = 'block';
       document.getElementById('midAd').style.display = 'flex';
-      applyCachedImagesToDom();
     }
 
     function openOrderModal(pkgTitle, pkgPrice) {
