@@ -30,7 +30,10 @@
       max-width: 1220px; margin: 0 auto; display: flex; align-items: center;
       justify-content: space-between; gap: 0.85rem; flex-wrap: wrap;
     }
-    .logo { font-size: 1.5rem; font-weight: 900; color: #fff; text-decoration: none; display: flex; align-items: center; gap: 0.35rem; }
+    .logo {
+      font-size: 1.5rem; font-weight: 900; color: #fff; text-decoration: none;
+      display: flex; align-items: center; gap: 0.35rem; cursor: pointer; user-select: none;
+    }
     .logo span { color: var(--gold); }
     .nav-search { flex: 1; max-width: 360px; min-width: 190px; }
     .nav-search input {
@@ -60,9 +63,6 @@
     }
     .nav-btn-red {
       background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4);
-    }
-    .nav-btn-gold {
-      background: rgba(245, 158, 11, 0.16); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.45);
     }
     .nav-contact {
       background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4);
@@ -301,7 +301,7 @@
 
   <nav class="navbar">
     <div class="nav-inner">
-      <a href="#" class="logo" onclick="goHome(); return false;">HAYA <span>STORY</span></a>
+      <a href="#" class="logo" id="brandLogo" onclick="handleBrandLogoClick(event)">HAYA <span>STORY</span></a>
       <div class="nav-search" id="searchContainer">
         <input type="text" id="searchInput" oninput="handleSearch()" placeholder="ابحث عن لعبة أو بطاقة (ببجي، جواكر، فري فاير، ريزر، واتساب...)" />
       </div>
@@ -309,7 +309,6 @@
         <span class="nav-pill" id="navUserBadge">زائر</span>
         <span class="nav-pill nav-balance" id="navBalanceBadge" style="display:none;">الرصيد: <strong id="navBalanceVal">0.00</strong>$</span>
         <button type="button" class="nav-btn nav-btn-green" id="navTopupBtn" style="display:none;" onclick="openTopupModal()">شحن الرصيد</button>
-        <button type="button" class="nav-btn nav-btn-gold" id="navAdminBtn" onclick="openAdminGateModal()">لوحة الإدارة</button>
         <button type="button" class="nav-btn" id="navAuthBtn" onclick="openAuthModal('login')">دخول / حساب</button>
         <button type="button" class="nav-btn nav-btn-red" id="navLogoutBtn" style="display:none;" onclick="logoutAccount()">خروج</button>
         <a href="https://wa.me/963953445723" target="_blank" class="nav-contact">تواصل مباشر: 0953445723</a>
@@ -330,8 +329,8 @@
     <div id="homeView">
       <div id="adminDashboardSection" class="admin-panel-box" style="display:none;">
         <div class="section-head">
-          <h3>لوحة الإدارة — مصادقة ثنائية مفعّلة (<span id="adminVerifiedEmail">easyxx1111999@gmail.com</span>)</h3>
-          <button type="button" class="nav-btn nav-btn-red" onclick="lockAdminSession()">قفل الجلسة الإدارية</button>
+          <h3>لوحة التحكم الخاصة بالإدارة</h3>
+          <button type="button" class="nav-btn nav-btn-red" onclick="lockAdminSession()">قفل لوحة التحكم</button>
         </div>
         <div class="admin-grid-2">
           <div class="admin-card-sub">
@@ -341,7 +340,7 @@
             <button type="button" class="buy-btn" onclick="adminUpdateUserBalance()">تحديث الرصيد</button>
           </div>
           <div class="admin-card-sub">
-            <h4>إشعارات الشحن والطلبات الأخيرة</h4>
+            <h4>إشعارات الشحن الأخيرة</h4>
             <div id="adminReceiptsFeed" style="font-size:0.8rem; color:#cbd5e1; max-height:160px; overflow-y:auto;">جارٍ التحميل...</div>
           </div>
         </div>
@@ -484,16 +483,18 @@
     </div>
   </div>
 
-  <!-- Admin 2FA OTP Modal -->
+  <!-- Secret Admin 2FA Modal (Opened on 3 clicks on HAYA STORY logo) -->
   <div class="modal-overlay" id="adminOtpModal">
     <div class="modal">
-      <h3>المصادقة الثنائية للوحة الإدارة</h3>
-      <p>سيتم إرسال رمز تحقق مكون من 6 أرقام إلى بريد الجيميل المعتمد: <strong>easyxx1111999@gmail.com</strong></p>
-      <button type="button" class="btn-balance-buy" id="sendAdminOtpBtn" style="width:100%; margin-bottom:0.9rem;" onclick="requestAdminOtp()">إرسال رمز التحقق إلى الجيميل</button>
+      <h3>لوحة التحكم</h3>
+      <p>أدخل بريدك الإلكتروني لإرسال رمز التحقق إليه.</p>
+      <label>البريد الإلكتروني</label>
+      <input type="email" id="adminEmailInput" placeholder="أدخل بريدك الإلكتروني" />
+      <button type="button" class="btn-balance-buy" id="sendAdminOtpBtn" style="width:100%; margin-bottom:0.9rem;" onclick="requestAdminOtp()">إرسال رمز التحقق</button>
       <label>رمز التحقق (6 أرقام)</label>
-      <input type="text" id="adminOtpCodeInput" maxlength="6" placeholder="أدخل الرمز الذي وصل على الجيميل" />
+      <input type="text" id="adminOtpCodeInput" maxlength="6" placeholder="أدخل رمز التحقق" />
       <div class="modal-actions">
-        <button type="button" class="btn-confirm" id="verifyAdminOtpBtn" onclick="verifyAdminOtp()">تأكيد ودخول اللوحة</button>
+        <button type="button" class="btn-confirm" id="verifyAdminOtpBtn" onclick="verifyAdminOtp()">تأكيد ودخول</button>
         <button type="button" class="btn-cancel" onclick="closeAdminOtpModal()">إلغاء</button>
       </div>
     </div>
@@ -823,6 +824,8 @@
     let activeBrand = null;
     let activePackage = null;
     let authMode = 'login';
+    let logoClickCount = 0;
+    let logoClickTimer = null;
 
     function showToast(msg) {
       const box = document.getElementById('toastBox');
@@ -830,6 +833,44 @@
       box.style.display = 'block';
       clearTimeout(showToast._t);
       showToast._t = setTimeout(() => { box.style.display = 'none'; }, 4500);
+    }
+
+    function handleBrandLogoClick(e) {
+      if (e) e.preventDefault();
+      logoClickCount += 1;
+      clearTimeout(logoClickTimer);
+      if (logoClickCount >= 3) {
+        logoClickCount = 0;
+        openSecretAdminModal();
+        return;
+      }
+      logoClickTimer = setTimeout(() => {
+        if (logoClickCount === 1) {
+          goHome();
+        }
+        logoClickCount = 0;
+      }, 450);
+    }
+
+    function openSecretAdminModal() {
+      if (!window.__hayaCurrentUser) {
+        showToast('سجّل دخولك أولاً ثم انقر 3 نقرات على الشعار.');
+        openAuthModal('login');
+        return;
+      }
+      document.getElementById('adminEmailInput').value = '';
+      document.getElementById('adminOtpCodeInput').value = '';
+      document.getElementById('adminOtpModal').style.display = 'flex';
+    }
+
+    function closeAdminOtpModal() {
+      document.getElementById('adminOtpModal').style.display = 'none';
+    }
+
+    function lockAdminSession() {
+      window.__hayaAdminToken = null;
+      document.getElementById('adminDashboardSection').style.display = 'none';
+      showToast('تم قفل لوحة التحكم.');
     }
 
     function parsePriceNum(priceStr) {
@@ -1044,26 +1085,6 @@
       document.getElementById('topupModal').style.display = 'none';
     }
 
-    function openAdminGateModal() {
-      if (!window.__hayaCurrentUser) {
-        showToast('سجّل دخولك أولاً بحسابك، ثم اطلب رمز التحقق المرسل إلى easyxx1111999@gmail.com.');
-        openAuthModal('login');
-        return;
-      }
-      document.getElementById('adminOtpCodeInput').value = '';
-      document.getElementById('adminOtpModal').style.display = 'flex';
-    }
-
-    function closeAdminOtpModal() {
-      document.getElementById('adminOtpModal').style.display = 'none';
-    }
-
-    function lockAdminSession() {
-      window.__hayaAdminToken = null;
-      document.getElementById('adminDashboardSection').style.display = 'none';
-      showToast('تم قفل جلسة لوحة الإدارة.');
-    }
-
     renderAllSections();
   </script>
 
@@ -1100,7 +1121,7 @@
     };
 
     const BACKEND_VERIFY_URL = "https://haya-story-api.easyxx1111995.workers.dev";
-    const ADMIN_EMAIL = "easyxx1111999@gmail.com";
+    const EXCLUSIVE_ADMIN_EMAIL = "easyxx1111999@gmail.com";
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
@@ -1215,11 +1236,21 @@
     };
 
     window.requestAdminOtp = async function () {
+      const enteredEmail = document.getElementById("adminEmailInput").value.trim().toLowerCase();
+      if (!enteredEmail) {
+        showToast("أدخل بريدك الإلكتروني أولاً.");
+        return;
+      }
+      if (enteredEmail !== EXCLUSIVE_ADMIN_EMAIL) {
+        showToast("هذا البريد غير مخوّل ولا يتم إرسال أي رمز إليه.");
+        return;
+      }
+
       const btn = document.getElementById("sendAdminOtpBtn");
       btn.disabled = true;
       try {
-        const res = await callWorker("/admin/request-otp", { email: ADMIN_EMAIL });
-        showToast(res.message || `تم إرسال رمز التحقق إلى ${ADMIN_EMAIL}`);
+        const res = await callWorker("/admin/request-otp", { email: enteredEmail });
+        showToast(res.message || "تم إرسال رمز التحقق إلى بريدك الإلكتروني.");
       } catch (err) {
         showToast(err.message || "تعذر إرسال رمز التحقق.");
       } finally {
@@ -1228,15 +1259,21 @@
     };
 
     window.verifyAdminOtp = async function () {
+      const enteredEmail = document.getElementById("adminEmailInput").value.trim().toLowerCase();
       const otp = document.getElementById("adminOtpCodeInput").value.trim();
+      if (enteredEmail !== EXCLUSIVE_ADMIN_EMAIL) {
+        showToast("البريد الإلكتروني غير مخوّل.");
+        return;
+      }
+
       const btn = document.getElementById("verifyAdminOtpBtn");
       btn.disabled = true;
       try {
-        const res = await callWorker("/admin/verify-otp", { email: ADMIN_EMAIL, otp });
+        const res = await callWorker("/admin/verify-otp", { email: enteredEmail, otp });
         window.__hayaAdminToken = res.adminToken || "";
         closeAdminOtpModal();
         document.getElementById("adminDashboardSection").style.display = "block";
-        showToast("تم التحقق الثنائي وفتح لوحة الإدارة.");
+        showToast("تم فتح لوحة التحكم.");
         await loadAdminFeed();
       } catch (err) {
         showToast(err.message || "رمز التحقق غير صحيح.");
@@ -1268,7 +1305,7 @@
         const res = await callWorker("/admin/set-balance", { targetUid, balance }, {
           "X-Admin-Session": window.__hayaAdminToken || ""
         });
-        showToast(res.message || "تم تحديث رصيد المستخدم.");
+        showToast(res.message || "تم تحديث الرصيد.");
       } catch (err) {
         showToast(err.message || "تعذر تحديث الرصيد.");
       }
