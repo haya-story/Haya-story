@@ -7,6 +7,12 @@ app.use(express.json());
 
 const otpStore = new Map();
 const EXCLUSIVE_ADMIN_EMAIL = 'easyxx1111999@gmail.com';
+const ADMIN_SESSION_TOKEN = 'haya-admin-session-verified';
+
+function isValidAdminSession(req) {
+  const token = String(req.headers['x-admin-session'] || '').trim();
+  return token === ADMIN_SESSION_TOKEN;
+}
 
 async function sendOtpEmail(targetEmail, code) {
   const response = await fetch('https://api.resend.com/emails', {
@@ -81,24 +87,64 @@ app.post('/admin/verify-otp', (req, res) => {
   otpStore.delete(email);
   return res.json({
     message: 'تم التحقق بنجاح.',
-    adminToken: 'haya-admin-session-verified'
+    adminToken: ADMIN_SESSION_TOKEN
   });
 });
 
 app.post('/topup', (req, res) => {
-  return res.json({ message: 'تم استلام إشعار الشحن بنجاح وسيتم مراجعته.' });
+  const method = String(req.body?.method || '').trim();
+  const refCode = String(req.body?.refCode || '').trim();
+  const amount = Number(req.body?.amount);
+  const fingerprint = String(req.body?.fingerprint || '').trim();
+
+  if (!method || !refCode) {
+    return res.status(400).json({ message: 'رقم العملية ووسيلة التحويل مطلوبان.' });
+  }
+  if (!Number.isFinite(amount) || amount <= 0) {
+    return res.status(400).json({ message: 'المبلغ يجب أن يكون رقماً أكبر من صفر.' });
+  }
+  if (fingerprint.length < 12) {
+    return res.status(400).json({ message: 'بصمة الإشعار غير صالحة.' });
+  }
+
+  return res.json({ message: 'تم التحقق من بيانات الإشعار وحفظه للمراجعة.' });
 });
 
 app.post('/order', (req, res) => {
-  return res.json({ message: 'تم تسجيل طلبك بنجاح.' });
+  const brandId = String(req.body?.brandId || '').trim();
+  const brandName = String(req.body?.brandName || '').trim();
+  const packageTitle = String(req.body?.packageTitle || '').trim();
+  const price = Number(req.body?.price);
+
+  if (!brandId || !brandName || !packageTitle) {
+    return res.status(400).json({ message: 'بيانات الباقة والقسم غير مكتملة.' });
+  }
+  if (!Number.isFinite(price) || price <= 0) {
+    return res.status(400).json({ message: 'سعر الباقة غير صحيح.' });
+  }
+
+  return res.json({ message: 'تم التحقق من بيانات الطلب بنجاح.' });
 });
 
 app.post('/admin/overview', (req, res) => {
-  return res.json({ recentReceipts: [] });
+  if (!isValidAdminSession(req)) {
+    return res.status(401).json({ message: 'جلسة الإدارة غير موثقة.' });
+  }
+  return res.json({ ok: true, recentReceipts: [] });
 });
 
 app.post('/admin/set-balance', (req, res) => {
-  return res.json({ message: 'تم استلام طلب تحديث الرصيد.' });
+  if (!isValidAdminSession(req)) {
+    return res.status(401).json({ message: 'جلسة الإدارة غير موثقة.' });
+  }
+  const targetUid = String(req.body?.targetUid || '').trim();
+  const balance = Number(req.body?.balance);
+
+  if (!targetUid || !Number.isFinite(balance) || balance < 0) {
+    return res.status(400).json({ message: 'بيانات تحديث الرصيد غير صحيحة.' });
+  }
+
+  return res.json({ message: 'تم التحقق من تحديث الرصيد من قِبل الإدارة.' });
 });
 
 app.get('/', (req, res) => {
