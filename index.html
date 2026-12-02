@@ -260,25 +260,66 @@
       background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 0.9rem;
     }
     .admin-card-sub h4 { font-size: 0.95rem; color: var(--gold); margin-bottom: 0.55rem; }
-    .admin-mini-input {
+    .admin-mini-input, .admin-mini-select {
       width: 100%; padding: 0.55rem 0.75rem; border-radius: 8px; border: 1px solid var(--border);
       background: var(--bg); color: #fff; font-size: 0.85rem; margin-bottom: 0.55rem; outline: none;
+    }
+    .wallet-list-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+      background: #0b101d; border: 1px solid #1e293b; border-radius: 8px;
+      padding: 0.45rem 0.6rem; margin-top: 0.45rem; font-size: 0.78rem;
+    }
+    .wallet-del-btn {
+      background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.45);
+      padding: 0.25rem 0.55rem; border-radius: 6px; font-size: 0.75rem; font-weight: 700; cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .wallet-preview-box {
+      background: #070b15; border: 1px solid rgba(245, 158, 11, 0.4); border-radius: 12px;
+      padding: 0.85rem; margin-bottom: 1rem; text-align: center;
+    }
+    .wallet-qr-wrap {
+      width: 156px; height: 156px; margin: 0 auto 0.65rem; background: #fff;
+      padding: 8px; border-radius: 12px; display: flex; align-items: center; justify-content: center;
+    }
+    .wallet-qr-wrap img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .wallet-addr-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.45rem;
+      background: #0d1322; border: 1px solid #2d3b59; border-radius: 8px; padding: 0.45rem 0.6rem;
+    }
+    .wallet-addr-code {
+      font-family: monospace; font-size: 0.76rem; color: #fbbf24; word-break: break-all; text-align: left; direction: ltr;
+    }
+    .copy-mini-btn {
+      background: var(--primary); color: #fff; border: none; border-radius: 6px;
+      padding: 0.35rem 0.65rem; font-size: 0.76rem; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .wallet-note-badge {
+      margin-top: 0.6rem;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fde68a;
+      border-radius: 8px;
+      padding: 0.45rem 0.6rem;
+      font-size: 0.76rem;
+      font-weight: 600;
     }
 
     .modal-overlay {
       display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85);
-      z-index: 1000; justify-content: center; align-items: center; padding: 1rem;
+      z-index: 1000; justify-content: center; align-items: center; padding: 1rem; overflow-y: auto;
     }
     .modal {
       background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
-      max-width: 420px; width: 100%; padding: 1.4rem;
+      max-width: 430px; width: 100%; padding: 1.35rem; margin: auto;
     }
     .modal h3 { font-size: 1.2rem; margin-bottom: 0.25rem; color: var(--gold); }
-    .modal p { font-size: 0.88rem; color: #cbd5e1; margin-bottom: 1rem; }
+    .modal p { font-size: 0.86rem; color: #cbd5e1; margin-bottom: 0.9rem; }
     .modal label { display: block; font-size: 0.84rem; margin-bottom: 0.35rem; color: #fff; font-weight: 600; }
     .modal input, .modal select {
-      width: 100%; padding: 0.7rem; border-radius: 9px; border: 1px solid var(--border);
-      background: var(--bg); color: #fff; margin-bottom: 1rem; font-size: 0.92rem; outline: none;
+      width: 100%; padding: 0.68rem; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--bg); color: #fff; margin-bottom: 0.9rem; font-size: 0.9rem; outline: none;
     }
     .modal-actions { display: flex; gap: 0.6rem; flex-wrap: wrap; }
     .btn-confirm { flex: 2; background: var(--accent); color: #fff; border: none; padding: 0.72rem; border-radius: 9px; font-weight: bold; cursor: pointer; }
@@ -334,14 +375,31 @@
         </div>
         <div class="admin-grid-2">
           <div class="admin-card-sub">
+            <h4>إدارة وتبديل محافظ الشحن</h4>
+            <select id="adminWalletMethod" class="admin-mini-select">
+              <option value="sham_cash">شام كاش (ShamCash)</option>
+              <option value="usdt">USDT</option>
+              <option value="other">أخرى</option>
+            </select>
+            <input type="text" id="adminWalletAddress" class="admin-mini-input" placeholder="عنوان / رقم المحفظة الجديد" />
+            <input type="text" id="adminWalletQrUrl" class="admin-mini-input" placeholder="رابط صورة الباركود (اختياري - يولّد تلقائياً)" />
+            <button type="button" class="buy-btn" onclick="adminSaveWallet()">حفظ / تحديث المحفظة</button>
+            <div id="adminWalletsList" style="margin-top:0.65rem;"></div>
+          </div>
+
+          <div class="admin-card-sub">
             <h4>إدارة رصيد مستخدم (UID)</h4>
             <input type="text" id="adminTargetUid" class="admin-mini-input" placeholder="أدخل UID المستخدم في Firestore" />
             <input type="number" id="adminTargetBalance" class="admin-mini-input" step="0.01" placeholder="الرصيد الجديد بالدولار مثال: 25.00" />
             <button type="button" class="buy-btn" onclick="adminUpdateUserBalance()">تحديث الرصيد</button>
           </div>
+
           <div class="admin-card-sub">
-            <h4>إشعارات الشحن الأخيرة</h4>
-            <div id="adminReceiptsFeed" style="font-size:0.8rem; color:#cbd5e1; max-height:160px; overflow-y:auto;">جارٍ التحميل...</div>
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.5rem;">
+              <h4 style="margin:0;">سجل إشعارات الشحن</h4>
+              <button type="button" class="copy-mini-btn" onclick="exportTopupReceiptsCsv()">تصدير CSV</button>
+            </div>
+            <div id="adminReceiptsFeed" style="font-size:0.78rem; color:#cbd5e1; max-height:220px; overflow-y:auto;">جارٍ التحميل...</div>
           </div>
         </div>
       </div>
@@ -462,14 +520,16 @@
   <div class="modal-overlay" id="topupModal">
     <div class="modal">
       <h3>شحن الرصيد</h3>
-      <p>أدخل بيانات إشعار التحويل لتوليد بصمة الإشعار ومنع التكرار</p>
+      <p>حوّل المبلغ إلى المحفظة الظاهرة أدناه ثم أدخل بيانات الإشعار</p>
       <label>وسيلة التحويل</label>
-      <select id="topupMethodInput">
+      <select id="topupMethodInput" onchange="renderActiveWalletPreview()">
         <option value="sham_cash">شام كاش (ShamCash)</option>
-        <option value="syriatel_cash">سيريتل كاش</option>
         <option value="usdt">USDT</option>
         <option value="other">أخرى</option>
       </select>
+
+      <div class="wallet-preview-box" id="walletPreviewBox"></div>
+
       <label>رقم العملية / رقم الإشعار</label>
       <input type="text" id="topupRefInput" placeholder="أدخل رقم العملية" />
       <label>المبلغ ($)</label>
@@ -510,6 +570,93 @@
     const CACHE_NAME = 'hayastory-img-cache-v1';
     const memoryUrlCache = {};
     const objectUrlCache = {};
+
+    const WALLET_LABELS = {
+      sham_cash: 'شام كاش (ShamCash)',
+      usdt: 'USDT',
+      other: 'محفظة أخرى'
+    };
+
+    const WALLET_NOTES = {
+      sham_cash: 'ملاحظة: الإيداع عبر شام كاش يخضع للتأكيد والمراجعة اليدوية من قِبل الإدارة بعد مطابقة رقم العملية والمبلغ.',
+      usdt: 'ملاحظة: تأكد من الشبكة والعنوان قبل التحويل، ويتم اعتماد الرصيد بعد التحقق من العملية.',
+      other: 'ملاحظة: يرجى إرفاق رقم العملية بدقة للمراجعة والاعتماد.'
+    };
+
+    const DEFAULT_WALLETS = {
+      sham_cash: {
+        address: '64bd9a06e7cff0d80416fe59118d5417',
+        qrUrl: ''
+      },
+      usdt: { address: '', qrUrl: '' },
+      other: { address: '', qrUrl: '' }
+    };
+
+    window.__hayaWallets = JSON.parse(JSON.stringify(DEFAULT_WALLETS));
+
+    function buildQrImageUrl(wallet) {
+      if (!wallet || !wallet.address) return '';
+      if (wallet.qrUrl && wallet.qrUrl.trim()) return wallet.qrUrl.trim();
+      return `https://api.qrserver.com/v1/create-qr-code/?size=240x240&color=1e3a8a&bgcolor=ffffff&data=${encodeURIComponent(wallet.address)}`;
+    }
+
+    function copyWalletAddress(addr) {
+      if (!addr) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(addr).then(() => {
+          showToast('تم نسخ عنوان المحفظة بنجاح.');
+        }).catch(() => {
+          showToast('تم تحديد العنوان، انسخه يدوياً.');
+        });
+      } else {
+        showToast('عنوان المحفظة: ' + addr);
+      }
+    }
+
+    function renderActiveWalletPreview() {
+      const box = document.getElementById('walletPreviewBox');
+      if (!box) return;
+      const method = document.getElementById('topupMethodInput').value;
+      const wallet = (window.__hayaWallets && window.__hayaWallets[method]) || { address: '', qrUrl: '' };
+      const noteText = WALLET_NOTES[method] || '';
+
+      if (!wallet.address) {
+        box.innerHTML = `<div style="color:#fca5a5; font-size:0.83rem; font-weight:700;">هذه الوسيلة غير مفعّلة حالياً أو بانتظار تحديث العنوان. يرجى اختيار وسيلة أخرى أو التواصل عبر واتساب.</div>`;
+        return;
+      }
+
+      const qrSrc = buildQrImageUrl(wallet);
+      box.innerHTML = `
+        <div style="font-size:0.8rem; color:#93c5fd; font-weight:700; margin-bottom:0.5rem;">امسح الباركود أو انسخ عنوان ${WALLET_LABELS[method] || method}</div>
+        <div class="wallet-qr-wrap">
+          <img src="${qrSrc}" alt="QR Code" onerror="this.parentElement.style.display='none'" />
+        </div>
+        <div class="wallet-addr-row">
+          <span class="wallet-addr-code">${wallet.address}</span>
+          <button type="button" class="copy-mini-btn" onclick="copyWalletAddress('${wallet.address.replace(/'/g, "\\'")}')">نسخ</button>
+        </div>
+        <div class="wallet-note-badge">${noteText}</div>
+      `;
+    }
+
+    function renderAdminWalletsList() {
+      const listEl = document.getElementById('adminWalletsList');
+      if (!listEl) return;
+      const keys = Object.keys(WALLET_LABELS);
+      listEl.innerHTML = keys.map(k => {
+        const w = (window.__hayaWallets && window.__hayaWallets[k]) || { address: '' };
+        const hasAddr = Boolean(w.address && w.address.trim());
+        return `
+          <div class="wallet-list-item">
+            <div style="overflow:hidden; text-overflow:ellipsis;">
+              <strong style="color:#fbbf24;">${WALLET_LABELS[k]}:</strong>
+              <span style="color:${hasAddr ? '#e2e8f0' : '#94a3b8'}; font-family:monospace; font-size:0.74rem;">${hasAddr ? w.address : 'غير مضاف (محذوف)'}</span>
+            </div>
+            ${hasAddr ? `<button type="button" class="wallet-del-btn" onclick="adminDeleteWallet('${k}')">حذف</button>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
 
     async function cacheImageUrl(url) {
       if (!('caches' in window) || memoryUrlCache[url]) return;
@@ -1078,6 +1225,7 @@
         openAuthModal('login');
         return;
       }
+      renderActiveWalletPreview();
       document.getElementById('topupModal').style.display = 'flex';
     }
 
@@ -1086,6 +1234,7 @@
     }
 
     renderAllSections();
+    renderAdminWalletsList();
   </script>
 
   <script type="module">
@@ -1102,6 +1251,8 @@
       getFirestore,
       doc,
       setDoc,
+      addDoc,
+      getDocs,
       onSnapshot,
       collection,
       query,
@@ -1129,6 +1280,64 @@
 
     let unsubUser = null;
     let unsubOrders = null;
+    let cachedAdminReceipts = [];
+
+    onSnapshot(doc(db, "settings", "wallets"), (snap) => {
+      if (snap.exists()) {
+        const data = snap.data() || {};
+        window.__hayaWallets = {
+          sham_cash: data.sham_cash !== undefined ? data.sham_cash : DEFAULT_WALLETS.sham_cash,
+          usdt: data.usdt || { address: "", qrUrl: "" },
+          other: data.other || { address: "", qrUrl: "" }
+        };
+      }
+      renderActiveWalletPreview();
+      renderAdminWalletsList();
+    }, () => {
+      renderActiveWalletPreview();
+      renderAdminWalletsList();
+    });
+
+    window.adminSaveWallet = async function () {
+      const method = document.getElementById("adminWalletMethod").value;
+      const address = document.getElementById("adminWalletAddress").value.trim();
+      const qrUrl = document.getElementById("adminWalletQrUrl").value.trim();
+      if (!address) {
+        showToast("أدخل عنوان أو رقم المحفظة أولاً.");
+        return;
+      }
+      const nextWallets = {
+        ...window.__hayaWallets,
+        [method]: { address, qrUrl }
+      };
+      window.__hayaWallets = nextWallets;
+      renderAdminWalletsList();
+      renderActiveWalletPreview();
+      try {
+        await setDoc(doc(db, "settings", "wallets"), nextWallets, { merge: true });
+        document.getElementById("adminWalletAddress").value = "";
+        document.getElementById("adminWalletQrUrl").value = "";
+        showToast("تم حفظ وتحديث المحفظة بنجاح.");
+      } catch (err) {
+        showToast("تم التحديث محلياً، تعذر الحفظ في القاعدة: " + (err.message || ""));
+      }
+    };
+
+    window.adminDeleteWallet = async function (method) {
+      const nextWallets = {
+        ...window.__hayaWallets,
+        [method]: { address: "", qrUrl: "" }
+      };
+      window.__hayaWallets = nextWallets;
+      renderAdminWalletsList();
+      renderActiveWalletPreview();
+      try {
+        await setDoc(doc(db, "settings", "wallets"), nextWallets, { merge: true });
+        showToast("تم حذف عنوان المحفظة بنجاح.");
+      } catch (err) {
+        showToast("تم الحذف محلياً: " + (err.message || ""));
+      }
+    };
 
     async function sha256Hex(input) {
       const data = typeof input === "string" ? new TextEncoder().encode(input) : input;
@@ -1196,6 +1405,16 @@
       const refCode = document.getElementById("topupRefInput").value.trim();
       const amount = Number(document.getElementById("topupAmountInput").value);
       const file = document.getElementById("topupFileInput").files[0] || null;
+
+      if (!refCode) {
+        showToast("أدخل رقم العملية / الإشعار.");
+        return;
+      }
+      if (!Number.isFinite(amount) || amount <= 0) {
+        showToast("أدخل مبلغاً صحيحاً.");
+        return;
+      }
+
       const btn = document.getElementById("topupSubmitBtn");
       btn.disabled = true;
 
@@ -1205,9 +1424,35 @@
           fileHash = await sha256Hex(await file.arrayBuffer());
         }
         const fingerprint = await sha256Hex(`${method}|${refCode.toLowerCase()}|${amount.toFixed(2)}|${fileHash}`);
-        const res = await callWorker("/topup", { method, refCode, amount, fingerprint });
-        showToast(res.message || "تم إرسال الإشعار بنجاح.");
+
+        const dupQ = query(collection(db, "topup_receipts"), where("fingerprint", "==", fingerprint), limit(1));
+        const dupSnap = await getDocs(dupQ);
+        if (!dupSnap.empty) {
+          throw new Error("هذا الإشعار مسجل مسبقاً ولا يمكن إرساله مرتين.");
+        }
+
+        const user = auth.currentUser;
+        await addDoc(collection(db, "topup_receipts"), {
+          userId: user.uid,
+          userEmail: user.email || "",
+          userName: user.displayName || "",
+          method,
+          walletAddress: (window.__hayaWallets[method]?.address) || "",
+          refCode,
+          amount,
+          fingerprint,
+          status: "pending",
+          createdAtIso: new Date().toISOString(),
+          createdAt: serverTimestamp()
+        });
+
+        const res = await callWorker("/topup", { method, refCode, amount, fingerprint }).catch(() => ({}));
+        document.getElementById("topupRefInput").value = "";
+        document.getElementById("topupAmountInput").value = "";
+        document.getElementById("topupFileInput").value = "";
+        showToast(res.message || "تم إرسال وحفظ إشعار الشحن بنجاح.");
         closeTopupModal();
+        if (window.__hayaAdminToken) await loadAdminFeed();
       } catch (err) {
         showToast(err.message || "تعذر إرسال طلب الشحن.");
       } finally {
@@ -1273,6 +1518,7 @@
         window.__hayaAdminToken = res.adminToken || "";
         closeAdminOtpModal();
         document.getElementById("adminDashboardSection").style.display = "block";
+        renderAdminWalletsList();
         showToast("تم فتح لوحة التحكم.");
         await loadAdminFeed();
       } catch (err) {
@@ -1284,28 +1530,68 @@
 
     async function loadAdminFeed() {
       if (!window.__hayaAdminToken) return;
+      const feed = document.getElementById("adminReceiptsFeed");
       try {
-        const res = await callWorker("/admin/overview", {}, { "X-Admin-Session": window.__hayaAdminToken });
-        const feed = document.getElementById("adminReceiptsFeed");
-        const receipts = res.recentReceipts || [];
-        if (!receipts.length) {
-          feed.innerText = "لا توجد إشعارات حديثة.";
+        const snap = await getDocs(query(collection(db, "topup_receipts"), limit(50)));
+        const list = [];
+        snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+        list.sort((a, b) => String(b.createdAtIso || "").localeCompare(String(a.createdAtIso || "")));
+        cachedAdminReceipts = list;
+
+        if (!list.length) {
+          feed.innerText = "لا توجد إشعارات شحن مسجلة بعد.";
           return;
         }
-        feed.innerHTML = receipts.map(r =>
-          `<div style="padding:4px 0; border-bottom:1px solid rgba(255,255,255,0.06);">• ${r.method || ""} | ${r.refCode || ""} | <strong>${r.amount || 0}$</strong> | (${r.status || ""})</div>`
-        ).join("");
-      } catch (_) {}
+        feed.innerHTML = list.map(r => `
+          <div style="padding:5px 0; border-bottom:1px solid rgba(255,255,255,0.08);">
+            <div><strong>${r.userEmail || r.userId || ""}</strong> — <span style="color:#fbbf24;">${r.amount || 0}$</span> (${WALLET_LABELS[r.method] || r.method || ""})</div>
+            <div style="color:#94a3b8;">رقم العملية: ${r.refCode || ""} | UID: <span style="user-select:all;">${r.userId || ""}</span></div>
+          </div>
+        `).join("");
+      } catch (err) {
+        feed.innerText = "تعذر تحميل السجل: " + (err.message || "");
+      }
     }
+
+    window.exportTopupReceiptsCsv = function () {
+      if (!cachedAdminReceipts.length) {
+        showToast("لا توجد بيانات لتصديرها حالياً.");
+        return;
+      }
+      const headers = ["Date", "UserEmail", "UserUID", "Method", "WalletAddress", "RefCode", "Amount", "Status"];
+      const rows = cachedAdminReceipts.map(r => [
+        r.createdAtIso || "",
+        r.userEmail || "",
+        r.userId || "",
+        r.method || "",
+        r.walletAddress || "",
+        r.refCode || "",
+        r.amount || 0,
+        r.status || ""
+      ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(","));
+      const csv = "\uFEFF" + [headers.join(","), ...rows].join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `haya-story-topups-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    };
 
     window.adminUpdateUserBalance = async function () {
       const targetUid = document.getElementById("adminTargetUid").value.trim();
       const balance = Number(document.getElementById("adminTargetBalance").value);
+      if (!targetUid || !Number.isFinite(balance)) {
+        showToast("أدخل UID والرصيد الصحيح.");
+        return;
+      }
       try {
-        const res = await callWorker("/admin/set-balance", { targetUid, balance }, {
+        await setDoc(doc(db, "users", targetUid), { balance }, { merge: true });
+        await callWorker("/admin/set-balance", { targetUid, balance }, {
           "X-Admin-Session": window.__hayaAdminToken || ""
-        });
-        showToast(res.message || "تم تحديث الرصيد.");
+        }).catch(() => ({}));
+        showToast("تم تحديث رصيد المستخدم بنجاح.");
       } catch (err) {
         showToast(err.message || "تعذر تحديث الرصيد.");
       }
