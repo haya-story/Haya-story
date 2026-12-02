@@ -316,6 +316,72 @@
       border-radius: 8px;
       margin-bottom: 0.65rem;
     }
+    .users-admin-box {
+      margin-top: 1rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.95rem;
+    }
+    .users-admin-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-bottom: 0.75rem;
+    }
+    .users-admin-head h4 {
+      font-size: 0.98rem;
+      color: var(--gold);
+      margin: 0;
+    }
+    .users-admin-controls {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .users-search-input {
+      padding: 0.48rem 0.8rem;
+      border-radius: 8px;
+      border: 1px solid #2d3b59;
+      background: #070b15;
+      color: #fff;
+      font-size: 0.82rem;
+      min-width: 220px;
+      outline: none;
+    }
+    .user-account-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      background: #0b101d;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 0.65rem 0.8rem;
+      margin-bottom: 0.55rem;
+      font-size: 0.8rem;
+    }
+    .user-bal-edit-group {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+    .user-bal-input {
+      width: 96px;
+      padding: 0.32rem 0.5rem;
+      border-radius: 7px;
+      border: 1px solid #334155;
+      background: #050811;
+      color: #fbbf24;
+      font-size: 0.8rem;
+      font-weight: 700;
+      outline: none;
+    }
 
     .wallet-preview-box {
       background: #070b15; border: 1px solid rgba(245, 158, 11, 0.4); border-radius: 12px;
@@ -457,6 +523,17 @@
             </div>
             <div id="adminReceiptsFeed" style="font-size:0.78rem; color:#cbd5e1; max-height:280px; overflow-y:auto;">جارٍ التحميل...</div>
           </div>
+        </div>
+
+        <div class="users-admin-box">
+          <div class="users-admin-head">
+            <h4>الحسابات المسجلة (<span id="adminUsersCount">0</span>)</h4>
+            <div class="users-admin-controls">
+              <input type="text" id="adminUserSearchInput" class="users-search-input" oninput="renderAdminUsersList()" placeholder="ابحث في الحسابات بالاسم، الإيميل، أو UID..." />
+              <button type="button" class="copy-mini-btn" onclick="loadAdminUsers()">تحديث الحسابات</button>
+            </div>
+          </div>
+          <div id="adminUsersFeed" style="font-size:0.8rem; color:#cbd5e1; max-height:320px; overflow-y:auto;">جارٍ تحميل الحسابات...</div>
         </div>
       </div>
 
@@ -1429,6 +1506,7 @@
     let unsubUser = null;
     let unsubOrders = null;
     let cachedAdminReceipts = [];
+    let cachedAdminUsers = [];
 
     onSnapshot(doc(db, "settings", "wallets"), (snap) => {
       if (snap.exists()) {
@@ -1715,6 +1793,7 @@
         syncExchangeRateUI();
         showToast("تم فتح لوحة التحكم.");
         await loadAdminFeed();
+        await loadAdminUsers();
       } catch (err) {
         showToast(err.message || "رمز التحقق غير صحيح.");
       } finally {
@@ -1783,6 +1862,7 @@
           showToast("تم رفض الإشعار دون إضافة أي رصيد.");
         }
         await loadAdminFeed();
+        await loadAdminUsers();
       } catch (err) {
         showToast(err.message || "تعذر تحديث حالة الإشعار.");
       }
@@ -1820,6 +1900,96 @@
         feed.innerText = "تعذر تحميل السجل: " + (err.message || "");
       }
     }
+
+    async function loadAdminUsers() {
+      if (!window.__hayaAdminToken) return;
+      const feed = document.getElementById("adminUsersFeed");
+      try {
+        const snap = await getDocs(query(collection(db, "users"), limit(100)));
+        const list = [];
+        snap.forEach(d => list.push({ uid: d.id, ...d.data() }));
+        cachedAdminUsers = list;
+        renderAdminUsersList();
+      } catch (err) {
+        if (feed) feed.innerText = "تعذر تحميل الحسابات: " + (err.message || "");
+      }
+    }
+
+    window.renderAdminUsersList = function () {
+      const feed = document.getElementById("adminUsersFeed");
+      const countEl = document.getElementById("adminUsersCount");
+      if (!feed) return;
+
+      const q = (document.getElementById("adminUserSearchInput")?.value || "").trim().toLowerCase();
+      const filtered = cachedAdminUsers.filter(u => {
+        if (!q) return true;
+        return (
+          String(u.name || "").toLowerCase().includes(q) ||
+          String(u.email || "").toLowerCase().includes(q) ||
+          String(u.uid || "").toLowerCase().includes(q)
+        );
+      });
+
+      if (countEl) countEl.innerText = String(filtered.length);
+
+      if (!filtered.length) {
+        feed.innerHTML = `<div style="color:#94a3b8; padding:6px 0;">لا توجد حسابات مطابقة.</div>`;
+        return;
+      }
+
+      feed.innerHTML = filtered.map((u, idx) => {
+        const bal = Number(u.balance || 0).toFixed(2);
+        const safeUid = String(u.uid || "");
+        const inputId = `userBalInput_${idx}`;
+        return `
+          <div class="user-account-row">
+            <div>
+              <div><strong style="color:#fff;">${u.name || "بدون اسم"}</strong> — <span style="color:#93c5fd;">${u.email || ""}</span></div>
+              <div style="color:#64748b; font-size:0.72rem;">UID: <span style="user-select:all;">${safeUid}</span></div>
+            </div>
+            <div class="user-bal-edit-group">
+              <span style="color:#fbbf24; font-weight:800;">${bal}$</span>
+              <input type="number" id="${inputId}" class="user-bal-input" step="0.01" min="0" value="${bal}" />
+              <button type="button" class="btn-approve-mini" onclick="adminSetExactUserBalance('${safeUid.replace(/'/g, "\\'")}', '${inputId}')">حفظ</button>
+              <button type="button" class="btn-reject-mini" onclick="adminZeroUserBalance('${safeUid.replace(/'/g, "\\'")}')">تصفير (0$)</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    };
+
+    window.adminSetExactUserBalance = async function (targetUid, inputId) {
+      const inp = document.getElementById(inputId);
+      const nextBal = Number(inp ? inp.value : NaN);
+      if (!targetUid || !Number.isFinite(nextBal) || nextBal < 0) {
+        showToast("أدخل رصيداً صحيحاً أكبر أو يساوي صفراً.");
+        return;
+      }
+      try {
+        await callWorker("/admin/set-balance", { targetUid, balance: nextBal }, {
+          "X-Admin-Session": window.__hayaAdminToken || ""
+        });
+        await setDoc(doc(db, "users", targetUid), { balance: nextBal }, { merge: true });
+        showToast(`تم تحديث الرصيد إلى ${nextBal.toFixed(2)}$`);
+        await loadAdminUsers();
+      } catch (err) {
+        showToast(err.message || "تعذر تحديث الرصيد.");
+      }
+    };
+
+    window.adminZeroUserBalance = async function (targetUid) {
+      if (!targetUid) return;
+      try {
+        await callWorker("/admin/set-balance", { targetUid, balance: 0 }, {
+          "X-Admin-Session": window.__hayaAdminToken || ""
+        });
+        await setDoc(doc(db, "users", targetUid), { balance: 0 }, { merge: true });
+        showToast("تم تصفير رصيد الحساب (0.00$).");
+        await loadAdminUsers();
+      } catch (err) {
+        showToast(err.message || "تعذر تصفير الرصيد.");
+      }
+    };
 
     window.exportTopupReceiptsCsv = function () {
       if (!cachedAdminReceipts.length) {
@@ -1861,6 +2031,7 @@
         });
         await setDoc(doc(db, "users", targetUid), { balance }, { merge: true });
         showToast("تم تحديث رصيد المستخدم بنجاح.");
+        await loadAdminUsers();
       } catch (err) {
         showToast(err.message || "تعذر تحديث الرصيد.");
       }
