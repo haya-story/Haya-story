@@ -254,7 +254,7 @@
       border-radius: 16px; padding: 1.15rem 1.25rem; margin-bottom: 2rem;
     }
     .admin-grid-2 {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin-top: 0.8rem;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 1rem; margin-top: 0.8rem;
     }
     .admin-card-sub {
       background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 0.9rem;
@@ -273,6 +273,48 @@
       background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.45);
       padding: 0.25rem 0.55rem; border-radius: 6px; font-size: 0.75rem; font-weight: 700; cursor: pointer;
       white-space: nowrap;
+    }
+    .receipt-item-card {
+      padding: 8px;
+      margin-bottom: 8px;
+      background: #0b101d;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+    }
+    .receipt-actions-row {
+      display: flex;
+      gap: 0.45rem;
+      margin-top: 0.45rem;
+      flex-wrap: wrap;
+    }
+    .btn-approve-mini {
+      background: rgba(16, 185, 129, 0.22);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.5);
+      padding: 0.28rem 0.65rem;
+      border-radius: 7px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-reject-mini {
+      background: rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.48);
+      padding: 0.28rem 0.65rem;
+      border-radius: 7px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .rate-info-pill {
+      font-size: 0.76rem;
+      color: #93c5fd;
+      background: rgba(59, 130, 246, 0.14);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      padding: 0.35rem 0.6rem;
+      border-radius: 8px;
+      margin-bottom: 0.65rem;
     }
 
     .wallet-preview-box {
@@ -304,6 +346,16 @@
       padding: 0.45rem 0.6rem;
       font-size: 0.76rem;
       font-weight: 600;
+    }
+    .fixed-currency-box {
+      background: #0b101d;
+      border: 1px solid #2d3b59;
+      color: #34d399;
+      border-radius: 9px;
+      padding: 0.62rem 0.75rem;
+      margin-bottom: 0.9rem;
+      font-size: 0.85rem;
+      font-weight: 700;
     }
 
     .modal-overlay {
@@ -388,7 +440,11 @@
           </div>
 
           <div class="admin-card-sub">
-            <h4>إدارة رصيد مستخدم (UID)</h4>
+            <h4>سعر الصرف وإدارة رصيد مستخدم (UID)</h4>
+            <div class="rate-info-pill">سعر الصرف الحالي: <strong id="adminCurrentRateDisplay">11000</strong> ل.س لكل 1$</div>
+            <input type="number" id="adminExchangeRateInput" class="admin-mini-input" step="1" min="1" placeholder="سعر الصرف (كم ل.س = 1$)" />
+            <button type="button" class="btn-balance-buy" style="width:100%; margin-bottom:0.85rem;" onclick="adminSaveExchangeRate()">حفظ سعر الصرف</button>
+
             <input type="text" id="adminTargetUid" class="admin-mini-input" placeholder="أدخل UID المستخدم في Firestore" />
             <input type="number" id="adminTargetBalance" class="admin-mini-input" step="0.01" placeholder="الرصيد الجديد بالدولار مثال: 25.00" />
             <button type="button" class="buy-btn" onclick="adminUpdateUserBalance()">تحديث الرصيد</button>
@@ -399,7 +455,7 @@
               <h4 style="margin:0;">سجل إشعارات الشحن</h4>
               <button type="button" class="copy-mini-btn" onclick="exportTopupReceiptsCsv()">تصدير CSV</button>
             </div>
-            <div id="adminReceiptsFeed" style="font-size:0.78rem; color:#cbd5e1; max-height:220px; overflow-y:auto;">جارٍ التحميل...</div>
+            <div id="adminReceiptsFeed" style="font-size:0.78rem; color:#cbd5e1; max-height:280px; overflow-y:auto;">جارٍ التحميل...</div>
           </div>
         </div>
       </div>
@@ -520,9 +576,9 @@
   <div class="modal-overlay" id="topupModal">
     <div class="modal">
       <h3>شحن الرصيد</h3>
-      <p>حوّل المبلغ إلى المحفظة الظاهرة أدناه ثم أدخل بيانات الإشعار</p>
+      <p>حوّل المبلغ إلى المحفظة الظاهرة أدناه ثم أرسل الإشعار</p>
       <label>وسيلة التحويل</label>
-      <select id="topupMethodInput" onchange="renderActiveWalletPreview()">
+      <select id="topupMethodInput" onchange="handleTopupMethodChange()">
         <option value="sham_cash">شام كاش (ShamCash)</option>
         <option value="usdt">USDT</option>
         <option value="other">أخرى</option>
@@ -530,10 +586,22 @@
 
       <div class="wallet-preview-box" id="walletPreviewBox"></div>
 
+      <div id="topupCurrencySelectWrap">
+        <label>عملة المبلغ المرسل</label>
+        <select id="topupCurrencyInput" onchange="updateTopupAmountHint()">
+          <option value="USD">دولار أمريكي ($)</option>
+          <option value="SYP">ليرة سورية (ل.س)</option>
+        </select>
+      </div>
+      <div id="topupCurrencyFixedWrap" style="display:none;">
+        <label>عملة التحويل المعتمدة</label>
+        <div class="fixed-currency-box">دولار أمريكي (USDT / $) — مثبت تلقائياً</div>
+      </div>
+
       <label>رقم العملية / رقم الإشعار</label>
       <input type="text" id="topupRefInput" placeholder="أدخل رقم العملية" />
-      <label>المبلغ ($)</label>
-      <input type="number" id="topupAmountInput" step="0.01" min="0.5" placeholder="10.00" />
+      <label id="topupAmountLabel">المبلغ ($)</label>
+      <input type="number" id="topupAmountInput" step="0.01" min="0.01" placeholder="10.00" />
       <label>صورة الإشعار (اختياري)</label>
       <input type="file" id="topupFileInput" accept="image/*" />
       <div class="modal-actions">
@@ -578,8 +646,8 @@
     };
 
     const WALLET_NOTES = {
-      sham_cash: 'ملاحظة: الإيداع عبر شام كاش يخضع للتأكيد والمراجعة اليدوية من قِبل الإدارة بعد مطابقة رقم العملية والمبلغ.',
-      usdt: 'ملاحظة: تأكد من الشبكة والعنوان قبل التحويل، ويتم اعتماد الرصيد بعد التحقق من العملية.',
+      sham_cash: 'ملاحظة: الإيداع عبر شام كاش يخضع للتأكيد والمراجعة من قِبل الإدارة بعد مطابقة رقم العملية والمبلغ.',
+      usdt: 'ملاحظة: التحويل عبر USDT بالدولار حصراً، وتأكد من الشبكة والعنوان قبل التحويل.',
       other: 'ملاحظة: يرجى إرفاق رقم العملية بدقة للمراجعة والاعتماد.'
     };
 
@@ -593,6 +661,75 @@
     };
 
     window.__hayaWallets = JSON.parse(JSON.stringify(DEFAULT_WALLETS));
+    window.__hayaExchangeRate = 11000;
+
+    function syncExchangeRateUI() {
+      const rate = Number(window.__hayaExchangeRate || 11000);
+      const disp = document.getElementById('adminCurrentRateDisplay');
+      const inp = document.getElementById('adminExchangeRateInput');
+      if (disp) disp.innerText = String(rate);
+      if (inp && document.activeElement !== inp && !inp.value) {
+        inp.value = String(rate);
+      }
+      updateTopupAmountHint();
+    }
+
+    function handleTopupMethodChange() {
+      const methodEl = document.getElementById('topupMethodInput');
+      const currEl = document.getElementById('topupCurrencyInput');
+      const selectWrap = document.getElementById('topupCurrencySelectWrap');
+      const fixedWrap = document.getElementById('topupCurrencyFixedWrap');
+
+      if (methodEl && currEl && selectWrap && fixedWrap) {
+        if (methodEl.value === 'usdt') {
+          currEl.value = 'USD';
+          selectWrap.style.display = 'none';
+          fixedWrap.style.display = 'block';
+        } else {
+          selectWrap.style.display = 'block';
+          fixedWrap.style.display = 'none';
+        }
+      }
+      renderActiveWalletPreview();
+      updateTopupAmountHint();
+    }
+
+    function updateTopupAmountHint() {
+      const methodEl = document.getElementById('topupMethodInput');
+      const currEl = document.getElementById('topupCurrencyInput');
+      const lblEl = document.getElementById('topupAmountLabel');
+      const inpEl = document.getElementById('topupAmountInput');
+      if (!currEl || !lblEl || !inpEl) return;
+
+      const isUsdt = methodEl && methodEl.value === 'usdt';
+      if (isUsdt) {
+        currEl.value = 'USD';
+        lblEl.innerText = 'المبلغ بالـ USDT / دولار ($)';
+        inpEl.placeholder = '10.00';
+        return;
+      }
+
+      const rate = Number(window.__hayaExchangeRate || 11000);
+      if (currEl.value === 'SYP') {
+        lblEl.innerText = `المبلغ بالليرة السورية (ل.س) — سعر الصرف: 1$ = ${rate} ل.س`;
+        inpEl.placeholder = '50000';
+      } else {
+        lblEl.innerText = 'المبلغ بالدولار ($)';
+        inpEl.placeholder = '10.00';
+      }
+    }
+
+    function computeUsdFromReceipt(receipt) {
+      const amt = Number(receipt?.amount || 0);
+      if (!Number.isFinite(amt) || amt <= 0) return 0;
+      const curr = String(receipt?.currency || 'USD').toUpperCase();
+      if (curr === 'SYP') {
+        const rate = Number(receipt?.exchangeRateUsed || window.__hayaExchangeRate || 11000);
+        if (!Number.isFinite(rate) || rate <= 0) return 0;
+        return Number((amt / rate).toFixed(2));
+      }
+      return Number(amt.toFixed(2));
+    }
 
     function buildQrImageUrl(wallet) {
       if (!wallet || !wallet.address) return '';
@@ -1233,7 +1370,7 @@
         openAuthModal('login');
         return;
       }
-      renderActiveWalletPreview();
+      handleTopupMethodChange();
       document.getElementById('topupModal').style.display = 'flex';
     }
 
@@ -1243,6 +1380,7 @@
 
     renderAllSections();
     renderAdminWalletsList();
+    syncExchangeRateUI();
   </script>
 
   <script type="module">
@@ -1258,8 +1396,10 @@
     import {
       getFirestore,
       doc,
+      getDoc,
       setDoc,
       addDoc,
+      updateDoc,
       getDocs,
       onSnapshot,
       collection,
@@ -1305,6 +1445,37 @@
       renderActiveWalletPreview();
       renderAdminWalletsList();
     });
+
+    onSnapshot(doc(db, "settings", "exchange_rate"), (snap) => {
+      if (snap.exists()) {
+        const rate = Number(snap.data()?.sypPerUsd);
+        if (Number.isFinite(rate) && rate > 0) {
+          window.__hayaExchangeRate = rate;
+        }
+      }
+      syncExchangeRateUI();
+    }, () => {
+      syncExchangeRateUI();
+    });
+
+    window.adminSaveExchangeRate = async function () {
+      const rate = Number(document.getElementById("adminExchangeRateInput").value);
+      if (!Number.isFinite(rate) || rate <= 0) {
+        showToast("أدخل سعر صرف صحيح أكبر من صفر.");
+        return;
+      }
+      window.__hayaExchangeRate = rate;
+      syncExchangeRateUI();
+      try {
+        await setDoc(doc(db, "settings", "exchange_rate"), {
+          sypPerUsd: rate,
+          updatedAtIso: new Date().toISOString()
+        }, { merge: true });
+        showToast(`تم حفظ سعر الصرف: 1$ = ${rate} ل.س`);
+      } catch (err) {
+        showToast("تعذر حفظ سعر الصرف في القاعدة: " + (err.message || ""));
+      }
+    };
 
     window.adminSaveWallet = async function () {
       const method = document.getElementById("adminWalletMethod").value;
@@ -1410,6 +1581,7 @@
 
     window.submitTopup = async function () {
       const method = document.getElementById("topupMethodInput").value;
+      const currency = method === "usdt" ? "USD" : document.getElementById("topupCurrencyInput").value;
       const refCode = document.getElementById("topupRefInput").value.trim();
       const amount = Number(document.getElementById("topupAmountInput").value);
       const file = document.getElementById("topupFileInput").files[0] || null;
@@ -1431,7 +1603,7 @@
         if (file) {
           fileHash = await sha256Hex(await file.arrayBuffer());
         }
-        const fingerprint = await sha256Hex(`${method}|${refCode.toLowerCase()}|${amount.toFixed(2)}|${fileHash}`);
+        const fingerprint = await sha256Hex(`${method}|${currency}|${refCode.toLowerCase()}|${amount}|${fileHash}`);
 
         const dupQ = query(collection(db, "topup_receipts"), where("fingerprint", "==", fingerprint), limit(1));
         const dupSnap = await getDocs(dupQ);
@@ -1439,7 +1611,12 @@
           throw new Error("هذا الإشعار مسجل مسبقاً ولا يمكن إرساله مرتين.");
         }
 
-        const res = await callWorker("/topup", { method, refCode, amount, fingerprint });
+        const exchangeRateUsed = currency === "SYP" ? Number(window.__hayaExchangeRate || 11000) : 1;
+        const estimatedUsd = currency === "SYP"
+          ? Number((amount / exchangeRateUsed).toFixed(2))
+          : Number(amount.toFixed(2));
+
+        const res = await callWorker("/topup", { method, currency, refCode, amount, fingerprint });
 
         const user = auth.currentUser;
         await addDoc(collection(db, "topup_receipts"), {
@@ -1447,6 +1624,9 @@
           userEmail: user.email || "",
           userName: user.displayName || "",
           method,
+          currency,
+          exchangeRateUsed,
+          estimatedUsd,
           walletAddress: (window.__hayaWallets[method]?.address) || "",
           refCode,
           amount,
@@ -1532,12 +1712,79 @@
         closeAdminOtpModal();
         document.getElementById("adminDashboardSection").style.display = "block";
         renderAdminWalletsList();
+        syncExchangeRateUI();
         showToast("تم فتح لوحة التحكم.");
         await loadAdminFeed();
       } catch (err) {
         showToast(err.message || "رمز التحقق غير صحيح.");
       } finally {
         btn.disabled = false;
+      }
+    };
+
+    function formatReceiptAmountText(r) {
+      const curr = String(r.currency || "USD").toUpperCase();
+      const amt = Number(r.amount || 0);
+      const usdVal = r.estimatedUsd !== undefined ? Number(r.estimatedUsd) : computeUsdFromReceipt(r);
+      if (curr === "SYP") {
+        return `${amt.toLocaleString()} ل.س (يعادل ${usdVal.toFixed(2)}$)`;
+      }
+      return `${amt.toFixed(2)}$`;
+    }
+
+    function formatStatusBadge(status) {
+      if (status === "approved") return `<span style="color:#34d399; font-weight:700;">موافق عليه</span>`;
+      if (status === "rejected") return `<span style="color:#fca5a5; font-weight:700;">مرفوض</span>`;
+      return `<span style="color:#fbbf24; font-weight:700;">قيد المراجعة</span>`;
+    }
+
+    window.adminDecideReceipt = async function (receiptId, decision) {
+      const r = cachedAdminReceipts.find(item => item.id === receiptId);
+      if (!r) {
+        showToast("لم يتم العثور على الإشعار.");
+        return;
+      }
+      if (r.status === "approved" && decision === "approve") {
+        showToast("تمت الموافقة على هذا الإشعار مسبقاً.");
+        return;
+      }
+
+      try {
+        if (decision === "approve") {
+          const addUsd = r.estimatedUsd !== undefined && Number(r.estimatedUsd) > 0
+            ? Number(r.estimatedUsd)
+            : computeUsdFromReceipt(r);
+
+          if (!r.userId || !Number.isFinite(addUsd) || addUsd <= 0) {
+            showToast("تعذر حساب قيمة الرصيد بالدولار، تأكد من سعر الصرف.");
+            return;
+          }
+
+          const userRef = doc(db, "users", r.userId);
+          const userSnap = await getDoc(userRef);
+          const currentBal = userSnap.exists() ? Number(userSnap.data()?.balance || 0) : 0;
+          const nextBal = Number((currentBal + addUsd).toFixed(2));
+
+          await callWorker("/admin/set-balance", { targetUid: r.userId, balance: nextBal }, {
+            "X-Admin-Session": window.__hayaAdminToken || ""
+          });
+          await setDoc(userRef, { balance: nextBal }, { merge: true });
+          await updateDoc(doc(db, "topup_receipts", receiptId), {
+            status: "approved",
+            approvedUsd: addUsd,
+            decidedAtIso: new Date().toISOString()
+          });
+          showToast(`تمت الموافقة وإضافة ${addUsd.toFixed(2)}$ إلى رصيد المستخدم.`);
+        } else {
+          await updateDoc(doc(db, "topup_receipts", receiptId), {
+            status: "rejected",
+            decidedAtIso: new Date().toISOString()
+          });
+          showToast("تم رفض الإشعار دون إضافة أي رصيد.");
+        }
+        await loadAdminFeed();
+      } catch (err) {
+        showToast(err.message || "تعذر تحديث حالة الإشعار.");
       }
     };
 
@@ -1559,9 +1806,14 @@
           return;
         }
         feed.innerHTML = list.map(r => `
-          <div style="padding:5px 0; border-bottom:1px solid rgba(255,255,255,0.08);">
-            <div><strong>${r.userEmail || r.userId || ""}</strong> — <span style="color:#fbbf24;">${r.amount || 0}$</span> (${WALLET_LABELS[r.method] || r.method || ""})</div>
-            <div style="color:#94a3b8;">رقم العملية: ${r.refCode || ""} | UID: <span style="user-select:all;">${r.userId || ""}</span></div>
+          <div class="receipt-item-card">
+            <div><strong>${r.userEmail || r.userId || ""}</strong> — <span style="color:#fbbf24;">${formatReceiptAmountText(r)}</span> (${WALLET_LABELS[r.method] || r.method || ""})</div>
+            <div style="color:#94a3b8;">رقم العملية: ${r.refCode || ""} | الحالة: ${formatStatusBadge(r.status)}</div>
+            <div style="color:#64748b; font-size:0.72rem;">UID: <span style="user-select:all;">${r.userId || ""}</span></div>
+            <div class="receipt-actions-row">
+              <button type="button" class="btn-approve-mini" onclick="adminDecideReceipt('${r.id}', 'approve')">موافقة</button>
+              <button type="button" class="btn-reject-mini" onclick="adminDecideReceipt('${r.id}', 'reject')">رفض</button>
+            </div>
           </div>
         `).join("");
       } catch (err) {
@@ -1574,15 +1826,16 @@
         showToast("لا توجد بيانات لتصديرها حالياً.");
         return;
       }
-      const headers = ["Date", "UserEmail", "UserUID", "Method", "WalletAddress", "RefCode", "Amount", "Status"];
+      const headers = ["Date", "UserEmail", "UserUID", "Method", "Currency", "Amount", "EstimatedUSD", "RefCode", "Status"];
       const rows = cachedAdminReceipts.map(r => [
         r.createdAtIso || "",
         r.userEmail || "",
         r.userId || "",
         r.method || "",
-        r.walletAddress || "",
-        r.refCode || "",
+        r.currency || "USD",
         r.amount || 0,
+        r.estimatedUsd !== undefined ? r.estimatedUsd : computeUsdFromReceipt(r),
+        r.refCode || "",
         r.status || ""
       ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(","));
       const csv = "\uFEFF" + [headers.join(","), ...rows].join("\n");
