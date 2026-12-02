@@ -1025,6 +1025,14 @@
       return Number.isFinite(num) ? num : 0;
     }
 
+    function getVerifiedCatalogPrice(brandId, packageTitle) {
+      const brand = catalog.find(b => b.id === brandId);
+      if (!brand) return null;
+      const pkg = brand.items.find(i => i.title === packageTitle);
+      if (!pkg) return null;
+      return parsePriceNum(pkg.price);
+    }
+
     function createCardHTML(brand, idx) {
       const loadingAttr = idx < 6 ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
       return `
@@ -1319,7 +1327,7 @@
         document.getElementById("adminWalletQrUrl").value = "";
         showToast("تم حفظ وتحديث المحفظة بنجاح.");
       } catch (err) {
-        showToast("تم التحديث محلياً، تعذر الحفظ في القاعدة: " + (err.message || ""));
+        showToast("تعذر الحفظ في القاعدة: " + (err.message || ""));
       }
     };
 
@@ -1335,7 +1343,7 @@
         await setDoc(doc(db, "settings", "wallets"), nextWallets, { merge: true });
         showToast("تم حذف عنوان المحفظة بنجاح.");
       } catch (err) {
-        showToast("تم الحذف محلياً: " + (err.message || ""));
+        showToast("تعذر الحذف من القاعدة: " + (err.message || ""));
       }
     };
 
@@ -1431,6 +1439,8 @@
           throw new Error("هذا الإشعار مسجل مسبقاً ولا يمكن إرساله مرتين.");
         }
 
+        const res = await callWorker("/topup", { method, refCode, amount, fingerprint });
+
         const user = auth.currentUser;
         await addDoc(collection(db, "topup_receipts"), {
           userId: user.uid,
@@ -1446,7 +1456,6 @@
           createdAt: serverTimestamp()
         });
 
-        const res = await callWorker("/topup", { method, refCode, amount, fingerprint }).catch(() => ({}));
         document.getElementById("topupRefInput").value = "";
         document.getElementById("topupAmountInput").value = "";
         document.getElementById("topupFileInput").value = "";
@@ -1463,17 +1472,21 @@
     window.submitBalanceOrder = async function () {
       if (!activeBrand || !activePackage) return;
       const pid = document.getElementById("mPlayerId").value.trim() || null;
-      const priceNum = parsePriceNum(activePackage.price);
+      const verifiedPrice = getVerifiedCatalogPrice(activeBrand.id, activePackage.title);
+      if (verifiedPrice === null || verifiedPrice <= 0) {
+        showToast("تعذر التحقق من سعر الباقة.");
+        return;
+      }
 
       try {
         const res = await callWorker("/order", {
           brandId: activeBrand.id,
           brandName: activeBrand.name,
           packageTitle: activePackage.title,
-          price: priceNum,
+          price: verifiedPrice,
           playerId: pid
         });
-        showToast(res.message || "تم تنفيذ الطلب من الرصيد.");
+        showToast(res.message || "تم التحقق من الطلب، تواصل لإتمام التسليم.");
         closeModal();
       } catch (err) {
         showToast(err.message || "تعذر إتمام الشراء من الرصيد.");
@@ -1532,6 +1545,9 @@
       if (!window.__hayaAdminToken) return;
       const feed = document.getElementById("adminReceiptsFeed");
       try {
+        await callWorker("/admin/overview", {}, {
+          "X-Admin-Session": window.__hayaAdminToken || ""
+        });
         const snap = await getDocs(query(collection(db, "topup_receipts"), limit(50)));
         const list = [];
         snap.forEach(d => list.push({ id: d.id, ...d.data() }));
@@ -1582,15 +1598,15 @@
     window.adminUpdateUserBalance = async function () {
       const targetUid = document.getElementById("adminTargetUid").value.trim();
       const balance = Number(document.getElementById("adminTargetBalance").value);
-      if (!targetUid || !Number.isFinite(balance)) {
+      if (!targetUid || !Number.isFinite(balance) || balance < 0) {
         showToast("أدخل UID والرصيد الصحيح.");
         return;
       }
       try {
-        await setDoc(doc(db, "users", targetUid), { balance }, { merge: true });
         await callWorker("/admin/set-balance", { targetUid, balance }, {
           "X-Admin-Session": window.__hayaAdminToken || ""
-        }).catch(() => ({}));
+        });
+        await setDoc(doc(db, "users", targetUid), { balance }, { merge: true });
         showToast("تم تحديث رصيد المستخدم بنجاح.");
       } catch (err) {
         showToast(err.message || "تعذر تحديث الرصيد.");
