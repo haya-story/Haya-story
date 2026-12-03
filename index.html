@@ -465,6 +465,14 @@
       color: #fbbf24;
       font-weight: 800;
     }
+    .country-promo-line {
+      margin-top: 0.45rem;
+      padding-top: 0.45rem;
+      border-top: 1px dashed rgba(245, 158, 11, 0.35);
+      color: #fcd34d;
+      font-weight: 700;
+      font-size: 0.8rem;
+    }
 
     .modal-overlay {
       display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85);
@@ -554,11 +562,15 @@
             </div>
 
             <div style="margin-top:0.75rem; padding-top:0.65rem; border-top:1px solid #1e293b;">
-              <label style="font-size:0.78rem; color:#fbbf24; display:block; margin-bottom:0.3rem; font-weight:700;">هامش ربح الأرقام (%) — 0 يعني سعر المزوّد كما هو:</label>
-              <div style="display:flex; gap:0.45rem; align-items:center;">
+              <label style="font-size:0.78rem; color:#fbbf24; display:block; margin-bottom:0.3rem; font-weight:700;">هامش ربح الأرقام (%):</label>
+              <div style="display:flex; gap:0.45rem; align-items:center; margin-bottom:0.65rem;">
                 <input type="number" id="adminNumbersMarginInput" class="admin-mini-input" style="margin-bottom:0;" step="1" min="0" max="500" value="0" placeholder="0" />
                 <button type="button" class="copy-mini-btn" style="padding:0.55rem 0.85rem;" onclick="adminSaveNumbersMargin()">حفظ</button>
               </div>
+
+              <label style="font-size:0.78rem; color:#fcd34d; display:block; margin-bottom:0.3rem; font-weight:700;">نص عروض الأرقام (يظهر للزبون عند اختيار الدولة):</label>
+              <input type="text" id="adminNumbersPromoInput" class="admin-mini-input" placeholder="مثال: عرض خاص لفترة محدودة — أسعار مميزة!" />
+              <button type="button" class="copy-mini-btn" style="width:100%; padding:0.48rem;" onclick="adminSaveNumbersPromo()">حفظ نص العرض</button>
               <div style="font-size:0.74rem; color:#94a3b8; margin-top:0.35rem;">الهامش المحفوظ حالياً: <strong style="color:#34d399;" id="adminCurrentMarginDisplay">0</strong>%</div>
             </div>
           </div>
@@ -689,7 +701,7 @@
       <div id="mCountryBox" style="display:none;">
         <label for="mCountrySelect">اختر دولة الرقم:</label>
         <select id="mCountrySelect" onchange="handleCountrySelectionChange()"></select>
-        <div class="country-summary-box" id="mCountrySummary">جارٍ جلب أسعار الدول من المزوّد...</div>
+        <div class="country-summary-box" id="mCountrySummary">جارٍ جلب أسعار الدول...</div>
       </div>
 
       <div id="mIdBox">
@@ -861,6 +873,7 @@
     window.__hayaWallets = JSON.parse(JSON.stringify(DEFAULT_WALLETS));
     window.__hayaExchangeRate = 11000;
     window.__hayaNumbersMarginPercent = 0;
+    window.__hayaNumbersPromoNote = '';
     window.__hayaAdminToken = '';
 
     function syncMarginUI() {
@@ -868,11 +881,15 @@
       const safeMargin = Number.isFinite(margin) && margin >= 0 ? margin : 0;
       const inp = document.getElementById('adminNumbersMarginInput');
       const disp = document.getElementById('adminCurrentMarginDisplay');
+      const promoInp = document.getElementById('adminNumbersPromoInput');
       if (inp && document.activeElement !== inp) {
         inp.value = String(safeMargin);
       }
       if (disp) {
         disp.innerText = String(safeMargin);
+      }
+      if (promoInp && document.activeElement !== promoInp) {
+        promoInp.value = String(window.__hayaNumbersPromoNote || '');
       }
     }
 
@@ -908,10 +925,29 @@
       syncMarginUI();
       refreshOpenNumberViews();
 
-      if (typeof window.__hayaPersistMarginToDb === 'function') {
-        await window.__hayaPersistMarginToDb(val);
+      if (typeof window.__hayaPersistPricingToDb === 'function') {
+        await window.__hayaPersistPricingToDb({
+          numbersMarginPercent: val,
+          numbersPromoNote: String(window.__hayaNumbersPromoNote || '')
+        });
       } else {
         showToast(`تم حفظ هامش ربح الأرقام: ${val}%`);
+      }
+    }
+
+    async function adminSaveNumbersPromo() {
+      const promoInp = document.getElementById('adminNumbersPromoInput');
+      const promoVal = String(promoInp ? promoInp.value : '').trim();
+      window.__hayaNumbersPromoNote = promoVal;
+      refreshOpenNumberViews();
+
+      if (typeof window.__hayaPersistPricingToDb === 'function') {
+        await window.__hayaPersistPricingToDb({
+          numbersMarginPercent: Number(window.__hayaNumbersMarginPercent ?? 0),
+          numbersPromoNote: promoVal
+        });
+      } else {
+        showToast('تم حفظ نص العرض بنجاح.');
       }
     }
 
@@ -1674,26 +1710,36 @@
       return json.countries;
     }
 
+    function renderCountrySummaryBox(labelText, priceText) {
+      const summaryEl = document.getElementById('mCountrySummary');
+      if (!summaryEl) return;
+      const promo = String(window.__hayaNumbersPromoNote || '').trim();
+      const promoHtml = promo
+        ? `<div class="country-promo-line">✨ ${promo}</div>`
+        : '';
+
+      summaryEl.innerHTML =
+        `الدولة: <strong>${labelText}</strong> | السعر النهائي: <span class="country-price-tag">${priceText}</span>` +
+        promoHtml;
+    }
+
     function handleCountrySelectionChange() {
       if (!activePackage || !activePackage.isNumberService) return;
       const selectEl = document.getElementById('mCountrySelect');
-      const summaryEl = document.getElementById('mCountrySummary');
       const list = providerCountriesCache[activePackage.productCode] || [];
       const chosen = list.find(c => c.country === (selectEl ? selectEl.value : ''));
 
       if (!chosen) {
         const fallbackFinal = applyNumberProfitMargin(activePackage.basePrice || 0);
         activePackage.selectedCountry = null;
+        activePackage.selectedCountryLabel = 'الدولة الافتراضية';
         activePackage.price = `${fallbackFinal.toFixed(2)}$`;
         document.getElementById('mPkgName').innerText = `الخدمة: ${activePackage.title} — السعر: ${activePackage.price}`;
-        if (summaryEl) {
-          summaryEl.innerHTML = `السعر الافتراضي: <span class="country-price-tag">${activePackage.price}</span>`;
-        }
+        renderCountrySummaryBox(activePackage.selectedCountryLabel, activePackage.price);
         return;
       }
 
       const finalPrice = applyNumberProfitMargin(chosen.basePrice);
-      const margin = Number(window.__hayaNumbersMarginPercent ?? 0);
       activePackage.selectedCountry = chosen.country;
       activePackage.selectedCountryLabel = formatCountryLabel(chosen.country);
       activePackage.price = `${finalPrice.toFixed(2)}$`;
@@ -1701,16 +1747,11 @@
       document.getElementById('mPkgName').innerText =
         `الخدمة: ${activePackage.title} — الدولة: ${activePackage.selectedCountryLabel} — السعر: ${activePackage.price}`;
 
-      if (summaryEl) {
-        summaryEl.innerHTML =
-          `الدولة: <strong>${activePackage.selectedCountryLabel}</strong> | السعر النهائي: <span class="country-price-tag">${activePackage.price}</span>` +
-          (margin === 0 ? ` <span style="color:#34d399;">(سعر المزوّد بدون هامش إضافي)</span>` : ` <span style="color:#94a3b8;">(يتضمن هامش ${margin}%)</span>`);
-      }
+      renderCountrySummaryBox(activePackage.selectedCountryLabel, activePackage.price);
     }
 
     function populateCountryOptionsForPackage(pkg) {
       const selectEl = document.getElementById('mCountrySelect');
-      const summaryEl = document.getElementById('mCountrySummary');
       if (!selectEl) return;
 
       const list = providerCountriesCache[pkg.productCode] || [];
@@ -1726,7 +1767,7 @@
       }).join('');
 
       handleCountrySelectionChange();
-      if (summaryEl && !selectEl.value && list[0]) {
+      if (!selectEl.value && list[0]) {
         selectEl.value = list[0].country;
         handleCountrySelectionChange();
       }
@@ -1756,14 +1797,14 @@
       if (isNum) {
         countryBox.style.display = 'block';
         selectEl.innerHTML = `<option value="">جارٍ التحميل...</option>`;
-        summaryEl.innerHTML = 'جارٍ جلب الدول والأسعار المباشرة من المزوّد...';
+        summaryEl.innerHTML = 'جارٍ جلب الدول والأسعار...';
         document.getElementById('orderModal').style.display = 'flex';
 
         try {
           await loadCountriesForProduct(activePackage.productCode);
           populateCountryOptionsForPackage(activePackage);
         } catch (_) {
-          selectEl.innerHTML = `<option value="">السعر الافتراضي للمزوّد</option>`;
+          selectEl.innerHTML = `<option value="">الدولة الافتراضية</option>`;
           handleCountrySelectionChange();
         }
       } else {
@@ -1920,10 +1961,12 @@
 
     onSnapshot(doc(db, "settings", "pricing"), (snap) => {
       if (snap.exists()) {
-        const savedMargin = Number(snap.data()?.numbersMarginPercent);
+        const data = snap.data() || {};
+        const savedMargin = Number(data.numbersMarginPercent);
         if (Number.isFinite(savedMargin) && savedMargin >= 0) {
           window.__hayaNumbersMarginPercent = savedMargin;
         }
+        window.__hayaNumbersPromoNote = String(data.numbersPromoNote || "");
       }
       syncMarginUI();
       refreshOpenNumberViews();
@@ -1931,13 +1974,13 @@
       syncMarginUI();
     });
 
-    window.__hayaPersistMarginToDb = async function (val) {
+    window.__hayaPersistPricingToDb = async function (payload) {
       try {
         await setDoc(doc(db, "settings", "pricing"), {
-          numbersMarginPercent: val,
+          ...payload,
           updatedAtIso: new Date().toISOString()
         }, { merge: true });
-        showToast(`تم حفظ هامش ربح الأرقام (${val}%) في قاعدة البيانات.`);
+        showToast("تم الحفظ في قاعدة البيانات بنجاح.");
       } catch (err) {
         showToast("تم التحديث مؤقتاً، وتعذر الحفظ في القاعدة: " + (err.message || ""));
       }
