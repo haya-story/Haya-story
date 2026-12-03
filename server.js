@@ -5,19 +5,16 @@ const crypto = require('crypto');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-const FIVE_SIM_API_KEY =
-  process.env.FIVE_SIM_API_KEY ||
-  process.env.FIVESIM_API_KEY ||
-  'eyJhbGciOiJSUzUxMiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE4MDI1MzI4NDcsImlhdCI6MTc3MDk5Njg0NywicmF5IjoiNGU0MmQxNDUxNDk4NzNlZmUzMTdhOTI2MTRkY2Q1NjciLCJzdWIiOjIwMzU1ODd9.2mk6nE7qYCC7Yvn1a7Rf9G98My58SZM_HfjIlvQYLrTAxrCDQyGGI-b7pcaV_9KpqBTiNfF3mY5ZHVBed7SDrnRyIUwdi4-0exRQ_3X1tAsgffBuYcwwN9PNxx50CO2ARh-uiYdP1i9kZuTBQy8MHhElYtlvDt_iQXZAb8_nfECjoSgSbareFpfyMmMw5FafnW_2zx3zK7LillTBohhjoy3sBMF3J0FJ99DY3iKLLvgv3z8heni73oXSkR6Lm493peOUVsQ4rp_pskMbLziMKkEQV8ktXK5KjeUtKpvIGj4gxw5yE1WX1dfOuAc6SkTxnvsMCLTZFI7IW6z1mR_pQw';
-
+const FIVE_SIM_API_KEY = process.env.FIVE_SIM_API_KEY || process.env.FIVESIM_API_KEY || '';
 const RESEND_API_KEY = process.env.RESEND_API_KEY || '';
 const RESEND_FROM = process.env.RESEND_FROM || 'onboarding@resend.dev';
 const ALLOWED_ADMIN_EMAIL = (process.env.ADMIN_EMAIL || 'easyxx1111999@gmail.com').trim().toLowerCase();
 
 const BASE_URL = 'https://5sim.net/v1';
 
-// تخزين مؤقت لرموز التحقق (صلاحية 10 دقائق)
+// تخزين مؤقت لرموز التحقق (صلاحية 10 دقائق) وجلسات الإدارة (صلاحية 12 ساعة)
 const otpStore = new Map();
+const sessionStore = new Map();
 
 app.use(cors());
 app.use(express.json());
@@ -26,13 +23,49 @@ function generateOtpCode() {
   return String(crypto.randomInt(100000, 999999));
 }
 
-function cleanExpiredOtps() {
+function cleanExpiredData() {
   const now = Date.now();
   for (const [email, entry] of otpStore.entries()) {
     if (entry.expiresAt <= now) {
       otpStore.delete(email);
     }
   }
+  for (const [token, session] of sessionStore.entries()) {
+    if (session.expiresAt <= now) {
+      sessionStore.delete(token);
+    }
+  }
+}
+
+function extractToken(req) {
+  const authHeader = req.headers.authorization || '';
+  if (authHeader.startsWith('Bearer ')) {
+    return authHeader.slice(7).trim();
+  }
+  return String(req.headers['x-admin-token'] || req.body?.token || req.query?.token || '').trim();
+}
+
+function requireAdminAuth(req, res, next) {
+  cleanExpiredData();
+  const token = extractToken(req);
+  if (!token) {
+    return res.status(401).json({
+      ok: false,
+      error: 'يرجى تسجيل الدخول والتحقق من الرمز أولاً',
+    });
+  }
+
+  const session = sessionStore.get(token);
+  if (!session || session.expiresAt <= Date.now()) {
+    sessionStore.delete(token);
+    return res.status(401).json({
+      ok: false,
+      error: 'انتهت صلاحية الجلسة، يرجى إعادة التحقق بالرمز',
+    });
+  }
+
+  req.adminSession = session;
+  next();
 }
 
 async function sendOtpEmailViaResend(toEmail, code) {
@@ -76,6 +109,12 @@ async function sendOtpEmailViaResend(toEmail, code) {
 }
 
 async function callFiveSim(endpoint, method = 'GET') {
+  if (!FIVE_SIM_API_KEY) {
+    const error = new Error('مفتاح FIVE_SIM_API_KEY غير مضبوط في إعدادات الخادم');
+    error.status = 500;
+    throw error;
+  }
+
   const response = await fetch(`${BASE_URL}${endpoint}`, {
     method,
     headers: {
@@ -102,7 +141,7 @@ app.get('/', (req, res) => {
 // طلب إرسال رمز التحقق إلى البريد الإلكتروني
 async function handleRequestOtp(req, res) {
   try {
-    cleanExpiredOtps();
+    cleanExpiredData();
     const rawEmail = (req.body?.email || '').trim().toLowerCase();
 
     if (!rawEmail) {
@@ -146,7 +185,7 @@ async function handleRequestOtp(req, res) {
 // التحقق من رمز OTP وتأكيد الدخول
 async function handleVerifyOtp(req, res) {
   try {
-    cleanExpiredOtps();
+    cleanExpiredData();
     const rawEmail = (req.body?.email || '').trim().toLowerCase();
     const code = String(req.body?.code || req.body?.otp || '').trim();
 
@@ -191,6 +230,10 @@ async function handleVerifyOtp(req, res) {
 
     otpStore.delete(rawEmail);
     const sessionToken = crypto.randomBytes(24).toString('hex');
+    sessionStore.set(sessionToken, {
+      email: rawEmail,
+      expiresAt: Date.now() + 12 * 60 * 60 * 1000,
+    });
 
     res.json({
       ok: true,
@@ -218,7 +261,7 @@ app.post('/api/verify-otp', handleVerifyOtp);
 app.post('/auth/verify-otp', handleVerifyOtp);
 
 // 1. جلب بيانات الحساب والرصيد
-app.get('/api/5sim/profile', async (req, res) => {
+app.get('/api/5sim/profile', requireAdminAuth, async (req, res) => {
   try {
     const profile = await callFiveSim('/user/profile');
     res.json({ ok: true, data: profile });
@@ -232,7 +275,7 @@ app.get('/api/5sim/profile', async (req, res) => {
 });
 
 // 2. جلب الدول والخدمات والأسعار
-app.get('/api/5sim/prices', async (req, res) => {
+app.get('/api/5sim/prices', requireAdminAuth, async (req, res) => {
   try {
     const { country, product } = req.query;
     let endpoint = '/guest/prices';
@@ -257,7 +300,7 @@ app.get('/api/5sim/prices', async (req, res) => {
 });
 
 // 3. شراء رقم جديد
-app.post('/api/5sim/buy', async (req, res) => {
+app.post('/api/5sim/buy', requireAdminAuth, async (req, res) => {
   try {
     const { country, operator = 'any', product } = req.body;
     if (!country || !product) {
@@ -280,7 +323,7 @@ app.post('/api/5sim/buy', async (req, res) => {
 });
 
 // 4. فحص حالة الطلب واستلام كود الرسالة
-app.get('/api/5sim/check/:orderId', async (req, res) => {
+app.get('/api/5sim/check/:orderId', requireAdminAuth, async (req, res) => {
   try {
     const { orderId } = req.params;
     const order = await callFiveSim(`/user/check/${encodeURIComponent(orderId)}`);
@@ -295,7 +338,7 @@ app.get('/api/5sim/check/:orderId', async (req, res) => {
 });
 
 // 5. إلغاء الطلب
-app.post('/api/5sim/cancel/:orderId', async (req, res) => {
+app.post('/api/5sim/cancel/:orderId', requireAdminAuth, async (req, res) => {
   try {
     const { orderId } = req.params;
     const result = await callFiveSim(`/user/cancel/${encodeURIComponent(orderId)}`);
