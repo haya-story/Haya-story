@@ -3,353 +3,212 @@ const cors = require('cors');
 const crypto = require('crypto');
 
 const app = express();
-const PORT = process.env.PORT || 3000;
-
-const FIVE_SIM_API_KEY = process.env.FIVE_SIM_API_KEY || process.env.FIVESIM_API_KEY || '';
-const RESEND_API_KEY = process.env.RESEND_API_KEY || '';
-const RESEND_FROM = process.env.RESEND_FROM || 'onboarding@resend.dev';
-const ALLOWED_ADMIN_EMAIL = (process.env.ADMIN_EMAIL || 'easyxx1111999@gmail.com').trim().toLowerCase();
-
-const BASE_URL = 'https://5sim.net/v1';
-
-// تخزين مؤقت لرموز التحقق (صلاحية 10 دقائق) وجلسات الإدارة (صلاحية 12 ساعة)
-const otpStore = new Map();
-const sessionStore = new Map();
+const PORT = process.env.PORT || 10000;
 
 app.use(cors());
 app.use(express.json());
 
+// متغيرات البيئة من Render
+const RESEND_API_KEY = process.env.RESEND_API_KEY || '';
+const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || 'easypn111999@gmail.com').trim().toLowerCase();
+const RESEND_FROM = process.env.RESEND_FROM || 'HAYA STORY <onboarding@resend.dev>';
+const FIVESIM_API_KEY = process.env.FIVESIM_API_KEY || process.env.SIM5_API_KEY || '';
+const TOKEN_SECRET = process.env.TOKEN_SECRET || crypto.randomBytes(32).toString('hex');
+
+// تخزين مؤقت للرموز والجلسات
+const otpStore = new Map();
+const adminSessions = new Map();
+
+const OTP_TTL_MS = 10 * 60 * 1000; // 10 دقائق
+const SESSION_TTL_MS = 12 * 60 * 60 * 1000; // 12 ساعة
+
 function generateOtpCode() {
-  return String(crypto.randomInt(100000, 999999));
+  return String(Math.floor(100000 + Math.random() * 900000));
 }
 
-function cleanExpiredData() {
-  const now = Date.now();
-  for (const [email, entry] of otpStore.entries()) {
-    if (entry.expiresAt <= now) {
-      otpStore.delete(email);
-    }
-  }
-  for (const [token, session] of sessionStore.entries()) {
-    if (session.expiresAt <= now) {
-      sessionStore.delete(token);
-    }
-  }
-}
-
-function extractToken(req) {
-  const authHeader = req.headers.authorization || '';
-  if (authHeader.startsWith('Bearer ')) {
-    return authHeader.slice(7).trim();
-  }
-  return String(req.headers['x-admin-token'] || req.body?.token || req.query?.token || '').trim();
+function createSessionToken(email) {
+  const raw = `${email}:${Date.now()}:${crypto.randomBytes(16).toString('hex')}`;
+  const sig = crypto.createHmac('sha256', TOKEN_SECRET).update(raw).digest('hex');
+  return Buffer.from(`${raw}:${sig}`).toString('base64url');
 }
 
 function requireAdminAuth(req, res, next) {
-  cleanExpiredData();
-  const token = extractToken(req);
+  const token = String(req.headers['x-admin-token'] || '').trim();
   if (!token) {
-    return res.status(401).json({
-      ok: false,
-      error: 'يرجى تسجيل الدخول والتحقق من الرمز أولاً',
-    });
+    return res.status(401).json({ ok: false, error: 'مطلوب رمز جلسة الأدمن (X-Admin-Token)' });
   }
 
-  const session = sessionStore.get(token);
-  if (!session || session.expiresAt <= Date.now()) {
-    sessionStore.delete(token);
-    return res.status(401).json({
-      ok: false,
-      error: 'انتهت صلاحية الجلسة، يرجى إعادة التحقق بالرمز',
-    });
+  const session = adminSessions.get(token);
+  if (!session || session.expiresAt < Date.now()) {
+    adminSessions.delete(token);
+    return res.status(401).json({ ok: false, error: 'انتهت صلاحية جلسة الأدمن، أعد تسجيل الدخول' });
   }
 
-  req.adminSession = session;
+  req.adminEmail = session.email;
   next();
 }
 
 async function sendOtpEmailViaResend(toEmail, code) {
   if (!RESEND_API_KEY) {
-    throw new Error('مفتاح RESEND_API_KEY غير مضبوط في إعدادات الخادم');
+    throw new Error('مفتاح RESEND_API_KEY غير مضبوط في متغيرات البيئة على Render');
   }
 
   const response = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: {
-      Authorization: `Bearer ${RESEND_API_KEY}`,
-      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${RESEND_API_KEY}`,
+      'Content-Type': 'application/json'
     },
     body: JSON.stringify({
       from: RESEND_FROM,
       to: [toEmail],
       subject: 'رمز التحقق للدخول إلى لوحة تحكم HAYA STORY',
       html: `
-        <div dir="rtl" style="font-family: Tahoma, Arial, sans-serif; line-height: 1.7; color: #111;">
+        <div dir="rtl" style="font-family: Arial, sans-serif; line-height: 1.7; color: #111;">
           <h2>رمز التحقق - HAYA STORY</h2>
-          <p>رمز التحقق الخاص بك للدخول إلى لوحة التحكم هو:</p>
-          <div style="font-size: 28px; font-weight: bold; letter-spacing: 6px; padding: 12px 20px; background: #f3f4f6; display: inline-block; border-radius: 8px;">
+          <p>استخدم رمز التحقق التالي لإتمام الدخول إلى لوحة التحكم:</p>
+          <div style="font-size: 28px; font-weight: bold; letter-spacing: 6px; padding: 12px 18px; background: #f3f4f6; display: inline-block; border-radius: 8px;">
             ${code}
           </div>
-          <p style="margin-top: 14px; color: #555;">الرمز صالح لمدة 10 دقائق فقط. إذا لم تطلب هذا الرمز فتجاهل الرسالة.</p>
+          <p style="color: #555; font-size: 13px;">الرمز صالح لمدة 10 دقائق فقط. إذا لم تطلب هذا الرمز فتجاهل الرسالة.</p>
         </div>
-      `,
-    }),
+      `
+    })
   });
 
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
-    const errMsg = data.message || data.error?.message || 'فشل إرسال البريد عبر Resend';
-    const error = new Error(errMsg);
-    error.status = response.status;
-    error.details = data;
-    throw error;
+    throw new Error(data.message || data.error || `فشل إرسال البريد عبر Resend (${response.status})`);
   }
 
   return data;
 }
 
-async function callFiveSim(endpoint, method = 'GET') {
-  if (!FIVE_SIM_API_KEY) {
-    const error = new Error('مفتاح FIVE_SIM_API_KEY غير مضبوط في إعدادات الخادم');
-    error.status = 500;
-    throw error;
-  }
-
-  const response = await fetch(`${BASE_URL}${endpoint}`, {
-    method,
-    headers: {
-      Authorization: `Bearer ${FIVE_SIM_API_KEY}`,
-      Accept: 'application/json',
-    },
-  });
-
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    const error = new Error(data.message || 'فشل الاتصال بخدمة 5sim');
-    error.status = response.status;
-    error.details = data;
-    throw error;
-  }
-  return data;
-}
-
-// فحص عمل السيرفر
+// فحص حالة السيرفر
 app.get('/', (req, res) => {
-  res.json({ ok: true, service: 'Haya Story Backend is running!' });
+  res.json({ ok: true, service: 'haya-story-api', status: 'running' });
 });
 
-// طلب إرسال رمز التحقق إلى البريد الإلكتروني
-async function handleRequestOtp(req, res) {
-  try {
-    cleanExpiredData();
-    const rawEmail = (req.body?.email || '').trim().toLowerCase();
+app.get('/health', (req, res) => {
+  res.json({ ok: true, status: 'healthy' });
+});
 
-    if (!rawEmail) {
-      return res.status(400).json({
-        ok: false,
-        error: 'يرجى إدخال البريد الإلكتروني',
-      });
+// طلب إرسال رمز التحقق OTP
+app.post('/request-otp', async (req, res) => {
+  try {
+    const email = String(req.body?.email || '').trim().toLowerCase();
+    if (!email) {
+      return res.status(400).json({ ok: false, error: 'يرجى إدخال البريد الإلكتروني' });
     }
 
-    if (ALLOWED_ADMIN_EMAIL && rawEmail !== ALLOWED_ADMIN_EMAIL) {
-      return res.status(403).json({
-        ok: false,
-        error: 'هذا البريد غير مصرح له بالدخول إلى لوحة التحكم',
-      });
+    if (ADMIN_EMAIL && email !== ADMIN_EMAIL) {
+      return res.status(403).json({ ok: false, error: 'هذا البريد غير مصرح له بالدخول إلى لوحة التحكم' });
     }
 
     const code = generateOtpCode();
-    const expiresAt = Date.now() + 10 * 60 * 1000;
-
-    await sendOtpEmailViaResend(rawEmail, code);
-
-    otpStore.set(rawEmail, {
+    otpStore.set(email, {
       code,
-      expiresAt,
-      attempts: 0,
+      expiresAt: Date.now() + OTP_TTL_MS
     });
 
-    res.json({
+    await sendOtpEmailViaResend(email, code);
+
+    return res.json({
       ok: true,
-      message: 'تم إرسال رمز التحقق إلى بريدك الإلكتروني',
+      message: 'تم إرسال رمز التحقق إلى بريدك الإلكتروني'
     });
   } catch (err) {
-    res.status(err.status || 500).json({
+    console.error('Error in /request-otp:', err);
+    return res.status(500).json({
       ok: false,
-      error: err.message || 'فشل إرسال رمز التحقق',
-      details: err.details,
+      error: err.message || 'حدث خطأ أثناء إرسال رمز التحقق'
     });
   }
-}
+});
 
-// التحقق من رمز OTP وتأكيد الدخول
-async function handleVerifyOtp(req, res) {
+// تأكيد رمز التحقق وإصدار التوكن
+app.post('/verify-otp', (req, res) => {
+  const email = String(req.body?.email || '').trim().toLowerCase();
+  const code = String(req.body?.code || '').trim();
+
+  if (!email || !code) {
+    return res.status(400).json({ ok: false, error: 'يرجى إدخال البريد الإلكتروني ورمز التحقق' });
+  }
+
+  const record = otpStore.get(email);
+  if (!record) {
+    return res.status(400).json({ ok: false, error: 'لم يتم طلب رمز تحقق لهذا البريد أو انتهت صلاحيته' });
+  }
+
+  if (record.expiresAt < Date.now()) {
+    otpStore.delete(email);
+    return res.status(400).json({ ok: false, error: 'انتهت صلاحية رمز التحقق، اطلب رمزاً جديداً' });
+  }
+
+  if (record.code !== code) {
+    return res.status(400).json({ ok: false, error: 'رمز التحقق غير صحيح' });
+  }
+
+  otpStore.delete(email);
+
+  const token = createSessionToken(email);
+  adminSessions.set(token, {
+    email,
+    expiresAt: Date.now() + SESSION_TTL_MS
+  });
+
+  return res.json({
+    ok: true,
+    token,
+    message: 'تم التحقق بنجاح وتفعيل جلسة الأدمن'
+  });
+});
+
+// التحقق من صلاحية الجلسة الحالية
+app.get('/verify-session', requireAdminAuth, (req, res) => {
+  res.json({ ok: true, email: req.adminEmail });
+});
+
+// جلب رصيد 5sim للأدمن الموثّق
+app.get('/5sim/balance', requireAdminAuth, async (req, res) => {
   try {
-    cleanExpiredData();
-    const rawEmail = (req.body?.email || '').trim().toLowerCase();
-    const code = String(req.body?.code || req.body?.otp || '').trim();
-
-    if (!rawEmail || !code) {
-      return res.status(400).json({
-        ok: false,
-        error: 'يرجى إدخال البريد الإلكتروني ورمز التحقق',
-      });
+    if (!FIVESIM_API_KEY) {
+      return res.status(500).json({ ok: false, error: 'مفتاح FIVESIM_API_KEY غير مضبوط في Render' });
     }
 
-    const record = otpStore.get(rawEmail);
-    if (!record) {
-      return res.status(400).json({
-        ok: false,
-        error: 'الرمز غير موجود أو منتهي الصلاحية، اطلب رمزاً جديداً',
-      });
-    }
-
-    if (record.expiresAt <= Date.now()) {
-      otpStore.delete(rawEmail);
-      return res.status(400).json({
-        ok: false,
-        error: 'انتهت صلاحية رمز التحقق، اطلب رمزاً جديداً',
-      });
-    }
-
-    if (record.attempts >= 5) {
-      otpStore.delete(rawEmail);
-      return res.status(429).json({
-        ok: false,
-        error: 'تم تجاوز عدد المحاولات المسموحة، اطلب رمزاً جديداً',
-      });
-    }
-
-    if (record.code !== code) {
-      record.attempts += 1;
-      return res.status(400).json({
-        ok: false,
-        error: 'رمز التحقق غير صحيح',
-      });
-    }
-
-    otpStore.delete(rawEmail);
-    const sessionToken = crypto.randomBytes(24).toString('hex');
-    sessionStore.set(sessionToken, {
-      email: rawEmail,
-      expiresAt: Date.now() + 12 * 60 * 60 * 1000,
+    const response = await fetch('https://5sim.net/v1/user/profile', {
+      headers: {
+        'Authorization': `Bearer ${FIVESIM_API_KEY}`,
+        'Accept': 'application/json'
+      }
     });
 
-    res.json({
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      return res.status(response.status).json({
+        ok: false,
+        error: data.message || 'فشل جلب رصيد 5sim'
+      });
+    }
+
+    return res.json({
       ok: true,
-      message: 'تم التحقق بنجاح',
-      token: sessionToken,
-      email: rawEmail,
+      balance: data.balance,
+      rating: data.rating,
+      email: data.email
     });
   } catch (err) {
-    res.status(500).json({
-      ok: false,
-      error: err.message || 'فشل التحقق من الرمز',
-    });
-  }
-}
-
-// دعم أسماء المسارات الشائعة لإرسال وتأكيد الرمز
-app.post('/request-otp', handleRequestOtp);
-app.post('/api/request-otp', handleRequestOtp);
-app.post('/auth/request-otp', handleRequestOtp);
-app.post('/send-otp', handleRequestOtp);
-app.post('/api/send-otp', handleRequestOtp);
-
-app.post('/verify-otp', handleVerifyOtp);
-app.post('/api/verify-otp', handleVerifyOtp);
-app.post('/auth/verify-otp', handleVerifyOtp);
-
-// 1. جلب بيانات الحساب والرصيد
-app.get('/api/5sim/profile', requireAdminAuth, async (req, res) => {
-  try {
-    const profile = await callFiveSim('/user/profile');
-    res.json({ ok: true, data: profile });
-  } catch (err) {
-    res.status(err.status || 500).json({
-      ok: false,
-      error: err.message,
-      details: err.details,
-    });
+    console.error('Error in /5sim/balance:', err);
+    return res.status(500).json({ ok: false, error: 'تعذر الاتصال بخدمة 5sim' });
   }
 });
 
-// 2. جلب الدول والخدمات والأسعار
-app.get('/api/5sim/prices', requireAdminAuth, async (req, res) => {
-  try {
-    const { country, product } = req.query;
-    let endpoint = '/guest/prices';
-
-    if (country && product) {
-      endpoint = `/guest/prices?country=${encodeURIComponent(country)}&product=${encodeURIComponent(product)}`;
-    } else if (country) {
-      endpoint = `/guest/prices?country=${encodeURIComponent(country)}`;
-    } else if (product) {
-      endpoint = `/guest/prices?product=${encodeURIComponent(product)}`;
-    }
-
-    const prices = await callFiveSim(endpoint);
-    res.json({ ok: true, data: prices });
-  } catch (err) {
-    res.status(err.status || 500).json({
-      ok: false,
-      error: err.message,
-      details: err.details,
-    });
-  }
-});
-
-// 3. شراء رقم جديد
-app.post('/api/5sim/buy', requireAdminAuth, async (req, res) => {
-  try {
-    const { country, operator = 'any', product } = req.body;
-    if (!country || !product) {
-      return res.status(400).json({
-        ok: false,
-        error: 'يجب تحديد country و product',
-      });
-    }
-
-    const endpoint = `/user/buy/activation/${encodeURIComponent(country)}/${encodeURIComponent(operator)}/${encodeURIComponent(product)}`;
-    const order = await callFiveSim(endpoint);
-    res.json({ ok: true, data: order });
-  } catch (err) {
-    res.status(err.status || 500).json({
-      ok: false,
-      error: err.message,
-      details: err.details,
-    });
-  }
-});
-
-// 4. فحص حالة الطلب واستلام كود الرسالة
-app.get('/api/5sim/check/:orderId', requireAdminAuth, async (req, res) => {
-  try {
-    const { orderId } = req.params;
-    const order = await callFiveSim(`/user/check/${encodeURIComponent(orderId)}`);
-    res.json({ ok: true, data: order });
-  } catch (err) {
-    res.status(err.status || 500).json({
-      ok: false,
-      error: err.message,
-      details: err.details,
-    });
-  }
-});
-
-// 5. إلغاء الطلب
-app.post('/api/5sim/cancel/:orderId', requireAdminAuth, async (req, res) => {
-  try {
-    const { orderId } = req.params;
-    const result = await callFiveSim(`/user/cancel/${encodeURIComponent(orderId)}`);
-    res.json({ ok: true, data: result });
-  } catch (err) {
-    res.status(err.status || 500).json({
-      ok: false,
-      error: err.message,
-      details: err.details,
-    });
-  }
+// معالجة المسارات غير الموجودة بشكل واضح
+app.use((req, res) => {
+  res.status(404).json({
+    ok: false,
+    error: `المسار ${req.method} ${req.originalUrl} غير موجود على السيرفر`
+  });
 });
 
 app.listen(PORT, () => {
