@@ -452,6 +452,20 @@
       font-weight: 700;
     }
 
+    .country-filter-input {
+      width: 100%;
+      padding: 0.52rem 0.7rem;
+      border-radius: 8px;
+      border: 1px solid #2d3b59;
+      background: #070b15;
+      color: #fff;
+      font-size: 0.84rem;
+      margin-bottom: 0.55rem;
+      outline: none;
+    }
+    .country-filter-input:focus {
+      border-color: var(--primary);
+    }
     .country-summary-box {
       background: #070b15;
       border: 1px solid #2d3b59;
@@ -464,6 +478,11 @@
     .country-price-tag {
       color: #fbbf24;
       font-weight: 800;
+    }
+    .country-avail-tag {
+      color: #6ee7b7;
+      font-size: 0.76rem;
+      margin-top: 0.25rem;
     }
     .country-promo-line {
       margin-top: 0.45rem;
@@ -699,7 +718,9 @@
       <p id="mPkgName">الباقة المختارة</p>
 
       <div id="mCountryBox" style="display:none;">
-        <label for="mCountrySelect">اختر دولة الرقم:</label>
+        <label for="mCountryFilter">ابحث عن دولة أو اختر من القائمة (من الأرخص للأغلى):</label>
+        <input type="text" id="mCountryFilter" class="country-filter-input" oninput="filterCountryOptions()" placeholder="اكتب اسم الدولة للبحث السريع..." />
+        <label for="mCountrySelect">قائمة الدول والأسعار:</label>
         <select id="mCountrySelect" onchange="handleCountrySelectionChange()"></select>
         <div class="country-summary-box" id="mCountrySummary">جارٍ جلب أسعار الدول...</div>
       </div>
@@ -810,6 +831,7 @@
     const memoryUrlCache = {};
     const objectUrlCache = {};
     const providerCountriesCache = {};
+    const providerLoadingSet = {};
 
     const COUNTRY_NAMES_AR = {
       usa: 'الولايات المتحدة (USA)',
@@ -841,7 +863,13 @@
       saudiarabia: 'السعودية (Saudi Arabia)',
       uae: 'الإمارات (UAE)',
       iraq: 'العراق (Iraq)',
-      syria: 'سوريا (Syria)'
+      syria: 'سوريا (Syria)',
+      easttimor: 'تيمور الشرقية (East Timor)',
+      salvador: 'السلفادور (El Salvador)',
+      liberia: 'ليبيريا (Liberia)',
+      bhutane: 'بوتان (Bhutan)',
+      laos: 'لاوس (Laos)',
+      costarica: 'كوستاريكا (Costa Rica)'
     };
 
     function formatCountryLabel(code) {
@@ -903,6 +931,19 @@
 
     function formatNumberSellPrice(basePrice) {
       return `${applyNumberProfitMargin(basePrice).toFixed(2)}$`;
+    }
+
+    function getLowestBasePriceForProduct(productCode, fallbackBasePrice) {
+      const list = providerCountriesCache[productCode];
+      if (Array.isArray(list) && list.length > 0) {
+        const prices = list
+          .map(c => Number(c.basePrice))
+          .filter(n => Number.isFinite(n) && n > 0);
+        if (prices.length > 0) {
+          return Math.min(...prices);
+        }
+      }
+      return Number(fallbackBasePrice || 0);
     }
 
     function refreshOpenNumberViews() {
@@ -1542,7 +1583,7 @@
         const selectedCountryCode = selectEl ? selectEl.value : '';
         const list = providerCountriesCache[pkg.productCode] || [];
         const found = list.find(c => c.country === selectedCountryCode);
-        const base = found ? Number(found.basePrice) : Number(pkg.basePrice || 0);
+        const base = found ? Number(found.basePrice) : getLowestBasePriceForProduct(pkg.productCode, pkg.basePrice);
         return applyNumberProfitMargin(base);
       }
       return parsePriceNum(pkg.price);
@@ -1639,34 +1680,45 @@
       applyCachedImagesToDom();
     }
 
-    function openBrand(brandId) {
-      activeBrand = catalog.find(b => b.id === brandId);
-      if (!activeBrand) return;
+    async function prefetchNumberPricesForBrand(brand) {
+      if (!brand || !brand.isNumberService) return;
+      const codes = [...new Set(brand.items.map(i => i.productCode).filter(Boolean))];
+      const missing = codes.filter(c => !providerCountriesCache[c] && !providerLoadingSet[c]);
+      if (!missing.length) return;
 
-      document.getElementById('homeView').style.display = 'none';
-      document.getElementById('categoryView').style.display = 'block';
+      missing.forEach(c => { providerLoadingSet[c] = true; });
+      await Promise.all(missing.map(async (code) => {
+        try {
+          await loadCountriesForProduct(code);
+        } catch (_) {}
+        finally {
+          delete providerLoadingSet[code];
+        }
+      }));
 
-      const imgSrc = objectUrlCache[activeBrand.primaryImg] || activeBrand.primaryImg;
+      if (activeBrand && activeBrand.id === brand.id && document.getElementById('categoryView').style.display !== 'none') {
+        renderPackagesGrid(brand);
+      }
+    }
 
-      document.getElementById('catImgBox').innerHTML = `<img src="${imgSrc}" data-orig-src="${activeBrand.primaryImg}" alt="${activeBrand.name}" decoding="async" onerror="handleImgFallback(this, '${activeBrand.slug}', '${activeBrand.badge}')" />`;
-      document.getElementById('catTitle').innerText = `قسم ${activeBrand.name}`;
-      document.getElementById('catSubtitle').innerText = `طريقة التسليم: ${activeBrand.method} — اختر الفئة المطلوبة أدناه`;
-
+    function renderPackagesGrid(brand) {
+      const imgSrc = objectUrlCache[brand.primaryImg] || brand.primaryImg;
       const pkgGrid = document.getElementById('packagesGrid');
-      pkgGrid.innerHTML = activeBrand.items.map(item => {
-        const isNum = Boolean(activeBrand.isNumberService);
+      pkgGrid.innerHTML = brand.items.map(item => {
+        const isNum = Boolean(brand.isNumberService);
+        const lowestBase = isNum ? getLowestBasePriceForProduct(item.productCode, item.basePrice) : 0;
         const displayPrice = isNum
-          ? (item.basePrice !== undefined ? formatNumberSellPrice(item.basePrice) : 'حسب الدولة')
+          ? formatNumberSellPrice(lowestBase)
           : item.price;
-        const subText = isNum ? 'اختر الدولة لعرض السعر الفوري' : item.sub;
-        const btnLabel = isNum ? 'اختيار الدولة والسعر' : 'شراء الآن';
+        const subText = isNum ? 'اختر الدولة لعرض كافة الأسعار' : item.sub;
+        const btnLabel = isNum ? 'اختيار الدولة والأسعار' : 'شراء الآن';
 
         return `
           <div class="pkg-card">
-            <div class="pkg-cover" style="background: ${activeBrand.gradient}">
-              <span class="pkg-badge">${activeBrand.name}</span>
+            <div class="pkg-cover" style="background: ${brand.gradient}">
+              <span class="pkg-badge">${brand.name}</span>
               <div class="pkg-icon-box">
-                <img src="${imgSrc}" data-orig-src="${activeBrand.primaryImg}" alt="${activeBrand.name}" decoding="async" onerror="handleImgFallback(this, '${activeBrand.slug}', '${activeBrand.badge}')" />
+                <img src="${imgSrc}" data-orig-src="${brand.primaryImg}" alt="${brand.name}" decoding="async" onerror="handleImgFallback(this, '${brand.slug}', '${brand.badge}')" />
               </div>
             </div>
             <div class="pkg-body">
@@ -1681,6 +1733,25 @@
         `;
       }).join('');
       applyCachedImagesToDom();
+    }
+
+    function openBrand(brandId) {
+      activeBrand = catalog.find(b => b.id === brandId);
+      if (!activeBrand) return;
+
+      document.getElementById('homeView').style.display = 'none';
+      document.getElementById('categoryView').style.display = 'block';
+
+      const imgSrc = objectUrlCache[activeBrand.primaryImg] || activeBrand.primaryImg;
+
+      document.getElementById('catImgBox').innerHTML = `<img src="${imgSrc}" data-orig-src="${activeBrand.primaryImg}" alt="${activeBrand.name}" decoding="async" onerror="handleImgFallback(this, '${activeBrand.slug}', '${activeBrand.badge}')" />`;
+      document.getElementById('catTitle').innerText = `قسم ${activeBrand.name}`;
+      document.getElementById('catSubtitle').innerText = `طريقة التسليم: ${activeBrand.method} — اختر الفئة المطلوبة أدناه`;
+
+      renderPackagesGrid(activeBrand);
+      if (activeBrand.isNumberService) {
+        prefetchNumberPricesForBrand(activeBrand);
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -1706,20 +1777,25 @@
       if (!res.ok || !Array.isArray(json.countries)) {
         throw new Error(json.error || 'تعذر جلب الدول من المزوّد');
       }
-      providerCountriesCache[code] = json.countries;
-      return json.countries;
+      const sorted = [...json.countries].sort((a, b) => Number(a.basePrice || 0) - Number(b.basePrice || 0));
+      providerCountriesCache[code] = sorted;
+      return sorted;
     }
 
-    function renderCountrySummaryBox(labelText, priceText) {
+    function renderCountrySummaryBox(labelText, priceText, availableCount) {
       const summaryEl = document.getElementById('mCountrySummary');
       if (!summaryEl) return;
       const promo = String(window.__hayaNumbersPromoNote || '').trim();
       const promoHtml = promo
         ? `<div class="country-promo-line">✨ ${promo}</div>`
         : '';
+      const availHtml = (availableCount !== undefined && availableCount !== null && Number(availableCount) > 0)
+        ? `<div class="country-avail-tag">متوفر حالياً (${Number(availableCount).toLocaleString()} رقم)</div>`
+        : '';
 
       summaryEl.innerHTML =
         `الدولة: <strong>${labelText}</strong> | السعر النهائي: <span class="country-price-tag">${priceText}</span>` +
+        availHtml +
         promoHtml;
     }
 
@@ -1730,12 +1806,13 @@
       const chosen = list.find(c => c.country === (selectEl ? selectEl.value : ''));
 
       if (!chosen) {
-        const fallbackFinal = applyNumberProfitMargin(activePackage.basePrice || 0);
+        const lowestBase = getLowestBasePriceForProduct(activePackage.productCode, activePackage.basePrice);
+        const fallbackFinal = applyNumberProfitMargin(lowestBase);
         activePackage.selectedCountry = null;
-        activePackage.selectedCountryLabel = 'الدولة الافتراضية';
+        activePackage.selectedCountryLabel = 'أقل سعر متاح';
         activePackage.price = `${fallbackFinal.toFixed(2)}$`;
         document.getElementById('mPkgName').innerText = `الخدمة: ${activePackage.title} — السعر: ${activePackage.price}`;
-        renderCountrySummaryBox(activePackage.selectedCountryLabel, activePackage.price);
+        renderCountrySummaryBox(activePackage.selectedCountryLabel, activePackage.price, null);
         return;
       }
 
@@ -1747,7 +1824,42 @@
       document.getElementById('mPkgName').innerText =
         `الخدمة: ${activePackage.title} — الدولة: ${activePackage.selectedCountryLabel} — السعر: ${activePackage.price}`;
 
-      renderCountrySummaryBox(activePackage.selectedCountryLabel, activePackage.price);
+      renderCountrySummaryBox(activePackage.selectedCountryLabel, activePackage.price, chosen.availableCount);
+    }
+
+    function filterCountryOptions() {
+      if (!activePackage || !activePackage.isNumberService) return;
+      const queryText = String(document.getElementById('mCountryFilter')?.value || '').trim().toLowerCase();
+      const selectEl = document.getElementById('mCountrySelect');
+      if (!selectEl) return;
+
+      const list = providerCountriesCache[activePackage.productCode] || [];
+      const filtered = queryText
+        ? list.filter(c => {
+            const label = formatCountryLabel(c.country).toLowerCase();
+            const code = String(c.country || '').toLowerCase();
+            return label.includes(queryText) || code.includes(queryText);
+          })
+        : list;
+
+      if (!filtered.length) {
+        selectEl.innerHTML = `<option value="">لا توجد دولة مطابقة للبحث</option>`;
+        renderCountrySummaryBox('غير محدد', activePackage.price, null);
+        return;
+      }
+
+      const prevSelected = selectEl.value;
+      selectEl.innerHTML = filtered.map(c => {
+        const finalPrice = applyNumberProfitMargin(c.basePrice);
+        return `<option value="${c.country}">${formatCountryLabel(c.country)} — ${finalPrice.toFixed(2)}$</option>`;
+      }).join('');
+
+      if (filtered.some(c => c.country === prevSelected)) {
+        selectEl.value = prevSelected;
+      } else {
+        selectEl.value = filtered[0].country;
+      }
+      handleCountrySelectionChange();
     }
 
     function populateCountryOptionsForPackage(pkg) {
@@ -1756,19 +1868,15 @@
 
       const list = providerCountriesCache[pkg.productCode] || [];
       if (!list.length) {
-        selectEl.innerHTML = `<option value="">الدولة الافتراضية</option>`;
+        selectEl.innerHTML = `<option value="">أقل سعر متاح</option>`;
         handleCountrySelectionChange();
         return;
       }
 
-      selectEl.innerHTML = list.map(c => {
-        const finalPrice = applyNumberProfitMargin(c.basePrice);
-        return `<option value="${c.country}">${formatCountryLabel(c.country)} — ${finalPrice.toFixed(2)}$</option>`;
-      }).join('');
-
-      handleCountrySelectionChange();
+      const prevSelected = selectEl.value;
+      filterCountryOptions();
       if (!selectEl.value && list[0]) {
-        selectEl.value = list[0].country;
+        selectEl.value = prevSelected && list.some(c => c.country === prevSelected) ? prevSelected : list[0].country;
         handleCountrySelectionChange();
       }
     }
@@ -1793,9 +1901,11 @@
       const countryBox = document.getElementById('mCountryBox');
       const summaryEl = document.getElementById('mCountrySummary');
       const selectEl = document.getElementById('mCountrySelect');
+      const filterEl = document.getElementById('mCountryFilter');
 
       if (isNum) {
         countryBox.style.display = 'block';
+        if (filterEl) filterEl.value = '';
         selectEl.innerHTML = `<option value="">جارٍ التحميل...</option>`;
         summaryEl.innerHTML = 'جارٍ جلب الدول والأسعار...';
         document.getElementById('orderModal').style.display = 'flex';
@@ -1804,7 +1914,7 @@
           await loadCountriesForProduct(activePackage.productCode);
           populateCountryOptionsForPackage(activePackage);
         } catch (_) {
-          selectEl.innerHTML = `<option value="">الدولة الافتراضية</option>`;
+          selectEl.innerHTML = `<option value="">أقل سعر متاح</option>`;
           handleCountrySelectionChange();
         }
       } else {
@@ -1832,7 +1942,7 @@
       text += `• القسم: ${activeBrand.name}\n`;
       text += `• الفئة: ${activePackage.title}\n`;
       if (activePackage.isNumberService && activePackage.selectedCountryLabel) {
-        text += `• الدولة: ${activePackage.selectedCountryLabel} (${activePackage.selectedCountry})\n`;
+        text += `• الدولة: ${activePackage.selectedCountryLabel}${activePackage.selectedCountry ? ` (${activePackage.selectedCountry})` : ''}\n`;
       }
       text += `• السعر المعروض: ${activePackage.price}\n`;
       if (activeBrand.needId && pid) {
