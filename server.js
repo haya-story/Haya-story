@@ -10,7 +10,7 @@ app.use(express.json());
 
 // متغيرات البيئة من Render
 const RESEND_API_KEY = process.env.RESEND_API_KEY || '';
-const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || 'easypn111999@gmail.com').trim().toLowerCase();
+const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
 const RESEND_FROM = process.env.RESEND_FROM || 'HAYA STORY <onboarding@resend.dev>';
 const FIVESIM_API_KEY = process.env.FIVESIM_API_KEY || process.env.SIM5_API_KEY || '';
 const TOKEN_SECRET = process.env.TOKEN_SECRET || crypto.randomBytes(32).toString('hex');
@@ -33,7 +33,12 @@ function createSessionToken(email) {
 }
 
 function requireAdminAuth(req, res, next) {
-  const token = String(req.headers['x-admin-token'] || '').trim();
+  const token = String(
+    req.headers['x-admin-token'] ||
+    req.headers['authorization']?.replace(/^Bearer\s+/i, '') ||
+    ''
+  ).trim();
+
   if (!token) {
     return res.status(401).json({ ok: false, error: 'مطلوب رمز جلسة الأدمن (X-Admin-Token)' });
   }
@@ -84,6 +89,49 @@ async function sendOtpEmailViaResend(toEmail, code) {
   return data;
 }
 
+async function fetchFiveSimProfile() {
+  if (!FIVESIM_API_KEY) {
+    const err = new Error('مفتاح FIVESIM_API_KEY غير مضبوط في Render');
+    err.statusCode = 500;
+    throw err;
+  }
+
+  const response = await fetch('https://5sim.net/v1/user/profile', {
+    headers: {
+      'Authorization': `Bearer ${FIVESIM_API_KEY}`,
+      'Accept': 'application/json'
+    }
+  });
+
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const err = new Error(data.message || data.error || 'فشل جلب بيانات حساب 5sim');
+    err.statusCode = response.status || 502;
+    throw err;
+  }
+
+  return data;
+}
+
+async function handleFiveSimBalance(req, res) {
+  try {
+    const data = await fetchFiveSimProfile();
+    return res.json({
+      ok: true,
+      balance: data.balance,
+      rating: data.rating,
+      email: data.email,
+      profile: data
+    });
+  } catch (err) {
+    console.error('Error in 5sim handler:', err);
+    return res.status(err.statusCode || 500).json({
+      ok: false,
+      error: err.message || 'تعذر الاتصال بخدمة 5sim'
+    });
+  }
+}
+
 // فحص حالة السيرفر
 app.get('/', (req, res) => {
   res.json({ ok: true, service: 'haya-story-api', status: 'running' });
@@ -101,7 +149,11 @@ app.post('/request-otp', async (req, res) => {
       return res.status(400).json({ ok: false, error: 'يرجى إدخال البريد الإلكتروني' });
     }
 
-    if (ADMIN_EMAIL && email !== ADMIN_EMAIL) {
+    if (!ADMIN_EMAIL) {
+      return res.status(500).json({ ok: false, error: 'متغير ADMIN_EMAIL غير مضبوط على Render' });
+    }
+
+    if (email !== ADMIN_EMAIL) {
       return res.status(403).json({ ok: false, error: 'هذا البريد غير مصرح له بالدخول إلى لوحة التحكم' });
     }
 
@@ -169,39 +221,11 @@ app.get('/verify-session', requireAdminAuth, (req, res) => {
   res.json({ ok: true, email: req.adminEmail });
 });
 
-// جلب رصيد 5sim للأدمن الموثّق
-app.get('/5sim/balance', requireAdminAuth, async (req, res) => {
-  try {
-    if (!FIVESIM_API_KEY) {
-      return res.status(500).json({ ok: false, error: 'مفتاح FIVESIM_API_KEY غير مضبوط في Render' });
-    }
-
-    const response = await fetch('https://5sim.net/v1/user/profile', {
-      headers: {
-        'Authorization': `Bearer ${FIVESIM_API_KEY}`,
-        'Accept': 'application/json'
-      }
-    });
-
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok) {
-      return res.status(response.status).json({
-        ok: false,
-        error: data.message || 'فشل جلب رصيد 5sim'
-      });
-    }
-
-    return res.json({
-      ok: true,
-      balance: data.balance,
-      rating: data.rating,
-      email: data.email
-    });
-  } catch (err) {
-    console.error('Error in /5sim/balance:', err);
-    return res.status(500).json({ ok: false, error: 'تعذر الاتصال بخدمة 5sim' });
-  }
-});
+// جلب رصيد وبيانات 5sim للأدمن الموثّق
+app.get('/5sim/balance', requireAdminAuth, handleFiveSimBalance);
+app.get('/5sim/profile', requireAdminAuth, handleFiveSimBalance);
+app.get('/api/5sim/balance', requireAdminAuth, handleFiveSimBalance);
+app.get('/api/5sim/profile', requireAdminAuth, handleFiveSimBalance);
 
 // معالجة المسارات غير الموجودة بشكل واضح
 app.use((req, res) => {
