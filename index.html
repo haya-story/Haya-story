@@ -264,6 +264,40 @@
       width: 100%; padding: 0.55rem 0.75rem; border-radius: 8px; border: 1px solid var(--border);
       background: var(--bg); color: #fff; font-size: 0.85rem; margin-bottom: 0.55rem; outline: none;
     }
+    .provider-balance-box {
+      background: #070b15;
+      border: 1px solid #2d3b59;
+      border-radius: 10px;
+      padding: 0.75rem;
+      margin-top: 0.4rem;
+      font-size: 0.8rem;
+    }
+    .provider-balance-main {
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: #34d399;
+      margin: 0.25rem 0;
+    }
+    .provider-alert-low {
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      color: #fca5a5;
+      padding: 0.45rem 0.6rem;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      margin-top: 0.45rem;
+    }
+    .provider-alert-ok {
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #6ee7b7;
+      padding: 0.45rem 0.6rem;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      margin-top: 0.45rem;
+    }
     .wallet-list-item {
       display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
       background: #0b101d; border: 1px solid #1e293b; border-radius: 8px;
@@ -491,7 +525,28 @@
           <h3>لوحة التحكم الخاصة بالإدارة</h3>
           <button type="button" class="nav-btn nav-btn-red" onclick="lockAdminSession()">قفل لوحة التحكم</button>
         </div>
+
         <div class="admin-grid-2">
+          <!-- المواقع المتصلة + مربع رصيد الموقع النشط -->
+          <div class="admin-card-sub">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem; margin-bottom:0.5rem;">
+              <h4 style="margin:0;">المواقع المتصلة ورصيد المزوّد</h4>
+              <button type="button" class="copy-mini-btn" onclick="refreshActiveProviderBalance()">تحديث الرصيد</button>
+            </div>
+            <label style="font-size:0.78rem; color:#cbd5e1; display:block; margin-bottom:0.3rem;">اختر الموقع / المزوّد المتصل حالياً:</label>
+            <select id="adminConnectedSiteSelect" class="admin-mini-select" onchange="handleConnectedSiteChange()">
+              <option value="5sim">5sim.net (الأرقام — متصل الآن)</option>
+              <option value="cards_pending">مزوّد البطاقات (قيد الربط لاحقاً)</option>
+            </select>
+
+            <div class="provider-balance-box" id="providerBalanceBox">
+              <div>الموقع النشط: <strong style="color:#93c5fd;" id="activeProviderName">5sim.net</strong></div>
+              <div class="provider-balance-main" id="activeProviderBalance">جارٍ الفحص...</div>
+              <div style="font-size:0.75rem; color:#94a3b8;" id="activeProviderMeta">الرصيد المجمّد: -- | هامش الأرقام: 20%</div>
+              <div id="activeProviderAlert"></div>
+            </div>
+          </div>
+
           <div class="admin-card-sub">
             <h4>إدارة وتبديل محافظ الشحن</h4>
             <select id="adminWalletMethod" class="admin-mini-select">
@@ -542,6 +597,7 @@
         <button class="tab-pill" onclick="switchSectionView('game', this)">قسم الألعاب (9)</button>
         <button class="tab-pill" onclick="switchSectionView('card', this)">البطاقات العالمية (5)</button>
         <button class="tab-pill" onclick="switchSectionView('app', this)">التطبيقات والبرامج (5)</button>
+        <button class="tab-pill" onclick="openBrand('numbers')">أرقام التفعيل (+20%)</button>
       </div>
 
       <div id="searchResultsSection" class="section-block" style="display: none;">
@@ -713,6 +769,10 @@
 
   <script>
     const CACHE_NAME = 'hayastory-img-cache-v1';
+    const API_BASE_URL = 'https://haya-story-api.onrender.com';
+    const NUMBER_PROFIT_MARGIN = 0.20; // هامش ربح 20% على الأرقام
+    const LOW_BALANCE_THRESHOLD = 2.00; // حد التنبيه للشحن
+
     const memoryUrlCache = {};
     const objectUrlCache = {};
 
@@ -740,6 +800,16 @@
     window.__hayaWallets = JSON.parse(JSON.stringify(DEFAULT_WALLETS));
     window.__hayaExchangeRate = 11000;
 
+    function applyNumberProfitMargin(basePrice) {
+      const num = parseFloat(String(basePrice || '0').replace(/[^0-9.]/g, ''));
+      if (!Number.isFinite(num) || num <= 0) return 0;
+      return Number((num * (1 + NUMBER_PROFIT_MARGIN)).toFixed(2));
+    }
+
+    function formatNumberSellPrice(basePrice) {
+      return `${applyNumberProfitMargin(basePrice).toFixed(2)}$`;
+    }
+
     function syncExchangeRateUI() {
       const rate = Number(window.__hayaExchangeRate || 11000);
       const disp = document.getElementById('adminCurrentRateDisplay');
@@ -749,6 +819,68 @@
         inp.value = String(rate);
       }
       updateTopupAmountHint();
+    }
+
+    function handleConnectedSiteChange() {
+      const site = document.getElementById('adminConnectedSiteSelect')?.value || '5sim';
+      const nameEl = document.getElementById('activeProviderName');
+      const balEl = document.getElementById('activeProviderBalance');
+      const metaEl = document.getElementById('activeProviderMeta');
+      const alertEl = document.getElementById('activeProviderAlert');
+
+      if (site === '5sim') {
+        if (nameEl) nameEl.innerText = '5sim.net (أرقام التفعيل)';
+        refreshActiveProviderBalance();
+      } else {
+        if (nameEl) nameEl.innerText = 'مزوّد البطاقات';
+        if (balEl) balEl.innerText = 'غير مربوط بعد';
+        if (metaEl) metaEl.innerText = 'يتم ربطه لاحقاً بعد الانتهاء من تجربة الأرقام';
+        if (alertEl) alertEl.innerHTML = '';
+      }
+    }
+
+    async function refreshActiveProviderBalance() {
+      const site = document.getElementById('adminConnectedSiteSelect')?.value || '5sim';
+      if (site !== '5sim') return;
+
+      const balEl = document.getElementById('activeProviderBalance');
+      const metaEl = document.getElementById('activeProviderMeta');
+      const alertEl = document.getElementById('activeProviderAlert');
+
+      if (balEl) balEl.innerText = 'جارٍ جلب الرصيد...';
+
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/5sim/profile`);
+        const json = await res.json();
+        const profile = json?.data || json;
+
+        if (!res.ok || !profile || profile.balance === undefined) {
+          throw new Error(json?.message || 'تعذر قراءة الرصيد من 5sim');
+        }
+
+        const balanceNum = Number(profile.balance || 0);
+        const frozenNum = Number(profile.frozen_balance || 0);
+        const emailText = profile.email || 'حساب 5sim';
+
+        if (balEl) balEl.innerText = `${balanceNum.toFixed(2)}`;
+        if (metaEl) {
+          metaEl.innerText = `الحساب: ${emailText} | المجمّد: ${frozenNum.toFixed(2)} | هامش الأرقام: +20%`;
+        }
+
+        if (alertEl) {
+          if (balanceNum <= LOW_BALANCE_THRESHOLD) {
+            alertEl.innerHTML = `<div class="provider-alert-low">⚠️ تنبيه: رصيد 5sim منخفض (${balanceNum.toFixed(2)}) ويحتاج إلى شحن قريب.</div>`;
+          } else {
+            alertEl.innerHTML = `<div class="provider-alert-ok">✅ الرصيد كافٍ ومستقر في 5sim.</div>`;
+          }
+        }
+      } catch (err) {
+        if (balEl) balEl.innerText = 'تعذر الجلب';
+        if (metaEl) metaEl.innerText = 'تحقق من تشغيل السيرفر على Render';
+        if (alertEl) {
+          alertEl.innerHTML = `<div class="provider-alert-low">❌ ${err.message || 'تعذر الاتصال بـ 5sim'}</div>`;
+        }
+      }
     }
 
     function handleTopupMethodChange() {
@@ -1157,15 +1289,15 @@
         ]
       },
       {
-        id: 'numbers', slug: 'numbers', primaryImg: 'numbers.jpg', badge: 'NUMBERS', cat: 'app', name: 'أرقام تفعيل واتساب وتيليجرام', en: 'VIRTUAL NUMBERS',
+        id: 'numbers', slug: 'numbers', primaryImg: 'numbers.jpg', badge: '5SIM SMS', cat: 'app', name: 'أرقام تفعيل واتساب وتيليجرام', en: '5SIM VIRTUAL NUMBERS (+20%)',
         gradient: 'linear-gradient(135deg, #064e3b 0%, #0d9488 100%)',
-        method: 'استقبال كود SMS فوري', needId: false,
+        method: 'مزوّد 5sim (هامش ربح +20% تلقائي)', needId: false, isNumberService: true,
         items: [
-          { title: 'رقم تفعيل واتساب', sub: 'كود تفعيل فوري لمرة واحدة', price: '1.5$' },
-          { title: 'رقم تفعيل واتساب أعمال', sub: 'WhatsApp Business', price: '2$' },
-          { title: 'رقم تفعيل تيليجرام', sub: 'كود تفعيل Telegram', price: '1.5$' },
-          { title: 'رقم تفعيل فيسبوك / جوجل', sub: 'تفعيل حسابات التواصل', price: '1$' },
-          { title: 'رقم تفعيل تيك توك / سناب', sub: 'تفعيل حسابات التواصل', price: '1$' }
+          { title: 'رقم تفعيل واتساب', sub: 'كود SMS فوري عبر 5sim (+20%)', basePrice: 1.50, price: formatNumberSellPrice(1.50) },
+          { title: 'رقم تفعيل واتساب أعمال', sub: 'WhatsApp Business عبر 5sim (+20%)', basePrice: 2.00, price: formatNumberSellPrice(2.00) },
+          { title: 'رقم تفعيل تيليجرام', sub: 'كود SMS فوري عبر 5sim (+20%)', basePrice: 1.50, price: formatNumberSellPrice(1.50) },
+          { title: 'رقم تفعيل فيسبوك / جوجل', sub: 'عبر 5sim (+20%)', basePrice: 1.00, price: formatNumberSellPrice(1.00) },
+          { title: 'رقم تفعيل تيك توك / سناب', sub: 'عبر 5sim (+20%)', basePrice: 1.00, price: formatNumberSellPrice(1.00) }
         ]
       },
       {
@@ -1244,6 +1376,9 @@
       if (!brand) return null;
       const pkg = brand.items.find(i => i.title === packageTitle);
       if (!pkg) return null;
+      if (brand.isNumberService && pkg.basePrice !== undefined) {
+        return applyNumberProfitMargin(pkg.basePrice);
+      }
       return parsePriceNum(pkg.price);
     }
 
@@ -1352,24 +1487,30 @@
       document.getElementById('catSubtitle').innerText = `طريقة التسليم: ${activeBrand.method} — اختر الفئة المطلوبة أدناه`;
 
       const pkgGrid = document.getElementById('packagesGrid');
-      pkgGrid.innerHTML = activeBrand.items.map(item => `
-        <div class="pkg-card">
-          <div class="pkg-cover" style="background: ${activeBrand.gradient}">
-            <span class="pkg-badge">${activeBrand.name}</span>
-            <div class="pkg-icon-box">
-              <img src="${imgSrc}" data-orig-src="${activeBrand.primaryImg}" alt="${activeBrand.name}" decoding="async" onerror="handleImgFallback(this, '${activeBrand.slug}', '${activeBrand.badge}')" />
+      pkgGrid.innerHTML = activeBrand.items.map(item => {
+        const displayPrice = activeBrand.isNumberService && item.basePrice !== undefined
+          ? formatNumberSellPrice(item.basePrice)
+          : item.price;
+
+        return `
+          <div class="pkg-card">
+            <div class="pkg-cover" style="background: ${activeBrand.gradient}">
+              <span class="pkg-badge">${activeBrand.name}</span>
+              <div class="pkg-icon-box">
+                <img src="${imgSrc}" data-orig-src="${activeBrand.primaryImg}" alt="${activeBrand.name}" decoding="async" onerror="handleImgFallback(this, '${activeBrand.slug}', '${activeBrand.badge}')" />
+              </div>
+            </div>
+            <div class="pkg-body">
+              <div>
+                <h4>${item.title}</h4>
+                <div class="pkg-sub">${item.sub}</div>
+                <div class="pkg-price">السعر: ${displayPrice}</div>
+              </div>
+              <button class="buy-btn" onclick="openOrderModal('${item.title.replace(/'/g, "\\'")}', '${displayPrice}')">شراء الآن</button>
             </div>
           </div>
-          <div class="pkg-body">
-            <div>
-              <h4>${item.title}</h4>
-              <div class="pkg-sub">${item.sub}</div>
-              <div class="pkg-price">السعر: ${item.price}</div>
-            </div>
-            <button class="buy-btn" onclick="openOrderModal('${item.title.replace(/'/g, "\\'")}', '${item.price}')">شراء الآن</button>
-          </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
       applyCachedImagesToDom();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -1652,7 +1793,7 @@
 
     window.logoutAccount = async function () {
       window.__hayaAdminToken = null;
-      document.getElementById("adminDashboardSection").style.display = "none";
+      document.getElementById("adminDashboardSection").style.display = 'none';
       await signOut(auth);
       showToast("تم تسجيل الخروج.");
     };
@@ -1791,6 +1932,7 @@
         document.getElementById("adminDashboardSection").style.display = "block";
         renderAdminWalletsList();
         syncExchangeRateUI();
+        refreshActiveProviderBalance();
         showToast("تم فتح لوحة التحكم.");
         await loadAdminFeed();
         await loadAdminUsers();
