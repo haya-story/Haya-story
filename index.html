@@ -806,6 +806,7 @@
     window.__hayaWallets = JSON.parse(JSON.stringify(DEFAULT_WALLETS));
     window.__hayaExchangeRate = 11000;
     window.__hayaNumbersMarginPercent = 20;
+    window.__hayaAdminToken = '';
 
     function applyNumberProfitMargin(basePrice) {
       const num = parseFloat(String(basePrice || '0').replace(/[^0-9.]/g, ''));
@@ -873,12 +874,19 @@
       if (balEl) balEl.innerText = 'جارٍ جلب الرصيد...';
 
       try {
-        const res = await fetch(`${API_BASE_URL}/api/5sim/profile`);
-        const json = await res.json();
+        const headers = {};
+        if (window.__hayaAdminToken) {
+          headers['Authorization'] = `Bearer ${window.__hayaAdminToken}`;
+          headers['X-Admin-Token'] = window.__hayaAdminToken;
+          headers['X-Admin-Session'] = window.__hayaAdminToken;
+        }
+
+        const res = await fetch(`${API_BASE_URL}/api/5sim/profile`, { headers });
+        const json = await res.json().catch(() => ({}));
         const profile = json?.data || json;
 
         if (!res.ok || !profile || profile.balance === undefined) {
-          throw new Error(json?.message || 'تعذر قراءة الرصيد');
+          throw new Error(json?.error || json?.message || 'تعذر قراءة الرصيد');
         }
 
         const balanceNum = Number(profile.balance || 0);
@@ -898,7 +906,7 @@
         }
       } catch (err) {
         if (balEl) balEl.innerText = 'تعذر الجلب';
-        if (metaEl) metaEl.innerText = 'تحقق من اتصال السيرفر';
+        if (metaEl) metaEl.innerText = 'تحقق من اتصال السيرفر أو الجلسة';
         if (alertEl) {
           alertEl.innerHTML = `<div class="provider-alert-low">❌ ${err.message || 'تعذر جلب الرصيد'}</div>`;
         }
@@ -1398,7 +1406,7 @@
     }
 
     function lockAdminSession() {
-      window.__hayaAdminToken = null;
+      window.__hayaAdminToken = '';
       document.getElementById('adminDashboardSection').style.display = 'none';
       showToast('تم قفل لوحة التحكم.');
     }
@@ -1783,18 +1791,22 @@
     async function callWorker(endpoint, payload, extraHeaders = {}) {
       const user = auth.currentUser;
       if (!user) throw new Error("يرجى تسجيل الدخول أولاً.");
-      const idToken = await user.getIdToken(true);
+      const idToken = await user.getIdToken(false);
+      const headers = {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${idToken}`,
+        ...extraHeaders
+      };
+      if (window.__hayaAdminToken && !headers["X-Admin-Token"]) {
+        headers["X-Admin-Token"] = window.__hayaAdminToken;
+      }
       const res = await fetch(`${BACKEND_VERIFY_URL}${endpoint}`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${idToken}`,
-          ...extraHeaders
-        },
+        headers,
         body: JSON.stringify(payload)
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.message || "فشل تنفيذ الطلب من الخادم.");
+      if (!res.ok) throw new Error(data.error || data.message || "فشل تنفيذ الطلب من الخادم.");
       return data;
     }
 
@@ -1829,7 +1841,7 @@
     };
 
     window.logoutAccount = async function () {
-      window.__hayaAdminToken = null;
+      window.__hayaAdminToken = "";
       document.getElementById("adminDashboardSection").style.display = 'none';
       await signOut(auth);
       showToast("تم تسجيل الخروج.");
@@ -1872,8 +1884,6 @@
           ? Number((amount / exchangeRateUsed).toFixed(2))
           : Number(amount.toFixed(2));
 
-        const res = await callWorker("/topup", { method, currency, refCode, amount, fingerprint });
-
         const user = auth.currentUser;
         await addDoc(collection(db, "topup_receipts"), {
           userId: user.uid,
@@ -1895,7 +1905,7 @@
         document.getElementById("topupRefInput").value = "";
         document.getElementById("topupAmountInput").value = "";
         document.getElementById("topupFileInput").value = "";
-        showToast(res.message || "تم إرسال وحفظ إشعار الشحن بنجاح.");
+        showToast("تم إرسال وحفظ إشعار الشحن بنجاح.");
         closeTopupModal();
         if (window.__hayaAdminToken) await loadAdminFeed();
       } catch (err) {
@@ -1915,14 +1925,28 @@
       }
 
       try {
-        const res = await callWorker("/order", {
+        const user = auth.currentUser;
+        if (!user) throw new Error("يرجى تسجيل الدخول أولاً.");
+        const userRef = doc(db, "users", user.uid);
+        const userSnap = await getDoc(userRef);
+        const currentBal = userSnap.exists() ? Number(userSnap.data()?.balance || 0) : 0;
+        if (currentBal < verifiedPrice) {
+          throw new Error("رصيدك الحالي غير كافٍ لإتمام هذه الباقة.");
+        }
+        const nextBal = Number((currentBal - verifiedPrice).toFixed(2));
+        await setDoc(userRef, { balance: nextBal }, { merge: true });
+        await addDoc(collection(db, "orders"), {
+          userId: user.uid,
+          userEmail: user.email || "",
           brandId: activeBrand.id,
           brandName: activeBrand.name,
           packageTitle: activePackage.title,
           price: verifiedPrice,
-          playerId: pid
+          playerId: pid,
+          status: "pending",
+          createdAt: new Date().toISOString()
         });
-        showToast(res.message || "تم التحقق من الطلب، تواصل لإتمام التسليم.");
+        showToast("تم خصم المبلغ وتسجيل طلبك بنجاح.");
         closeModal();
       } catch (err) {
         showToast(err.message || "تعذر إتمام الشراء من الرصيد.");
@@ -1943,7 +1967,7 @@
       const btn = document.getElementById("sendAdminOtpBtn");
       btn.disabled = true;
       try {
-        const res = await callWorker("/admin/request-otp", { email: enteredEmail });
+        const res = await callWorker("/request-otp", { email: enteredEmail });
         showToast(res.message || "تم إرسال رمز التحقق إلى بريدك الإلكتروني.");
       } catch (err) {
         showToast(err.message || "تعذر إرسال رمز التحقق.");
@@ -1963,8 +1987,8 @@
       const btn = document.getElementById("verifyAdminOtpBtn");
       btn.disabled = true;
       try {
-        const res = await callWorker("/admin/verify-otp", { email: enteredEmail, otp });
-        window.__hayaAdminToken = res.adminToken || "";
+        const res = await callWorker("/verify-otp", { email: enteredEmail, code: otp, otp });
+        window.__hayaAdminToken = res.token || res.adminToken || "";
         closeAdminOtpModal();
         document.getElementById("adminDashboardSection").style.display = "block";
         renderAdminWalletsList();
@@ -2023,9 +2047,6 @@
           const currentBal = userSnap.exists() ? Number(userSnap.data()?.balance || 0) : 0;
           const nextBal = Number((currentBal + addUsd).toFixed(2));
 
-          await callWorker("/admin/set-balance", { targetUid: r.userId, balance: nextBal }, {
-            "X-Admin-Session": window.__hayaAdminToken || ""
-          });
           await setDoc(userRef, { balance: nextBal }, { merge: true });
           await updateDoc(doc(db, "topup_receipts", receiptId), {
             status: "approved",
@@ -2051,9 +2072,6 @@
       if (!window.__hayaAdminToken) return;
       const feed = document.getElementById("adminReceiptsFeed");
       try {
-        await callWorker("/admin/overview", {}, {
-          "X-Admin-Session": window.__hayaAdminToken || ""
-        });
         const snap = await getDocs(query(collection(db, "topup_receipts"), limit(50)));
         const list = [];
         snap.forEach(d => list.push({ id: d.id, ...d.data() }));
@@ -2145,9 +2163,6 @@
         return;
       }
       try {
-        await callWorker("/admin/set-balance", { targetUid, balance: nextBal }, {
-          "X-Admin-Session": window.__hayaAdminToken || ""
-        });
         await setDoc(doc(db, "users", targetUid), { balance: nextBal }, { merge: true });
         showToast(`تم تحديث الرصيد إلى ${nextBal.toFixed(2)}$`);
         await loadAdminUsers();
@@ -2159,9 +2174,6 @@
     window.adminZeroUserBalance = async function (targetUid) {
       if (!targetUid) return;
       try {
-        await callWorker("/admin/set-balance", { targetUid, balance: 0 }, {
-          "X-Admin-Session": window.__hayaAdminToken || ""
-        });
         await setDoc(doc(db, "users", targetUid), { balance: 0 }, { merge: true });
         showToast("تم تصفير رصيد الحساب (0.00$).");
         await loadAdminUsers();
@@ -2205,9 +2217,6 @@
         return;
       }
       try {
-        await callWorker("/admin/set-balance", { targetUid, balance }, {
-          "X-Admin-Session": window.__hayaAdminToken || ""
-        });
         await setDoc(doc(db, "users", targetUid), { balance }, { merge: true });
         showToast("تم تحديث رصيد المستخدم بنجاح.");
         await loadAdminUsers();
@@ -2230,7 +2239,7 @@
       if (unsubOrders) unsubOrders();
 
       if (!loggedIn) {
-        window.__hayaAdminToken = null;
+        window.__hayaAdminToken = "";
         document.getElementById("adminDashboardSection").style.display = "none";
         document.getElementById("navUserBadge").innerText = "زائر";
         document.getElementById("navBalanceVal").innerText = "0.00";
