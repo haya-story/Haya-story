@@ -3,211 +3,205 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HAYA STORY | هيا ستوري للبطاقات الرقمية وشحن الألعاب</title>
+  <title>HAYA STORY | متجر شحن الألعاب والبطاقات الرقمية وأرقام التفعيل</title>
   <style>
     :root {
-      --bg: #050811;
-      --surface: #0d1322;
-      --card: #131c31;
-      --card-hover: #1a2642;
-      --primary: #3b82f6;
+      --bg: #070b14;
+      --surface: #0e1626;
+      --card: #131e33;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
       --accent: #10b981;
       --gold: #f59e0b;
       --text: #f8fafc;
       --muted: #94a3b8;
-      --border: #1e293b;
+      --border: rgba(148, 163, 184, 0.16);
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif; }
-    body { background: var(--bg); color: var(--text); line-height: 1.6; min-height: 100vh; display: flex; flex-direction: column; -webkit-tap-highlight-color: transparent; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
 
     .navbar {
-      background: #0d1322;
+      background: rgba(14, 22, 38, 0.94);
+      backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
-      padding: 0.85rem 1.1rem;
-      position: sticky; top: 0; z-index: 100;
+      position: sticky; top: 0; z-index: 200;
+      padding: 0.75rem 1rem;
     }
     .nav-inner {
-      max-width: 1220px; margin: 0 auto; display: flex; align-items: center;
-      justify-content: space-between; gap: 0.85rem; flex-wrap: wrap;
+      max-width: 1240px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; flex-wrap: wrap;
     }
     .logo {
-      font-size: 1.5rem; font-weight: 900; color: #fff; text-decoration: none;
-      display: flex; align-items: center; gap: 0.35rem; cursor: pointer; user-select: none;
+      font-size: 1.4rem; font-weight: 900; color: #fff; text-decoration: none;
+      letter-spacing: 0.6px; cursor: pointer; user-select: none;
     }
     .logo span { color: var(--gold); }
-    .nav-search { flex: 1; max-width: 360px; min-width: 190px; }
+    .nav-search { flex: 1; min-width: 220px; max-width: 440px; position: relative; }
     .nav-search input {
-      width: 100%; padding: 0.62rem 1.05rem; border-radius: 999px;
-      border: 1px solid #2d3b59; background: #070b15; color: #fff;
-      font-size: 0.9rem; outline: none;
+      width: 100%; padding: 0.58rem 0.95rem; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 0.9rem; outline: none;
     }
     .nav-search input:focus { border-color: var(--primary); }
-
-    .nav-actions {
-      display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap;
-    }
+    .nav-actions { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
     .nav-pill {
-      background: #070b15; color: #e2e8f0; border: 1px solid #2d3b59;
-      padding: 0.45rem 0.85rem; border-radius: 999px; font-size: 0.8rem; font-weight: 700;
-      display: inline-flex; align-items: center; gap: 0.35rem;
+      background: rgba(255,255,255,0.06); border: 1px solid var(--border); color: #e2e8f0;
+      padding: 0.42rem 0.7rem; border-radius: 9px; font-size: 0.8rem; font-weight: 700;
     }
-    .nav-balance {
-      background: rgba(245, 158, 11, 0.14); color: #fbbf24; border-color: rgba(245, 158, 11, 0.45);
-    }
+    .nav-balance { background: rgba(16, 185, 129, 0.14); border-color: rgba(16, 185, 129, 0.45); color: #6ee7b7; }
     .nav-btn {
-      background: rgba(59, 130, 246, 0.18); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.45);
-      padding: 0.46rem 0.9rem; border-radius: 999px; font-size: 0.82rem; font-weight: 700; cursor: pointer;
+      background: var(--primary); color: #fff; border: none; padding: 0.46rem 0.78rem;
+      border-radius: 9px; font-size: 0.8rem; font-weight: 700; cursor: pointer;
     }
-    .nav-btn-green {
-      background: rgba(16, 185, 129, 0.18); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.45);
-    }
-    .nav-btn-red {
-      background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4);
-    }
+    .nav-btn:hover { background: var(--primary-hover); }
+    .nav-btn-green { background: #059669; }
+    .nav-btn-green:hover { background: #047857; }
+    .nav-btn-red { background: #dc2626; }
+    .nav-btn-red:hover { background: #b91c1c; }
     .nav-contact {
-      background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4);
-      padding: 0.48rem 0.95rem; border-radius: 999px; text-decoration: none; font-size: 0.84rem; font-weight: 700;
+      background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+      color: #fff; text-decoration: none; padding: 0.48rem 0.85rem;
+      border-radius: 10px; font-size: 0.82rem; font-weight: 700; white-space: nowrap;
     }
 
-    .container { max-width: 1220px; width: 100%; margin: 0 auto; padding: 1.2rem 0.95rem 3rem; flex: 1; }
+    .container { max-width: 1240px; margin: 0 auto; padding: 1.2rem 1rem 3rem; }
 
     .ad-banner-top {
-      background: linear-gradient(135deg, #1e1b4b 0%, #1d4ed8 55%, #0f172a 100%);
-      border: 1px solid rgba(96, 165, 250, 0.35);
-      border-radius: 16px; padding: 1.25rem 1.4rem; margin-bottom: 1.5rem;
-      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.9rem;
+      background: linear-gradient(120deg, #172554 0%, #1e1b4b 55%, #064e3b 100%);
+      border: 1px solid rgba(245, 158, 11, 0.45); border-radius: 16px;
+      padding: 1.15rem 1.35rem; margin-bottom: 1.4rem;
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
       position: relative; overflow: hidden;
     }
     .ad-tag {
-      position: absolute; top: 8px; left: 10px;
-      background: rgba(0,0,0,0.5); color: #cbd5e1; font-size: 0.68rem;
-      padding: 0.12rem 0.5rem; border-radius: 6px;
+      position: absolute; top: 10px; left: 12px;
+      background: rgba(245, 158, 11, 0.2); border: 1px solid rgba(245, 158, 11, 0.5);
+      color: #fcd34d; font-size: 0.7rem; font-weight: 700; padding: 0.15rem 0.55rem; border-radius: 999px;
     }
-    .ad-content h2 { font-size: 1.25rem; font-weight: 800; color: #fff; margin-bottom: 0.2rem; }
+    .ad-content h2 { font-size: 1.25rem; color: #fff; margin-bottom: 0.25rem; }
     .ad-content h2 span { color: var(--gold); }
-    .ad-content p { font-size: 0.86rem; color: #e2e8f0; max-width: 650px; }
+    .ad-content p { font-size: 0.88rem; color: #e2e8f0; }
     .ad-cta {
-      background: var(--gold); color: #050811; padding: 0.6rem 1.2rem;
-      border-radius: 10px; text-decoration: none; font-weight: 800; font-size: 0.88rem;
-      white-space: nowrap;
+      background: var(--gold); color: #090d16; text-decoration: none;
+      padding: 0.6rem 1.1rem; border-radius: 10px; font-weight: 800; font-size: 0.88rem; white-space: nowrap;
     }
 
-    .quick-tabs {
-      display: flex; gap: 0.55rem; overflow-x: auto; padding-bottom: 0.4rem; margin-bottom: 1.5rem;
-      scrollbar-width: none;
+    .ad-banner-mid {
+      background: linear-gradient(90deg, rgba(37, 99, 235, 0.18) 0%, rgba(16, 185, 129, 0.16) 100%);
+      border: 1px dashed rgba(245, 158, 11, 0.5); border-radius: 14px;
+      padding: 0.95rem 1.2rem; margin: 1.6rem 0;
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
     }
-    .quick-tabs::-webkit-scrollbar { display: none; }
+    .ad-mid-text h4 { color: var(--gold); font-size: 0.98rem; margin-bottom: 0.15rem; }
+    .ad-mid-text p { color: #cbd5e1; font-size: 0.84rem; }
+    .ad-mid-btn {
+      background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.25);
+      color: #fff; text-decoration: none; padding: 0.5rem 0.95rem; border-radius: 9px; font-size: 0.82rem; font-weight: 700;
+    }
+
+    .quick-tabs { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.3rem; }
     .tab-pill {
-      background: var(--surface); color: #cbd5e1; border: 1px solid var(--border);
-      padding: 0.48rem 1.05rem; border-radius: 10px; cursor: pointer; font-size: 0.85rem;
-      font-weight: 700; white-space: nowrap;
+      background: var(--surface); border: 1px solid var(--border); color: var(--muted);
+      padding: 0.48rem 0.95rem; border-radius: 999px; font-size: 0.84rem; font-weight: 700; cursor: pointer;
     }
-    .tab-pill.active, .tab-pill:hover {
-      background: var(--primary); color: #fff; border-color: var(--primary);
-    }
+    .tab-pill.active, .tab-pill:hover { background: var(--primary); color: #fff; border-color: var(--primary); }
 
-    .section-block { margin-bottom: 2.1rem; content-visibility: auto; contain-intrinsic-size: 400px; }
+    .section-block { margin-bottom: 1.8rem; }
     .section-head {
-      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.4rem;
-      margin-bottom: 1rem; padding-right: 0.7rem; border-right: 4px solid var(--gold);
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 0.9rem; padding-bottom: 0.45rem; border-bottom: 1px solid var(--border);
     }
-    .section-head h3 { font-size: 1.18rem; font-weight: 800; color: #fff; }
+    .section-head h3 { font-size: 1.15rem; color: #fff; }
     .section-head span { font-size: 0.8rem; color: var(--muted); }
 
     .brands-grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(152px, 1fr)); gap: 0.95rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 1rem;
     }
     .brand-card {
       background: var(--card); border: 1px solid var(--border); border-radius: 16px;
-      overflow: hidden; cursor: pointer; transition: transform 0.18s ease, border-color 0.18s ease;
-      display: flex; flex-direction: column; text-align: center;
+      overflow: hidden; cursor: pointer; transition: transform 0.2s ease, border-color 0.2s ease;
+      display: flex; flex-direction: column;
+      content-visibility: auto;
+      contain-intrinsic-size: 210px;
     }
-    .brand-card:hover { transform: translateY(-4px); border-color: var(--primary); background: var(--card-hover); }
+    .brand-card:hover { transform: translateY(-4px); border-color: var(--gold); }
     .brand-cover {
-      height: 128px; display: flex; align-items: center; justify-content: center;
-      position: relative; overflow: hidden;
+      height: 118px; display: flex; align-items: center; justify-content: center;
+      position: relative; padding: 0.6rem;
     }
     .app-icon-wrap {
-      width: 84px; height: 84px; border-radius: 20px; overflow: hidden; z-index: 2;
-      box-shadow: 0 6px 16px rgba(0,0,0,0.55); border: 2px solid rgba(255,255,255,0.22);
-      background: linear-gradient(110deg, #0f172a 25%, #1e293b 50%, #0f172a 75%);
+      width: 84px; height: 84px; border-radius: 20px; overflow: hidden;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.45); border: 2px solid rgba(255,255,255,0.25);
+      background: #0f172a; display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 0.85rem; color: #fff; text-align: center; padding: 4px;
+      position: relative;
+    }
+    .app-icon-wrap::before {
+      content: "";
+      position: absolute; inset: 0;
+      background: linear-gradient(90deg, rgba(255,255,255,0.02) 25%, rgba(255,255,255,0.12) 50%, rgba(255,255,255,0.02) 75%);
       background-size: 200% 100%;
-      animation: shimmer 1.2s infinite linear;
-      display: flex; align-items: center; justify-content: center;
-      font-weight: 900; font-size: 0.82rem; color: #fff;
+      animation: shimmer 1.2s infinite;
     }
-    .app-icon-wrap.loaded { animation: none; background: #0f172a; }
-    .app-icon-wrap img {
-      width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 18px;
-      opacity: 0; transition: opacity 0.2s ease-in;
-    }
-    .app-icon-wrap img.ready { opacity: 1; }
-
+    .app-icon-wrap.loaded::before { display: none; }
     @keyframes shimmer {
       0% { background-position: 200% 0; }
       100% { background-position: -200% 0; }
     }
-
-    .brand-info {
-      padding: 0.78rem 0.6rem; background: var(--surface); flex: 1;
-      display: flex; flex-direction: column; justify-content: space-between;
+    .app-icon-wrap img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+      opacity: 0; transition: opacity 0.16s ease-out;
     }
-    .brand-info h4 { font-size: 0.94rem; font-weight: 700; color: #fff; margin-bottom: 0.25rem; }
-    .brand-info span {
-      font-size: 0.73rem; color: #60a5fa; font-weight: 600;
-      background: rgba(59, 130, 246, 0.12); padding: 0.15rem 0.5rem; border-radius: 999px;
-      display: inline-block; margin: 0 auto;
-    }
-
-    .ad-banner-mid {
-      background: linear-gradient(135deg, #064e3b 0%, #0f172a 65%, #1e293b 100%);
-      border: 1px dashed rgba(52, 211, 153, 0.45);
-      border-radius: 14px; padding: 1.1rem 1.3rem; margin: 0.4rem 0 2rem;
-      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.85rem;
-    }
-    .ad-mid-text h4 { font-size: 1.05rem; color: #34d399; font-weight: 800; margin-bottom: 0.15rem; }
-    .ad-mid-text p { font-size: 0.84rem; color: #cbd5e1; }
-    .ad-mid-btn {
-      background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid #10b981;
-      padding: 0.5rem 1rem; border-radius: 9px; text-decoration: none; font-weight: 700; font-size: 0.84rem;
-    }
+    .app-icon-wrap img.ready { opacity: 1; }
+    .brand-info { padding: 0.75rem; text-align: center; background: var(--surface); flex: 1; }
+    .brand-info h4 { font-size: 0.98rem; color: #fff; margin-bottom: 0.2rem; }
+    .brand-info span { font-size: 0.76rem; color: var(--muted); }
 
     .sub-header {
-      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.9rem;
-      background: var(--surface); padding: 0.95rem 1.2rem; border-radius: 15px;
-      border: 1px solid var(--border); margin-bottom: 1.4rem;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 1.1rem 1.3rem; margin-bottom: 1.3rem;
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
     }
-    .sub-brand-identity { display: flex; align-items: center; gap: 0.85rem; }
+    .sub-brand-identity { display: flex; align-items: center; gap: 0.9rem; }
     .sub-icon-box {
-      width: 56px; height: 56px; border-radius: 14px; overflow: hidden;
-      border: 2px solid rgba(255,255,255,0.22); flex-shrink: 0; background: #0f172a;
-      display: flex; align-items: center; justify-content: center;
-      font-weight: 900; font-size: 0.72rem; color: #fff;
+      width: 64px; height: 64px; border-radius: 16px; overflow: hidden;
+      border: 2px solid rgba(255,255,255,0.2); background: #0f172a;
+      display: flex; align-items: center; justify-content: center; font-weight: 900; color: #fff;
     }
     .sub-icon-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .sub-title-box h2 { font-size: 1.3rem; color: #fff; }
+    .sub-title-box p { font-size: 0.84rem; color: var(--muted); }
     .back-btn {
-      background: #1e293b; color: #fff; border: 1px solid #334155; padding: 0.55rem 1.1rem;
-      border-radius: 10px; cursor: pointer; font-weight: bold; font-size: 0.88rem;
+      background: #1e293b; color: #fff; border: 1px solid var(--border);
+      padding: 0.55rem 1rem; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 0.86rem;
     }
-    .back-btn:hover { background: var(--primary); border-color: var(--primary); }
-    .sub-title-box h2 { font-size: 1.18rem; color: #fff; }
-    .sub-title-box p { font-size: 0.82rem; color: var(--muted); }
 
     .packages-grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 0.95rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+      gap: 1rem;
     }
     .pkg-card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
-      overflow: hidden; display: flex; flex-direction: column; justify-content: space-between;
+      background: var(--card); border: 1px solid var(--border); border-radius: 15px;
+      overflow: hidden; display: flex; flex-direction: column; transition: transform 0.2s ease, border-color 0.2s ease;
     }
+    .pkg-card:hover { transform: translateY(-3px); border-color: var(--accent); }
     .pkg-cover {
-      height: 112px; display: flex; align-items: center; justify-content: center;
-      position: relative; overflow: hidden;
+      height: 92px; display: flex; align-items: center; justify-content: center;
+      position: relative; padding: 0.5rem;
     }
     .pkg-badge {
-      position: absolute; top: 7px; right: 7px; background: rgba(5, 8, 17, 0.85);
-      padding: 0.14rem 0.5rem; border-radius: 6px; font-size: 0.68rem; font-weight: 700;
-      color: var(--gold); z-index: 3;
+      position: absolute; top: 8px; right: 8px;
+      background: rgba(0,0,0,0.55); color: #fff; font-size: 0.7rem; font-weight: 700;
+      padding: 0.14rem 0.5rem; border-radius: 999px;
     }
     .pkg-icon-box {
       width: 66px; height: 66px; border-radius: 16px; overflow: hidden; z-index: 2;
@@ -458,13 +452,27 @@
       font-weight: 700;
     }
 
+    .country-summary-box {
+      background: #070b15;
+      border: 1px solid #2d3b59;
+      border-radius: 10px;
+      padding: 0.65rem 0.8rem;
+      margin-bottom: 0.9rem;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+    }
+    .country-price-tag {
+      color: #fbbf24;
+      font-weight: 800;
+    }
+
     .modal-overlay {
       display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85);
       z-index: 1000; justify-content: center; align-items: center; padding: 1rem; overflow-y: auto;
     }
     .modal {
       background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
-      max-width: 430px; width: 100%; padding: 1.35rem; margin: auto;
+      max-width: 440px; width: 100%; padding: 1.35rem; margin: auto;
     }
     .modal h3 { font-size: 1.2rem; margin-bottom: 0.25rem; color: var(--gold); }
     .modal p { font-size: 0.86rem; color: #cbd5e1; margin-bottom: 0.9rem; }
@@ -546,11 +554,12 @@
             </div>
 
             <div style="margin-top:0.75rem; padding-top:0.65rem; border-top:1px solid #1e293b;">
-              <label style="font-size:0.78rem; color:#fbbf24; display:block; margin-bottom:0.3rem; font-weight:700;">هامش ربح الأرقام (%):</label>
+              <label style="font-size:0.78rem; color:#fbbf24; display:block; margin-bottom:0.3rem; font-weight:700;">هامش ربح الأرقام (%) — 0 يعني سعر المزوّد كما هو:</label>
               <div style="display:flex; gap:0.45rem; align-items:center;">
-                <input type="number" id="adminNumbersMarginInput" class="admin-mini-input" style="margin-bottom:0;" step="1" min="0" max="500" value="20" placeholder="20" />
+                <input type="number" id="adminNumbersMarginInput" class="admin-mini-input" style="margin-bottom:0;" step="1" min="0" max="500" value="0" placeholder="0" />
                 <button type="button" class="copy-mini-btn" style="padding:0.55rem 0.85rem;" onclick="adminSaveNumbersMargin()">حفظ</button>
               </div>
+              <div style="font-size:0.74rem; color:#94a3b8; margin-top:0.35rem;">الهامش المحفوظ حالياً: <strong style="color:#34d399;" id="adminCurrentMarginDisplay">0</strong>%</div>
             </div>
           </div>
 
@@ -676,6 +685,13 @@
     <div class="modal">
       <h3 id="mTitle">تأكيد الطلب</h3>
       <p id="mPkgName">الباقة المختارة</p>
+
+      <div id="mCountryBox" style="display:none;">
+        <label for="mCountrySelect">اختر دولة الرقم:</label>
+        <select id="mCountrySelect" onchange="handleCountrySelectionChange()"></select>
+        <div class="country-summary-box" id="mCountrySummary">جارٍ جلب أسعار الدول من المزوّد...</div>
+      </div>
+
       <div id="mIdBox">
         <label id="mIdLabel">معرّف اللاعب (Player ID):</label>
         <input type="text" id="mPlayerId" placeholder="اكتب رقم الـ ID هنا بدقة..." />
@@ -781,6 +797,45 @@
 
     const memoryUrlCache = {};
     const objectUrlCache = {};
+    const providerCountriesCache = {};
+
+    const COUNTRY_NAMES_AR = {
+      usa: 'الولايات المتحدة (USA)',
+      uk: 'بريطانيا (UK)',
+      russia: 'روسيا (Russia)',
+      indonesia: 'إندونيسيا (Indonesia)',
+      india: 'الهند (India)',
+      philippines: 'الفلبين (Philippines)',
+      vietnam: 'فيتنام (Vietnam)',
+      malaysia: 'ماليزيا (Malaysia)',
+      thailand: 'تايلاند (Thailand)',
+      egypt: 'مصر (Egypt)',
+      turkey: 'تركيا (Turkey)',
+      germany: 'ألمانيا (Germany)',
+      france: 'فرنسا (France)',
+      spain: 'إسبانيا (Spain)',
+      italy: 'إيطاليا (Italy)',
+      netherlands: 'هولندا (Netherlands)',
+      poland: 'بولندا (Poland)',
+      ukraine: 'أوكرانيا (Ukraine)',
+      kazakhstan: 'كازاخستان (Kazakhstan)',
+      brazil: 'البرازيل (Brazil)',
+      canada: 'كندا (Canada)',
+      australia: 'أستراليا (Australia)',
+      morocco: 'المغرب (Morocco)',
+      tunisia: 'تونس (Tunisia)',
+      algeria: 'الجزائر (Algeria)',
+      jordan: 'الأردن (Jordan)',
+      saudiarabia: 'السعودية (Saudi Arabia)',
+      uae: 'الإمارات (UAE)',
+      iraq: 'العراق (Iraq)',
+      syria: 'سوريا (Syria)'
+    };
+
+    function formatCountryLabel(code) {
+      const clean = String(code || '').trim().toLowerCase();
+      return COUNTRY_NAMES_AR[clean] || clean.toUpperCase();
+    }
 
     const WALLET_LABELS = {
       sham_cash: 'شام كاش (ShamCash)',
@@ -805,14 +860,27 @@
 
     window.__hayaWallets = JSON.parse(JSON.stringify(DEFAULT_WALLETS));
     window.__hayaExchangeRate = 11000;
-    window.__hayaNumbersMarginPercent = 20;
+    window.__hayaNumbersMarginPercent = 0;
     window.__hayaAdminToken = '';
+
+    function syncMarginUI() {
+      const margin = Number(window.__hayaNumbersMarginPercent ?? 0);
+      const safeMargin = Number.isFinite(margin) && margin >= 0 ? margin : 0;
+      const inp = document.getElementById('adminNumbersMarginInput');
+      const disp = document.getElementById('adminCurrentMarginDisplay');
+      if (inp && document.activeElement !== inp) {
+        inp.value = String(safeMargin);
+      }
+      if (disp) {
+        disp.innerText = String(safeMargin);
+      }
+    }
 
     function applyNumberProfitMargin(basePrice) {
       const num = parseFloat(String(basePrice || '0').replace(/[^0-9.]/g, ''));
       if (!Number.isFinite(num) || num <= 0) return 0;
-      const marginPercent = Number(window.__hayaNumbersMarginPercent ?? 20);
-      const safeMargin = Number.isFinite(marginPercent) && marginPercent >= 0 ? marginPercent : 20;
+      const marginPercent = Number(window.__hayaNumbersMarginPercent ?? 0);
+      const safeMargin = Number.isFinite(marginPercent) && marginPercent >= 0 ? marginPercent : 0;
       return Number((num * (1 + safeMargin / 100)).toFixed(2));
     }
 
@@ -820,18 +888,31 @@
       return `${applyNumberProfitMargin(basePrice).toFixed(2)}$`;
     }
 
-    function adminSaveNumbersMargin() {
-      const inp = document.getElementById('adminNumbersMarginInput');
-      const val = Number(inp ? inp.value : NaN);
-      if (!Number.isFinite(val) || val < 0) {
-        showToast('أدخل نسبة هامش ربح صحيحة.');
-        return;
-      }
-      window.__hayaNumbersMarginPercent = val;
+    function refreshOpenNumberViews() {
       if (activeBrand && activeBrand.id === 'numbers') {
         openBrand('numbers');
       }
-      showToast(`تم حفظ هامش ربح الأرقام: ${val}%`);
+      if (activePackage && activePackage.isNumberService) {
+        populateCountryOptionsForPackage(activePackage);
+      }
+    }
+
+    async function adminSaveNumbersMargin() {
+      const inp = document.getElementById('adminNumbersMarginInput');
+      const val = Number(inp ? inp.value : NaN);
+      if (!Number.isFinite(val) || val < 0) {
+        showToast('أدخل نسبة هامش ربح صحيحة (0 أو أكبر).');
+        return;
+      }
+      window.__hayaNumbersMarginPercent = val;
+      syncMarginUI();
+      refreshOpenNumberViews();
+
+      if (typeof window.__hayaPersistMarginToDb === 'function') {
+        await window.__hayaPersistMarginToDb(val);
+      } else {
+        showToast(`تم حفظ هامش ربح الأرقام: ${val}%`);
+      }
     }
 
     function syncExchangeRateUI() {
@@ -883,7 +964,7 @@
 
         const res = await fetch(`${API_BASE_URL}/api/5sim/profile`, { headers });
         const json = await res.json().catch(() => ({}));
-        const profile = json?.data || json;
+        const profile = json?.data || json?.profile || json;
 
         if (!res.ok || !profile || profile.balance === undefined) {
           throw new Error(json?.error || json?.message || 'تعذر قراءة الرصيد');
@@ -1320,28 +1401,28 @@
       {
         id: 'numbers', slug: 'numbers', primaryImg: 'images/numbers.jpg', badge: 'SMS', cat: 'app', name: 'أرقام تفعيل الخدمات والتطبيقات', en: 'VIRTUAL NUMBERS',
         gradient: 'linear-gradient(135deg, #064e3b 0%, #0d9488 100%)',
-        method: 'تسليم فوري لكود التفعيل', needId: false, isNumberService: true,
+        method: 'تسليم فوري لكود التفعيل • اختر الدولة', needId: false, isNumberService: true,
         items: [
-          { title: 'رقم تفعيل واتساب', sub: 'مراسلة • استلام كود فوري', basePrice: 1.50 },
-          { title: 'رقم تفعيل واتساب أعمال', sub: 'مراسلة • حسابات الأعمال', basePrice: 2.00 },
-          { title: 'رقم تفعيل تيليجرام', sub: 'مراسلة • استلام كود فوري', basePrice: 1.50 },
-          { title: 'رقم تفعيل فايبر / لاين', sub: 'مراسلة • استلام كود فوري', basePrice: 1.10 },
-          { title: 'رقم تفعيل فيسبوك', sub: 'تواصل اجتماعي • استلام كود فوري', basePrice: 1.00 },
-          { title: 'رقم تفعيل إنستغرام', sub: 'تواصل اجتماعي • استلام كود فوري', basePrice: 1.00 },
-          { title: 'رقم تفعيل تيك توك', sub: 'تواصل اجتماعي • استلام كود فوري', basePrice: 1.00 },
-          { title: 'رقم تفعيل سناب شات', sub: 'تواصل اجتماعي • استلام كود فوري', basePrice: 1.10 },
-          { title: 'رقم تفعيل إكس (تويتر)', sub: 'تواصل اجتماعي • استلام كود فوري', basePrice: 1.00 },
-          { title: 'رقم تفعيل جوجل / جيميل / يوتيوب', sub: 'حسابات وبريد • استلام كود فوري', basePrice: 1.20 },
-          { title: 'رقم تفعيل مايكروسوفت / أوتلوك', sub: 'حسابات وبريد • استلام كود فوري', basePrice: 1.10 },
-          { title: 'رقم تفعيل ياهو', sub: 'حسابات وبريد • استلام كود فوري', basePrice: 1.00 },
-          { title: 'رقم تفعيل أمازون', sub: 'تسوق • استلام كود فوري', basePrice: 1.20 },
-          { title: 'رقم تفعيل علي إكسبريس', sub: 'تسوق • استلام كود فوري', basePrice: 1.00 },
-          { title: 'رقم تفعيل إيباي', sub: 'تسوق • استلام كود فوري', basePrice: 1.10 },
-          { title: 'رقم تفعيل أوبر', sub: 'تنقل وتوصيل • استلام كود فوري', basePrice: 1.20 },
-          { title: 'رقم تفعيل ستيم / إيبك جيمز', sub: 'ألعاب ومنصات • استلام كود فوري', basePrice: 1.10 },
-          { title: 'رقم تفعيل ديسكورد', sub: 'ألعاب ومنصات • استلام كود فوري', basePrice: 1.00 },
-          { title: 'رقم تفعيل روبلوكس / تويتش', sub: 'ألعاب ومنصات • استلام كود فوري', basePrice: 1.00 },
-          { title: 'تفعيل عام (جميع المنصات الأخرى)', sub: 'خدمة شاملة • استلام كود فوري', basePrice: 1.00 }
+          { title: 'رقم تفعيل واتساب', productCode: 'whatsapp', sub: 'اختر الدولة لعرض السعر', basePrice: 1.50 },
+          { title: 'رقم تفعيل واتساب أعمال', productCode: 'whatsapp', sub: 'اختر الدولة لعرض السعر', basePrice: 2.00 },
+          { title: 'رقم تفعيل تيليجرام', productCode: 'telegram', sub: 'اختر الدولة لعرض السعر', basePrice: 1.50 },
+          { title: 'رقم تفعيل فايبر / لاين', productCode: 'viber', sub: 'اختر الدولة لعرض السعر', basePrice: 1.10 },
+          { title: 'رقم تفعيل فيسبوك', productCode: 'facebook', sub: 'اختر الدولة لعرض السعر', basePrice: 1.00 },
+          { title: 'رقم تفعيل إنستغرام', productCode: 'instagram', sub: 'اختر الدولة لعرض السعر', basePrice: 1.00 },
+          { title: 'رقم تفعيل تيك توك', productCode: 'tiktok', sub: 'اختر الدولة لعرض السعر', basePrice: 1.00 },
+          { title: 'رقم تفعيل سناب شات', productCode: 'snapchat', sub: 'اختر الدولة لعرض السعر', basePrice: 1.10 },
+          { title: 'رقم تفعيل إكس (تويتر)', productCode: 'twitter', sub: 'اختر الدولة لعرض السعر', basePrice: 1.00 },
+          { title: 'رقم تفعيل جوجل / جيميل / يوتيوب', productCode: 'google', sub: 'اختر الدولة لعرض السعر', basePrice: 1.20 },
+          { title: 'رقم تفعيل مايكروسوفت / أوتلوك', productCode: 'microsoft', sub: 'اختر الدولة لعرض السعر', basePrice: 1.10 },
+          { title: 'رقم تفعيل ياهو', productCode: 'yahoo', sub: 'اختر الدولة لعرض السعر', basePrice: 1.00 },
+          { title: 'رقم تفعيل أمازون', productCode: 'amazon', sub: 'اختر الدولة لعرض السعر', basePrice: 1.20 },
+          { title: 'رقم تفعيل علي إكسبريس', productCode: 'aliexpress', sub: 'اختر الدولة لعرض السعر', basePrice: 1.00 },
+          { title: 'رقم تفعيل إيباي', productCode: 'ebay', sub: 'اختر الدولة لعرض السعر', basePrice: 1.10 },
+          { title: 'رقم تفعيل أوبر', productCode: 'uber', sub: 'اختر الدولة لعرض السعر', basePrice: 1.20 },
+          { title: 'رقم تفعيل ستيم / إيبك جيمز', productCode: 'steam', sub: 'اختر الدولة لعرض السعر', basePrice: 1.10 },
+          { title: 'رقم تفعيل ديسكورد', productCode: 'discord', sub: 'اختر الدولة لعرض السعر', basePrice: 1.00 },
+          { title: 'رقم تفعيل روبلوكس / تويتش', productCode: 'roblox', sub: 'اختر الدولة لعرض السعر', basePrice: 1.00 },
+          { title: 'تفعيل عام (جميع المنصات الأخرى)', productCode: 'other', sub: 'اختر الدولة لعرض السعر', basePrice: 1.00 }
         ]
       },
       {
@@ -1420,8 +1501,13 @@
       if (!brand) return null;
       const pkg = brand.items.find(i => i.title === packageTitle);
       if (!pkg) return null;
-      if (brand.isNumberService && pkg.basePrice !== undefined) {
-        return applyNumberProfitMargin(pkg.basePrice);
+      if (brand.isNumberService) {
+        const selectEl = document.getElementById('mCountrySelect');
+        const selectedCountryCode = selectEl ? selectEl.value : '';
+        const list = providerCountriesCache[pkg.productCode] || [];
+        const found = list.find(c => c.country === selectedCountryCode);
+        const base = found ? Number(found.basePrice) : Number(pkg.basePrice || 0);
+        return applyNumberProfitMargin(base);
       }
       return parsePriceNum(pkg.price);
     }
@@ -1532,9 +1618,12 @@
 
       const pkgGrid = document.getElementById('packagesGrid');
       pkgGrid.innerHTML = activeBrand.items.map(item => {
-        const displayPrice = activeBrand.isNumberService && item.basePrice !== undefined
-          ? formatNumberSellPrice(item.basePrice)
+        const isNum = Boolean(activeBrand.isNumberService);
+        const displayPrice = isNum
+          ? (item.basePrice !== undefined ? formatNumberSellPrice(item.basePrice) : 'حسب الدولة')
           : item.price;
+        const subText = isNum ? 'اختر الدولة لعرض السعر الفوري' : item.sub;
+        const btnLabel = isNum ? 'اختيار الدولة والسعر' : 'شراء الآن';
 
         return `
           <div class="pkg-card">
@@ -1547,10 +1636,10 @@
             <div class="pkg-body">
               <div>
                 <h4>${item.title}</h4>
-                <div class="pkg-sub">${item.sub}</div>
-                <div class="pkg-price">السعر: ${displayPrice}</div>
+                <div class="pkg-sub">${subText}</div>
+                <div class="pkg-price">${isNum ? `يبدأ من: ${displayPrice}` : `السعر: ${displayPrice}`}</div>
               </div>
-              <button class="buy-btn" onclick="openOrderModal('${item.title.replace(/'/g, "\\'")}', '${displayPrice}')">شراء الآن</button>
+              <button class="buy-btn" onclick="openOrderModal('${item.title.replace(/'/g, "\\'")}', '${displayPrice}')">${btnLabel}</button>
             </div>
           </div>
         `;
@@ -1571,10 +1660,116 @@
       applyCachedImagesToDom();
     }
 
-    function openOrderModal(pkgTitle, pkgPrice) {
-      activePackage = { title: pkgTitle, price: pkgPrice };
+    async function loadCountriesForProduct(productCode) {
+      const code = String(productCode || 'whatsapp').toLowerCase();
+      if (providerCountriesCache[code]) {
+        return providerCountriesCache[code];
+      }
+      const res = await fetch(`${API_BASE_URL}/api/5sim/prices?product=${encodeURIComponent(code)}`);
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !Array.isArray(json.countries)) {
+        throw new Error(json.error || 'تعذر جلب الدول من المزوّد');
+      }
+      providerCountriesCache[code] = json.countries;
+      return json.countries;
+    }
+
+    function handleCountrySelectionChange() {
+      if (!activePackage || !activePackage.isNumberService) return;
+      const selectEl = document.getElementById('mCountrySelect');
+      const summaryEl = document.getElementById('mCountrySummary');
+      const list = providerCountriesCache[activePackage.productCode] || [];
+      const chosen = list.find(c => c.country === (selectEl ? selectEl.value : ''));
+
+      if (!chosen) {
+        const fallbackFinal = applyNumberProfitMargin(activePackage.basePrice || 0);
+        activePackage.selectedCountry = null;
+        activePackage.price = `${fallbackFinal.toFixed(2)}$`;
+        document.getElementById('mPkgName').innerText = `الخدمة: ${activePackage.title} — السعر: ${activePackage.price}`;
+        if (summaryEl) {
+          summaryEl.innerHTML = `السعر الافتراضي: <span class="country-price-tag">${activePackage.price}</span>`;
+        }
+        return;
+      }
+
+      const finalPrice = applyNumberProfitMargin(chosen.basePrice);
+      const margin = Number(window.__hayaNumbersMarginPercent ?? 0);
+      activePackage.selectedCountry = chosen.country;
+      activePackage.selectedCountryLabel = formatCountryLabel(chosen.country);
+      activePackage.price = `${finalPrice.toFixed(2)}$`;
+
+      document.getElementById('mPkgName').innerText =
+        `الخدمة: ${activePackage.title} — الدولة: ${activePackage.selectedCountryLabel} — السعر: ${activePackage.price}`;
+
+      if (summaryEl) {
+        summaryEl.innerHTML =
+          `الدولة: <strong>${activePackage.selectedCountryLabel}</strong> | السعر النهائي: <span class="country-price-tag">${activePackage.price}</span>` +
+          (margin === 0 ? ` <span style="color:#34d399;">(سعر المزوّد بدون هامش إضافي)</span>` : ` <span style="color:#94a3b8;">(يتضمن هامش ${margin}%)</span>`);
+      }
+    }
+
+    function populateCountryOptionsForPackage(pkg) {
+      const selectEl = document.getElementById('mCountrySelect');
+      const summaryEl = document.getElementById('mCountrySummary');
+      if (!selectEl) return;
+
+      const list = providerCountriesCache[pkg.productCode] || [];
+      if (!list.length) {
+        selectEl.innerHTML = `<option value="">الدولة الافتراضية</option>`;
+        handleCountrySelectionChange();
+        return;
+      }
+
+      selectEl.innerHTML = list.map(c => {
+        const finalPrice = applyNumberProfitMargin(c.basePrice);
+        return `<option value="${c.country}">${formatCountryLabel(c.country)} — ${finalPrice.toFixed(2)}$</option>`;
+      }).join('');
+
+      handleCountrySelectionChange();
+      if (summaryEl && !selectEl.value && list[0]) {
+        selectEl.value = list[0].country;
+        handleCountrySelectionChange();
+      }
+    }
+
+    async function openOrderModal(pkgTitle, pkgPrice) {
+      const brandPkg = activeBrand ? activeBrand.items.find(i => i.title === pkgTitle) : null;
+      const isNum = Boolean(activeBrand && activeBrand.isNumberService);
+
+      activePackage = {
+        title: pkgTitle,
+        price: pkgPrice,
+        isNumberService: isNum,
+        productCode: brandPkg?.productCode || 'whatsapp',
+        basePrice: brandPkg?.basePrice ?? 0,
+        selectedCountry: null,
+        selectedCountryLabel: ''
+      };
+
       document.getElementById('mTitle').innerText = `طلب شحن ${activeBrand.name}`;
       document.getElementById('mPkgName').innerText = `الفئة: ${pkgTitle} — السعر: ${pkgPrice}`;
+
+      const countryBox = document.getElementById('mCountryBox');
+      const summaryEl = document.getElementById('mCountrySummary');
+      const selectEl = document.getElementById('mCountrySelect');
+
+      if (isNum) {
+        countryBox.style.display = 'block';
+        selectEl.innerHTML = `<option value="">جارٍ التحميل...</option>`;
+        summaryEl.innerHTML = 'جارٍ جلب الدول والأسعار المباشرة من المزوّد...';
+        document.getElementById('orderModal').style.display = 'flex';
+
+        try {
+          await loadCountriesForProduct(activePackage.productCode);
+          populateCountryOptionsForPackage(activePackage);
+        } catch (_) {
+          selectEl.innerHTML = `<option value="">السعر الافتراضي للمزوّد</option>`;
+          handleCountrySelectionChange();
+        }
+      } else {
+        countryBox.style.display = 'none';
+        document.getElementById('orderModal').style.display = 'flex';
+      }
 
       const idBox = document.getElementById('mIdBox');
       if (activeBrand.needId) {
@@ -1584,8 +1779,6 @@
       } else {
         idBox.style.display = 'none';
       }
-
-      document.getElementById('orderModal').style.display = 'flex';
     }
 
     function closeModal() {
@@ -1597,6 +1790,9 @@
       let text = `مرحباً متجر HAYA STORY، أرغب بشراء:\n`;
       text += `• القسم: ${activeBrand.name}\n`;
       text += `• الفئة: ${activePackage.title}\n`;
+      if (activePackage.isNumberService && activePackage.selectedCountryLabel) {
+        text += `• الدولة: ${activePackage.selectedCountryLabel} (${activePackage.selectedCountry})\n`;
+      }
       text += `• السعر المعروض: ${activePackage.price}\n`;
       if (activeBrand.needId && pid) {
         text += `• الـ ID / الحساب: ${pid}\n`;
@@ -1643,6 +1839,7 @@
     renderAllSections();
     renderAdminWalletsList();
     syncExchangeRateUI();
+    syncMarginUI();
   </script>
 
   <script type="module">
@@ -1720,6 +1917,31 @@
     }, () => {
       syncExchangeRateUI();
     });
+
+    onSnapshot(doc(db, "settings", "pricing"), (snap) => {
+      if (snap.exists()) {
+        const savedMargin = Number(snap.data()?.numbersMarginPercent);
+        if (Number.isFinite(savedMargin) && savedMargin >= 0) {
+          window.__hayaNumbersMarginPercent = savedMargin;
+        }
+      }
+      syncMarginUI();
+      refreshOpenNumberViews();
+    }, () => {
+      syncMarginUI();
+    });
+
+    window.__hayaPersistMarginToDb = async function (val) {
+      try {
+        await setDoc(doc(db, "settings", "pricing"), {
+          numbersMarginPercent: val,
+          updatedAtIso: new Date().toISOString()
+        }, { merge: true });
+        showToast(`تم حفظ هامش ربح الأرقام (${val}%) في قاعدة البيانات.`);
+      } catch (err) {
+        showToast("تم التحديث مؤقتاً، وتعذر الحفظ في القاعدة: " + (err.message || ""));
+      }
+    };
 
     window.adminSaveExchangeRate = async function () {
       const rate = Number(document.getElementById("adminExchangeRateInput").value);
@@ -1940,6 +2162,8 @@
           brandId: activeBrand.id,
           brandName: activeBrand.name,
           packageTitle: activePackage.title,
+          country: activePackage.selectedCountry || null,
+          countryLabel: activePackage.selectedCountryLabel || null,
           price: verifiedPrice,
           playerId: pid,
           status: "pending",
@@ -1992,6 +2216,7 @@
         document.getElementById("adminDashboardSection").style.display = "block";
         renderAdminWalletsList();
         syncExchangeRateUI();
+        syncMarginUI();
         refreshActiveProviderBalance();
         showToast("تم فتح لوحة التحكم.");
         await loadAdminFeed();
@@ -2276,7 +2501,7 @@
         }
         list.innerHTML = items.map(o => `
           <div class="order-row">
-            <div><strong>${o.brandName || ""}</strong> — ${o.packageTitle || ""} <small style="color:#94a3b8;">${o.deliveryData ? `(${o.deliveryData})` : ""}</small></div>
+            <div><strong>${o.brandName || ""}</strong> — ${o.packageTitle || ""}${o.countryLabel ? ` (${o.countryLabel})` : ""} <small style="color:#94a3b8;">${o.deliveryData ? `(${o.deliveryData})` : ""}</small></div>
             <div><strong>${Number(o.price || 0).toFixed(2)}$</strong> — <span style="color:#34d399;">${o.status === "completed" ? "مكتمل" : (o.status || "")}</span></div>
           </div>
         `).join("");
