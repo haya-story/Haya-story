@@ -15,12 +15,17 @@ const RESEND_FROM = process.env.RESEND_FROM || 'HAYA STORY <onboarding@resend.de
 const FIVESIM_API_KEY = process.env.FIVESIM_API_KEY || process.env.SIM5_API_KEY || '';
 const TOKEN_SECRET = process.env.TOKEN_SECRET || crypto.randomBytes(32).toString('hex');
 
-// تخزين مؤقت للرموز والجلسات
+// تخزين مؤقت للرموز والجلسات والأسعار
 const otpStore = new Map();
 const adminSessions = new Map();
+let pricesCache = {
+  data: null,
+  expiresAt: 0
+};
 
 const OTP_TTL_MS = 10 * 60 * 1000; // 10 دقائق
 const SESSION_TTL_MS = 12 * 60 * 60 * 1000; // 12 ساعة
+const PRICES_CACHE_TTL_MS = 5 * 60 * 1000; // 5 دقائق
 
 function generateOtpCode() {
   return String(Math.floor(100000 + Math.random() * 900000));
@@ -111,6 +116,97 @@ async function fetchFiveSimProfile() {
   }
 
   return data;
+}
+
+async function fetchFiveSimGuestPrices(product = '', country = '') {
+  const queryParams = new URLSearchParams();
+  if (product) queryParams.set('product', String(product).trim().toLowerCase());
+  if (country) queryParams.set('country', String(country).trim().toLowerCase());
+
+  const qs = queryParams.toString();
+  const url = `https://5sim.net/v1/guest/prices${qs ? `?${qs}` : ''}`;
+
+  if (!qs && pricesCache.data && pricesCache.expiresAt > Date.now()) {
+    return pricesCache.data;
+  }
+
+  const response = await fetch(url, {
+    headers: {
+      'Accept': 'application/json'
+    }
+  });
+
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const err = new Error(data.message || data.error || 'فشل جلب أسعار الخدمات والدول من المزوّد');
+    err.statusCode = response.status || 502;
+    throw err;
+  }
+
+  if (!qs) {
+    pricesCache = {
+      data,
+      expiresAt: Date.now() + PRICES_CACHE_TTL_MS
+    };
+  }
+
+  return data;
+}
+
+function buildCountriesListForProduct(rawPrices, product) {
+  const prodKey = String(product || '').trim().toLowerCase();
+  const countries = [];
+
+  if (!rawPrices || typeof rawPrices !== 'object') {
+    return countries;
+  }
+
+  // حالة الاستعلام لمنتج واحد: { [country]: { [operator]: { cost, count, rate } } }
+  if (prodKey && rawPrices[prodKey] && typeof rawPrices[prodKey] === 'object') {
+    const byCountry = rawPrices[prodKey];
+    for (const [countryCode, operators] of Object.entries(byCountry)) {
+      const entry = summarizeCountryOperators(countryCode, operators);
+      if (entry) countries.push(entry);
+    }
+  } else {
+    // حالة الاستعلام العام: { [country]: { [product]: { [operator]: { cost, count, rate } } } }
+    for (const [countryCode, productsMap] of Object.entries(rawPrices)) {
+      if (!productsMap || typeof productsMap !== 'object') continue;
+      const operators = prodKey ? productsMap[prodKey] : null;
+      if (!operators || typeof operators !== 'object') continue;
+      const entry = summarizeCountryOperators(countryCode, operators);
+      if (entry) countries.push(entry);
+    }
+  }
+
+  countries.sort((a, b) => a.basePrice - b.basePrice);
+  return countries;
+}
+
+function summarizeCountryOperators(countryCode, operators) {
+  if (!operators || typeof operators !== 'object') return null;
+  let minCost = Infinity;
+  let totalCount = 0;
+
+  for (const [, info] of Object.entries(operators)) {
+    if (!info || typeof info !== 'object') continue;
+    const cost = Number(info.cost);
+    const count = Number(info.count || 0);
+    if (Number.isFinite(cost) && cost > 0 && count > 0) {
+      if (cost < minCost) minCost = cost;
+      totalCount += count;
+    }
+  }
+
+  if (!Number.isFinite(minCost) || minCost === Infinity) {
+    return null;
+  }
+
+  return {
+    country: String(countryCode).toLowerCase(),
+    basePrice: Number(minCost.toFixed(4)),
+    availableCount: totalCount
+  };
 }
 
 async function handleFiveSimBalance(req, res) {
@@ -219,6 +315,30 @@ app.post('/verify-otp', (req, res) => {
 // التحقق من صلاحية الجلسة الحالية
 app.get('/verify-session', requireAdminAuth, (req, res) => {
   res.json({ ok: true, email: req.adminEmail });
+});
+
+// جلب أسعار الخدمات والدول من المزوّد
+app.get('/api/5sim/prices', async (req, res) => {
+  try {
+    const product = String(req.query?.product || '').trim().toLowerCase();
+    const country = String(req.query?.country || '').trim().toLowerCase();
+
+    const raw = await fetchFiveSimGuestPrices(product, country);
+    const countries = product ? buildCountriesListForProduct(raw, product) : [];
+
+    return res.json({
+      ok: true,
+      product: product || null,
+      countries,
+      raw
+    });
+  } catch (err) {
+    console.error('Error in /api/5sim/prices:', err);
+    return res.status(err.statusCode || 500).json({
+      ok: false,
+      error: err.message || 'تعذر جلب أسعار الدول من المزوّد'
+    });
+  }
 });
 
 // جلب رصيد وبيانات 5sim للأدمن الموثّق
