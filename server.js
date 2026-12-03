@@ -228,6 +228,135 @@ async function handleFiveSimBalance(req, res) {
   }
 }
 
+async function handleBuyFiveSimNumber(req, res) {
+  try {
+    if (!FIVESIM_API_KEY) {
+      return res.status(500).json({ ok: false, error: 'مفتاح FIVESIM_API_KEY غير مضبوط في Render' });
+    }
+
+    const source = req.method === 'POST' ? { ...req.query, ...req.body } : req.query;
+    const country = String(source.country || 'usa').trim().toLowerCase();
+    const product = String(source.product || 'whatsapp').trim().toLowerCase();
+    const operator = String(source.operator || 'any').trim().toLowerCase();
+
+    const buyUrl = `https://5sim.net/v1/user/buy/activation/${encodeURIComponent(country)}/${encodeURIComponent(operator)}/${encodeURIComponent(product)}`;
+    const r = await fetch(buyUrl, {
+      headers: {
+        'Authorization': `Bearer ${FIVESIM_API_KEY}`,
+        'Accept': 'application/json'
+      }
+    });
+
+    const text = await r.text();
+    let data = {};
+    try { data = JSON.parse(text); } catch (_) { data = { raw: text }; }
+
+    if (!r.ok) {
+      return res.status(r.status || 502).json({
+        ok: false,
+        error: typeof data === 'string' ? data : (data.message || data.error || text || 'تعذر شراء الرقم من المزوّد')
+      });
+    }
+
+    return res.json({
+      ok: true,
+      id: data.id,
+      phone: data.phone,
+      status: data.status,
+      price: data.price,
+      country: data.country || country,
+      product: data.product || product,
+      sms: Array.isArray(data.sms) ? data.sms : []
+    });
+  } catch (err) {
+    console.error('Error in /api/5sim/buy:', err);
+    return res.status(500).json({ ok: false, error: err.message || 'خطأ أثناء شراء الرقم' });
+  }
+}
+
+async function handleCheckFiveSimOrder(req, res) {
+  try {
+    if (!FIVESIM_API_KEY) {
+      return res.status(500).json({ ok: false, error: 'مفتاح FIVESIM_API_KEY غير مضبوط في Render' });
+    }
+
+    const id = encodeURIComponent(String(req.params.id || '').trim());
+    if (!id) {
+      return res.status(400).json({ ok: false, error: 'رقم الطلب مطلوب' });
+    }
+
+    const r = await fetch(`https://5sim.net/v1/user/check/${id}`, {
+      headers: {
+        'Authorization': `Bearer ${FIVESIM_API_KEY}`,
+        'Accept': 'application/json'
+      }
+    });
+
+    const text = await r.text();
+    let data = {};
+    try { data = JSON.parse(text); } catch (_) { data = {}; }
+
+    if (!r.ok) {
+      return res.status(r.status || 502).json({
+        ok: false,
+        error: data.message || data.error || text || 'تعذر فحص حالة الرقم'
+      });
+    }
+
+    const smsList = Array.isArray(data.sms) ? data.sms : [];
+    const lastSms = smsList.length > 0 ? smsList[smsList.length - 1] : null;
+    const code = lastSms ? String(lastSms.code || lastSms.text || '').trim() : '';
+
+    return res.json({
+      ok: true,
+      id: data.id,
+      phone: data.phone,
+      status: data.status,
+      code,
+      sms: smsList
+    });
+  } catch (err) {
+    console.error('Error in /api/5sim/check:', err);
+    return res.status(500).json({ ok: false, error: err.message || 'خطأ أثناء فحص كود التفعيل' });
+  }
+}
+
+async function handleCancelFiveSimOrder(req, res) {
+  try {
+    if (!FIVESIM_API_KEY) {
+      return res.status(500).json({ ok: false, error: 'مفتاح FIVESIM_API_KEY غير مضبوط في Render' });
+    }
+
+    const id = encodeURIComponent(String(req.params.id || '').trim());
+    if (!id) {
+      return res.status(400).json({ ok: false, error: 'رقم الطلب مطلوب' });
+    }
+
+    const r = await fetch(`https://5sim.net/v1/user/cancel/${id}`, {
+      headers: {
+        'Authorization': `Bearer ${FIVESIM_API_KEY}`,
+        'Accept': 'application/json'
+      }
+    });
+
+    const text = await r.text();
+    let data = {};
+    try { data = JSON.parse(text); } catch (_) { data = { raw: text }; }
+
+    if (!r.ok) {
+      return res.status(r.status || 502).json({
+        ok: false,
+        error: data.message || data.error || text || 'تعذر إلغاء الرقم من المزوّد'
+      });
+    }
+
+    return res.json({ ok: true, data });
+  } catch (err) {
+    console.error('Error in /api/5sim/cancel:', err);
+    return res.status(500).json({ ok: false, error: err.message || 'خطأ أثناء إلغاء الرقم' });
+  }
+}
+
 // فحص حالة السيرفر
 app.get('/', (req, res) => {
   res.json({ ok: true, service: 'haya-story-api', status: 'running' });
@@ -340,6 +469,13 @@ app.get('/api/5sim/prices', async (req, res) => {
     });
   }
 });
+
+// شراء رقم، فحص كود التفعيل، وإلغاء الرقم
+app.get('/api/5sim/buy', handleBuyFiveSimNumber);
+app.post('/api/5sim/buy', handleBuyFiveSimNumber);
+app.get('/api/5sim/check/:id', handleCheckFiveSimOrder);
+app.get('/api/5sim/cancel/:id', handleCancelFiveSimOrder);
+app.post('/api/5sim/cancel/:id', handleCancelFiveSimOrder);
 
 // جلب رصيد وبيانات 5sim للأدمن الموثّق
 app.get('/5sim/balance', requireAdminAuth, handleFiveSimBalance);
