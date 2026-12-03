@@ -496,7 +496,7 @@
     <div class="nav-inner">
       <a href="#" class="logo" id="brandLogo" onclick="handleBrandLogoClick(event)">HAYA <span>STORY</span></a>
       <div class="nav-search" id="searchContainer">
-        <input type="text" id="searchInput" oninput="handleSearch()" placeholder="ابحث عن لعبة أو بطاقة (ببجي، جواكر، فري فاير، ريزر، واتساب...)" />
+        <input type="text" id="searchInput" oninput="handleSearch()" placeholder="ابحث عن لعبة أو بطاقة أو رقم تفعيل (واتساب، تيليجرام، جوجل، تيك توك...)" />
       </div>
       <div class="nav-actions">
         <span class="nav-pill" id="navUserBadge">زائر</span>
@@ -514,7 +514,7 @@
       <span class="ad-tag">مساحة إعلانية</span>
       <div class="ad-content">
         <h2>عروض <span>HAYA STORY</span> للشحن الفوري والموزعين!</h2>
-        <p>شحن جميع الألعاب والبطاقات الرقمية بأسرع وقت وأفضل الأسعار — متاح أيضاً حجز هذه المساحة لإعلاناتكم التجارية.</p>
+        <p>شحن جميع الألعاب والبطاقات الرقمية وأرقام التفعيل بأسرع وقت — متاح أيضاً حجز هذه المساحة لإعلاناتكم التجارية.</p>
       </div>
       <a href="https://wa.me/963953445723?text=مرحباً،%20أرغب%20بالاستفسار%20عن%20العروض%20أو%20حجز%20مساحة%20إعلانية" target="_blank" class="ad-cta">احجز إعلانك الآن</a>
     </div>
@@ -527,23 +527,30 @@
         </div>
 
         <div class="admin-grid-2">
-          <!-- المواقع المتصلة + مربع رصيد الموقع النشط -->
           <div class="admin-card-sub">
             <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem; margin-bottom:0.5rem;">
-              <h4 style="margin:0;">المواقع المتصلة ورصيد المزوّد</h4>
+              <h4 style="margin:0;">رصيد المزوّد وإعدادات الأرقام</h4>
               <button type="button" class="copy-mini-btn" onclick="refreshActiveProviderBalance()">تحديث الرصيد</button>
             </div>
-            <label style="font-size:0.78rem; color:#cbd5e1; display:block; margin-bottom:0.3rem;">اختر الموقع / المزوّد المتصل حالياً:</label>
+            <label style="font-size:0.78rem; color:#cbd5e1; display:block; margin-bottom:0.3rem;">المزوّد المرتبط حالياً:</label>
             <select id="adminConnectedSiteSelect" class="admin-mini-select" onchange="handleConnectedSiteChange()">
-              <option value="5sim">5sim.net (الأرقام — متصل الآن)</option>
+              <option value="5sim">مزوّد الأرقام الفورية</option>
               <option value="cards_pending">مزوّد البطاقات (قيد الربط لاحقاً)</option>
             </select>
 
             <div class="provider-balance-box" id="providerBalanceBox">
-              <div>الموقع النشط: <strong style="color:#93c5fd;" id="activeProviderName">5sim.net</strong></div>
+              <div>الحالة: <strong style="color:#93c5fd;" id="activeProviderName">مزوّد الأرقام الفورية</strong></div>
               <div class="provider-balance-main" id="activeProviderBalance">جارٍ الفحص...</div>
-              <div style="font-size:0.75rem; color:#94a3b8;" id="activeProviderMeta">الرصيد المجمّد: -- | هامش الأرقام: 20%</div>
+              <div style="font-size:0.75rem; color:#94a3b8;" id="activeProviderMeta">الرصيد المجمّد: --</div>
               <div id="activeProviderAlert"></div>
+            </div>
+
+            <div style="margin-top:0.75rem; padding-top:0.65rem; border-top:1px solid #1e293b;">
+              <label style="font-size:0.78rem; color:#fbbf24; display:block; margin-bottom:0.3rem; font-weight:700;">هامش ربح الأرقام (%):</label>
+              <div style="display:flex; gap:0.45rem; align-items:center;">
+                <input type="number" id="adminNumbersMarginInput" class="admin-mini-input" style="margin-bottom:0;" step="1" min="0" max="500" value="20" placeholder="20" />
+                <button type="button" class="copy-mini-btn" style="padding:0.55rem 0.85rem;" onclick="adminSaveNumbersMargin()">حفظ</button>
+              </div>
             </div>
           </div>
 
@@ -597,7 +604,7 @@
         <button class="tab-pill" onclick="switchSectionView('game', this)">قسم الألعاب (9)</button>
         <button class="tab-pill" onclick="switchSectionView('card', this)">البطاقات العالمية (5)</button>
         <button class="tab-pill" onclick="switchSectionView('app', this)">التطبيقات والبرامج (5)</button>
-        <button class="tab-pill" onclick="openBrand('numbers')">أرقام التفعيل (+20%)</button>
+        <button class="tab-pill" onclick="openBrand('numbers')">أرقام التفعيل (20 خدمة)</button>
       </div>
 
       <div id="searchResultsSection" class="section-block" style="display: none;">
@@ -770,8 +777,7 @@
   <script>
     const CACHE_NAME = 'hayastory-img-cache-v1';
     const API_BASE_URL = 'https://haya-story-api.onrender.com';
-    const NUMBER_PROFIT_MARGIN = 0.20; // هامش ربح 20% على الأرقام
-    const LOW_BALANCE_THRESHOLD = 2.00; // حد التنبيه للشحن
+    const LOW_BALANCE_THRESHOLD = 2.00;
 
     const memoryUrlCache = {};
     const objectUrlCache = {};
@@ -799,15 +805,32 @@
 
     window.__hayaWallets = JSON.parse(JSON.stringify(DEFAULT_WALLETS));
     window.__hayaExchangeRate = 11000;
+    window.__hayaNumbersMarginPercent = 20;
 
     function applyNumberProfitMargin(basePrice) {
       const num = parseFloat(String(basePrice || '0').replace(/[^0-9.]/g, ''));
       if (!Number.isFinite(num) || num <= 0) return 0;
-      return Number((num * (1 + NUMBER_PROFIT_MARGIN)).toFixed(2));
+      const marginPercent = Number(window.__hayaNumbersMarginPercent ?? 20);
+      const safeMargin = Number.isFinite(marginPercent) && marginPercent >= 0 ? marginPercent : 20;
+      return Number((num * (1 + safeMargin / 100)).toFixed(2));
     }
 
     function formatNumberSellPrice(basePrice) {
       return `${applyNumberProfitMargin(basePrice).toFixed(2)}$`;
+    }
+
+    function adminSaveNumbersMargin() {
+      const inp = document.getElementById('adminNumbersMarginInput');
+      const val = Number(inp ? inp.value : NaN);
+      if (!Number.isFinite(val) || val < 0) {
+        showToast('أدخل نسبة هامش ربح صحيحة.');
+        return;
+      }
+      window.__hayaNumbersMarginPercent = val;
+      if (activeBrand && activeBrand.id === 'numbers') {
+        openBrand('numbers');
+      }
+      showToast(`تم حفظ هامش ربح الأرقام: ${val}%`);
     }
 
     function syncExchangeRateUI() {
@@ -829,12 +852,12 @@
       const alertEl = document.getElementById('activeProviderAlert');
 
       if (site === '5sim') {
-        if (nameEl) nameEl.innerText = '5sim.net (أرقام التفعيل)';
+        if (nameEl) nameEl.innerText = 'مزوّد الأرقام الفورية';
         refreshActiveProviderBalance();
       } else {
         if (nameEl) nameEl.innerText = 'مزوّد البطاقات';
         if (balEl) balEl.innerText = 'غير مربوط بعد';
-        if (metaEl) metaEl.innerText = 'يتم ربطه لاحقاً بعد الانتهاء من تجربة الأرقام';
+        if (metaEl) metaEl.innerText = 'يتم ربطه لاحقاً';
         if (alertEl) alertEl.innerHTML = '';
       }
     }
@@ -855,30 +878,29 @@
         const profile = json?.data || json;
 
         if (!res.ok || !profile || profile.balance === undefined) {
-          throw new Error(json?.message || 'تعذر قراءة الرصيد من 5sim');
+          throw new Error(json?.message || 'تعذر قراءة الرصيد');
         }
 
         const balanceNum = Number(profile.balance || 0);
         const frozenNum = Number(profile.frozen_balance || 0);
-        const emailText = profile.email || 'حساب 5sim';
 
         if (balEl) balEl.innerText = `${balanceNum.toFixed(2)}`;
         if (metaEl) {
-          metaEl.innerText = `الحساب: ${emailText} | المجمّد: ${frozenNum.toFixed(2)} | هامش الأرقام: +20%`;
+          metaEl.innerText = `الرصيد المجمّد: ${frozenNum.toFixed(2)}`;
         }
 
         if (alertEl) {
           if (balanceNum <= LOW_BALANCE_THRESHOLD) {
-            alertEl.innerHTML = `<div class="provider-alert-low">⚠️ تنبيه: رصيد 5sim منخفض (${balanceNum.toFixed(2)}) ويحتاج إلى شحن قريب.</div>`;
+            alertEl.innerHTML = `<div class="provider-alert-low">⚠️ تنبيه: الرصيد منخفض (${balanceNum.toFixed(2)}) ويحتاج إلى شحن.</div>`;
           } else {
-            alertEl.innerHTML = `<div class="provider-alert-ok">✅ الرصيد كافٍ ومستقر في 5sim.</div>`;
+            alertEl.innerHTML = `<div class="provider-alert-ok">✅ الرصيد كافٍ ومستقر.</div>`;
           }
         }
       } catch (err) {
         if (balEl) balEl.innerText = 'تعذر الجلب';
-        if (metaEl) metaEl.innerText = 'تحقق من تشغيل السيرفر على Render';
+        if (metaEl) metaEl.innerText = 'تحقق من اتصال السيرفر';
         if (alertEl) {
-          alertEl.innerHTML = `<div class="provider-alert-low">❌ ${err.message || 'تعذر الاتصال بـ 5sim'}</div>`;
+          alertEl.innerHTML = `<div class="provider-alert-low">❌ ${err.message || 'تعذر جلب الرصيد'}</div>`;
         }
       }
     }
@@ -1289,15 +1311,30 @@
         ]
       },
       {
-        id: 'numbers', slug: 'numbers', primaryImg: 'numbers.jpg', badge: '5SIM SMS', cat: 'app', name: 'أرقام تفعيل واتساب وتيليجرام', en: '5SIM VIRTUAL NUMBERS (+20%)',
+        id: 'numbers', slug: 'numbers', primaryImg: 'numbers.jpg', badge: 'SMS', cat: 'app', name: 'أرقام تفعيل الخدمات والتطبيقات', en: 'VIRTUAL NUMBERS',
         gradient: 'linear-gradient(135deg, #064e3b 0%, #0d9488 100%)',
-        method: 'مزوّد 5sim (هامش ربح +20% تلقائي)', needId: false, isNumberService: true,
+        method: 'تسليم فوري لكود التفعيل', needId: false, isNumberService: true,
         items: [
-          { title: 'رقم تفعيل واتساب', sub: 'كود SMS فوري عبر 5sim (+20%)', basePrice: 1.50, price: formatNumberSellPrice(1.50) },
-          { title: 'رقم تفعيل واتساب أعمال', sub: 'WhatsApp Business عبر 5sim (+20%)', basePrice: 2.00, price: formatNumberSellPrice(2.00) },
-          { title: 'رقم تفعيل تيليجرام', sub: 'كود SMS فوري عبر 5sim (+20%)', basePrice: 1.50, price: formatNumberSellPrice(1.50) },
-          { title: 'رقم تفعيل فيسبوك / جوجل', sub: 'عبر 5sim (+20%)', basePrice: 1.00, price: formatNumberSellPrice(1.00) },
-          { title: 'رقم تفعيل تيك توك / سناب', sub: 'عبر 5sim (+20%)', basePrice: 1.00, price: formatNumberSellPrice(1.00) }
+          { title: 'رقم تفعيل واتساب', sub: 'مراسلة • استلام كود فوري', basePrice: 1.50 },
+          { title: 'رقم تفعيل واتساب أعمال', sub: 'مراسلة • حسابات الأعمال', basePrice: 2.00 },
+          { title: 'رقم تفعيل تيليجرام', sub: 'مراسلة • استلام كود فوري', basePrice: 1.50 },
+          { title: 'رقم تفعيل فايبر / لاين', sub: 'مراسلة • استلام كود فوري', basePrice: 1.10 },
+          { title: 'رقم تفعيل فيسبوك', sub: 'تواصل اجتماعي • استلام كود فوري', basePrice: 1.00 },
+          { title: 'رقم تفعيل إنستغرام', sub: 'تواصل اجتماعي • استلام كود فوري', basePrice: 1.00 },
+          { title: 'رقم تفعيل تيك توك', sub: 'تواصل اجتماعي • استلام كود فوري', basePrice: 1.00 },
+          { title: 'رقم تفعيل سناب شات', sub: 'تواصل اجتماعي • استلام كود فوري', basePrice: 1.10 },
+          { title: 'رقم تفعيل إكس (تويتر)', sub: 'تواصل اجتماعي • استلام كود فوري', basePrice: 1.00 },
+          { title: 'رقم تفعيل جوجل / جيميل / يوتيوب', sub: 'حسابات وبريد • استلام كود فوري', basePrice: 1.20 },
+          { title: 'رقم تفعيل مايكروسوفت / أوتلوك', sub: 'حسابات وبريد • استلام كود فوري', basePrice: 1.10 },
+          { title: 'رقم تفعيل ياهو', sub: 'حسابات وبريد • استلام كود فوري', basePrice: 1.00 },
+          { title: 'رقم تفعيل أمازون', sub: 'تسوق • استلام كود فوري', basePrice: 1.20 },
+          { title: 'رقم تفعيل علي إكسبريس', sub: 'تسوق • استلام كود فوري', basePrice: 1.00 },
+          { title: 'رقم تفعيل إيباي', sub: 'تسوق • استلام كود فوري', basePrice: 1.10 },
+          { title: 'رقم تفعيل أوبر', sub: 'تنقل وتوصيل • استلام كود فوري', basePrice: 1.20 },
+          { title: 'رقم تفعيل ستيم / إيبك جيمز', sub: 'ألعاب ومنصات • استلام كود فوري', basePrice: 1.10 },
+          { title: 'رقم تفعيل ديسكورد', sub: 'ألعاب ومنصات • استلام كود فوري', basePrice: 1.00 },
+          { title: 'رقم تفعيل روبلوكس / تويتش', sub: 'ألعاب ومنصات • استلام كود فوري', basePrice: 1.00 },
+          { title: 'تفعيل عام (جميع المنصات الأخرى)', sub: 'خدمة شاملة • استلام كود فوري', basePrice: 1.00 }
         ]
       },
       {
@@ -1465,7 +1502,7 @@
       const filtered = catalog.filter(b =>
         b.name.toLowerCase().includes(q) ||
         b.en.toLowerCase().includes(q) ||
-        b.items.some(i => i.title.toLowerCase().includes(q))
+        b.items.some(i => i.title.toLowerCase().includes(q) || i.sub.toLowerCase().includes(q))
       );
 
       document.getElementById('searchCount').innerText = `${filtered.length} نتيجة`;
@@ -1483,7 +1520,7 @@
       const imgSrc = objectUrlCache[activeBrand.primaryImg] || activeBrand.primaryImg;
 
       document.getElementById('catImgBox').innerHTML = `<img src="${imgSrc}" data-orig-src="${activeBrand.primaryImg}" alt="${activeBrand.name}" decoding="async" onerror="handleImgFallback(this, '${activeBrand.slug}', '${activeBrand.badge}')" />`;
-      document.getElementById('catTitle').innerText = `قسم ${activeBrand.name} (${activeBrand.en})`;
+      document.getElementById('catTitle').innerText = `قسم ${activeBrand.name}`;
       document.getElementById('catSubtitle').innerText = `طريقة التسليم: ${activeBrand.method} — اختر الفئة المطلوبة أدناه`;
 
       const pkgGrid = document.getElementById('packagesGrid');
