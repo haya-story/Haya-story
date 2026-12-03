@@ -210,6 +210,7 @@
       font-weight: 900; font-size: 0.72rem; color: #fff;
     }
     .pkg-icon-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .pkg-icon-box svg { width: 38px; height: 38px; display: block; }
     .pkg-body {
       padding: 0.85rem 0.75rem; text-align: center; display: flex; flex-direction: column;
       gap: 0.55rem; flex: 1; justify-content: space-between; background: var(--surface);
@@ -916,6 +917,29 @@
     const objectUrlCache = {};
     const providerCountriesCache = {};
     const providerLoadingSet = {};
+
+    const NUMBER_SERVICE_ICONS = {
+      whatsapp: `<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="#25D366"/><path d="M16.5 14.2c-.2-.1-1.3-.6-1.5-.7-.2-.1-.3-.1-.5.1-.1.2-.6.7-.7.8-.1.1-.3.2-.5.1-.2-.1-1-.4-1.9-1.2-.7-.6-1.2-1.4-1.3-1.6-.1-.2 0-.4.1-.5.1-.1.2-.3.3-.4.1-.1.1-.3.2-.4.1-.2 0-.3 0-.5-.1-.1-.5-1.2-.7-1.6-.2-.4-.4-.3-.5-.3h-.4c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 1.9s.8 2.2.9 2.3c.1.2 1.6 2.5 4 3.5.6.2 1 .4 1.3.5.6.2 1.1.2 1.5.1.5-.1 1.3-.5 1.5-1 .2-.5.2-.9.1-1-.1-.1-.2-.2-.4-.3z" fill="#fff"/></svg>`,
+      whatsapp_biz: `<svg viewBox="0 0 24 24" fill="none"><rect x="2" y="2" width="20" height="20" rx="6" fill="#0f766e"/><path d="M12 6.5a5.5 5.5 0 0 0-4.7 8.4L6.5 18l3.2-.8A5.5 5.5 0 1 0 12 6.5z" fill="#34d399"/><text x="12" y="14.2" text-anchor="middle" fill="#062824" font-size="6.5" font-weight="900">B</text></svg>`,
+      telegram: `<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="#29A9EB"/><path d="M17.2 7.4L6.3 11.6c-.7.3-.7.7-.1.9l2.8.9 6.5-4.1c.3-.2.6-.1.4.1l-5.2 4.7-.2 2.9c.3 0 .4-.1.6-.3l1.4-1.3 2.9 2.1c.5.3.9.1 1-.5l1.8-8.3c.2-.7-.3-1-.9-.7z" fill="#fff"/></svg>`,
+      viber: `<svg viewBox="0 0 24 24" fill="none"><rect x="2" y="2" width="20" height="20" rx="6" fill="#7360F2"/><path d="M16.6 13.8c-.3-.2-1.7-.8-2-.9-.3-.1-.5-.1-.7.2-.2.2-.7.8-.8 1-.1.2-.3.2-.6.1-.3-.1-1.2-.4-2.2-1.3-.8-.7-1.4-1.6-1.5-1.9-.2-.3 0-.4.1-.6.1-.1.3-.3.4-.5.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5-.1-.2-.7-1.7-.9-2.3-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.1 4.9 4.3.7.3 1.2.5 1.7.6.7.2 1.3.2 1.8.1.6-.1 1.7-.7 1.9-1.4.2-.7.2-1.2.2-1.4-.1-.1-.3-.2-.6-.4z" fill="#fff"/></svg>`,
+      facebook: `<svg viewBox="0 0 24 24" fill="none"><rect x="2" y="2" width="20" height="20" rx="6" fill="#1877F2"/><path d="M13.5 20v-7.2h2.4l.4-2.8h-2.8V8.2c0-.8.2-1.4 1.4-1.4h1.5V4.3c-.3 0-1.1-.1-2.1-.1-2.1 0-3.5 1.3-3.5 3.6V10H7v2.8h2.3V20h4.2z" fill="#fff"/></svg>`,
+      instagram: `<svg viewBox="0 0 24 24" fill="none"><defs><linearGradient id="igGrad" x1="2" y1="22" x2="22" y2="2" gradientUnits="userSpaceOnUse"><stop stop-color="#F58529"/><stop offset="0.5" stop-color="#DD2A7B"/><stop offset="1" stop-color="#8134AF"/></linearGradient></defs><rect x="2" y="2" width="20" height="20" rx="6" fill="url(#igGrad)"/><rect x="6.5" y="6.5" width="11" height="11" rx="3.2" stroke="#fff" stroke-width="1.8"/><circle cx="12" cy="12" r="2.7" stroke="#fff" stroke-width="1.8"/><circle cx="15.8" cy="8.2" r="1" fill="#fff"/></svg>`,
+      tiktok: `<svg viewBox="0 0 24 24" fill="none"><rect x="2" y="2" width="20" height="20" rx="6" fill="#090d16"/><path d="M14.8 6.5c.4.8 1.1 1.4 2 1.6v2.1c-.9 0-1.7-.3-2.4-.8v4.8c0 2.1-1.7 3.8-3.8 3.8-2.1 0-3.8-1.7-3.8-3.8 0-2 1.6-3.7 3.6-3.8v2.1c-.9.1-1.5.8-1.5 1.7 0 .9.8 1.7 1.7 1.7 1 0 1.8-.8 1.8-1.8V6.5h2.4z" fill="#25F4EE"/><path d="M14.2 6.5c.4.8 1.1 1.4 2 1.6v1.1c-.9 0-1.7-.3-2.4-.8v5.2c0 2-1.6 3.7-3.6 3.8.5.3 1.1.4 1.7.4 2.1 0 3.8-1.7 3.8-3.8V9.4c.7.5 1.5.8 2.4.8V8.1c-.9-.2-1.6-.8-2-1.6h-1.9z" fill="#FE2C55"/></svg>`,
+      snapchat: `<svg viewBox="0 0 24 24" fill="none"><rect x="2" y="2" width="20" height="20" rx="6" fill="#FFFC00"/><path d="M12 6.2c2.1 0 3.4 1.5 3.4 3.5 0 .6-.1 1.2-.2 1.5.3.2.8.3 1.2.3.2 0 .4.2.3.4-.1.3-.6.6-1.2.8-.2.1-.3.3-.2.5.3.7 1.1 1.4 2.1 1.7.2.1.3.3.1.5-.4.4-1.2.6-2.1.7-.3.3-.6.7-1.1.7-.5 0-.9-.2-1.4-.2s-.9.2-1.4.2c-.5 0-.8-.4-1.1-.7-.9-.1-1.7-.3-2.1-.7-.2-.2-.1-.4.1-.5 1-.3 1.8-1 2.1-1.7.1-.2 0-.4-.2-.5-.6-.2-1.1-.5-1.2-.8-.1-.2.1-.4.3-.4.4 0 .9-.1 1.2-.3-.1-.3-.2-.9-.2-1.5 0-2 1.3-3.5 3.4-3.5z" fill="#fff" stroke="#111827" stroke-width="1.1"/></svg>`,
+      twitter: `<svg viewBox="0 0 24 24" fill="none"><rect x="2" y="2" width="20" height="20" rx="6" fill="#0f172a"/><path d="M7.2 7.2h2.4l3 4.1 3.6-4.1h1.5l-4.4 5 4.6 6.2h-2.4l-3.3-4.4-3.9 4.4H6.1l4.7-5.3-3.6-4.9zm1.7 1.1l7.6 10.2h1.1L10 8.3H8.9z" fill="#fff"/></svg>`,
+      google: `<svg viewBox="0 0 24 24" fill="none"><rect x="2" y="2" width="20" height="20" rx="6" fill="#fff"/><path d="M17.2 12.2c0-.4 0-.7-.1-1H12v2h2.9c-.1.7-.5 1.3-1.1 1.7v1.4h1.8c1.1-1 1.6-2.4 1.6-4.1z" fill="#4285F4"/><path d="M12 17.5c1.5 0 2.8-.5 3.7-1.4l-1.8-1.4c-.5.3-1.1.5-1.9.5-1.5 0-2.7-1-3.1-2.3H6.9v1.4c.9 1.8 2.8 3 5.1 3z" fill="#34A853"/><path d="M8.9 12.9c-.1-.3-.2-.6-.2-.9s.1-.6.2-.9V9.7H6.9C6.5 10.4 6.3 11.2 6.3 12s.2 1.6.6 2.3l2-1.4z" fill="#FBBC05"/><path d="M12 8.8c.8 0 1.5.3 2.1.8l1.6-1.6C14.8 7.1 13.5 6.5 12 6.5c-2.3 0-4.2 1.2-5.1 3l2 1.4c.4-1.3 1.6-2.1 3.1-2.1z" fill="#EA4335"/></svg>`,
+      microsoft: `<svg viewBox="0 0 24 24" fill="none"><rect x="2" y="2" width="20" height="20" rx="6" fill="#0f172a"/><rect x="6.5" y="6.5" width="5" height="5" fill="#F25022"/><rect x="12.5" y="6.5" width="5" height="5" fill="#7FBA00"/><rect x="6.5" y="12.5" width="5" height="5" fill="#00A4EF"/><rect x="12.5" y="12.5" width="5" height="5" fill="#FFB900"/></svg>`,
+      yahoo: `<svg viewBox="0 0 24 24" fill="none"><rect x="2" y="2" width="20" height="20" rx="6" fill="#6001D2"/><path d="M6.5 8h2.2l2 4.6L12.8 8H15l-3.2 7.2V18h-2.1v-2.8L6.5 8zm9.6 6.4h2.1v2.1h-2.1v-2.1zm.2-6.4h1.7l-.3 5h-1.1l-.3-5z" fill="#fff"/></svg>`,
+      amazon: `<svg viewBox="0 0 24 24" fill="none"><rect x="2" y="2" width="20" height="20" rx="6" fill="#131921"/><text x="12" y="13.5" text-anchor="middle" fill="#fff" font-size="7.5" font-weight="900">a</text><path d="M6.8 15.5c2.8 1.8 7.5 1.8 10.4-.2" stroke="#FF9900" stroke-width="1.6" stroke-linecap="round"/></svg>`,
+      aliexpress: `<svg viewBox="0 0 24 24" fill="none"><rect x="2" y="2" width="20" height="20" rx="6" fill="#E62E04"/><path d="M7.2 11.2h9.6l-1 6.3H8.2l-1-6.3z" fill="#fff"/><path d="M9.2 11.2a2.8 2.8 0 0 1 5.6 0" stroke="#fff" stroke-width="1.6"/></svg>`,
+      ebay: `<svg viewBox="0 0 24 24" fill="none"><rect x="2" y="2" width="20" height="20" rx="6" fill="#fff"/><text x="12" y="14.5" text-anchor="middle" fill="#0064D2" font-size="6.4" font-weight="900">eBay</text></svg>`,
+      uber: `<svg viewBox="0 0 24 24" fill="none"><rect x="2" y="2" width="20" height="20" rx="6" fill="#000"/><circle cx="12" cy="12" r="5" stroke="#fff" stroke-width="2"/><rect x="10.8" y="10.8" width="2.4" height="2.4" fill="#fff"/></svg>`,
+      steam: `<svg viewBox="0 0 24 24" fill="none"><rect x="2" y="2" width="20" height="20" rx="6" fill="#171a21"/><circle cx="15" cy="9.5" r="2.5" stroke="#66c0f4" stroke-width="1.6"/><circle cx="9.5" cy="15" r="2.2" fill="#66c0f4"/><path d="M11.2 13.5l2.2-2.2" stroke="#66c0f4" stroke-width="2" stroke-linecap="round"/></svg>`,
+      discord: `<svg viewBox="0 0 24 24" fill="none"><rect x="2" y="2" width="20" height="20" rx="6" fill="#5865F2"/><path d="M16.2 8.2c-.9-.4-1.8-.7-2.8-.9l-.1.3c1 .2 1.9.6 2.7 1.1-1.2-.5-2.3-.8-3.5-.8-1.2 0-2.3.3-3.5.8.8-.5 1.7-.9 2.7-1.1l-.1-.3c-1 .2-1.9.5-2.8.9-1.8 2.7-2.3 5.3-2 7.8 1.2.9 2.3 1.4 3.5 1.8l.4-.6c-.6-.2-1.2-.5-1.7-.9.1.1.3.2.4.2 2.2 1 4.6 1 6.8 0 .1 0 .3-.1.4-.2-.5.4-1.1.7-1.7.9l.4.6c1.2-.4 2.3-.9 3.5-1.8.3-2.9-.5-5.5-2-7.8z" fill="#fff"/></svg>`,
+      roblox: `<svg viewBox="0 0 24 24" fill="none"><rect x="2" y="2" width="20" height="20" rx="6" fill="#111827"/><rect x="8.2" y="8.2" width="7.6" height="7.6" rx="1.2" transform="rotate(-12 12 12)" stroke="#fff" stroke-width="2.2"/><rect x="11" y="11" width="2" height="2" transform="rotate(-12 12 12)" fill="#fff"/></svg>`,
+      other: `<svg viewBox="0 0 24 24" fill="none"><rect x="2" y="2" width="20" height="20" rx="6" fill="#0d9488"/><path d="M7 9.5l5 3.5 5-3.5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><rect x="6.5" y="7.5" width="11" height="9" rx="2" stroke="#fff" stroke-width="1.6"/></svg>`
+    };
 
     const COUNTRY_NAMES_AR = {
       usa: 'الولايات المتحدة (USA)',
@@ -1633,26 +1657,26 @@
         gradient: 'linear-gradient(135deg, #064e3b 0%, #0d9488 100%)',
         method: 'تسليم فوري لكود التفعيل • اختر الدولة', needId: false, isNumberService: true,
         items: [
-          { title: 'رقم تفعيل واتساب', productCode: 'whatsapp', sub: 'اختر الدولة لعرض السعر' },
-          { title: 'رقم تفعيل واتساب أعمال', productCode: 'whatsapp', sub: 'اختر الدولة لعرض السعر' },
-          { title: 'رقم تفعيل تيليجرام', productCode: 'telegram', sub: 'اختر الدولة لعرض السعر' },
-          { title: 'رقم تفعيل فايبر / لاين', productCode: 'viber', sub: 'اختر الدولة لعرض السعر' },
-          { title: 'رقم تفعيل فيسبوك', productCode: 'facebook', sub: 'اختر الدولة لعرض السعر' },
-          { title: 'رقم تفعيل إنستغرام', productCode: 'instagram', sub: 'اختر الدولة لعرض السعر' },
-          { title: 'رقم تفعيل تيك توك', productCode: 'tiktok', sub: 'اختر الدولة لعرض السعر' },
-          { title: 'رقم تفعيل سناب شات', productCode: 'snapchat', sub: 'اختر الدولة لعرض السعر' },
-          { title: 'رقم تفعيل إكس (تويتر)', productCode: 'twitter', sub: 'اختر الدولة لعرض السعر' },
-          { title: 'رقم تفعيل جوجل / جيميل / يوتيوب', productCode: 'google', sub: 'اختر الدولة لعرض السعر' },
-          { title: 'رقم تفعيل مايكروسوفت / أوتلوك', productCode: 'microsoft', sub: 'اختر الدولة لعرض السعر' },
-          { title: 'رقم تفعيل ياهو', productCode: 'yahoo', sub: 'اختر الدولة لعرض السعر' },
-          { title: 'رقم تفعيل أمازون', productCode: 'amazon', sub: 'اختر الدولة لعرض السعر' },
-          { title: 'رقم تفعيل علي إكسبريس', productCode: 'aliexpress', sub: 'اختر الدولة لعرض السعر' },
-          { title: 'رقم تفعيل إيباي', productCode: 'ebay', sub: 'اختر الدولة لعرض السعر' },
-          { title: 'رقم تفعيل أوبر', productCode: 'uber', sub: 'اختر الدولة لعرض السعر' },
-          { title: 'رقم تفعيل ستيم / إيبك جيمز', productCode: 'steam', sub: 'اختر الدولة لعرض السعر' },
-          { title: 'رقم تفعيل ديسكورد', productCode: 'discord', sub: 'اختر الدولة لعرض السعر' },
-          { title: 'رقم تفعيل روبلوكس / تويتش', productCode: 'roblox', sub: 'اختر الدولة لعرض السعر' },
-          { title: 'تفعيل عام (جميع المنصات الأخرى)', productCode: 'other', sub: 'اختر الدولة لعرض السعر' }
+          { title: 'رقم تفعيل واتساب', productCode: 'whatsapp', iconKey: 'whatsapp', sub: 'اختر الدولة لعرض السعر' },
+          { title: 'رقم تفعيل واتساب أعمال', productCode: 'whatsapp', iconKey: 'whatsapp_biz', sub: 'اختر الدولة لعرض السعر' },
+          { title: 'رقم تفعيل تيليجرام', productCode: 'telegram', iconKey: 'telegram', sub: 'اختر الدولة لعرض السعر' },
+          { title: 'رقم تفعيل فايبر / لاين', productCode: 'viber', iconKey: 'viber', sub: 'اختر الدولة لعرض السعر' },
+          { title: 'رقم تفعيل فيسبوك', productCode: 'facebook', iconKey: 'facebook', sub: 'اختر الدولة لعرض السعر' },
+          { title: 'رقم تفعيل إنستغرام', productCode: 'instagram', iconKey: 'instagram', sub: 'اختر الدولة لعرض السعر' },
+          { title: 'رقم تفعيل تيك توك', productCode: 'tiktok', iconKey: 'tiktok', sub: 'اختر الدولة لعرض السعر' },
+          { title: 'رقم تفعيل سناب شات', productCode: 'snapchat', iconKey: 'snapchat', sub: 'اختر الدولة لعرض السعر' },
+          { title: 'رقم تفعيل إكس (تويتر)', productCode: 'twitter', iconKey: 'twitter', sub: 'اختر الدولة لعرض السعر' },
+          { title: 'رقم تفعيل جوجل / جيميل / يوتيوب', productCode: 'google', iconKey: 'google', sub: 'اختر الدولة لعرض السعر' },
+          { title: 'رقم تفعيل مايكروسوفت / أوتلوك', productCode: 'microsoft', iconKey: 'microsoft', sub: 'اختر الدولة لعرض السعر' },
+          { title: 'رقم تفعيل ياهو', productCode: 'yahoo', iconKey: 'yahoo', sub: 'اختر الدولة لعرض السعر' },
+          { title: 'رقم تفعيل أمازون', productCode: 'amazon', iconKey: 'amazon', sub: 'اختر الدولة لعرض السعر' },
+          { title: 'رقم تفعيل علي إكسبريس', productCode: 'aliexpress', iconKey: 'aliexpress', sub: 'اختر الدولة لعرض السعر' },
+          { title: 'رقم تفعيل إيباي', productCode: 'ebay', iconKey: 'ebay', sub: 'اختر الدولة لعرض السعر' },
+          { title: 'رقم تفعيل أوبر', productCode: 'uber', iconKey: 'uber', sub: 'اختر الدولة لعرض السعر' },
+          { title: 'رقم تفعيل ستيم / إيبك جيمز', productCode: 'steam', iconKey: 'steam', sub: 'اختر الدولة لعرض السعر' },
+          { title: 'رقم تفعيل ديسكورد', productCode: 'discord', iconKey: 'discord', sub: 'اختر الدولة لعرض السعر' },
+          { title: 'رقم تفعيل روبلوكس / تويتش', productCode: 'roblox', iconKey: 'roblox', sub: 'اختر الدولة لعرض السعر' },
+          { title: 'تفعيل عام (جميع المنصات الأخرى)', productCode: 'other', iconKey: 'other', sub: 'اختر الدولة لعرض السعر' }
         ]
       },
       {
@@ -2048,13 +2072,17 @@
         const priceLabel = isNum
           ? (hasRealPrice ? `يبدأ من: ${displayPrice}` : displayPrice)
           : `السعر: ${displayPrice}`;
+        const customIconSvg = isNum ? (NUMBER_SERVICE_ICONS[item.iconKey] || NUMBER_SERVICE_ICONS.other) : '';
+        const iconContentHtml = isNum
+          ? customIconSvg
+          : `<img src="${imgSrc}" data-orig-src="${brand.primaryImg}" alt="${brand.name}" decoding="async" onerror="handleImgFallback(this, '${brand.slug}', '${brand.badge}')" />`;
 
         return `
           <div class="pkg-card">
             <div class="pkg-cover" style="background: ${brand.gradient}">
               <span class="pkg-badge">${brand.name}</span>
               <div class="pkg-icon-box">
-                <img src="${imgSrc}" data-orig-src="${brand.primaryImg}" alt="${brand.name}" decoding="async" onerror="handleImgFallback(this, '${brand.slug}', '${brand.badge}')" />
+                ${iconContentHtml}
               </div>
             </div>
             <div class="pkg-body">
