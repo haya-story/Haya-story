@@ -243,6 +243,55 @@
     }
     .order-row:last-child { border-bottom: none; }
 
+    .sms-box-panel {
+      background: #070b15;
+      border: 1px solid #2d3b59;
+      border-radius: 12px;
+      padding: 0.85rem;
+      margin-bottom: 1rem;
+    }
+    .sms-field-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      background: #0d1322;
+      border: 1px solid #25334f;
+      border-radius: 9px;
+      padding: 0.5rem 0.7rem;
+      margin-bottom: 0.75rem;
+    }
+    .sms-value-text {
+      font-family: monospace;
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: #fbbf24;
+      direction: ltr;
+      text-align: left;
+      word-break: break-all;
+    }
+    .sms-code-ready {
+      color: #34d399;
+      font-size: 1.05rem;
+    }
+    .sms-status-line {
+      font-size: 0.8rem;
+      color: #93c5fd;
+      text-align: center;
+    }
+    .sms-delivery-chip {
+      display: inline-block;
+      margin-top: 0.3rem;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+      padding: 0.2rem 0.55rem;
+      border-radius: 7px;
+      font-size: 0.76rem;
+      font-family: monospace;
+      direction: ltr;
+    }
+
     .admin-panel-box {
       background: var(--surface); border: 1px solid rgba(245, 158, 11, 0.45);
       border-radius: 16px; padding: 1.15rem 1.25rem; margin-bottom: 2rem;
@@ -531,7 +580,7 @@
     <div class="nav-inner">
       <a href="#" class="logo" id="brandLogo" onclick="handleBrandLogoClick(event)">HAYA <span>STORY</span></a>
       <div class="nav-search" id="searchContainer">
-        <input type="text" id="searchInput" oninput="handleSearch()" placeholder="ابحث عن لعبة أو بطاقة أو رقم تفعيل (واتساب، تيليجرام، جوجل، تيك توك...)" />
+        <input type="text" id="searchInput" autocomplete="off" oninput="handleSearch()" placeholder="ابحث عن لعبة أو بطاقة أو رقم تفعيل (واتساب، تيليجرام، جوجل، تيك توك...)" />
       </div>
       <div class="nav-actions">
         <span class="nav-pill" id="navUserBadge">زائر</span>
@@ -558,7 +607,10 @@
       <div id="adminDashboardSection" class="admin-panel-box" style="display:none;">
         <div class="section-head">
           <h3>لوحة التحكم الخاصة بالإدارة</h3>
-          <button type="button" class="nav-btn nav-btn-red" onclick="lockAdminSession()">قفل لوحة التحكم</button>
+          <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+            <button type="button" class="copy-mini-btn" style="padding:0.46rem 0.78rem;" onclick="refreshAllAdminData()">تحديث الكل</button>
+            <button type="button" class="nav-btn nav-btn-red" onclick="lockAdminSession()">قفل لوحة التحكم</button>
+          </div>
         </div>
 
         <div class="admin-grid-2">
@@ -730,9 +782,39 @@
         <input type="text" id="mPlayerId" placeholder="اكتب رقم الـ ID هنا بدقة..." />
       </div>
       <div class="modal-actions">
-        <button type="button" class="btn-balance-buy" onclick="submitBalanceOrder()">شراء من الرصيد</button>
-        <button type="button" class="btn-confirm" onclick="submitOrder()">طلب عبر واتساب</button>
+        <button type="button" class="btn-balance-buy" id="mBalanceBuyBtn" onclick="submitBalanceOrder()">شراء من الرصيد</button>
+        <button type="button" class="btn-confirm" id="mWhatsappBuyBtn" onclick="submitOrder()">طلب عبر واتساب</button>
         <button type="button" class="btn-cancel" onclick="closeModal()">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Active SMS Number & Code Modal -->
+  <div class="modal-overlay" id="smsActivationModal">
+    <div class="modal">
+      <h3>استلام الرقم وكود التفعيل</h3>
+      <p id="smsServiceSummary">الخدمة والدولة</p>
+
+      <div class="sms-box-panel">
+        <label>رقم الهاتف المخصص للتفعيل:</label>
+        <div class="sms-field-row">
+          <span class="sms-value-text" id="smsPhoneNumberText">جارٍ التحميل...</span>
+          <button type="button" class="copy-mini-btn" onclick="copySmsField('smsPhoneNumberText')">نسخ الرقم</button>
+        </div>
+
+        <label>كود التفعيل (SMS):</label>
+        <div class="sms-field-row">
+          <span class="sms-value-text" id="smsCodeText">بانتظار وصول الرسالة...</span>
+          <button type="button" class="copy-mini-btn" onclick="copySmsField('smsCodeText')">نسخ الكود</button>
+        </div>
+
+        <div class="sms-status-line" id="smsStatusText">جاري فحص وصول الكود تلقائياً...</div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-balance-buy" id="smsCheckNowBtn" onclick="manualCheckSmsCode()">فحص الكود الآن</button>
+        <button type="button" class="btn-cancel" style="background:#dc2626;" id="smsCancelBtn" onclick="cancelActiveSmsOrder()">إلغاء الرقم واسترجاع الرصيد</button>
+        <button type="button" class="btn-cancel" onclick="closeSmsModal()">إغلاق</button>
       </div>
     </div>
   </div>
@@ -827,6 +909,8 @@
     const CACHE_NAME = 'hayastory-img-cache-v2';
     const API_BASE_URL = 'https://haya-story-api.onrender.com';
     const LOW_BALANCE_THRESHOLD = 2.00;
+    const PRICES_CACHE_TTL_MS = 10 * 60 * 1000;
+    const ADMIN_SESSION_STORAGE_KEY = 'hayastory_admin_session_v1';
 
     const memoryUrlCache = {};
     const objectUrlCache = {};
@@ -904,6 +988,75 @@
     window.__hayaNumbersPromoNote = '';
     window.__hayaAdminToken = '';
 
+    let activeSmsSession = null;
+    let smsPollTimer = null;
+
+    function saveAdminSessionToStorage(token, email) {
+      try {
+        if (!token) {
+          sessionStorage.removeItem(ADMIN_SESSION_STORAGE_KEY);
+          return;
+        }
+        sessionStorage.setItem(ADMIN_SESSION_STORAGE_KEY, JSON.stringify({
+          token,
+          email: String(email || '').toLowerCase(),
+          savedAt: Date.now()
+        }));
+      } catch (_) {}
+    }
+
+    function restoreAdminSessionFromStorage() {
+      try {
+        const raw = sessionStorage.getItem(ADMIN_SESSION_STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.token || !parsed.savedAt) return null;
+        if (Date.now() - Number(parsed.savedAt) > 12 * 60 * 60 * 1000) {
+          sessionStorage.removeItem(ADMIN_SESSION_STORAGE_KEY);
+          return null;
+        }
+        return parsed;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function readCachedProductCountries(code) {
+      try {
+        const raw = localStorage.getItem(`hayastory_5sim_${code}`);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.list) || !parsed.savedAt) return null;
+        if (Date.now() - Number(parsed.savedAt) > PRICES_CACHE_TTL_MS) return null;
+        return parsed.list;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function saveCachedProductCountries(code, list) {
+      try {
+        localStorage.setItem(`hayastory_5sim_${code}`, JSON.stringify({
+          savedAt: Date.now(),
+          list
+        }));
+      } catch (_) {}
+    }
+
+    function hydrateLocalPricesCacheOnBoot() {
+      const numbersBrand = catalog.find(b => b.id === 'numbers');
+      if (!numbersBrand) return;
+      const codes = [...new Set(numbersBrand.items.map(i => i.productCode).filter(Boolean))];
+      codes.forEach(code => {
+        if (!providerCountriesCache[code]) {
+          const cached = readCachedProductCountries(code);
+          if (cached && cached.length) {
+            providerCountriesCache[code] = cached;
+          }
+        }
+      });
+    }
+
     function syncMarginUI() {
       const margin = Number(window.__hayaNumbersMarginPercent ?? 0);
       const safeMargin = Number.isFinite(margin) && margin >= 0 ? margin : 0;
@@ -933,7 +1086,7 @@
       return `${applyNumberProfitMargin(basePrice).toFixed(2)}$`;
     }
 
-    function getLowestBasePriceForProduct(productCode, fallbackBasePrice) {
+    function getLowestBasePriceForProduct(productCode) {
       const list = providerCountriesCache[productCode];
       if (Array.isArray(list) && list.length > 0) {
         const prices = list
@@ -943,12 +1096,12 @@
           return Math.min(...prices);
         }
       }
-      return Number(fallbackBasePrice || 0);
+      return null;
     }
 
     function refreshOpenNumberViews() {
       if (activeBrand && activeBrand.id === 'numbers') {
-        openBrand('numbers');
+        renderPackagesGrid(activeBrand);
       }
       if (activePackage && activePackage.isNumberService) {
         populateCountryOptionsForPackage(activePackage);
@@ -1480,26 +1633,26 @@
         gradient: 'linear-gradient(135deg, #064e3b 0%, #0d9488 100%)',
         method: 'تسليم فوري لكود التفعيل • اختر الدولة', needId: false, isNumberService: true,
         items: [
-          { title: 'رقم تفعيل واتساب', productCode: 'whatsapp', sub: 'اختر الدولة لعرض السعر', basePrice: 1.50 },
-          { title: 'رقم تفعيل واتساب أعمال', productCode: 'whatsapp', sub: 'اختر الدولة لعرض السعر', basePrice: 2.00 },
-          { title: 'رقم تفعيل تيليجرام', productCode: 'telegram', sub: 'اختر الدولة لعرض السعر', basePrice: 1.50 },
-          { title: 'رقم تفعيل فايبر / لاين', productCode: 'viber', sub: 'اختر الدولة لعرض السعر', basePrice: 1.10 },
-          { title: 'رقم تفعيل فيسبوك', productCode: 'facebook', sub: 'اختر الدولة لعرض السعر', basePrice: 1.00 },
-          { title: 'رقم تفعيل إنستغرام', productCode: 'instagram', sub: 'اختر الدولة لعرض السعر', basePrice: 1.00 },
-          { title: 'رقم تفعيل تيك توك', productCode: 'tiktok', sub: 'اختر الدولة لعرض السعر', basePrice: 1.00 },
-          { title: 'رقم تفعيل سناب شات', productCode: 'snapchat', sub: 'اختر الدولة لعرض السعر', basePrice: 1.10 },
-          { title: 'رقم تفعيل إكس (تويتر)', productCode: 'twitter', sub: 'اختر الدولة لعرض السعر', basePrice: 1.00 },
-          { title: 'رقم تفعيل جوجل / جيميل / يوتيوب', productCode: 'google', sub: 'اختر الدولة لعرض السعر', basePrice: 1.20 },
-          { title: 'رقم تفعيل مايكروسوفت / أوتلوك', productCode: 'microsoft', sub: 'اختر الدولة لعرض السعر', basePrice: 1.10 },
-          { title: 'رقم تفعيل ياهو', productCode: 'yahoo', sub: 'اختر الدولة لعرض السعر', basePrice: 1.00 },
-          { title: 'رقم تفعيل أمازون', productCode: 'amazon', sub: 'اختر الدولة لعرض السعر', basePrice: 1.20 },
-          { title: 'رقم تفعيل علي إكسبريس', productCode: 'aliexpress', sub: 'اختر الدولة لعرض السعر', basePrice: 1.00 },
-          { title: 'رقم تفعيل إيباي', productCode: 'ebay', sub: 'اختر الدولة لعرض السعر', basePrice: 1.10 },
-          { title: 'رقم تفعيل أوبر', productCode: 'uber', sub: 'اختر الدولة لعرض السعر', basePrice: 1.20 },
-          { title: 'رقم تفعيل ستيم / إيبك جيمز', productCode: 'steam', sub: 'اختر الدولة لعرض السعر', basePrice: 1.10 },
-          { title: 'رقم تفعيل ديسكورد', productCode: 'discord', sub: 'اختر الدولة لعرض السعر', basePrice: 1.00 },
-          { title: 'رقم تفعيل روبلوكس / تويتش', productCode: 'roblox', sub: 'اختر الدولة لعرض السعر', basePrice: 1.00 },
-          { title: 'تفعيل عام (جميع المنصات الأخرى)', productCode: 'other', sub: 'اختر الدولة لعرض السعر', basePrice: 1.00 }
+          { title: 'رقم تفعيل واتساب', productCode: 'whatsapp', sub: 'اختر الدولة لعرض السعر' },
+          { title: 'رقم تفعيل واتساب أعمال', productCode: 'whatsapp', sub: 'اختر الدولة لعرض السعر' },
+          { title: 'رقم تفعيل تيليجرام', productCode: 'telegram', sub: 'اختر الدولة لعرض السعر' },
+          { title: 'رقم تفعيل فايبر / لاين', productCode: 'viber', sub: 'اختر الدولة لعرض السعر' },
+          { title: 'رقم تفعيل فيسبوك', productCode: 'facebook', sub: 'اختر الدولة لعرض السعر' },
+          { title: 'رقم تفعيل إنستغرام', productCode: 'instagram', sub: 'اختر الدولة لعرض السعر' },
+          { title: 'رقم تفعيل تيك توك', productCode: 'tiktok', sub: 'اختر الدولة لعرض السعر' },
+          { title: 'رقم تفعيل سناب شات', productCode: 'snapchat', sub: 'اختر الدولة لعرض السعر' },
+          { title: 'رقم تفعيل إكس (تويتر)', productCode: 'twitter', sub: 'اختر الدولة لعرض السعر' },
+          { title: 'رقم تفعيل جوجل / جيميل / يوتيوب', productCode: 'google', sub: 'اختر الدولة لعرض السعر' },
+          { title: 'رقم تفعيل مايكروسوفت / أوتلوك', productCode: 'microsoft', sub: 'اختر الدولة لعرض السعر' },
+          { title: 'رقم تفعيل ياهو', productCode: 'yahoo', sub: 'اختر الدولة لعرض السعر' },
+          { title: 'رقم تفعيل أمازون', productCode: 'amazon', sub: 'اختر الدولة لعرض السعر' },
+          { title: 'رقم تفعيل علي إكسبريس', productCode: 'aliexpress', sub: 'اختر الدولة لعرض السعر' },
+          { title: 'رقم تفعيل إيباي', productCode: 'ebay', sub: 'اختر الدولة لعرض السعر' },
+          { title: 'رقم تفعيل أوبر', productCode: 'uber', sub: 'اختر الدولة لعرض السعر' },
+          { title: 'رقم تفعيل ستيم / إيبك جيمز', productCode: 'steam', sub: 'اختر الدولة لعرض السعر' },
+          { title: 'رقم تفعيل ديسكورد', productCode: 'discord', sub: 'اختر الدولة لعرض السعر' },
+          { title: 'رقم تفعيل روبلوكس / تويتش', productCode: 'roblox', sub: 'اختر الدولة لعرض السعر' },
+          { title: 'تفعيل عام (جميع المنصات الأخرى)', productCode: 'other', sub: 'اختر الدولة لعرض السعر' }
         ]
       },
       {
@@ -1547,10 +1700,34 @@
       }, 450);
     }
 
+    async function unlockAdminDashboardUi(showWelcomeMsg = true) {
+      document.getElementById('adminDashboardSection').style.display = 'block';
+      renderAdminWalletsList();
+      syncExchangeRateUI();
+      syncMarginUI();
+      if (showWelcomeMsg) {
+        showToast('تم فتح لوحة التحكم.');
+      }
+      await refreshAllAdminData();
+    }
+
+    async function refreshAllAdminData() {
+      refreshActiveProviderBalance();
+      if (typeof window.__hayaRefreshAdminTables === 'function') {
+        await window.__hayaRefreshAdminTables();
+      }
+    }
+
     function openSecretAdminModal() {
       if (!window.__hayaCurrentUser) {
         showToast('سجّل دخولك أولاً ثم انقر 3 نقرات على الشعار.');
         openAuthModal('login');
+        return;
+      }
+      const saved = restoreAdminSessionFromStorage();
+      if (saved && saved.token && (!saved.email || saved.email === String(window.__hayaCurrentUser.email || '').toLowerCase())) {
+        window.__hayaAdminToken = saved.token;
+        unlockAdminDashboardUi(true);
         return;
       }
       document.getElementById('adminEmailInput').value = '';
@@ -1564,6 +1741,7 @@
 
     function lockAdminSession() {
       window.__hayaAdminToken = '';
+      saveAdminSessionToStorage('');
       document.getElementById('adminDashboardSection').style.display = 'none';
       showToast('تم قفل لوحة التحكم.');
     }
@@ -1583,10 +1761,163 @@
         const selectedCountryCode = selectEl ? selectEl.value : '';
         const list = providerCountriesCache[pkg.productCode] || [];
         const found = list.find(c => c.country === selectedCountryCode);
-        const base = found ? Number(found.basePrice) : getLowestBasePriceForProduct(pkg.productCode, pkg.basePrice);
-        return applyNumberProfitMargin(base);
+        const base = found ? Number(found.basePrice) : getLowestBasePriceForProduct(pkg.productCode);
+        return base ? applyNumberProfitMargin(base) : null;
       }
       return parsePriceNum(pkg.price);
+    }
+
+    function copySmsField(elId) {
+      const txt = String(document.getElementById(elId)?.innerText || '').trim();
+      if (!txt || txt.includes('بانتظار') || txt.includes('جارٍ')) {
+        showToast('لا يوجد نص جاهز للنسخ بعد.');
+        return;
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => showToast('تم النسخ بنجاح.')).catch(() => showToast(txt));
+      } else {
+        showToast(txt);
+      }
+    }
+
+    function stopSmsPolling() {
+      if (smsPollTimer) {
+        clearInterval(smsPollTimer);
+        smsPollTimer = null;
+      }
+    }
+
+    function closeSmsModal() {
+      stopSmsPolling();
+      document.getElementById('smsActivationModal').style.display = 'none';
+    }
+
+    function openSmsModalWithSession(session) {
+      activeSmsSession = session;
+      document.getElementById('smsServiceSummary').innerText =
+        `${session.packageTitle} — ${session.countryLabel} (${session.price.toFixed(2)}$)`;
+      document.getElementById('smsPhoneNumberText').innerText = session.phone || '---';
+
+      const codeEl = document.getElementById('smsCodeText');
+      const statusEl = document.getElementById('smsStatusText');
+      const cancelBtn = document.getElementById('smsCancelBtn');
+
+      if (session.smsCode) {
+        codeEl.innerText = session.smsCode;
+        codeEl.classList.add('sms-code-ready');
+        statusEl.innerText = '✅ تم استلام كود التفعيل بنجاح.';
+        if (cancelBtn) cancelBtn.disabled = true;
+        stopSmsPolling();
+      } else {
+        codeEl.innerText = 'بانتظار وصول الرسالة...';
+        codeEl.classList.remove('sms-code-ready');
+        statusEl.innerText = '⏳ جارٍ فحص وصول الكود تلقائياً كل 5 ثوانٍ...';
+        if (cancelBtn) cancelBtn.disabled = false;
+        startSmsPolling();
+      }
+
+      document.getElementById('smsActivationModal').style.display = 'flex';
+    }
+
+    window.openExistingSmsOrder = function (orderId, phone, smsCode, packageTitle, countryLabel, price, refundDone) {
+      openSmsModalWithSession({
+        orderId: orderId || '',
+        activationId: orderId || '',
+        phone: phone || '---',
+        smsCode: smsCode || '',
+        packageTitle: packageTitle || 'رقم تفعيل',
+        countryLabel: countryLabel || '',
+        price: Number(price || 0),
+        refunded: Boolean(refundDone)
+      });
+    };
+
+    function extractSmsCodeFromPayload(data) {
+      const smsList = data?.sms || data?.data?.sms || data?.order?.sms;
+      if (Array.isArray(smsList) && smsList.length > 0) {
+        const last = smsList[smsList.length - 1];
+        return String(last?.code || last?.text || '').trim();
+      }
+      return String(data?.code || data?.sms_code || data?.data?.code || '').trim();
+    }
+
+    async function checkActiveSmsCode(silent = true) {
+      if (!activeSmsSession || !activeSmsSession.activationId) return;
+      const statusEl = document.getElementById('smsStatusText');
+      const codeEl = document.getElementById('smsCodeText');
+      const cancelBtn = document.getElementById('smsCancelBtn');
+
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/5sim/check/${encodeURIComponent(activeSmsSession.activationId)}`);
+        const json = await res.json().catch(() => ({}));
+        const code = extractSmsCodeFromPayload(json);
+
+        if (code) {
+          activeSmsSession.smsCode = code;
+          if (codeEl) {
+            codeEl.innerText = code;
+            codeEl.classList.add('sms-code-ready');
+          }
+          if (statusEl) {
+            statusEl.innerText = '✅ تم وصول كود التفعيل بنجاح.';
+          }
+          if (cancelBtn) cancelBtn.disabled = true;
+          stopSmsPolling();
+
+          if (typeof window.__hayaUpdateSmsOrderRecord === 'function') {
+            await window.__hayaUpdateSmsOrderRecord(activeSmsSession.orderId, {
+              smsCode: code,
+              deliveryData: `الرقم: ${activeSmsSession.phone} | الكود: ${code}`,
+              status: 'completed'
+            });
+          }
+          if (!silent) showToast('تم استلام كود التفعيل!');
+        } else if (!silent) {
+          showToast('لم يصل الكود بعد، نستمر بالفحص التلقائي.');
+        }
+      } catch (_) {
+        if (!silent) showToast('تعذر الفحص الآن، سنحاول مرة أخرى تلقائياً.');
+      }
+    }
+
+    function manualCheckSmsCode() {
+      checkActiveSmsCode(false);
+    }
+
+    function startSmsPolling() {
+      stopSmsPolling();
+      smsPollTimer = setInterval(() => {
+        checkActiveSmsCode(true);
+      }, 5000);
+    }
+
+    async function cancelActiveSmsOrder() {
+      if (!activeSmsSession) return;
+      const btn = document.getElementById('smsCancelBtn');
+      const statusEl = document.getElementById('smsStatusText');
+      if (btn) btn.disabled = true;
+      if (statusEl) statusEl.innerText = '⏳ جارٍ إلغاء الرقم واسترجاع الرصيد...';
+
+      try {
+        if (activeSmsSession.activationId) {
+          await fetch(`${API_BASE_URL}/api/5sim/cancel/${encodeURIComponent(activeSmsSession.activationId)}`, {
+            method: 'POST'
+          }).catch(() => {});
+        }
+
+        if (!activeSmsSession.refunded && typeof window.__hayaRefundSmsOrder === 'function') {
+          await window.__hayaRefundSmsOrder(activeSmsSession.orderId, activeSmsSession.price);
+          activeSmsSession.refunded = true;
+        }
+
+        stopSmsPolling();
+        if (statusEl) statusEl.innerText = 'تم إلغاء الرقم وإرجاع المبلغ إلى رصيدك.';
+        showToast('تم إلغاء الرقم وإرجاع الرصيد بنجاح.');
+        closeSmsModal();
+      } catch (err) {
+        if (btn) btn.disabled = false;
+        showToast(err.message || 'تعذر إلغاء الرقم الآن.');
+      }
     }
 
     function createCardHTML(brand, idx) {
@@ -1680,10 +2011,11 @@
       applyCachedImagesToDom();
     }
 
-    async function prefetchNumberPricesForBrand(brand) {
+    async function prefetchNumberPricesForBrand(brand, codesSubset = null) {
       if (!brand || !brand.isNumberService) return;
-      const codes = [...new Set(brand.items.map(i => i.productCode).filter(Boolean))];
-      const missing = codes.filter(c => !providerCountriesCache[c] && !providerLoadingSet[c]);
+      const allCodes = [...new Set(brand.items.map(i => i.productCode).filter(Boolean))];
+      const targetCodes = Array.isArray(codesSubset) && codesSubset.length ? codesSubset : allCodes;
+      const missing = targetCodes.filter(c => !providerCountriesCache[c] && !providerLoadingSet[c]);
       if (!missing.length) return;
 
       missing.forEach(c => { providerLoadingSet[c] = true; });
@@ -1706,12 +2038,16 @@
       const pkgGrid = document.getElementById('packagesGrid');
       pkgGrid.innerHTML = brand.items.map(item => {
         const isNum = Boolean(brand.isNumberService);
-        const lowestBase = isNum ? getLowestBasePriceForProduct(item.productCode, item.basePrice) : 0;
+        const lowestBase = isNum ? getLowestBasePriceForProduct(item.productCode) : null;
+        const hasRealPrice = isNum ? (lowestBase !== null && lowestBase > 0) : true;
         const displayPrice = isNum
-          ? formatNumberSellPrice(lowestBase)
+          ? (hasRealPrice ? formatNumberSellPrice(lowestBase) : 'جارٍ جلب السعر...')
           : item.price;
         const subText = isNum ? 'اختر الدولة لعرض كافة الأسعار' : item.sub;
         const btnLabel = isNum ? 'اختيار الدولة والأسعار' : 'شراء الآن';
+        const priceLabel = isNum
+          ? (hasRealPrice ? `يبدأ من: ${displayPrice}` : displayPrice)
+          : `السعر: ${displayPrice}`;
 
         return `
           <div class="pkg-card">
@@ -1725,7 +2061,7 @@
               <div>
                 <h4>${item.title}</h4>
                 <div class="pkg-sub">${subText}</div>
-                <div class="pkg-price">${isNum ? `يبدأ من: ${displayPrice}` : `السعر: ${displayPrice}`}</div>
+                <div class="pkg-price">${priceLabel}</div>
               </div>
               <button class="buy-btn" onclick="openOrderModal('${item.title.replace(/'/g, "\\'")}', '${displayPrice}')">${btnLabel}</button>
             </div>
@@ -1779,6 +2115,7 @@
       }
       const sorted = [...json.countries].sort((a, b) => Number(a.basePrice || 0) - Number(b.basePrice || 0));
       providerCountriesCache[code] = sorted;
+      saveCachedProductCountries(code, sorted);
       return sorted;
     }
 
@@ -1806,13 +2143,21 @@
       const chosen = list.find(c => c.country === (selectEl ? selectEl.value : ''));
 
       if (!chosen) {
-        const lowestBase = getLowestBasePriceForProduct(activePackage.productCode, activePackage.basePrice);
-        const fallbackFinal = applyNumberProfitMargin(lowestBase);
-        activePackage.selectedCountry = null;
-        activePackage.selectedCountryLabel = 'أقل سعر متاح';
-        activePackage.price = `${fallbackFinal.toFixed(2)}$`;
-        document.getElementById('mPkgName').innerText = `الخدمة: ${activePackage.title} — السعر: ${activePackage.price}`;
-        renderCountrySummaryBox(activePackage.selectedCountryLabel, activePackage.price, null);
+        const lowestBase = getLowestBasePriceForProduct(activePackage.productCode);
+        if (lowestBase !== null && lowestBase > 0) {
+          const fallbackFinal = applyNumberProfitMargin(lowestBase);
+          activePackage.selectedCountry = null;
+          activePackage.selectedCountryLabel = 'أقل سعر متاح';
+          activePackage.price = `${fallbackFinal.toFixed(2)}$`;
+          document.getElementById('mPkgName').innerText = `الخدمة: ${activePackage.title} — السعر: ${activePackage.price}`;
+          renderCountrySummaryBox(activePackage.selectedCountryLabel, activePackage.price, null);
+        } else {
+          activePackage.selectedCountry = null;
+          activePackage.selectedCountryLabel = 'جارٍ التحديث';
+          activePackage.price = 'جارٍ جلب السعر...';
+          document.getElementById('mPkgName').innerText = `الخدمة: ${activePackage.title}`;
+          renderCountrySummaryBox('جارٍ التحديث', 'جارٍ جلب السعر...', null);
+        }
         return;
       }
 
@@ -1868,7 +2213,7 @@
 
       const list = providerCountriesCache[pkg.productCode] || [];
       if (!list.length) {
-        selectEl.innerHTML = `<option value="">أقل سعر متاح</option>`;
+        selectEl.innerHTML = `<option value="">جارٍ جلب الدول...</option>`;
         handleCountrySelectionChange();
         return;
       }
@@ -1890,7 +2235,6 @@
         price: pkgPrice,
         isNumberService: isNum,
         productCode: brandPkg?.productCode || 'whatsapp',
-        basePrice: brandPkg?.basePrice ?? 0,
         selectedCountry: null,
         selectedCountryLabel: ''
       };
@@ -1914,7 +2258,7 @@
           await loadCountriesForProduct(activePackage.productCode);
           populateCountryOptionsForPackage(activePackage);
         } catch (_) {
-          selectEl.innerHTML = `<option value="">أقل سعر متاح</option>`;
+          selectEl.innerHTML = `<option value="">تعذر جلب الدول حالياً</option>`;
           handleCountrySelectionChange();
         }
       } else {
@@ -1987,10 +2331,17 @@
       document.getElementById('topupModal').style.display = 'none';
     }
 
+    hydrateLocalPricesCacheOnBoot();
     renderAllSections();
     renderAdminWalletsList();
     syncExchangeRateUI();
     syncMarginUI();
+
+    const popularNumberCodes = ['whatsapp', 'telegram', 'facebook', 'tiktok', 'google'];
+    const numbersBrandRef = catalog.find(b => b.id === 'numbers');
+    if (numbersBrandRef) {
+      setTimeout(() => prefetchNumberPricesForBrand(numbersBrandRef, popularNumberCodes), 400);
+    }
   </script>
 
   <script type="module">
@@ -2216,6 +2567,7 @@
 
     window.logoutAccount = async function () {
       window.__hayaAdminToken = "";
+      saveAdminSessionToStorage('');
       document.getElementById("adminDashboardSection").style.display = 'none';
       await signOut(auth);
       showToast("تم تسجيل الخروج.");
@@ -2289,14 +2641,44 @@
       }
     };
 
+    window.__hayaUpdateSmsOrderRecord = async function (orderId, patchObj) {
+      if (!orderId) return;
+      try {
+        await updateDoc(doc(db, "orders", orderId), patchObj);
+      } catch (_) {}
+    };
+
+    window.__hayaRefundSmsOrder = async function (orderId, refundAmount) {
+      const user = auth.currentUser;
+      const amt = Number(refundAmount || 0);
+      if (!user || !Number.isFinite(amt) || amt <= 0) return;
+
+      const userRef = doc(db, "users", user.uid);
+      const userSnap = await getDoc(userRef);
+      const currentBal = userSnap.exists() ? Number(userSnap.data()?.balance || 0) : 0;
+      const nextBal = Number((currentBal + amt).toFixed(2));
+      await setDoc(userRef, { balance: nextBal }, { merge: true });
+
+      if (orderId) {
+        await updateDoc(doc(db, "orders", orderId), {
+          status: "cancelled",
+          refunded: true,
+          deliveryData: "ملغي — تم إرجاع الرصيد"
+        }).catch(() => {});
+      }
+    };
+
     window.submitBalanceOrder = async function () {
       if (!activeBrand || !activePackage) return;
       const pid = document.getElementById("mPlayerId").value.trim() || null;
       const verifiedPrice = getVerifiedCatalogPrice(activeBrand.id, activePackage.title);
       if (verifiedPrice === null || verifiedPrice <= 0) {
-        showToast("تعذر التحقق من سعر الباقة.");
+        showToast("يرجى الانتظار حتى يكتمل جلب السعر الحقيقي.");
         return;
       }
+
+      const buyBtn = document.getElementById("mBalanceBuyBtn");
+      if (buyBtn) buyBtn.disabled = true;
 
       try {
         const user = auth.currentUser;
@@ -2307,6 +2689,63 @@
         if (currentBal < verifiedPrice) {
           throw new Error("رصيدك الحالي غير كافٍ لإتمام هذه الباقة.");
         }
+
+        if (activeBrand.isNumberService) {
+          const countryCode = activePackage.selectedCountry || (
+            (providerCountriesCache[activePackage.productCode]?.[0]?.country) || 'usa'
+          );
+          const countryLabel = activePackage.selectedCountryLabel || formatCountryLabel(countryCode);
+          const productCode = activePackage.productCode || 'whatsapp';
+
+          const buyRes = await fetch(
+            `${API_BASE_URL}/api/5sim/buy?country=${encodeURIComponent(countryCode)}&product=${encodeURIComponent(productCode)}`
+          );
+          const buyJson = await buyRes.json().catch(() => ({}));
+          const phoneNumber = String(
+            buyJson?.phone || buyJson?.data?.phone || buyJson?.number || ''
+          ).trim();
+          const activationId = String(
+            buyJson?.id || buyJson?.data?.id || buyJson?.activationId || ''
+          ).trim();
+
+          if (!buyRes.ok || !phoneNumber) {
+            throw new Error(buyJson?.error || buyJson?.message || "تعذر شراء الرقم من المزوّد حالياً.");
+          }
+
+          const nextBal = Number((currentBal - verifiedPrice).toFixed(2));
+          await setDoc(userRef, { balance: nextBal }, { merge: true });
+
+          const orderDocRef = await addDoc(collection(db, "orders"), {
+            userId: user.uid,
+            userEmail: user.email || "",
+            brandId: activeBrand.id,
+            brandName: activeBrand.name,
+            packageTitle: activePackage.title,
+            country: countryCode,
+            countryLabel,
+            price: verifiedPrice,
+            activationId,
+            phoneNumber,
+            smsCode: "",
+            deliveryData: `الرقم: ${phoneNumber} (بانتظار الكود)`,
+            status: "waiting_sms",
+            createdAt: new Date().toISOString()
+          });
+
+          closeModal();
+          openSmsModalWithSession({
+            orderId: orderDocRef.id,
+            activationId: activationId || orderDocRef.id,
+            phone: phoneNumber,
+            smsCode: "",
+            packageTitle: activePackage.title,
+            countryLabel,
+            price: verifiedPrice,
+            refunded: false
+          });
+          return;
+        }
+
         const nextBal = Number((currentBal - verifiedPrice).toFixed(2));
         await setDoc(userRef, { balance: nextBal }, { merge: true });
         await addDoc(collection(db, "orders"), {
@@ -2326,6 +2765,8 @@
         closeModal();
       } catch (err) {
         showToast(err.message || "تعذر إتمام الشراء من الرصيد.");
+      } finally {
+        if (buyBtn) buyBtn.disabled = false;
       }
     };
 
@@ -2364,16 +2805,11 @@
       btn.disabled = true;
       try {
         const res = await callWorker("/verify-otp", { email: enteredEmail, code: otp, otp });
-        window.__hayaAdminToken = res.token || res.adminToken || "";
+        const token = res.token || res.adminToken || "";
+        window.__hayaAdminToken = token;
+        saveAdminSessionToStorage(token, enteredEmail);
         closeAdminOtpModal();
-        document.getElementById("adminDashboardSection").style.display = "block";
-        renderAdminWalletsList();
-        syncExchangeRateUI();
-        syncMarginUI();
-        refreshActiveProviderBalance();
-        showToast("تم فتح لوحة التحكم.");
-        await loadAdminFeed();
-        await loadAdminUsers();
+        await unlockAdminDashboardUi(true);
       } catch (err) {
         showToast(err.message || "رمز التحقق غير صحيح.");
       } finally {
@@ -2489,6 +2925,11 @@
       }
     }
 
+    window.__hayaRefreshAdminTables = async function () {
+      await loadAdminFeed();
+      await loadAdminUsers();
+    };
+
     window.renderAdminUsersList = function () {
       const feed = document.getElementById("adminUsersFeed");
       const countEl = document.getElementById("adminUsersCount");
@@ -2602,6 +3043,13 @@
       }
     };
 
+    function formatOrderStatusAr(status) {
+      if (status === "completed") return "مكتمل";
+      if (status === "waiting_sms") return "بانتظار الكود";
+      if (status === "cancelled") return "ملغي";
+      return status || "";
+    }
+
     onAuthStateChanged(auth, (user) => {
       window.__hayaCurrentUser = user;
       const loggedIn = Boolean(user);
@@ -2626,6 +3074,12 @@
 
       document.getElementById("navUserBadge").innerText = user.displayName || user.email || "حسابي";
 
+      const savedAdmin = restoreAdminSessionFromStorage();
+      if (savedAdmin && savedAdmin.token && (!savedAdmin.email || savedAdmin.email === String(user.email || '').toLowerCase())) {
+        window.__hayaAdminToken = savedAdmin.token;
+        unlockAdminDashboardUi(false);
+      }
+
       unsubUser = onSnapshot(doc(db, "users", user.uid), async (snap) => {
         if (!snap.exists()) {
           await setDoc(doc(db, "users", user.uid), {
@@ -2644,7 +3098,7 @@
       unsubOrders = onSnapshot(q, (snap) => {
         const list = document.getElementById("myOrdersList");
         const items = [];
-        snap.forEach(d => items.push(d.data()));
+        snap.forEach(d => items.push({ id: d.id, ...d.data() }));
         items.sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
         document.getElementById("myOrdersCount").innerText = `${items.length} طلب`;
 
@@ -2652,12 +3106,22 @@
           list.innerHTML = `<div class="order-row"><span>لا توجد طلبات مسجلة بعد.</span></div>`;
           return;
         }
-        list.innerHTML = items.map(o => `
-          <div class="order-row">
-            <div><strong>${o.brandName || ""}</strong> — ${o.packageTitle || ""}${o.countryLabel ? ` (${o.countryLabel})` : ""} <small style="color:#94a3b8;">${o.deliveryData ? `(${o.deliveryData})` : ""}</small></div>
-            <div><strong>${Number(o.price || 0).toFixed(2)}$</strong> — <span style="color:#34d399;">${o.status === "completed" ? "مكتمل" : (o.status || "")}</span></div>
-          </div>
-        `).join("");
+        list.innerHTML = items.map(o => {
+          const hasSmsNumber = Boolean(o.phoneNumber);
+          const smsBadgeHtml = hasSmsNumber
+            ? `<div><span class="sms-delivery-chip">الرقم: ${o.phoneNumber}${o.smsCode ? ` | الكود: ${o.smsCode}` : " | بانتظار الكود"}</span> <button type="button" class="copy-mini-btn" style="margin-right:6px;" onclick="openExistingSmsOrder('${o.id}', '${String(o.phoneNumber || '').replace(/'/g, "\\'")}', '${String(o.smsCode || '').replace(/'/g, "\\'")}', '${String(o.packageTitle || '').replace(/'/g, "\\'")}', '${String(o.countryLabel || '').replace(/'/g, "\\'")}', '${Number(o.price || 0)}', ${Boolean(o.refunded)})">فتح نافذة الرقم والكود</button></div>`
+            : (o.deliveryData ? `<small style="color:#94a3b8;">(${o.deliveryData})</small>` : "");
+
+          return `
+            <div class="order-row">
+              <div>
+                <strong>${o.brandName || ""}</strong> — ${o.packageTitle || ""}${o.countryLabel ? ` (${o.countryLabel})` : ""}
+                ${smsBadgeHtml}
+              </div>
+              <div><strong>${Number(o.price || 0).toFixed(2)}$</strong> — <span style="color:#34d399;">${formatOrderStatusAr(o.status)}</span></div>
+            </div>
+          `;
+        }).join("");
       });
     });
   </script>
