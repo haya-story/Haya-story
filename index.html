@@ -293,6 +293,20 @@
       direction: ltr;
     }
 
+    .sms-helper-notice {
+      background: rgba(59, 130, 246, 0.12);
+      border: 1px solid rgba(96, 165, 250, 0.38);
+      color: #dbeafe;
+      border-radius: 10px;
+      padding: 0.62rem 0.75rem;
+      margin-bottom: 0.9rem;
+      font-size: 0.78rem;
+      line-height: 1.55;
+    }
+    .sms-helper-notice strong {
+      color: #fbbf24;
+    }
+
     .admin-panel-box {
       background: var(--surface); border: 1px solid rgba(245, 158, 11, 0.45);
       border-radius: 16px; padding: 1.15rem 1.25rem; margin-bottom: 2rem;
@@ -521,7 +535,7 @@
       border: 1px solid #2d3b59;
       border-radius: 10px;
       padding: 0.65rem 0.8rem;
-      margin-bottom: 0.9rem;
+      margin-bottom: 0.75rem;
       font-size: 0.82rem;
       color: #cbd5e1;
     }
@@ -776,6 +790,9 @@
         <label for="mCountrySelect">قائمة الدول والأسعار:</label>
         <select id="mCountrySelect" onchange="handleCountrySelectionChange()"></select>
         <div class="country-summary-box" id="mCountrySummary">جارٍ جلب أسعار الدول...</div>
+        <div class="sms-helper-notice">
+          💡 <strong>تنبيه مهم:</strong> قبول الرقم يعتمد على سياسة التطبيق نفسه والدولة المختارة؛ في حال رفض التطبيق التنشيط أو لم يصل الكود، يمكنك <strong>إلغاء الرقم واسترجاع رصيدك فوراً</strong> بضغطة زر وتجربة دولة أخرى.
+        </div>
       </div>
 
       <div id="mIdBox">
@@ -810,6 +827,10 @@
         </div>
 
         <div class="sms-status-line" id="smsStatusText">جاري فحص وصول الكود تلقائياً...</div>
+      </div>
+
+      <div class="sms-helper-notice">
+        💡 إذا رفض التطبيق تنشيط الرقم (بسبب قيود التطبيق أو الدولة) أو تأخر الكود، اضغط <strong>إلغاء الرقم واسترجاع الرصيد</strong> لإعادة المبلغ فوراً إلى حسابك وجرّب دولة ثانية.
       </div>
 
       <div class="modal-actions">
