@@ -9,14 +9,14 @@ app.use(cors());
 app.use(express.json({ limit: '64kb' }));
 
 // متغيرات البيئة من Render
-const RESEND_API_KEY = process.env.RESEND_API_KEY || '';
+const RESEND_API_KEY = (process.env.RESEND_API_KEY || '').trim();
 const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
-const RESEND_FROM = process.env.RESEND_FROM || 'HAYA STORY <onboarding@resend.dev>';
-const FIVESIM_API_KEY = process.env.FIVESIM_API_KEY || process.env.SIM5_API_KEY || '';
-const TOKEN_SECRET = process.env.TOKEN_SECRET || crypto.randomBytes(32).toString('hex');
+const RESEND_FROM = (process.env.RESEND_FROM || 'HAYA STORY <onboarding@resend.dev>').trim();
+const FIVESIM_API_KEY = (process.env.FIVESIM_API_KEY || process.env.SIM5_API_KEY || '').trim();
+const TOKEN_SECRET = (process.env.TOKEN_SECRET || crypto.randomBytes(32).toString('hex')).trim();
 
 // إعدادات التحقق المباشر من إيداعات USDT (TRC20) على شبكة TRON
-const USDT_TRC20_WALLET = (process.env.USDT_TRC20_WALLET || 'TXQEeZHZXs14NjJPbKbLq6c7b6eNACQiXG').trim();
+const USDT_TRC20_WALLET = (process.env.USDT_TRC20_WALLET || '').trim();
 const USDT_TRC20_CONTRACT = (process.env.USDT_TRC20_CONTRACT || 'TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t').trim();
 const TRONGRID_API_KEY = (process.env.TRONGRID_API_KEY || '').trim();
 const FIREBASE_PROJECT_ID = (process.env.FIREBASE_PROJECT_ID || 'haya-story-store').trim();
@@ -86,7 +86,7 @@ function createRateLimiter({ windowMs, maxRequests, keyPrefix, message }) {
 }
 
 function generateOtpCode() {
-  return String(Math.floor(100000 + Math.random() * 900000));
+  return String(crypto.randomInt(100000, 1000000));
 }
 
 function createSessionToken(email) {
@@ -169,6 +169,12 @@ function buildTronHeaders() {
 }
 
 async function inspectTronUsdtTransaction(txId) {
+  if (!USDT_TRC20_WALLET) {
+    const err = new Error('عنوان محفظة USDT_TRC20_WALLET غير مضبوط في متغيرات البيئة على Render.');
+    err.statusCode = 500;
+    throw err;
+  }
+
   const headers = buildTronHeaders();
   const infoRes = await fetch(`https://api.trongrid.io/v1/transactions/${encodeURIComponent(txId)}`, { headers });
   const infoJson = await infoRes.json().catch(() => ({}));
@@ -556,7 +562,8 @@ async function handleBuyFiveSimNumber(req, res) {
       balance: newBalance
     }, ['uid', 'email', 'name', 'balance']);
 
-    await createFirestoreDoc('number_orders', {
+    const orderDocId = `${authUser.uid}_${String(data.id)}`;
+    await upsertFirestoreDoc('number_orders', orderDocId, {
       orderId: String(data.id),
       userId: authUser.uid,
       userEmail: authUser.email || '',
@@ -654,6 +661,12 @@ async function handleCancelFiveSimOrder(req, res) {
       return res.status(400).json({ ok: false, error: 'رقم الطلب غير صالح' });
     }
 
+    const orderDocId = `${authUser.uid}_${id}`;
+    const orderDoc = await getFirestoreDoc('number_orders', orderDocId);
+    if (orderDoc && orderDoc.userId && orderDoc.userId !== authUser.uid) {
+      return res.status(403).json({ ok: false, error: 'لا تملك صلاحية إلغاء هذا الطلب.' });
+    }
+
     const r = await fetch(`https://5sim.net/v1/user/cancel/${encodeURIComponent(id)}`, {
       headers: {
         Authorization: `Bearer ${FIVESIM_API_KEY}`,
@@ -672,10 +685,12 @@ async function handleCancelFiveSimOrder(req, res) {
       });
     }
 
-    const refundDoc = await getFirestoreDoc('refunded_orders', id);
+    const refundDocId = `${authUser.uid}_${id}`;
+    const refundDoc = await getFirestoreDoc('refunded_orders', refundDocId);
+    const refundAmount = Number(orderDoc?.price || data?.price || 0);
     let newBalance = null;
-    if (!refundDoc && Number(data.price || 0) > 0) {
-      const refundAmount = Number(data.price);
+
+    if (!refundDoc && Number.isFinite(refundAmount) && refundAmount > 0) {
       const userDoc = await getFirestoreDoc('users', authUser.uid);
       const currentBal = userDoc ? Number(userDoc.balance || 0) : 0;
       newBalance = Number((currentBal + refundAmount).toFixed(4));
@@ -687,7 +702,7 @@ async function handleCancelFiveSimOrder(req, res) {
         balance: newBalance
       }, ['uid', 'email', 'name', 'balance']);
 
-      await upsertFirestoreDoc('refunded_orders', id, {
+      await upsertFirestoreDoc('refunded_orders', refundDocId, {
         orderId: id,
         userId: authUser.uid,
         amount: refundAmount,
@@ -965,18 +980,7 @@ app.post('/api/5sim/cancel/:id', handleCancelFiveSimOrder);
 
 // جلب رصيد وبيانات 5sim للأدمن الموثّق
 app.get('/5sim/balance', requireAdminAuth, handleFiveSimBalance);
-app.get('/5sim/profile', requireAdminAuth, handleFiveSimBalance);
-app.get('/api/5sim/balance', requireAdminAuth, handleFiveSimBalance);
-app.get('/api/5sim/profile', requireAdminAuth, handleFiveSimBalance);
-
-// معالجة المسارات غير الموجودة بشكل واضح
-app.use((req, res) => {
-  res.status(404).json({
-    ok: false,
-    error: `المسار ${req.method} ${req.originalUrl} غير موجود على السيرفر`
-  });
-});
 
 app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
+  console.log(`HAYA STORY API listening on port ${PORT}`);
 });
