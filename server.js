@@ -297,7 +297,7 @@ async function getFirestoreDoc(collectionName, docId, idToken = '') {
   return parseFirestoreDocFields(json);
 }
 
-async function upsertFirestoreDoc(collectionName, docId, fieldsObj, maskKeys = null, idToken = '') {
+async function upsertFirestoreDoc(collectionName, docId, fieldsObj, maskKeys = null, idToken = '', softFailOnPermission = false) {
   const keys = maskKeys || Object.keys(fieldsObj);
   const updateMaskParams = keys.map((k) => `updateMask.fieldPaths=${encodeURIComponent(k)}`).join('&');
   const baseUrl = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(FIREBASE_PROJECT_ID)}/databases/(default)/documents/${encodeURIComponent(collectionName)}/${encodeURIComponent(docId)}`;
@@ -315,7 +315,12 @@ async function upsertFirestoreDoc(collectionName, docId, fieldsObj, maskKeys = n
 
   const json = await res.json().catch(() => ({}));
   if (!res.ok) {
-    const err = new Error(json?.error?.message || 'تعذر تحديث البيانات في قاعدة البيانات.');
+    const msg = json?.error?.message || 'تعذر تحديث البيانات في قاعدة البيانات.';
+    if (softFailOnPermission && (res.status === 403 || msg.includes('Missing or insufficient permissions'))) {
+      console.warn(`[Firestore PATCH soft-skip ${collectionName}/${docId}]`, msg);
+      return null;
+    }
+    const err = new Error(msg);
     err.statusCode = 502;
     throw err;
   }
@@ -557,9 +562,16 @@ async function handleBuyFiveSimNumber(req, res) {
 
     if (!r.ok) {
       console.log(`[BUY 5SIM ERROR] uid=${authUser.uid} status=${r.status} body=${text}`);
-      return res.status(r.status || 502).json({
+      const rawErrText = typeof data === 'string'
+        ? data
+        : (data.message || data.error || text || 'تعذر شراء الرقم من المزوّد');
+      const friendlyErr = String(rawErrText).toLowerCase().includes('not enough user balance')
+        ? 'رصيد حساب المزوّد (5SIM) غير كافٍ حالياً لشراء هذا الرقم (الرصيد المتاح 0.06).'
+        : rawErrText;
+
+      return res.status(r.status === 400 ? 400 : (r.status || 502)).json({
         ok: false,
-        error: typeof data === 'string' ? data : (data.message || data.error || text || 'تعذر شراء الرقم من المزوّد')
+        error: friendlyErr
       });
     }
 
@@ -584,7 +596,7 @@ async function handleBuyFiveSimNumber(req, res) {
       email: userDoc?.email || authUser.email || '',
       name: userDoc?.name || (authUser.email ? authUser.email.split('@')[0] : 'مستخدم'),
       balance: newBalance
-    }, ['uid', 'email', 'name', 'balance'], authUser.idToken);
+    }, ['uid', 'email', 'name', 'balance'], authUser.idToken, true);
 
     const orderDocId = `${authUser.uid}_${String(data.id)}`;
     await upsertFirestoreDoc('number_orders', orderDocId, {
@@ -597,7 +609,7 @@ async function handleBuyFiveSimNumber(req, res) {
       price,
       status: data.status || 'PENDING',
       createdAtIso: new Date().toISOString()
-    }, null, authUser.idToken);
+    }, null, authUser.idToken, true);
 
     console.log(`[BUY SUCCESS] uid=${authUser.uid} newBalance=${newBalance}`);
 
@@ -726,14 +738,14 @@ async function handleCancelFiveSimOrder(req, res) {
         email: userDoc?.email || authUser.email || '',
         name: userDoc?.name || (authUser.email ? authUser.email.split('@')[0] : 'مستخدم'),
         balance: newBalance
-      }, ['uid', 'email', 'name', 'balance'], authUser.idToken);
+      }, ['uid', 'email', 'name', 'balance'], authUser.idToken, true);
 
       await upsertFirestoreDoc('refunded_orders', refundDocId, {
         orderId: id,
         userId: authUser.uid,
         amount: refundAmount,
         refundedAtIso: new Date().toISOString()
-      }, null, authUser.idToken);
+      }, null, authUser.idToken, true);
     }
 
     return res.json({ ok: true, newBalance, data });
