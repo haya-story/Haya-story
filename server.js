@@ -566,7 +566,7 @@ async function handleBuyFiveSimNumber(req, res) {
         ? data
         : (data.message || data.error || text || 'تعذر شراء الرقم من المزوّد');
       const friendlyErr = String(rawErrText).toLowerCase().includes('not enough user balance')
-        ? 'رصيد حساب المزوّد (5SIM) غير كافٍ حالياً لشراء هذا الرقم (الرصيد المتاح 0.06).'
+        ? 'يرجى الانتظار ريثما يتم إتمام التحديثات الحالية على الخدمة، والمحاولة بعد قليل.'
         : rawErrText;
 
       return res.status(r.status === 400 ? 400 : (r.status || 502)).json({
