@@ -569,27 +569,23 @@
 
     .modal-overlay {
       display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85);
-      z-index: 1000; justify-content: center; align-items: center; padding: 0.75rem; overflow-y: auto;
+      z-index: 1000; justify-content: center; align-items: center; padding: 1rem; overflow-y: auto;
     }
     .modal {
       background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
-      max-width: 440px; width: 100%; padding: 1.05rem 1.2rem; margin: auto;
-      max-height: 92vh; overflow-y: auto;
+      max-width: 440px; width: 100%; padding: 1.35rem; margin: auto;
     }
-    .modal h3 { font-size: 1.15rem; margin-bottom: 0.2rem; color: var(--gold); }
-    .modal p { font-size: 0.84rem; color: #cbd5e1; margin-bottom: 0.65rem; }
-    .modal label { display: block; font-size: 0.82rem; margin-bottom: 0.28rem; color: #fff; font-weight: 600; }
+    .modal h3 { font-size: 1.2rem; margin-bottom: 0.25rem; color: var(--gold); }
+    .modal p { font-size: 0.86rem; color: #cbd5e1; margin-bottom: 0.9rem; }
+    .modal label { display: block; font-size: 0.84rem; margin-bottom: 0.35rem; color: #fff; font-weight: 600; }
     .modal input, .modal select {
-      width: 100%; padding: 0.52rem 0.65rem; border-radius: 9px; border: 1px solid var(--border);
-      background: var(--bg); color: #fff; margin-bottom: 0.55rem; font-size: 0.86rem; outline: none;
-    }
-    .ltr-num-input {
-      direction: ltr; text-align: left; font-family: monospace;
+      width: 100%; padding: 0.68rem; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--bg); color: #fff; margin-bottom: 0.9rem; font-size: 0.9rem; outline: none;
     }
     .modal-actions { display: flex; gap: 0.6rem; flex-wrap: wrap; }
-    .btn-confirm { flex: 2; background: var(--accent); color: #fff; border: none; padding: 0.68rem; border-radius: 9px; font-weight: bold; cursor: pointer; }
-    .btn-balance-buy { flex: 2; background: var(--primary); color: #fff; border: none; padding: 0.68rem; border-radius: 9px; font-weight: bold; cursor: pointer; }
-    .btn-cancel { flex: 1; background: #334155; color: #fff; border: none; padding: 0.68rem; border-radius: 9px; cursor: pointer; }
+    .btn-confirm { flex: 2; background: var(--accent); color: #fff; border: none; padding: 0.72rem; border-radius: 9px; font-weight: bold; cursor: pointer; }
+    .btn-balance-buy { flex: 2; background: var(--primary); color: #fff; border: none; padding: 0.72rem; border-radius: 9px; font-weight: bold; cursor: pointer; }
+    .btn-cancel { flex: 1; background: #334155; color: #fff; border: none; padding: 0.72rem; border-radius: 9px; cursor: pointer; }
 
     .toast-msg {
       position: fixed; bottom: 16px; left: 16px; right: 16px; max-width: 440px; margin: 0 auto;
@@ -908,7 +904,7 @@
       <label id="topupRefLabel">رقم العملية / رقم الإشعار</label>
       <input type="text" id="topupRefInput" placeholder="أدخل رقم العملية (TxID / Hash)" />
       <label id="topupAmountLabel">المبلغ ($)</label>
-      <input type="number" id="topupAmountInput" class="ltr-num-input" dir="ltr" step="0.01" min="0.01" placeholder="10.00" />
+      <input type="number" id="topupAmountInput" step="0.01" min="0.01" placeholder="10.00" />
       <div id="topupFileWrap">
         <label>صورة الإشعار (اختياري)</label>
         <input type="file" id="topupFileInput" accept="image/*" />
@@ -1041,7 +1037,7 @@
         qrUrl: ''
       },
       usdt: {
-        address: 'TXQEeZHZXs14NjJPbKbLq6c7b6eNACQiXG',
+        address: CANONICAL_USDT_TRC20_ADDRESS,
         qrUrl: ''
       },
       other: { address: '', qrUrl: '' }
@@ -1321,7 +1317,7 @@
       }
       if (refInput) {
         refInput.placeholder = isUsdt
-          ? 'مثال: 7a8b9c... (64 حرفاً)'
+          ? 'مثال: 7a8b9c... (64 حرفاً أو رابط المعاملة)'
           : 'أدخل رقم العملية';
       }
       if (submitBtn) {
@@ -1421,7 +1417,7 @@
         </div>
         <div class="wallet-addr-row">
           <span class="wallet-addr-code">${wallet.address}</span>
-          <button type="button" class="copy-mini-btn" onclick="copyWalletAddress('${wallet.address.replace(/'/g, "\'")}')">نسخ</button>
+          <button type="button" class="copy-mini-btn" onclick="copyWalletAddress('${wallet.address.replace(/'/g, "\\'")}')">نسخ</button>
         </div>
         <div class="wallet-note-badge">${noteText}</div>
         ${autoBadge}
@@ -2169,7 +2165,7 @@
                 <div class="pkg-sub">${subText}</div>
                 <div class="pkg-price">${priceLabel}</div>
               </div>
-              <button class="buy-btn" onclick="openOrderModal('${item.title.replace(/'/g, "\'")}', '${displayPrice}')">${btnLabel}</button>
+              <button class="buy-btn" onclick="openOrderModal('${item.title.replace(/'/g, "\\'")}', '${displayPrice}')">${btnLabel}</button>
             </div>
           </div>
         `;
@@ -2388,21 +2384,15 @@
 
     function submitOrder() {
       const pid = document.getElementById('mPlayerId').value.trim();
-      let text = `مرحباً متجر HAYA STORY، أرغب بشراء:
-`;
-      text += `• القسم: ${activeBrand.name}
-`;
-      text += `• الفئة: ${activePackage.title}
-`;
+      let text = `مرحباً متجر HAYA STORY، أرغب بشراء:\n`;
+      text += `• القسم: ${activeBrand.name}\n`;
+      text += `• الفئة: ${activePackage.title}\n`;
       if (activePackage.isNumberService && activePackage.selectedCountryLabel) {
-        text += `• الدولة: ${activePackage.selectedCountryLabel}${activePackage.selectedCountry ? ` (${activePackage.selectedCountry})` : ''}
-`;
+        text += `• الدولة: ${activePackage.selectedCountryLabel}${activePackage.selectedCountry ? ` (${activePackage.selectedCountry})` : ''}\n`;
       }
-      text += `• السعر المعروض: ${activePackage.price}
-`;
+      text += `• السعر المعروض: ${activePackage.price}\n`;
       if (activeBrand.needId && pid) {
-        text += `• الـ ID / الحساب: ${pid}
-`;
+        text += `• الـ ID / الحساب: ${pid}\n`;
       }
       text += `يرجى تأكيد الطلب وتزويدي بطريقة الدفع.`;
 
@@ -3122,8 +3112,8 @@
             <div class="user-bal-edit-group">
               <span style="color:#fbbf24; font-weight:800;">${bal}$</span>
               <input type="number" id="${inputId}" class="user-bal-input" step="0.01" min="0" value="${bal}" />
-              <button type="button" class="btn-approve-mini" onclick="adminSetExactUserBalance('${safeUid.replace(/'/g, "\'")}', '${inputId}')">حفظ</button>
-              <button type="button" class="btn-reject-mini" onclick="adminZeroUserBalance('${safeUid.replace(/'/g, "\'")}')">تصفير (0$)</button>
+              <button type="button" class="btn-approve-mini" onclick="adminSetExactUserBalance('${safeUid.replace(/'/g, "\\'")}', '${inputId}')">حفظ</button>
+              <button type="button" class="btn-reject-mini" onclick="adminZeroUserBalance('${safeUid.replace(/'/g, "\\'")}')">تصفير (0$)</button>
             </div>
           </div>
         `;
@@ -3174,8 +3164,7 @@
         r.refCode || r.txId || "",
         r.status || ""
       ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(","));
-      const csv = "﻿" + [headers.join(","), ...rows].join("
-");
+      const csv = "\uFEFF" + [headers.join(","), ...rows].join("\n");
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -3267,7 +3256,7 @@
         list.innerHTML = items.map(o => {
           const hasSmsNumber = Boolean(o.phoneNumber);
           const smsBadgeHtml = hasSmsNumber
-            ? `<div><span class="sms-delivery-chip">الرقم: ${o.phoneNumber}${o.smsCode ? ` | الكود: ${o.smsCode}` : " | بانتظار الكود"}</span> <button type="button" class="copy-mini-btn" style="margin-right:6px;" onclick="openExistingSmsOrder('${o.id}', '${String(o.phoneNumber || '').replace(/'/g, "\'")}', '${String(o.smsCode || '').replace(/'/g, "\'")}', '${String(o.packageTitle || '').replace(/'/g, "\'")}', '${String(o.countryLabel || '').replace(/'/g, "\'")}', '${Number(o.price || 0)}', ${Boolean(o.refunded)})">فتح نافذة الرقم والكود</button></div>`
+            ? `<div><span class="sms-delivery-chip">الرقم: ${o.phoneNumber}${o.smsCode ? ` | الكود: ${o.smsCode}` : " | بانتظار الكود"}</span> <button type="button" class="copy-mini-btn" style="margin-right:6px;" onclick="openExistingSmsOrder('${o.id}', '${String(o.phoneNumber || '').replace(/'/g, "\\'")}', '${String(o.smsCode || '').replace(/'/g, "\\'")}', '${String(o.packageTitle || '').replace(/'/g, "\\'")}', '${String(o.countryLabel || '').replace(/'/g, "\\'")}', '${Number(o.price || 0)}', ${Boolean(o.refunded)})">فتح نافذة الرقم والكود</button></div>`
             : (o.deliveryData ? `<small style="color:#94a3b8;">(${o.deliveryData})</small>` : "");
 
           return `
