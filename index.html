@@ -1248,12 +1248,10 @@
       try {
         const headers = {};
         if (window.__hayaAdminToken) {
-          headers['Authorization'] = `Bearer ${window.__hayaAdminToken}`;
           headers['X-Admin-Token'] = window.__hayaAdminToken;
-          headers['X-Admin-Session'] = window.__hayaAdminToken;
         }
 
-        const res = await fetch(`${API_BASE_URL}/api/5sim/profile`, { headers });
+        const res = await fetch(`${API_BASE_URL}/5sim/balance`, { headers });
         const json = await res.json().catch(() => ({}));
         const profile = json?.data || json?.profile || json;
 
@@ -1817,13 +1815,8 @@
     }
 
     function openSecretAdminModal() {
-      if (!window.__hayaCurrentUser) {
-        showToast('سجّل دخولك أولاً ثم انقر 3 نقرات على الشعار.');
-        openAuthModal('login');
-        return;
-      }
       const saved = restoreAdminSessionFromStorage();
-      if (saved && saved.token && (!saved.email || saved.email === String(window.__hayaCurrentUser.email || '').toLowerCase())) {
+      if (saved && saved.token && (!window.__hayaCurrentUser || !saved.email || saved.email === String(window.__hayaCurrentUser.email || '').toLowerCase())) {
         window.__hayaAdminToken = saved.token;
         unlockAdminDashboardUi(true);
         return;
@@ -1893,7 +1886,7 @@
     function openSmsModalWithSession(session) {
       activeSmsSession = session;
       document.getElementById('smsServiceSummary').innerText =
-        `${session.packageTitle} — ${session.countryLabel} (${session.price.toFixed(2)}$)`;
+        `${session.packageTitle} — ${session.countryLabel} (${Number(session.price || 0).toFixed(2)}$)`;
       document.getElementById('smsPhoneNumberText').innerText = session.phone || '---';
 
       const codeEl = document.getElementById('smsCodeText');
@@ -1946,7 +1939,11 @@
       const cancelBtn = document.getElementById('smsCancelBtn');
 
       try {
-        const res = await fetch(`${API_BASE_URL}/api/5sim/check/${encodeURIComponent(activeSmsSession.activationId)}`);
+        const headers = {};
+        if (typeof window.__hayaGetAuthHeaders === 'function') {
+          Object.assign(headers, await window.__hayaGetAuthHeaders());
+        }
+        const res = await fetch(`${API_BASE_URL}/api/5sim/check/${encodeURIComponent(activeSmsSession.activationId)}`, { headers });
         const json = await res.json().catch(() => ({}));
         const code = extractSmsCodeFromPayload(json);
 
@@ -1997,17 +1994,30 @@
       if (statusEl) statusEl.innerText = '⏳ جارٍ إلغاء الرقم واسترجاع الرصيد...';
 
       try {
-        if (activeSmsSession.activationId) {
-          await fetch(`${API_BASE_URL}/api/5sim/cancel/${encodeURIComponent(activeSmsSession.activationId)}`, {
-            method: 'POST'
-          }).catch(() => {});
+        const headers = { 'Content-Type': 'application/json' };
+        if (typeof window.__hayaGetAuthHeaders === 'function') {
+          Object.assign(headers, await window.__hayaGetAuthHeaders());
         }
 
-        if (!activeSmsSession.refunded && typeof window.__hayaRefundSmsOrder === 'function') {
-          await window.__hayaRefundSmsOrder(activeSmsSession.orderId, activeSmsSession.price);
-          activeSmsSession.refunded = true;
+        const cancelRes = await fetch(`${API_BASE_URL}/api/5sim/cancel/${encodeURIComponent(activeSmsSession.activationId)}`, {
+          method: 'POST',
+          headers
+        });
+        const cancelJson = await cancelRes.json().catch(() => ({}));
+        if (!cancelRes.ok) {
+          throw new Error(cancelJson?.error || cancelJson?.message || 'تعذر إلغاء الرقم الآن.');
         }
 
+        if (Number.isFinite(Number(cancelJson?.newBalance))) {
+          const balEl = document.getElementById('navBalanceVal');
+          if (balEl) balEl.innerText = Number(cancelJson.newBalance).toFixed(2);
+        }
+
+        if (typeof window.__hayaMarkOrderCancelled === 'function') {
+          await window.__hayaMarkOrderCancelled(activeSmsSession.orderId);
+        }
+
+        activeSmsSession.refunded = true;
         stopSmsPolling();
         if (statusEl) statusEl.innerText = 'تم إلغاء الرقم وإرجاع المبلغ إلى رصيدك.';
         showToast('تم إلغاء الرقم وإرجاع الرصيد بنجاح.');
@@ -2494,6 +2504,13 @@
     let cachedAdminReceipts = [];
     let cachedAdminUsers = [];
 
+    window.__hayaGetAuthHeaders = async function () {
+      const user = auth.currentUser;
+      if (!user) return {};
+      const idToken = await user.getIdToken(false);
+      return { Authorization: `Bearer ${idToken}` };
+    };
+
     onSnapshot(doc(db, "settings", "wallets"), (snap) => {
       if (snap.exists()) {
         const data = snap.data() || {};
@@ -2621,15 +2638,17 @@
       return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
     }
 
-    async function callWorker(endpoint, payload, extraHeaders = {}) {
-      const user = auth.currentUser;
-      if (!user) throw new Error("يرجى تسجيل الدخول أولاً.");
-      const idToken = await user.getIdToken(false);
+    async function callWorker(endpoint, payload, extraHeaders = {}, requireUserAuth = true) {
       const headers = {
         "Content-Type": "application/json",
-        "Authorization": `Bearer ${idToken}`,
         ...extraHeaders
       };
+      if (requireUserAuth) {
+        const user = auth.currentUser;
+        if (!user) throw new Error("يرجى تسجيل الدخول أولاً.");
+        const idToken = await user.getIdToken(false);
+        headers["Authorization"] = `Bearer ${idToken}`;
+      }
       if (window.__hayaAdminToken && !headers["X-Admin-Token"]) {
         headers["X-Admin-Token"] = window.__hayaAdminToken;
       }
@@ -2793,24 +2812,15 @@
       } catch (_) {}
     };
 
-    window.__hayaRefundSmsOrder = async function (orderId, refundAmount) {
-      const user = auth.currentUser;
-      const amt = Number(refundAmount || 0);
-      if (!user || !Number.isFinite(amt) || amt <= 0) return;
-
-      const userRef = doc(db, "users", user.uid);
-      const userSnap = await getDoc(userRef);
-      const currentBal = userSnap.exists() ? Number(userSnap.data()?.balance || 0) : 0;
-      const nextBal = Number((currentBal + amt).toFixed(2));
-      await setDoc(userRef, { balance: nextBal }, { merge: true });
-
-      if (orderId) {
+    window.__hayaMarkOrderCancelled = async function (orderId) {
+      if (!orderId) return;
+      try {
         await updateDoc(doc(db, "orders", orderId), {
           status: "cancelled",
           refunded: true,
           deliveryData: "ملغي — تم إرجاع الرصيد"
-        }).catch(() => {});
-      }
+        });
+      } catch (_) {}
     };
 
     window.submitBalanceOrder = async function () {
@@ -2828,6 +2838,7 @@
       try {
         const user = auth.currentUser;
         if (!user) throw new Error("يرجى تسجيل الدخول أولاً.");
+        const idToken = await user.getIdToken(false);
         const userRef = doc(db, "users", user.uid);
         const userSnap = await getDoc(userRef);
         const currentBal = userSnap.exists() ? Number(userSnap.data()?.balance || 0) : 0;
@@ -2843,7 +2854,12 @@
           const productCode = activePackage.productCode || 'whatsapp';
 
           const buyRes = await fetch(
-            `${API_BASE_URL}/api/5sim/buy?country=${encodeURIComponent(countryCode)}&product=${encodeURIComponent(productCode)}`
+            `${API_BASE_URL}/api/5sim/buy?country=${encodeURIComponent(countryCode)}&product=${encodeURIComponent(productCode)}`,
+            {
+              headers: {
+                Authorization: `Bearer ${idToken}`
+              }
+            }
           );
           const buyJson = await buyRes.json().catch(() => ({}));
           const phoneNumber = String(
@@ -2857,9 +2873,11 @@
             throw new Error(buyJson?.error || buyJson?.message || "تعذر شراء الرقم من المزوّد حالياً.");
           }
 
-          const nextBal = Number((currentBal - verifiedPrice).toFixed(2));
-          await setDoc(userRef, { balance: nextBal }, { merge: true });
+          if (Number.isFinite(Number(buyJson?.newBalance))) {
+            document.getElementById("navBalanceVal").innerText = Number(buyJson.newBalance).toFixed(2);
+          }
 
+          const chargedPrice = Number(buyJson?.price || verifiedPrice);
           const orderDocRef = await addDoc(collection(db, "orders"), {
             userId: user.uid,
             userEmail: user.email || "",
@@ -2868,7 +2886,7 @@
             packageTitle: activePackage.title,
             country: countryCode,
             countryLabel,
-            price: verifiedPrice,
+            price: chargedPrice,
             activationId,
             phoneNumber,
             smsCode: "",
@@ -2885,7 +2903,7 @@
             smsCode: "",
             packageTitle: activePackage.title,
             countryLabel,
-            price: verifiedPrice,
+            price: chargedPrice,
             refunded: false
           });
           return;
@@ -2929,7 +2947,7 @@
       const btn = document.getElementById("sendAdminOtpBtn");
       btn.disabled = true;
       try {
-        const res = await callWorker("/request-otp", { email: enteredEmail });
+        const res = await callWorker("/request-otp", { email: enteredEmail }, {}, false);
         showToast(res.message || "تم إرسال رمز التحقق إلى بريدك الإلكتروني.");
       } catch (err) {
         showToast(err.message || "تعذر إرسال رمز التحقق.");
@@ -2949,7 +2967,7 @@
       const btn = document.getElementById("verifyAdminOtpBtn");
       btn.disabled = true;
       try {
-        const res = await callWorker("/verify-otp", { email: enteredEmail, code: otp, otp });
+        const res = await callWorker("/verify-otp", { email: enteredEmail, code: otp, otp }, {}, false);
         const token = res.token || res.adminToken || "";
         window.__hayaAdminToken = token;
         saveAdminSessionToStorage(token, enteredEmail);
