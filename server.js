@@ -35,11 +35,10 @@ let pricesCache = {
   expiresAt: 0
 };
 
-const OTP_TTL_MS = 10 * 60 * 1000; // 10 دقائق
-const SESSION_TTL_MS = 12 * 60 * 60 * 1000; // 12 ساعة
-const PRICES_CACHE_TTL_MS = 5 * 60 * 1000; // 5 دقائق
+const OTP_TTL_MS = 10 * 60 * 1000;
+const SESSION_TTL_MS = 12 * 60 * 60 * 1000;
+const PRICES_CACHE_TTL_MS = 5 * 60 * 1000;
 
-// تنظيف دوري للبيانات المنتهية
 setInterval(() => {
   const now = Date.now();
   for (const [k, v] of otpStore.entries()) {
@@ -150,7 +149,8 @@ async function verifyFirebaseUserToken(req) {
 
   return {
     uid: String(u.localId),
-    email: String(u.email || '').trim().toLowerCase()
+    email: String(u.email || '').trim().toLowerCase(),
+    idToken
   };
 }
 
@@ -277,16 +277,27 @@ function parseFirestoreDocFields(docJson) {
   return out;
 }
 
-async function getFirestoreDoc(collectionName, docId) {
+function buildFirestoreAuthHeaders(idToken = '') {
+  const h = { 'Content-Type': 'application/json' };
+  if (idToken) {
+    h['Authorization'] = `Bearer ${idToken}`;
+  }
+  return h;
+}
+
+async function getFirestoreDoc(collectionName, docId, idToken = '') {
   const url = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(FIREBASE_PROJECT_ID)}/databases/(default)/documents/${encodeURIComponent(collectionName)}/${encodeURIComponent(docId)}`;
-  const res = await fetch(url);
+  const res = await fetch(url, { headers: buildFirestoreAuthHeaders(idToken) });
   if (res.status === 404) return null;
   const json = await res.json().catch(() => ({}));
-  if (!res.ok) return null;
+  if (!res.ok) {
+    console.warn(`[Firestore GET ${collectionName}/${docId}] status=${res.status}`, json?.error?.message || '');
+    return null;
+  }
   return parseFirestoreDocFields(json);
 }
 
-async function upsertFirestoreDoc(collectionName, docId, fieldsObj, maskKeys = null) {
+async function upsertFirestoreDoc(collectionName, docId, fieldsObj, maskKeys = null, idToken = '') {
   const keys = maskKeys || Object.keys(fieldsObj);
   const updateMaskParams = keys.map((k) => `updateMask.fieldPaths=${encodeURIComponent(k)}`).join('&');
   const baseUrl = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(FIREBASE_PROJECT_ID)}/databases/(default)/documents/${encodeURIComponent(collectionName)}/${encodeURIComponent(docId)}`;
@@ -294,7 +305,7 @@ async function upsertFirestoreDoc(collectionName, docId, fieldsObj, maskKeys = n
 
   const res = await fetch(url, {
     method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
+    headers: buildFirestoreAuthHeaders(idToken),
     body: JSON.stringify({
       fields: Object.fromEntries(
         keys.filter((k) => fieldsObj[k] !== undefined).map((k) => [k, toFirestoreValue(fieldsObj[k])])
@@ -311,11 +322,11 @@ async function upsertFirestoreDoc(collectionName, docId, fieldsObj, maskKeys = n
   return parseFirestoreDocFields(json);
 }
 
-async function createFirestoreDoc(collectionName, fieldsObj) {
+async function createFirestoreDoc(collectionName, fieldsObj, idToken = '') {
   const url = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(FIREBASE_PROJECT_ID)}/databases/(default)/documents/${encodeURIComponent(collectionName)}`;
   const res = await fetch(url, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: buildFirestoreAuthHeaders(idToken),
     body: JSON.stringify({
       fields: Object.fromEntries(
         Object.entries(fieldsObj).filter(([, v]) => v !== undefined).map(([k, v]) => [k, toFirestoreValue(v)])
@@ -519,8 +530,18 @@ async function handleBuyFiveSimNumber(req, res) {
     const product = sanitizeSlug(source.product, 'whatsapp');
     const operator = sanitizeSlug(source.operator, 'any');
 
-    const userDoc = await getFirestoreDoc('users', authUser.uid);
-    const currentBalance = userDoc ? Number(userDoc.balance || 0) : 0;
+    const userDoc = await getFirestoreDoc('users', authUser.uid, authUser.idToken);
+    const currentBalance = userDoc ? Number(userDoc.balance ?? 0) : 0;
+
+    console.log(`[BUY START] uid=${authUser.uid} email=${authUser.email} country=${country} product=${product} currentBalance=${currentBalance}`);
+
+    if (!Number.isFinite(currentBalance) || currentBalance <= 0) {
+      console.log(`[BUY REJECTED - ZERO BALANCE] uid=${authUser.uid} currentBalance=${currentBalance}`);
+      return res.status(402).json({
+        ok: false,
+        error: `رصيدك الحالي (${currentBalance}) غير كافٍ لإتمام شراء هذا الرقم.`
+      });
+    }
 
     const buyUrl = `https://5sim.net/v1/user/buy/activation/${encodeURIComponent(country)}/${encodeURIComponent(operator)}/${encodeURIComponent(product)}`;
     const r = await fetch(buyUrl, {
@@ -535,6 +556,7 @@ async function handleBuyFiveSimNumber(req, res) {
     try { data = JSON.parse(text); } catch (_) { data = { raw: text }; }
 
     if (!r.ok) {
+      console.log(`[BUY 5SIM ERROR] uid=${authUser.uid} status=${r.status} body=${text}`);
       return res.status(r.status || 502).json({
         ok: false,
         error: typeof data === 'string' ? data : (data.message || data.error || text || 'تعذر شراء الرقم من المزوّد')
@@ -542,6 +564,8 @@ async function handleBuyFiveSimNumber(req, res) {
     }
 
     const price = Number(data.price || 0);
+    console.log(`[BUY 5SIM OK] uid=${authUser.uid} id=${data.id} phone=${data.phone} price=${price} currentBalance=${currentBalance}`);
+
     if (!Number.isFinite(price) || price <= 0 || currentBalance < price) {
       if (data.id) {
         await fetch(`https://5sim.net/v1/user/cancel/${encodeURIComponent(String(data.id))}`, {
@@ -550,7 +574,7 @@ async function handleBuyFiveSimNumber(req, res) {
       }
       return res.status(402).json({
         ok: false,
-        error: 'رصيدك غير كافٍ لإتمام شراء هذا الرقم.'
+        error: `رصيدك (${currentBalance}) أقل من سعر الرقم (${price}).`
       });
     }
 
@@ -560,7 +584,7 @@ async function handleBuyFiveSimNumber(req, res) {
       email: userDoc?.email || authUser.email || '',
       name: userDoc?.name || (authUser.email ? authUser.email.split('@')[0] : 'مستخدم'),
       balance: newBalance
-    }, ['uid', 'email', 'name', 'balance']);
+    }, ['uid', 'email', 'name', 'balance'], authUser.idToken);
 
     const orderDocId = `${authUser.uid}_${String(data.id)}`;
     await upsertFirestoreDoc('number_orders', orderDocId, {
@@ -573,7 +597,9 @@ async function handleBuyFiveSimNumber(req, res) {
       price,
       status: data.status || 'PENDING',
       createdAtIso: new Date().toISOString()
-    });
+    }, null, authUser.idToken);
+
+    console.log(`[BUY SUCCESS] uid=${authUser.uid} newBalance=${newBalance}`);
 
     return res.json({
       ok: true,
@@ -662,7 +688,7 @@ async function handleCancelFiveSimOrder(req, res) {
     }
 
     const orderDocId = `${authUser.uid}_${id}`;
-    const orderDoc = await getFirestoreDoc('number_orders', orderDocId);
+    const orderDoc = await getFirestoreDoc('number_orders', orderDocId, authUser.idToken);
     if (orderDoc && orderDoc.userId && orderDoc.userId !== authUser.uid) {
       return res.status(403).json({ ok: false, error: 'لا تملك صلاحية إلغاء هذا الطلب.' });
     }
@@ -686,12 +712,12 @@ async function handleCancelFiveSimOrder(req, res) {
     }
 
     const refundDocId = `${authUser.uid}_${id}`;
-    const refundDoc = await getFirestoreDoc('refunded_orders', refundDocId);
+    const refundDoc = await getFirestoreDoc('refunded_orders', refundDocId, authUser.idToken);
     const refundAmount = Number(orderDoc?.price || data?.price || 0);
     let newBalance = null;
 
     if (!refundDoc && Number.isFinite(refundAmount) && refundAmount > 0) {
-      const userDoc = await getFirestoreDoc('users', authUser.uid);
+      const userDoc = await getFirestoreDoc('users', authUser.uid, authUser.idToken);
       const currentBal = userDoc ? Number(userDoc.balance || 0) : 0;
       newBalance = Number((currentBal + refundAmount).toFixed(4));
 
@@ -700,14 +726,14 @@ async function handleCancelFiveSimOrder(req, res) {
         email: userDoc?.email || authUser.email || '',
         name: userDoc?.name || (authUser.email ? authUser.email.split('@')[0] : 'مستخدم'),
         balance: newBalance
-      }, ['uid', 'email', 'name', 'balance']);
+      }, ['uid', 'email', 'name', 'balance'], authUser.idToken);
 
       await upsertFirestoreDoc('refunded_orders', refundDocId, {
         orderId: id,
         userId: authUser.uid,
         amount: refundAmount,
         refundedAtIso: new Date().toISOString()
-      });
+      }, null, authUser.idToken);
     }
 
     return res.json({ ok: true, newBalance, data });
@@ -719,7 +745,6 @@ async function handleCancelFiveSimOrder(req, res) {
   }
 }
 
-// فحص حالة السيرفر
 app.get('/', (req, res) => {
   res.json({ ok: true, service: 'haya-story-api', status: 'running' });
 });
@@ -728,7 +753,6 @@ app.get('/health', (req, res) => {
   res.json({ ok: true, status: 'healthy' });
 });
 
-// التحقق الفوري من إيداع USDT (TRC20) ومنع التكرار والتلاعب
 app.post(
   '/api/usdt/verify-deposit',
   createRateLimiter({
@@ -761,7 +785,7 @@ app.post(
       userLocks.add(authUser.uid);
       lockedUserId = authUser.uid;
 
-      const existingLedger = await getFirestoreDoc('used_usdt_txids', txId);
+      const existingLedger = await getFirestoreDoc('used_usdt_txids', txId, authUser.idToken);
       if (existingLedger) {
         usedTxIds.add(txId);
         return res.status(409).json({ ok: false, error: 'معرف المعاملة (TxID) مسجل مسبقاً ولا يمكن استخدامه مرة أخرى.' });
@@ -777,7 +801,7 @@ app.post(
       }
 
       const creditedAmount = Number(txInfo.actualAmount.toFixed(2));
-      const currentUserDoc = await getFirestoreDoc('users', authUser.uid);
+      const currentUserDoc = await getFirestoreDoc('users', authUser.uid, authUser.idToken);
       const currentBal = currentUserDoc ? Number(currentUserDoc.balance || 0) : 0;
       const newBalance = Number((currentBal + creditedAmount).toFixed(2));
 
@@ -786,7 +810,7 @@ app.post(
         email: currentUserDoc?.email || authUser.email || '',
         name: currentUserDoc?.name || (authUser.email ? authUser.email.split('@')[0] : 'مستخدم'),
         balance: newBalance
-      }, ['uid', 'email', 'name', 'balance']);
+      }, ['uid', 'email', 'name', 'balance'], authUser.idToken);
 
       await upsertFirestoreDoc('used_usdt_txids', txId, {
         txId,
@@ -796,7 +820,7 @@ app.post(
         fromAddress: txInfo.fromAddress,
         amount: creditedAmount,
         verifiedAtIso: new Date().toISOString()
-      });
+      }, null, authUser.idToken);
 
       await createFirestoreDoc('topup_receipts', {
         userId: authUser.uid,
@@ -811,7 +835,7 @@ app.post(
         amount: creditedAmount,
         status: 'auto_verified',
         createdAtIso: new Date().toISOString()
-      });
+      }, authUser.idToken);
 
       usedTxIds.add(txId);
 
@@ -835,7 +859,6 @@ app.post(
   }
 );
 
-// طلب إرسال رمز التحقق OTP
 app.post(
   '/request-otp',
   createRateLimiter({
@@ -882,7 +905,6 @@ app.post(
   }
 );
 
-// تأكيد رمز التحقق وإصدار التوكن
 app.post(
   '/verify-otp',
   createRateLimiter({
@@ -935,12 +957,10 @@ app.post(
   }
 );
 
-// التحقق من صلاحية الجلسة الحالية
 app.get('/verify-session', requireAdminAuth, (req, res) => {
   res.json({ ok: true, email: req.adminEmail });
 });
 
-// جلب أسعار الخدمات والدول من المزوّد
 app.get('/api/5sim/prices', async (req, res) => {
   try {
     const product = String(req.query?.product || '').trim().toLowerCase();
@@ -964,7 +984,6 @@ app.get('/api/5sim/prices', async (req, res) => {
   }
 });
 
-// شراء رقم، فحص كود التفعيل، وإلغاء الرقم
 const buyLimiter = createRateLimiter({
   windowMs: 5 * 60 * 1000,
   maxRequests: 25,
@@ -978,7 +997,6 @@ app.get('/api/5sim/check/:id', handleCheckFiveSimOrder);
 app.get('/api/5sim/cancel/:id', handleCancelFiveSimOrder);
 app.post('/api/5sim/cancel/:id', handleCancelFiveSimOrder);
 
-// جلب رصيد وبيانات 5sim للأدمن الموثّق
 app.get('/5sim/balance', requireAdminAuth, handleFiveSimBalance);
 
 app.listen(PORT, () => {
