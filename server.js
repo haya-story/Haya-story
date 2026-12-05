@@ -6,7 +6,7 @@ const app = express();
 const PORT = process.env.PORT || 10000;
 
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: '64kb' }));
 
 // متغيرات البيئة من Render
 const RESEND_API_KEY = process.env.RESEND_API_KEY || '';
@@ -22,11 +22,14 @@ const TRONGRID_API_KEY = (process.env.TRONGRID_API_KEY || '').trim();
 const FIREBASE_PROJECT_ID = (process.env.FIREBASE_PROJECT_ID || 'haya-story-store').trim();
 const FIREBASE_WEB_API_KEY = (process.env.FIREBASE_WEB_API_KEY || '').trim();
 
-// تخزين مؤقت للرموز والجلسات والأسعار والمعاملات المستخدمة
+// تخزين مؤقت للرموز والجلسات والأسعار والمعاملات والأقفال
 const otpStore = new Map();
 const adminSessions = new Map();
 const usedTxIds = new Set();
 const txLocks = new Set();
+const userLocks = new Set();
+const rateLimitStore = new Map();
+
 let pricesCache = {
   data: null,
   expiresAt: 0
@@ -35,6 +38,52 @@ let pricesCache = {
 const OTP_TTL_MS = 10 * 60 * 1000; // 10 دقائق
 const SESSION_TTL_MS = 12 * 60 * 60 * 1000; // 12 ساعة
 const PRICES_CACHE_TTL_MS = 5 * 60 * 1000; // 5 دقائق
+
+// تنظيف دوري للبيانات المنتهية
+setInterval(() => {
+  const now = Date.now();
+  for (const [k, v] of otpStore.entries()) {
+    if (v.expiresAt <= now) otpStore.delete(k);
+  }
+  for (const [k, v] of adminSessions.entries()) {
+    if (v.expiresAt <= now) adminSessions.delete(k);
+  }
+  for (const [k, v] of rateLimitStore.entries()) {
+    if (v.resetAt <= now) rateLimitStore.delete(k);
+  }
+}, 5 * 60 * 1000);
+
+function getClientIp(req) {
+  const fwd = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
+  return fwd || req.ip || 'unknown';
+}
+
+function createRateLimiter({ windowMs, maxRequests, keyPrefix, message }) {
+  return (req, res, next) => {
+    const now = Date.now();
+    const ip = getClientIp(req);
+    const key = `${keyPrefix}:${ip}`;
+    let entry = rateLimitStore.get(key);
+
+    if (!entry || entry.resetAt <= now) {
+      entry = { count: 1, resetAt: now + windowMs };
+      rateLimitStore.set(key, entry);
+      return next();
+    }
+
+    entry.count += 1;
+    if (entry.count > maxRequests) {
+      const retryAfterSec = Math.max(1, Math.ceil((entry.resetAt - now) / 1000));
+      res.set('Retry-After', String(retryAfterSec));
+      return res.status(429).json({
+        ok: false,
+        error: message || 'تم تجاوز الحد المسموح من الطلبات، يرجى المحاولة لاحقاً.'
+      });
+    }
+
+    return next();
+  };
+}
 
 function generateOtpCode() {
   return String(Math.floor(100000 + Math.random() * 900000));
@@ -67,65 +116,52 @@ function requireAdminAuth(req, res, next) {
   next();
 }
 
-function decodeJwtPayload(idToken) {
-  const parts = String(idToken || '').split('.');
-  if (parts.length !== 3) return null;
-  const json = Buffer.from(parts[1], 'base64url').toString('utf8');
-  return JSON.parse(json);
-}
-
 async function verifyFirebaseUserToken(req) {
   const authHeader = String(req.headers['authorization'] || '').trim();
   const match = authHeader.match(/^Bearer\s+(.+)$/i);
   const idToken = match ? match[1].trim() : '';
-  if (!idToken) {
+  if (!idToken || idToken.length > 4096) {
     const err = new Error('يرجى تسجيل الدخول أولاً.');
     err.statusCode = 401;
     throw err;
   }
 
-  let payload = null;
-  try {
-    payload = decodeJwtPayload(idToken);
-  } catch (_) {
-    payload = null;
+  if (!FIREBASE_WEB_API_KEY) {
+    const err = new Error('إعداد التحقق من المستخدم (FIREBASE_WEB_API_KEY) غير مضبوط على السيرفر.');
+    err.statusCode = 500;
+    throw err;
   }
 
-  const uid = String(payload?.sub || payload?.user_id || '').trim();
-  const email = String(payload?.email || '').trim();
-  if (!uid) {
-    const err = new Error('رمز الدخول غير صالح.');
+  const lookupRes = await fetch(
+    `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(FIREBASE_WEB_API_KEY)}`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ idToken })
+    }
+  );
+  const lookupJson = await lookupRes.json().catch(() => ({}));
+  const u = Array.isArray(lookupJson?.users) ? lookupJson.users[0] : null;
+  if (!lookupRes.ok || !u || !u.localId || u.disabled) {
+    const err = new Error('انتهت صلاحية جلسة المستخدم أو الرمز غير صالح.');
     err.statusCode = 401;
     throw err;
   }
 
-  if (FIREBASE_WEB_API_KEY) {
-    const lookupRes = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(FIREBASE_WEB_API_KEY)}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ idToken })
-    });
-    const lookupJson = await lookupRes.json().catch(() => ({}));
-    const u = Array.isArray(lookupJson?.users) ? lookupJson.users[0] : null;
-    if (!lookupRes.ok || !u || !u.localId) {
-      const err = new Error('انتهت صلاحية جلسة المستخدم أو الرمز غير صحيح.');
-      err.statusCode = 401;
-      throw err;
-    }
-    return { uid: String(u.localId), email: String(u.email || email || '') };
-  }
-
-  return { uid, email };
+  return {
+    uid: String(u.localId),
+    email: String(u.email || '').trim().toLowerCase()
+  };
 }
 
 function normalizeTxId(raw) {
   const str = String(raw || '').trim();
-  const match = str.match(/[a-fA-F0-9]{64}/);
+  const match = str.match(/^[a-fA-F0-9]{64}$/);
   return match ? match[0].toLowerCase() : '';
 }
 
 function buildTronHeaders() {
-  const h = { 'Accept': 'application/json' };
+  const h = { Accept: 'application/json' };
   if (TRONGRID_API_KEY) {
     h['TRON-PRO-API-KEY'] = TRONGRID_API_KEY;
   }
@@ -155,7 +191,7 @@ async function inspectTronUsdtTransaction(txId) {
   const eventsJson = await eventsRes.json().catch(() => ({}));
   const events = Array.isArray(eventsJson?.data) ? eventsJson.data : [];
 
-  const transferEvent = events.find(ev => {
+  const transferEvent = events.find((ev) => {
     const evName = String(ev?.event_name || '').toLowerCase();
     const contractAddr = String(ev?.contract_address || '').trim();
     const toAddr = String(ev?.result?.to || ev?.result?._to || '').trim();
@@ -246,7 +282,7 @@ async function getFirestoreDoc(collectionName, docId) {
 
 async function upsertFirestoreDoc(collectionName, docId, fieldsObj, maskKeys = null) {
   const keys = maskKeys || Object.keys(fieldsObj);
-  const updateMaskParams = keys.map(k => `updateMask.fieldPaths=${encodeURIComponent(k)}`).join('&');
+  const updateMaskParams = keys.map((k) => `updateMask.fieldPaths=${encodeURIComponent(k)}`).join('&');
   const baseUrl = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(FIREBASE_PROJECT_ID)}/databases/(default)/documents/${encodeURIComponent(collectionName)}/${encodeURIComponent(docId)}`;
   const url = updateMaskParams ? `${baseUrl}?${updateMaskParams}` : baseUrl;
 
@@ -255,7 +291,7 @@ async function upsertFirestoreDoc(collectionName, docId, fieldsObj, maskKeys = n
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       fields: Object.fromEntries(
-        keys.filter(k => fieldsObj[k] !== undefined).map(k => [k, toFirestoreValue(fieldsObj[k])])
+        keys.filter((k) => fieldsObj[k] !== undefined).map((k) => [k, toFirestoreValue(fieldsObj[k])])
       )
     })
   });
@@ -291,7 +327,7 @@ async function sendOtpEmailViaResend(toEmail, code) {
   const response = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: {
-      'Authorization': `Bearer ${RESEND_API_KEY}`,
+      Authorization: `Bearer ${RESEND_API_KEY}`,
       'Content-Type': 'application/json'
     },
     body: JSON.stringify({
@@ -328,8 +364,8 @@ async function fetchFiveSimProfile() {
 
   const response = await fetch('https://5sim.net/v1/user/profile', {
     headers: {
-      'Authorization': `Bearer ${FIVESIM_API_KEY}`,
-      'Accept': 'application/json'
+      Authorization: `Bearer ${FIVESIM_API_KEY}`,
+      Accept: 'application/json'
     }
   });
 
@@ -356,9 +392,7 @@ async function fetchFiveSimGuestPrices(product = '', country = '') {
   }
 
   const response = await fetch(url, {
-    headers: {
-      'Accept': 'application/json'
-    }
+    headers: { Accept: 'application/json' }
   });
 
   const data = await response.json().catch(() => ({}));
@@ -451,22 +485,42 @@ async function handleFiveSimBalance(req, res) {
   }
 }
 
+function sanitizeSlug(val, fallback, maxLen = 32) {
+  const clean = String(val || '')
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9_-]/g, '')
+    .slice(0, maxLen);
+  return clean || fallback;
+}
+
 async function handleBuyFiveSimNumber(req, res) {
+  let authUser = null;
   try {
     if (!FIVESIM_API_KEY) {
       return res.status(500).json({ ok: false, error: 'مفتاح FIVESIM_API_KEY غير مضبوط في Render' });
     }
 
+    authUser = await verifyFirebaseUserToken(req);
+
+    if (userLocks.has(authUser.uid)) {
+      return res.status(409).json({ ok: false, error: 'يوجد طلب قيد التنفيذ لحسابك حالياً، انتظر لحظة.' });
+    }
+    userLocks.add(authUser.uid);
+
     const source = req.method === 'POST' ? { ...req.query, ...req.body } : req.query;
-    const country = String(source.country || 'usa').trim().toLowerCase();
-    const product = String(source.product || 'whatsapp').trim().toLowerCase();
-    const operator = String(source.operator || 'any').trim().toLowerCase();
+    const country = sanitizeSlug(source.country, 'usa');
+    const product = sanitizeSlug(source.product, 'whatsapp');
+    const operator = sanitizeSlug(source.operator, 'any');
+
+    const userDoc = await getFirestoreDoc('users', authUser.uid);
+    const currentBalance = userDoc ? Number(userDoc.balance || 0) : 0;
 
     const buyUrl = `https://5sim.net/v1/user/buy/activation/${encodeURIComponent(country)}/${encodeURIComponent(operator)}/${encodeURIComponent(product)}`;
     const r = await fetch(buyUrl, {
       headers: {
-        'Authorization': `Bearer ${FIVESIM_API_KEY}`,
-        'Accept': 'application/json'
+        Authorization: `Bearer ${FIVESIM_API_KEY}`,
+        Accept: 'application/json'
       }
     });
 
@@ -481,19 +535,55 @@ async function handleBuyFiveSimNumber(req, res) {
       });
     }
 
+    const price = Number(data.price || 0);
+    if (!Number.isFinite(price) || price <= 0 || currentBalance < price) {
+      if (data.id) {
+        await fetch(`https://5sim.net/v1/user/cancel/${encodeURIComponent(String(data.id))}`, {
+          headers: { Authorization: `Bearer ${FIVESIM_API_KEY}`, Accept: 'application/json' }
+        }).catch(() => {});
+      }
+      return res.status(402).json({
+        ok: false,
+        error: 'رصيدك غير كافٍ لإتمام شراء هذا الرقم.'
+      });
+    }
+
+    const newBalance = Number((currentBalance - price).toFixed(4));
+    await upsertFirestoreDoc('users', authUser.uid, {
+      uid: authUser.uid,
+      email: userDoc?.email || authUser.email || '',
+      name: userDoc?.name || (authUser.email ? authUser.email.split('@')[0] : 'مستخدم'),
+      balance: newBalance
+    }, ['uid', 'email', 'name', 'balance']);
+
+    await createFirestoreDoc('number_orders', {
+      orderId: String(data.id),
+      userId: authUser.uid,
+      userEmail: authUser.email || '',
+      phone: String(data.phone || ''),
+      country: data.country || country,
+      product: data.product || product,
+      price,
+      status: data.status || 'PENDING',
+      createdAtIso: new Date().toISOString()
+    });
+
     return res.json({
       ok: true,
       id: data.id,
       phone: data.phone,
       status: data.status,
-      price: data.price,
+      price,
+      newBalance,
       country: data.country || country,
       product: data.product || product,
       sms: Array.isArray(data.sms) ? data.sms : []
     });
   } catch (err) {
     console.error('Error in /api/5sim/buy:', err);
-    return res.status(500).json({ ok: false, error: err.message || 'خطأ أثناء شراء الرقم' });
+    return res.status(err.statusCode || 500).json({ ok: false, error: err.message || 'خطأ أثناء شراء الرقم' });
+  } finally {
+    if (authUser?.uid) userLocks.delete(authUser.uid);
   }
 }
 
@@ -503,15 +593,17 @@ async function handleCheckFiveSimOrder(req, res) {
       return res.status(500).json({ ok: false, error: 'مفتاح FIVESIM_API_KEY غير مضبوط في Render' });
     }
 
-    const id = encodeURIComponent(String(req.params.id || '').trim());
-    if (!id) {
-      return res.status(400).json({ ok: false, error: 'رقم الطلب مطلوب' });
+    await verifyFirebaseUserToken(req);
+
+    const id = String(req.params.id || '').trim();
+    if (!/^[a-zA-Z0-9_-]{1,64}$/.test(id)) {
+      return res.status(400).json({ ok: false, error: 'رقم الطلب غير صالح' });
     }
 
-    const r = await fetch(`https://5sim.net/v1/user/check/${id}`, {
+    const r = await fetch(`https://5sim.net/v1/user/check/${encodeURIComponent(id)}`, {
       headers: {
-        'Authorization': `Bearer ${FIVESIM_API_KEY}`,
-        'Accept': 'application/json'
+        Authorization: `Bearer ${FIVESIM_API_KEY}`,
+        Accept: 'application/json'
       }
     });
 
@@ -540,25 +632,32 @@ async function handleCheckFiveSimOrder(req, res) {
     });
   } catch (err) {
     console.error('Error in /api/5sim/check:', err);
-    return res.status(500).json({ ok: false, error: err.message || 'خطأ أثناء فحص كود التفعيل' });
+    return res.status(err.statusCode || 500).json({ ok: false, error: err.message || 'خطأ أثناء فحص كود التفعيل' });
   }
 }
 
 async function handleCancelFiveSimOrder(req, res) {
+  let authUser = null;
   try {
     if (!FIVESIM_API_KEY) {
       return res.status(500).json({ ok: false, error: 'مفتاح FIVESIM_API_KEY غير مضبوط في Render' });
     }
 
-    const id = encodeURIComponent(String(req.params.id || '').trim());
-    if (!id) {
-      return res.status(400).json({ ok: false, error: 'رقم الطلب مطلوب' });
+    authUser = await verifyFirebaseUserToken(req);
+    if (userLocks.has(authUser.uid)) {
+      return res.status(409).json({ ok: false, error: 'يوجد طلب قيد التنفيذ لحسابك حالياً.' });
+    }
+    userLocks.add(authUser.uid);
+
+    const id = String(req.params.id || '').trim();
+    if (!/^[a-zA-Z0-9_-]{1,64}$/.test(id)) {
+      return res.status(400).json({ ok: false, error: 'رقم الطلب غير صالح' });
     }
 
-    const r = await fetch(`https://5sim.net/v1/user/cancel/${id}`, {
+    const r = await fetch(`https://5sim.net/v1/user/cancel/${encodeURIComponent(id)}`, {
       headers: {
-        'Authorization': `Bearer ${FIVESIM_API_KEY}`,
-        'Accept': 'application/json'
+        Authorization: `Bearer ${FIVESIM_API_KEY}`,
+        Accept: 'application/json'
       }
     });
 
@@ -569,14 +668,39 @@ async function handleCancelFiveSimOrder(req, res) {
     if (!r.ok) {
       return res.status(r.status || 502).json({
         ok: false,
-        error: data.message || data.error || text || 'تعذر إلغاء الرقم من المزوّد'
+        error: typeof data === 'string' ? data : (data.message || data.error || text || 'تعذر إلغاء الرقم من المزوّد')
       });
     }
 
-    return res.json({ ok: true, data });
+    const refundDoc = await getFirestoreDoc('refunded_orders', id);
+    let newBalance = null;
+    if (!refundDoc && Number(data.price || 0) > 0) {
+      const refundAmount = Number(data.price);
+      const userDoc = await getFirestoreDoc('users', authUser.uid);
+      const currentBal = userDoc ? Number(userDoc.balance || 0) : 0;
+      newBalance = Number((currentBal + refundAmount).toFixed(4));
+
+      await upsertFirestoreDoc('users', authUser.uid, {
+        uid: authUser.uid,
+        email: userDoc?.email || authUser.email || '',
+        name: userDoc?.name || (authUser.email ? authUser.email.split('@')[0] : 'مستخدم'),
+        balance: newBalance
+      }, ['uid', 'email', 'name', 'balance']);
+
+      await upsertFirestoreDoc('refunded_orders', id, {
+        orderId: id,
+        userId: authUser.uid,
+        amount: refundAmount,
+        refundedAtIso: new Date().toISOString()
+      });
+    }
+
+    return res.json({ ok: true, newBalance, data });
   } catch (err) {
     console.error('Error in /api/5sim/cancel:', err);
-    return res.status(500).json({ ok: false, error: err.message || 'خطأ أثناء إلغاء الرقم' });
+    return res.status(err.statusCode || 500).json({ ok: false, error: err.message || 'خطأ أثناء إلغاء الرقم' });
+  } finally {
+    if (authUser?.uid) userLocks.delete(authUser.uid);
   }
 }
 
@@ -590,171 +714,211 @@ app.get('/health', (req, res) => {
 });
 
 // التحقق الفوري من إيداع USDT (TRC20) ومنع التكرار والتلاعب
-app.post('/api/usdt/verify-deposit', async (req, res) => {
-  const txId = normalizeTxId(req.body?.txId || req.body?.refCode);
-  const requestedAmount = Number(req.body?.amount);
+app.post(
+  '/api/usdt/verify-deposit',
+  createRateLimiter({
+    windowMs: 10 * 60 * 1000,
+    maxRequests: 20,
+    keyPrefix: 'usdt_verify',
+    message: 'تم إرسال محاولات تحقق كثيرة، يرجى الانتظار قليلاً ثم المحاولة.'
+  }),
+  async (req, res) => {
+    const txId = normalizeTxId(req.body?.txId || req.body?.refCode);
+    const requestedAmount = Number(req.body?.amount);
 
-  if (!txId) {
-    return res.status(400).json({ ok: false, error: 'يرجى إدخال معرف معاملة (TxID) صحيح (64 حرفاً).' });
-  }
-  if (!Number.isFinite(requestedAmount) || requestedAmount <= 0) {
-    return res.status(400).json({ ok: false, error: 'يرجى إدخال مبلغ صحيح أكبر من صفر.' });
-  }
-  if (usedTxIds.has(txId) || txLocks.has(txId)) {
-    return res.status(409).json({ ok: false, error: 'معرف المعاملة (TxID) مستخدم مسبقاً أو قيد المعالجة.' });
-  }
-
-  txLocks.add(txId);
-  try {
-    const authUser = await verifyFirebaseUserToken(req);
-
-    // فحص سجل الإشعارات في Firestore للتأكد من عدم تكرار نفس TxID سابقاً
-    const existingLedger = await getFirestoreDoc('used_usdt_txids', txId);
-    if (existingLedger) {
-      usedTxIds.add(txId);
-      return res.status(409).json({ ok: false, error: 'معرف المعاملة (TxID) مسجل مسبقاً ولا يمكن استخدامه مرة أخرى.' });
+    if (!txId) {
+      return res.status(400).json({ ok: false, error: 'يرجى إدخال معرف معاملة (TxID) صحيح (64 حرفاً).' });
+    }
+    if (!Number.isFinite(requestedAmount) || requestedAmount <= 0 || requestedAmount > 100000) {
+      return res.status(400).json({ ok: false, error: 'يرجى إدخال مبلغ صحيح ضمن الحدود المسموحة.' });
+    }
+    if (usedTxIds.has(txId) || txLocks.has(txId)) {
+      return res.status(409).json({ ok: false, error: 'معرف المعاملة (TxID) مستخدم مسبقاً أو قيد المعالجة.' });
     }
 
-    const txInfo = await inspectTronUsdtTransaction(txId);
-    const diff = Math.abs(txInfo.actualAmount - requestedAmount);
-    if (diff > 0.01) {
-      return res.status(400).json({
-        ok: false,
-        error: `المبلغ المدخل (${requestedAmount}) لا يطابق المبلغ الفعلي للمعاملة على الشبكة (${txInfo.actualAmount}).`
+    txLocks.add(txId);
+    let lockedUserId = null;
+    try {
+      const authUser = await verifyFirebaseUserToken(req);
+      if (userLocks.has(authUser.uid)) {
+        return res.status(409).json({ ok: false, error: 'يوجد عملية شحن قيد المعالجة لحسابك حالياً.' });
+      }
+      userLocks.add(authUser.uid);
+      lockedUserId = authUser.uid;
+
+      const existingLedger = await getFirestoreDoc('used_usdt_txids', txId);
+      if (existingLedger) {
+        usedTxIds.add(txId);
+        return res.status(409).json({ ok: false, error: 'معرف المعاملة (TxID) مسجل مسبقاً ولا يمكن استخدامه مرة أخرى.' });
+      }
+
+      const txInfo = await inspectTronUsdtTransaction(txId);
+      const diff = Math.abs(txInfo.actualAmount - requestedAmount);
+      if (diff > 0.01) {
+        return res.status(400).json({
+          ok: false,
+          error: `المبلغ المدخل (${requestedAmount}) لا يطابق المبلغ الفعلي للمعاملة على الشبكة (${txInfo.actualAmount}).`
+        });
+      }
+
+      const creditedAmount = Number(txInfo.actualAmount.toFixed(2));
+      const currentUserDoc = await getFirestoreDoc('users', authUser.uid);
+      const currentBal = currentUserDoc ? Number(currentUserDoc.balance || 0) : 0;
+      const newBalance = Number((currentBal + creditedAmount).toFixed(2));
+
+      await upsertFirestoreDoc('users', authUser.uid, {
+        uid: authUser.uid,
+        email: currentUserDoc?.email || authUser.email || '',
+        name: currentUserDoc?.name || (authUser.email ? authUser.email.split('@')[0] : 'مستخدم'),
+        balance: newBalance
+      }, ['uid', 'email', 'name', 'balance']);
+
+      await upsertFirestoreDoc('used_usdt_txids', txId, {
+        txId,
+        userId: authUser.uid,
+        userEmail: authUser.email || '',
+        toAddress: txInfo.toAddress,
+        fromAddress: txInfo.fromAddress,
+        amount: creditedAmount,
+        verifiedAtIso: new Date().toISOString()
       });
+
+      await createFirestoreDoc('topup_receipts', {
+        userId: authUser.uid,
+        userEmail: authUser.email || '',
+        method: 'usdt',
+        currency: 'USD',
+        exchangeRateUsed: 1,
+        estimatedUsd: creditedAmount,
+        walletAddress: txInfo.toAddress,
+        refCode: txId,
+        txId,
+        amount: creditedAmount,
+        status: 'auto_verified',
+        createdAtIso: new Date().toISOString()
+      });
+
+      usedTxIds.add(txId);
+
+      return res.json({
+        ok: true,
+        txId,
+        creditedAmount,
+        newBalance,
+        message: 'تم التحقق من المعاملة على شبكة TRON وإضافة الرصيد تلقائياً.'
+      });
+    } catch (err) {
+      console.error('Error in /api/usdt/verify-deposit:', err);
+      return res.status(err.statusCode || 500).json({
+        ok: false,
+        error: err.message || 'تعذر التحقق من معاملة USDT على الشبكة.'
+      });
+    } finally {
+      if (lockedUserId) userLocks.delete(lockedUserId);
+      txLocks.delete(txId);
     }
-
-    const creditedAmount = Number(txInfo.actualAmount.toFixed(2));
-    const currentUserDoc = await getFirestoreDoc('users', authUser.uid);
-    const currentBal = currentUserDoc ? Number(currentUserDoc.balance || 0) : 0;
-    const newBalance = Number((currentBal + creditedAmount).toFixed(2));
-
-    await upsertFirestoreDoc('users', authUser.uid, {
-      uid: authUser.uid,
-      email: currentUserDoc?.email || authUser.email || '',
-      name: currentUserDoc?.name || (authUser.email ? authUser.email.split('@')[0] : 'مستخدم'),
-      balance: newBalance
-    }, ['uid', 'email', 'name', 'balance']);
-
-    await upsertFirestoreDoc('used_usdt_txids', txId, {
-      txId,
-      userId: authUser.uid,
-      userEmail: authUser.email || '',
-      toAddress: txInfo.toAddress,
-      fromAddress: txInfo.fromAddress,
-      amount: creditedAmount,
-      verifiedAtIso: new Date().toISOString()
-    });
-
-    await createFirestoreDoc('topup_receipts', {
-      userId: authUser.uid,
-      userEmail: authUser.email || '',
-      method: 'usdt',
-      currency: 'USD',
-      exchangeRateUsed: 1,
-      estimatedUsd: creditedAmount,
-      walletAddress: txInfo.toAddress,
-      refCode: txId,
-      txId,
-      amount: creditedAmount,
-      status: 'auto_verified',
-      createdAtIso: new Date().toISOString()
-    });
-
-    usedTxIds.add(txId);
-
-    return res.json({
-      ok: true,
-      txId,
-      creditedAmount,
-      newBalance,
-      message: 'تم التحقق من المعاملة على شبكة TRON وإضافة الرصيد تلقائياً.'
-    });
-  } catch (err) {
-    console.error('Error in /api/usdt/verify-deposit:', err);
-    return res.status(err.statusCode || 500).json({
-      ok: false,
-      error: err.message || 'تعذر التحقق من معاملة USDT على الشبكة.'
-    });
-  } finally {
-    txLocks.delete(txId);
   }
-});
+);
 
 // طلب إرسال رمز التحقق OTP
-app.post('/request-otp', async (req, res) => {
-  try {
+app.post(
+  '/request-otp',
+  createRateLimiter({
+    windowMs: 15 * 60 * 1000,
+    maxRequests: 6,
+    keyPrefix: 'req_otp',
+    message: 'تم إرسال عدة طلبات رمز تحقق، يرجى الانتظار قليلاً قبل إعادة المحاولة.'
+  }),
+  async (req, res) => {
+    try {
+      const email = String(req.body?.email || '').trim().toLowerCase();
+      if (!email) {
+        return res.status(400).json({ ok: false, error: 'يرجى إدخال البريد الإلكتروني' });
+      }
+
+      if (!ADMIN_EMAIL) {
+        return res.status(500).json({ ok: false, error: 'متغير ADMIN_EMAIL غير مضبوط على Render' });
+      }
+
+      if (email !== ADMIN_EMAIL) {
+        return res.status(403).json({ ok: false, error: 'هذا البريد غير مصرح له بالدخول إلى لوحة التحكم' });
+      }
+
+      const code = generateOtpCode();
+      otpStore.set(email, {
+        code,
+        attempts: 0,
+        expiresAt: Date.now() + OTP_TTL_MS
+      });
+
+      await sendOtpEmailViaResend(email, code);
+
+      return res.json({
+        ok: true,
+        message: 'تم إرسال رمز التحقق إلى بريدك الإلكتروني'
+      });
+    } catch (err) {
+      console.error('Error in /request-otp:', err);
+      return res.status(500).json({
+        ok: false,
+        error: err.message || 'حدث خطأ أثناء إرسال رمز التحقق'
+      });
+    }
+  }
+);
+
+// تأكيد رمز التحقق وإصدار التوكن
+app.post(
+  '/verify-otp',
+  createRateLimiter({
+    windowMs: 15 * 60 * 1000,
+    maxRequests: 10,
+    keyPrefix: 'verify_otp',
+    message: 'محاولات تحقق كثيرة، يرجى الانتظار قليلاً.'
+  }),
+  (req, res) => {
     const email = String(req.body?.email || '').trim().toLowerCase();
-    if (!email) {
-      return res.status(400).json({ ok: false, error: 'يرجى إدخال البريد الإلكتروني' });
+    const code = String(req.body?.code || '').trim();
+
+    if (!email || !code) {
+      return res.status(400).json({ ok: false, error: 'يرجى إدخال البريد الإلكتروني ورمز التحقق' });
     }
 
-    if (!ADMIN_EMAIL) {
-      return res.status(500).json({ ok: false, error: 'متغير ADMIN_EMAIL غير مضبوط على Render' });
+    const record = otpStore.get(email);
+    if (!record) {
+      return res.status(400).json({ ok: false, error: 'لم يتم طلب رمز تحقق لهذا البريد أو انتهت صلاحيته' });
     }
 
-    if (email !== ADMIN_EMAIL) {
-      return res.status(403).json({ ok: false, error: 'هذا البريد غير مصرح له بالدخول إلى لوحة التحكم' });
+    if (record.expiresAt < Date.now()) {
+      otpStore.delete(email);
+      return res.status(400).json({ ok: false, error: 'انتهت صلاحية رمز التحقق، اطلب رمزاً جديداً' });
     }
 
-    const code = generateOtpCode();
-    otpStore.set(email, {
-      code,
-      expiresAt: Date.now() + OTP_TTL_MS
+    record.attempts = (record.attempts || 0) + 1;
+    if (record.attempts > 5) {
+      otpStore.delete(email);
+      return res.status(429).json({ ok: false, error: 'تم تجاوز عدد محاولات إدخال الرمز، اطلب رمزاً جديداً' });
+    }
+
+    if (record.code !== code) {
+      return res.status(400).json({ ok: false, error: 'رمز التحقق غير صحيح' });
+    }
+
+    otpStore.delete(email);
+
+    const token = createSessionToken(email);
+    adminSessions.set(token, {
+      email,
+      expiresAt: Date.now() + SESSION_TTL_MS
     });
-
-    await sendOtpEmailViaResend(email, code);
 
     return res.json({
       ok: true,
-      message: 'تم إرسال رمز التحقق إلى بريدك الإلكتروني'
-    });
-  } catch (err) {
-    console.error('Error in /request-otp:', err);
-    return res.status(500).json({
-      ok: false,
-      error: err.message || 'حدث خطأ أثناء إرسال رمز التحقق'
+      token,
+      message: 'تم التحقق بنجاح وتفعيل جلسة الأدمن'
     });
   }
-});
-
-// تأكيد رمز التحقق وإصدار التوكن
-app.post('/verify-otp', (req, res) => {
-  const email = String(req.body?.email || '').trim().toLowerCase();
-  const code = String(req.body?.code || '').trim();
-
-  if (!email || !code) {
-    return res.status(400).json({ ok: false, error: 'يرجى إدخال البريد الإلكتروني ورمز التحقق' });
-  }
-
-  const record = otpStore.get(email);
-  if (!record) {
-    return res.status(400).json({ ok: false, error: 'لم يتم طلب رمز تحقق لهذا البريد أو انتهت صلاحيته' });
-  }
-
-  if (record.expiresAt < Date.now()) {
-    otpStore.delete(email);
-    return res.status(400).json({ ok: false, error: 'انتهت صلاحية رمز التحقق، اطلب رمزاً جديداً' });
-  }
-
-  if (record.code !== code) {
-    return res.status(400).json({ ok: false, error: 'رمز التحقق غير صحيح' });
-  }
-
-  otpStore.delete(email);
-
-  const token = createSessionToken(email);
-  adminSessions.set(token, {
-    email,
-    expiresAt: Date.now() + SESSION_TTL_MS
-  });
-
-  return res.json({
-    ok: true,
-    token,
-    message: 'تم التحقق بنجاح وتفعيل جلسة الأدمن'
-  });
-});
+);
 
 // التحقق من صلاحية الجلسة الحالية
 app.get('/verify-session', requireAdminAuth, (req, res) => {
@@ -786,8 +950,15 @@ app.get('/api/5sim/prices', async (req, res) => {
 });
 
 // شراء رقم، فحص كود التفعيل، وإلغاء الرقم
-app.get('/api/5sim/buy', handleBuyFiveSimNumber);
-app.post('/api/5sim/buy', handleBuyFiveSimNumber);
+const buyLimiter = createRateLimiter({
+  windowMs: 5 * 60 * 1000,
+  maxRequests: 25,
+  keyPrefix: '5sim_buy',
+  message: 'تم تجاوز حد طلبات الشراء المؤقت، يرجى الانتظار قليلاً.'
+});
+
+app.get('/api/5sim/buy', buyLimiter, handleBuyFiveSimNumber);
+app.post('/api/5sim/buy', buyLimiter, handleBuyFiveSimNumber);
 app.get('/api/5sim/check/:id', handleCheckFiveSimOrder);
 app.get('/api/5sim/cancel/:id', handleCancelFiveSimOrder);
 app.post('/api/5sim/cancel/:id', handleCancelFiveSimOrder);
