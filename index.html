@@ -505,6 +505,16 @@
       font-size: 0.76rem;
       font-weight: 600;
     }
+    .usdt-auto-box {
+      margin-top: 0.65rem;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #a7f3d0;
+      border-radius: 8px;
+      padding: 0.5rem 0.65rem;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
     .fixed-currency-box {
       background: #0b101d;
       border: 1px solid #2d3b59;
@@ -665,7 +675,7 @@
             <h4>إدارة وتبديل محافظ الشحن</h4>
             <select id="adminWalletMethod" class="admin-mini-select">
               <option value="sham_cash">شام كاش (ShamCash)</option>
-              <option value="usdt">USDT</option>
+              <option value="usdt">USDT (TRC20)</option>
               <option value="other">أخرى</option>
             </select>
             <input type="text" id="adminWalletAddress" class="admin-mini-input" placeholder="عنوان / رقم المحفظة الجديد" />
@@ -869,11 +879,11 @@
   <div class="modal-overlay" id="topupModal">
     <div class="modal">
       <h3>شحن الرصيد</h3>
-      <p>حوّل المبلغ إلى المحفظة الظاهرة أدناه ثم أرسل الإشعار</p>
+      <p id="topupModalDesc">حوّل المبلغ إلى المحفظة الظاهرة أدناه ثم أرسل الإشعار</p>
       <label>وسيلة التحويل</label>
       <select id="topupMethodInput" onchange="handleTopupMethodChange()">
         <option value="sham_cash">شام كاش (ShamCash)</option>
-        <option value="usdt">USDT</option>
+        <option value="usdt">USDT (TRC20) — تحقق تلقائي فوري</option>
         <option value="other">أخرى</option>
       </select>
 
@@ -888,15 +898,17 @@
       </div>
       <div id="topupCurrencyFixedWrap" style="display:none;">
         <label>عملة التحويل المعتمدة</label>
-        <div class="fixed-currency-box">دولار أمريكي (USDT / $) — مثبت تلقائياً</div>
+        <div class="fixed-currency-box">USDT (TRC20) بالدولار ($) — تحقق تلقائي عبر البلوكشين</div>
       </div>
 
-      <label>رقم العملية / رقم الإشعار</label>
-      <input type="text" id="topupRefInput" placeholder="أدخل رقم العملية" />
+      <label id="topupRefLabel">رقم العملية / رقم الإشعار</label>
+      <input type="text" id="topupRefInput" placeholder="أدخل رقم العملية (TxID / Hash)" />
       <label id="topupAmountLabel">المبلغ ($)</label>
       <input type="number" id="topupAmountInput" step="0.01" min="0.01" placeholder="10.00" />
-      <label>صورة الإشعار (اختياري)</label>
-      <input type="file" id="topupFileInput" accept="image/*" />
+      <div id="topupFileWrap">
+        <label>صورة الإشعار (اختياري)</label>
+        <input type="file" id="topupFileInput" accept="image/*" />
+      </div>
       <div class="modal-actions">
         <button type="button" class="btn-confirm" id="topupSubmitBtn" onclick="submitTopup()">إرسال الإشعار</button>
         <button type="button" class="btn-cancel" onclick="closeTopupModal()">إلغاء</button>
@@ -933,6 +945,7 @@
     const LOW_BALANCE_THRESHOLD = 2.00;
     const PRICES_CACHE_TTL_MS = 10 * 60 * 1000;
     const ADMIN_SESSION_STORAGE_KEY = 'hayastory_admin_session_v1';
+    const CANONICAL_USDT_TRC20_ADDRESS = 'TXQEeZHZXs14NjJPbKbLq6c7b6eNACQiXG';
 
     const memoryUrlCache = {};
     const objectUrlCache = {};
@@ -1008,13 +1021,13 @@
 
     const WALLET_LABELS = {
       sham_cash: 'شام كاش (ShamCash)',
-      usdt: 'USDT',
+      usdt: 'USDT (TRC20)',
       other: 'محفظة أخرى'
     };
 
     const WALLET_NOTES = {
       sham_cash: 'ملاحظة: الإيداع عبر شام كاش يخضع للتأكيد والمراجعة من قِبل الإدارة بعد مطابقة رقم العملية والمبلغ.',
-      usdt: 'ملاحظة: التحويل عبر USDT بالدولار حصراً، وتأكد من الشبكة والعنوان قبل التحويل.',
+      usdt: 'ملاحظة: التحويل عبر USDT على شبكة TRC20 فقط، ويتم التحقق آلياً من رقم العملية (TxID) والمبلغ على الشبكة.',
       other: 'ملاحظة: يرجى إرفاق رقم العملية بدقة للمراجعة والاعتماد.'
     };
 
@@ -1023,7 +1036,10 @@
         address: '64bd9a06e7cff0d80416fe59118d5417',
         qrUrl: ''
       },
-      usdt: { address: '', qrUrl: '' },
+      usdt: {
+        address: CANONICAL_USDT_TRC20_ADDRESS,
+        qrUrl: ''
+      },
       other: { address: '', qrUrl: '' }
     };
 
@@ -1274,9 +1290,16 @@
       const currEl = document.getElementById('topupCurrencyInput');
       const selectWrap = document.getElementById('topupCurrencySelectWrap');
       const fixedWrap = document.getElementById('topupCurrencyFixedWrap');
+      const fileWrap = document.getElementById('topupFileWrap');
+      const refLabel = document.getElementById('topupRefLabel');
+      const refInput = document.getElementById('topupRefInput');
+      const submitBtn = document.getElementById('topupSubmitBtn');
+      const descEl = document.getElementById('topupModalDesc');
+
+      const isUsdt = Boolean(methodEl && methodEl.value === 'usdt');
 
       if (methodEl && currEl && selectWrap && fixedWrap) {
-        if (methodEl.value === 'usdt') {
+        if (isUsdt) {
           currEl.value = 'USD';
           selectWrap.style.display = 'none';
           fixedWrap.style.display = 'block';
@@ -1285,6 +1308,27 @@
           fixedWrap.style.display = 'none';
         }
       }
+
+      if (fileWrap) fileWrap.style.display = isUsdt ? 'none' : 'block';
+      if (refLabel) {
+        refLabel.innerText = isUsdt
+          ? 'معرّف المعاملة / Hash (TxID) على شبكة TRC20'
+          : 'رقم العملية / رقم الإشعار';
+      }
+      if (refInput) {
+        refInput.placeholder = isUsdt
+          ? 'مثال: 7a8b9c... (64 حرفاً أو رابط المعاملة)'
+          : 'أدخل رقم العملية';
+      }
+      if (submitBtn) {
+        submitBtn.innerText = isUsdt ? 'تحقق وشحن الرصيد تلقائياً' : 'إرسال الإشعار';
+      }
+      if (descEl) {
+        descEl.innerText = isUsdt
+          ? 'حوّل المبلغ (USDT - TRC20) إلى العنوان المعتمد ثم أدخل معرف المعاملة (TxID) والمبلغ للتحقق التلقائي.'
+          : 'حوّل المبلغ إلى المحفظة الظاهرة أدناه ثم أرسل الإشعار';
+      }
+
       renderActiveWalletPreview();
       updateTopupAmountHint();
     }
@@ -1299,7 +1343,7 @@
       const isUsdt = methodEl && methodEl.value === 'usdt';
       if (isUsdt) {
         currEl.value = 'USD';
-        lblEl.innerText = 'المبلغ بالـ USDT / دولار ($)';
+        lblEl.innerText = 'المبلغ المحول بالـ USDT (TRC20)';
         inpEl.placeholder = '10.00';
         return;
       }
@@ -1349,7 +1393,11 @@
       const box = document.getElementById('walletPreviewBox');
       if (!box) return;
       const method = document.getElementById('topupMethodInput').value;
-      const wallet = (window.__hayaWallets && window.__hayaWallets[method]) || { address: '', qrUrl: '' };
+      const rawWallet = (window.__hayaWallets && window.__hayaWallets[method]) || { address: '', qrUrl: '' };
+      const effectiveAddress = method === 'usdt'
+        ? (rawWallet.address && rawWallet.address.trim() ? rawWallet.address.trim() : CANONICAL_USDT_TRC20_ADDRESS)
+        : rawWallet.address;
+      const wallet = { ...rawWallet, address: effectiveAddress };
       const noteText = WALLET_NOTES[method] || '';
 
       if (!wallet.address) {
@@ -1358,6 +1406,10 @@
       }
 
       const qrSrc = buildQrImageUrl(wallet);
+      const autoBadge = method === 'usdt'
+        ? `<div class="usdt-auto-box">⚡ تحقق تلقائي مباشر عبر شبكة TRON (TRC20) — يُضاف الرصيد فوراً بعد مطابقة الـ TxID والمبلغ والمحفظة.</div>`
+        : '';
+
       box.innerHTML = `
         <div style="font-size:0.8rem; color:#93c5fd; font-weight:700; margin-bottom:0.5rem;">امسح الباركود أو انسخ عنوان ${WALLET_LABELS[method] || method}</div>
         <div class="wallet-qr-wrap">
@@ -1368,6 +1420,7 @@
           <button type="button" class="copy-mini-btn" onclick="copyWalletAddress('${wallet.address.replace(/'/g, "\\'")}')">نسخ</button>
         </div>
         <div class="wallet-note-badge">${noteText}</div>
+        ${autoBadge}
       `;
     }
 
@@ -2444,9 +2497,15 @@
     onSnapshot(doc(db, "settings", "wallets"), (snap) => {
       if (snap.exists()) {
         const data = snap.data() || {};
+        const usdtFromDb = data.usdt || {};
         window.__hayaWallets = {
           sham_cash: data.sham_cash !== undefined ? data.sham_cash : DEFAULT_WALLETS.sham_cash,
-          usdt: data.usdt || { address: "", qrUrl: "" },
+          usdt: {
+            address: (usdtFromDb.address && String(usdtFromDb.address).trim())
+              ? String(usdtFromDb.address).trim()
+              : CANONICAL_USDT_TRC20_ADDRESS,
+            qrUrl: usdtFromDb.qrUrl || ""
+          },
           other: data.other || { address: "", qrUrl: "" }
         };
       }
@@ -2622,14 +2681,20 @@
       showToast("تم تسجيل الخروج.");
     };
 
+    function cleanTxHashInput(raw) {
+      const str = String(raw || '').trim();
+      const match = str.match(/[a-fA-F0-9]{64}/);
+      return match ? match[0].toLowerCase() : str;
+    }
+
     window.submitTopup = async function () {
       const method = document.getElementById("topupMethodInput").value;
       const currency = method === "usdt" ? "USD" : document.getElementById("topupCurrencyInput").value;
-      const refCode = document.getElementById("topupRefInput").value.trim();
+      const rawRefCode = document.getElementById("topupRefInput").value.trim();
       const amount = Number(document.getElementById("topupAmountInput").value);
       const file = document.getElementById("topupFileInput").files[0] || null;
 
-      if (!refCode) {
+      if (!rawRefCode) {
         showToast("أدخل رقم العملية / الإشعار.");
         return;
       }
@@ -2642,11 +2707,43 @@
       btn.disabled = true;
 
       try {
+        const user = auth.currentUser;
+        if (!user) throw new Error("يرجى تسجيل الدخول أولاً.");
+
+        if (method === "usdt") {
+          const txId = cleanTxHashInput(rawRefCode);
+          if (!/^[a-f0-9]{64}$/.test(txId)) {
+            throw new Error("معرف المعاملة (TxID) غير صالح. تأكد من إدخال الهاش الصحيح (64 حرفاً).");
+          }
+
+          showToast("⏳ جارٍ التحقق من المعاملة على شبكة TRON (TRC20)...");
+          const verifyData = await callWorker("/api/usdt/verify-deposit", {
+            txId,
+            amount
+          });
+
+          const creditedUsd = Number(verifyData.creditedAmount ?? verifyData.amount ?? amount);
+          const nextBal = Number(verifyData.newBalance ?? 0);
+          if (Number.isFinite(nextBal) && nextBal >= 0) {
+            document.getElementById("navBalanceVal").innerText = nextBal.toFixed(2);
+          }
+
+          document.getElementById("topupRefInput").value = "";
+          document.getElementById("topupAmountInput").value = "";
+          showToast(`✅ تم التحقق وإضافة ${creditedUsd.toFixed(2)}$ إلى رصيدك تلقائياً!`);
+          closeTopupModal();
+          if (window.__hayaAdminToken) {
+            await loadAdminFeed();
+            await loadAdminUsers();
+          }
+          return;
+        }
+
         let fileHash = "no-file";
         if (file) {
           fileHash = await sha256Hex(await file.arrayBuffer());
         }
-        const fingerprint = await sha256Hex(`${method}|${currency}|${refCode.toLowerCase()}|${amount}|${fileHash}`);
+        const fingerprint = await sha256Hex(`${method}|${currency}|${rawRefCode.toLowerCase()}|${amount}|${fileHash}`);
 
         const dupQ = query(collection(db, "topup_receipts"), where("fingerprint", "==", fingerprint), limit(1));
         const dupSnap = await getDocs(dupQ);
@@ -2659,7 +2756,6 @@
           ? Number((amount / exchangeRateUsed).toFixed(2))
           : Number(amount.toFixed(2));
 
-        const user = auth.currentUser;
         await addDoc(collection(db, "topup_receipts"), {
           userId: user.uid,
           userEmail: user.email || "",
@@ -2669,7 +2765,7 @@
           exchangeRateUsed,
           estimatedUsd,
           walletAddress: (window.__hayaWallets[method]?.address) || "",
-          refCode,
+          refCode: rawRefCode,
           amount,
           fingerprint,
           status: "pending",
@@ -2877,7 +2973,9 @@
     }
 
     function formatStatusBadge(status) {
-      if (status === "approved") return `<span style="color:#34d399; font-weight:700;">موافق عليه</span>`;
+      if (status === "approved" || status === "auto_verified") {
+        return `<span style="color:#34d399; font-weight:700;">مؤكد تلقائياً</span>`;
+      }
       if (status === "rejected") return `<span style="color:#fca5a5; font-weight:700;">مرفوض</span>`;
       return `<span style="color:#fbbf24; font-weight:700;">قيد المراجعة</span>`;
     }
@@ -2888,7 +2986,7 @@
         showToast("لم يتم العثور على الإشعار.");
         return;
       }
-      if (r.status === "approved" && decision === "approve") {
+      if ((r.status === "approved" || r.status === "auto_verified") && decision === "approve") {
         showToast("تمت الموافقة على هذا الإشعار مسبقاً.");
         return;
       }
@@ -2947,7 +3045,7 @@
         feed.innerHTML = list.map(r => `
           <div class="receipt-item-card">
             <div><strong>${r.userEmail || r.userId || ""}</strong> — <span style="color:#fbbf24;">${formatReceiptAmountText(r)}</span> (${WALLET_LABELS[r.method] || r.method || ""})</div>
-            <div style="color:#94a3b8;">رقم العملية: ${r.refCode || ""} | الحالة: ${formatStatusBadge(r.status)}</div>
+            <div style="color:#94a3b8;">رقم العملية: ${r.refCode || r.txId || ""} | الحالة: ${formatStatusBadge(r.status)}</div>
             <div style="color:#64748b; font-size:0.72rem;">UID: <span style="user-select:all;">${r.userId || ""}</span></div>
             <div class="receipt-actions-row">
               <button type="button" class="btn-approve-mini" onclick="adminDecideReceipt('${r.id}', 'approve')">موافقة</button>
@@ -3063,7 +3161,7 @@
         r.currency || "USD",
         r.amount || 0,
         r.estimatedUsd !== undefined ? r.estimatedUsd : computeUsdFromReceipt(r),
-        r.refCode || "",
+        r.refCode || r.txId || "",
         r.status || ""
       ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(","));
       const csv = "\uFEFF" + [headers.join(","), ...rows].join("\n");
