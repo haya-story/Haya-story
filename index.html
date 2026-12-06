@@ -3,6 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0e1626" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="HAYA STORY" />
   <title>HAYA STORY | متجر شحن الألعاب والبطاقات الرقمية وأرقام التفعيل</title>
   <style>
     :root {
@@ -64,6 +68,8 @@
     .nav-btn-green:hover { background: #047857; }
     .nav-btn-red { background: #dc2626; }
     .nav-btn-red:hover { background: #b91c1c; }
+    .nav-btn-amber { background: #d97706; color: #090d16; }
+    .nav-btn-amber:hover { background: #b45309; color: #fff; }
     .nav-contact {
       background: linear-gradient(135deg, #059669 0%, #10b981 100%);
       color: #fff; text-decoration: none; padding: 0.48rem 0.85rem;
@@ -324,21 +330,21 @@
       line-height: 1.5;
     }
 
-    .ban-country-btn {
-      margin-top: 0.45rem;
-      background: rgba(239, 68, 68, 0.16);
-      color: #fca5a5;
-      border: 1px solid rgba(239, 68, 68, 0.45);
-      border-radius: 7px;
-      padding: 0.28rem 0.6rem;
-      font-size: 0.74rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
     .admin-panel-box {
       background: var(--surface); border: 1px solid rgba(245, 158, 11, 0.45);
       border-radius: 16px; padding: 1.15rem 1.25rem; margin-bottom: 2rem;
+    }
+    .admin-reopen-bar {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      border-radius: 12px;
+      padding: 0.65rem 1rem;
+      margin-bottom: 1.2rem;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      flex-wrap: wrap;
     }
     .admin-grid-2 {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 1rem; margin-top: 0.8rem;
@@ -354,6 +360,57 @@
     .admin-check-row {
       display: flex; align-items: center; gap: 0.45rem; font-size: 0.8rem; color: #e2e8f0; margin-bottom: 0.65rem;
     }
+    .country-pool-tabs {
+      display: flex;
+      gap: 0.4rem;
+      margin-bottom: 0.55rem;
+    }
+    .country-pool-tab {
+      flex: 1;
+      background: #0b101d;
+      color: #cbd5e1;
+      border: 1px solid #25334f;
+      border-radius: 7px;
+      padding: 0.38rem 0.5rem;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .country-pool-tab.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .active-countries-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      margin-top: 0.45rem;
+      max-height: 110px;
+      overflow-y: auto;
+    }
+    .country-chip-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      background: #0b101d;
+      border: 1px solid #2d3b59;
+      color: #e2e8f0;
+      border-radius: 7px;
+      padding: 0.2rem 0.48rem;
+      font-size: 0.72rem;
+    }
+    .country-chip-remove {
+      background: rgba(239, 68, 68, 0.25);
+      color: #fca5a5;
+      border: none;
+      border-radius: 4px;
+      padding: 0 0.32rem;
+      font-size: 0.72rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
     .provider-balance-box {
       background: #070b15;
       border: 1px solid #2d3b59;
@@ -599,6 +656,40 @@
       font-size: 0.8rem;
     }
 
+    .pwa-install-banner {
+      position: fixed;
+      bottom: 14px;
+      left: 14px;
+      right: 14px;
+      max-width: 540px;
+      margin: 0 auto;
+      background: #0e1626;
+      border: 1px solid rgba(245, 158, 11, 0.55);
+      border-radius: 14px;
+      padding: 0.75rem 0.95rem;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.65);
+      z-index: 1500;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .pwa-install-text strong {
+      display: block;
+      font-size: 0.88rem;
+      color: #fff;
+    }
+    .pwa-install-text span {
+      font-size: 0.76rem;
+      color: #94a3b8;
+    }
+    .pwa-install-actions {
+      display: flex;
+      gap: 0.45rem;
+      align-items: center;
+    }
+
     .modal-overlay {
       display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85);
       z-index: 1000; justify-content: center; align-items: center; padding: 1rem; overflow-y: auto;
@@ -653,6 +744,16 @@
   </nav>
 
   <div class="container">
+    <div class="admin-reopen-bar" id="adminReopenBar">
+      <div style="font-size:0.84rem; font-weight:700; color:#fcd34d;">
+        جلسة الإدارة نشطة (<span id="adminSessionRemainingText">20 د</span>) — اللوحة مخفية مؤقتاً للمعاينة.
+      </div>
+      <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+        <button type="button" class="nav-btn nav-btn-amber" onclick="reopenAdminPanel()">فتح لوحة التحكم</button>
+        <button type="button" class="nav-btn nav-btn-red" onclick="lockAdminSession()">قفل لوحة التحكم</button>
+      </div>
+    </div>
+
     <div class="ad-banner-top" id="topAd">
       <span class="ad-tag">مساحة إعلانية</span>
       <div class="ad-content">
@@ -668,6 +769,7 @@
           <h3>لوحة التحكم الخاصة بالإدارة</h3>
           <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
             <button type="button" class="copy-mini-btn" style="padding:0.46rem 0.78rem;" onclick="refreshAllAdminData()">تحديث الكل</button>
+            <button type="button" class="nav-btn nav-btn-amber" onclick="hideAdminPanelTemporarily()">إخفاء مؤقت</button>
             <button type="button" class="nav-btn nav-btn-red" onclick="lockAdminSession()">قفل لوحة التحكم</button>
           </div>
         </div>
@@ -702,14 +804,20 @@
               <input type="text" id="adminNumbersPromoInput" class="admin-mini-input" placeholder="مثال: عرض خاص لفترة محدودة — أسعار مميزة!" />
               <button type="button" class="copy-mini-btn" style="width:100%; padding:0.48rem;" onclick="adminSaveNumbersPromo()">حفظ نص العرض</button>
 
-              <label style="font-size:0.78rem; color:#fca5a5; display:block; margin-top:0.7rem; margin-bottom:0.3rem; font-weight:700;">حظر دولة فاشلة نهائياً (مثال: colombia):</label>
-              <div style="display:flex; gap:0.45rem; align-items:center;">
-                <input type="text" id="adminBanCountryInput" class="admin-mini-input" style="margin-bottom:0;" placeholder="اكتب اسم الدولة بالإنجليزي مثال: colombia" />
-                <button type="button" class="wallet-del-btn" style="padding:0.55rem 0.75rem;" onclick="adminBanCountryByName()">حظر</button>
+              <div style="margin-top:0.75rem; padding-top:0.65rem; border-top:1px solid #1e293b;">
+                <label style="font-size:0.78rem; color:#93c5fd; display:block; margin-bottom:0.35rem; font-weight:700;">إدارة الدول المسموحة (إضافة / حذف — للأدمن فقط):</label>
+                <div class="country-pool-tabs">
+                  <button type="button" class="country-pool-tab active" id="poolTabClean" onclick="switchCountryPoolTab('clean')">الدول الشائعة والنظيفة 100%</button>
+                  <button type="button" class="country-pool-tab" id="poolTabAll" onclick="switchCountryPoolTab('all')">دول إضافية خارج الشائعة</button>
+                </div>
+                <select id="adminCountrySelect" class="admin-mini-select"></select>
+                <input type="text" id="adminCustomCountryInput" class="admin-mini-input" placeholder="أو اكتب رمز دولة إضافية بالإنجليزي (مثال: argentina)" />
+                <button type="button" class="buy-btn" style="padding:0.48rem;" onclick="adminAddCountryToStore()">إضافة الدولة إلى القائمة</button>
+                <div style="font-size:0.72rem; color:#94a3b8; margin-top:0.4rem;">الدول النشطة حالياً (اضغط × لإزالة دولة):</div>
+                <div class="active-countries-chips" id="adminActiveCountriesChips"></div>
               </div>
-              <div style="font-size:0.72rem; color:#94a3b8; margin-top:0.35rem;" id="adminBlockedCountriesPreview"></div>
 
-              <div style="font-size:0.74rem; color:#94a3b8; margin-top:0.35rem;">الهامش المحفوظ حالياً: <strong style="color:#34d399;" id="adminCurrentMarginDisplay">0</strong>%</div>
+              <div style="font-size:0.74rem; color:#94a3b8; margin-top:0.45rem;">الهامش المحفوظ حالياً: <strong style="color:#34d399;" id="adminCurrentMarginDisplay">0</strong>%</div>
             </div>
           </div>
 
@@ -866,6 +974,18 @@
     </div>
   </div>
 
+  <!-- PWA Install Banner -->
+  <div class="pwa-install-banner" id="pwaInstallBanner">
+    <div class="pwa-install-text">
+      <strong>تثبيت تطبيق HAYA STORY على الهاتف</strong>
+      <span id="pwaInstallHint">أضف المتجر إلى الشاشة الرئيسية للوصول السريع كأي تطبيق.</span>
+    </div>
+    <div class="pwa-install-actions">
+      <button type="button" class="buy-btn" style="padding:0.45rem 0.8rem;" id="pwaInstallBtn" onclick="triggerPwaInstall()">تثبيت</button>
+      <button type="button" class="btn-cancel" style="padding:0.45rem 0.65rem;" onclick="dismissPwaBanner()">إغلاق</button>
+    </div>
+  </div>
+
   <!-- Order Modal -->
   <div class="modal-overlay" id="orderModal">
     <div class="modal">
@@ -875,7 +995,7 @@
       <div id="mCountryBox" style="display:none;">
         <label for="mCountryFilter">ابحث عن دولة أو اختر من القائمة (من الأقل سعراً إلى الأعلى سعراً):</label>
         <input type="text" id="mCountryFilter" class="country-filter-input" oninput="filterCountryOptions()" placeholder="اكتب اسم الدولة للبحث السريع..." />
-        <label for="mCountrySelect">قائمة الدول والأسعار (من الأقل سعراً للأعلى):</label>
+        <label for="mCountrySelect">قائمة الدول المتاحة والأسعار (من الأقل سعراً للأعلى):</label>
         <select id="mCountrySelect" onchange="handleCountrySelectionChange()"></select>
         <div class="country-summary-box" id="mCountrySummary">جارٍ جلب أسعار الدول...</div>
         <div id="mCountryUnavailableNotice" class="unavailable-numbers-alert" style="display:none;">
@@ -1025,14 +1145,62 @@
     const API_BASE_URL = 'https://haya-story-api.onrender.com';
     const WHATSAPP_NUMBER = '16073712916';
     const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}`;
-    const TELEGRAM_HANDLE = '@HAYASTORY1'; //[cite: 7]
-    const TELEGRAM_URL = 'https://t.me/HAYASTORY1'; //[cite: 7]
+    const TELEGRAM_HANDLE = '@HAYASTORY1';
+    const TELEGRAM_URL = 'https://t.me/HAYASTORY1';
 
     const LOW_BALANCE_THRESHOLD = 2.00;
     const PRICES_CACHE_TTL_MS = 10 * 60 * 1000;
+    const ADMIN_SESSION_TTL_MS = 20 * 60 * 1000;
     const ADMIN_SESSION_STORAGE_KEY = 'hayastory_admin_session_v1';
-    const BLOCKED_COUNTRIES_STORAGE_KEY = 'hayastory_blocked_countries_v1';
+    const ACTIVE_COUNTRIES_STORAGE_KEY = 'hayastory_active_countries_v1';
     const CANONICAL_USDT_TRC20_ADDRESS = 'TXQEeZHZXs14NjJPbKbLq6c7b6eNACQiXG';
+
+    const DEFAULT_CLEAN_COUNTRIES = [
+      'usa',
+      'uk',
+      'indonesia',
+      'india',
+      'philippines',
+      'vietnam',
+      'malaysia',
+      'russia',
+      'egypt',
+      'turkey',
+      'netherlands',
+      'germany',
+      'france'
+    ];
+
+    const EXTRA_OUTSIDE_COUNTRIES = [
+      'canada',
+      'australia',
+      'uae',
+      'saudiarabia',
+      'jordan',
+      'iraq',
+      'morocco',
+      'tunisia',
+      'algeria',
+      'brazil',
+      'argentina',
+      'mexico',
+      'spain',
+      'italy',
+      'poland',
+      'romania',
+      'sweden',
+      'norway',
+      'thailand',
+      'southkorea',
+      'japan'
+    ];
+
+    const EXCLUDED_COUNTRIES = new Set(['syria']);
+    const AUTO_MIN_AVAILABLE = 30;
+    const AUTO_BAD_OPERATORS = new Set([
+      'virtual', 'virtual2', 'virtual4', 'virtual7', 'virtual8',
+      'virtual12', 'virtual15', 'test', 'unknown'
+    ]);
 
     const DEFAULT_ADS_CONFIG = {
       topVisible: true,
@@ -1048,6 +1216,179 @@
     };
 
     window.__hayaAdsConfig = { ...DEFAULT_ADS_CONFIG };
+    let activeCountryPoolTab = 'clean';
+    let deferredPwaPrompt = null;
+
+    function initPwaSupport() {
+      try {
+        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="42" fill="#0e1626"/><text x="96" y="114" text-anchor="middle" fill="#f59e0b" font-size="62" font-weight="900" font-family="sans-serif">HS</text></svg>`;
+        const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+        const manifestObj = {
+          name: 'HAYA STORY',
+          short_name: 'HAYA STORY',
+          start_url: './',
+          display: 'standalone',
+          background_color: '#070b14',
+          theme_color: '#0e1626',
+          dir: 'rtl',
+          lang: 'ar',
+          icons: [{ src: iconUrl, sizes: '192x192', type: 'image/svg+xml' }]
+        };
+        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/json' });
+        const manifestLink = document.createElement('link');
+        manifestLink.rel = 'manifest';
+        manifestLink.href = URL.createObjectURL(manifestBlob);
+        document.head.appendChild(manifestLink);
+      } catch (_) {}
+
+      if ('serviceWorker' in navigator && window.isSecureContext) {
+        try {
+          const swCode = `
+            self.addEventListener('install', e => self.skipWaiting());
+            self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+          `;
+          const swBlob = new Blob([swCode], { type: 'application/javascript' });
+          navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+        } catch (_) {}
+      }
+
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      if (isStandalone) return;
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPwaPrompt = e;
+        const banner = document.getElementById('pwaInstallBanner');
+        if (banner) banner.style.display = 'flex';
+      });
+
+      const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent || '');
+      if (isIos) {
+        const hint = document.getElementById('pwaInstallHint');
+        const btn = document.getElementById('pwaInstallBtn');
+        const banner = document.getElementById('pwaInstallBanner');
+        if (hint) hint.innerText = 'من متصفح Safari اضغط زر المشاركة ثم "إضافة إلى الشاشة الرئيسية".';
+        if (btn) btn.style.display = 'none';
+        if (banner) banner.style.display = 'flex';
+      }
+    }
+
+    async function triggerPwaInstall() {
+      if (!deferredPwaPrompt) return;
+      deferredPwaPrompt.prompt();
+      await deferredPwaPrompt.userChoice.catch(() => {});
+      deferredPwaPrompt = null;
+      const banner = document.getElementById('pwaInstallBanner');
+      if (banner) banner.style.display = 'none';
+    }
+
+    function dismissPwaBanner() {
+      const banner = document.getElementById('pwaInstallBanner');
+      if (banner) banner.style.display = 'none';
+    }
+
+    function getAllowedCountriesSet() {
+      try {
+        const raw = localStorage.getItem(ACTIVE_COUNTRIES_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            const clean = parsed
+              .map(c => String(c || '').trim().toLowerCase())
+              .filter(c => c && !EXCLUDED_COUNTRIES.has(c));
+            return new Set(clean);
+          }
+        }
+      } catch (_) {}
+      return new Set(DEFAULT_CLEAN_COUNTRIES);
+    }
+
+    function saveAllowedCountriesSet(set) {
+      const arr = [...set].filter(c => c && !EXCLUDED_COUNTRIES.has(c));
+      try {
+        localStorage.setItem(ACTIVE_COUNTRIES_STORAGE_KEY, JSON.stringify(arr));
+      } catch (_) {}
+      Object.keys(providerCountriesCache).forEach(prodKey => {
+        providerCountriesCache[prodKey] = filterAndRankCleanCountries(providerCountriesCache[prodKey]);
+        saveCachedProductCountries(prodKey, providerCountriesCache[prodKey]);
+      });
+      renderAdminCountryControls();
+      refreshOpenNumberViews();
+    }
+
+    function switchCountryPoolTab(pool) {
+      activeCountryPoolTab = pool === 'all' ? 'all' : 'clean';
+      document.getElementById('poolTabClean')?.classList.toggle('active', activeCountryPoolTab === 'clean');
+      document.getElementById('poolTabAll')?.classList.toggle('active', activeCountryPoolTab === 'all');
+      renderAdminCountryControls();
+    }
+
+    function renderAdminCountryControls() {
+      const sel = document.getElementById('adminCountrySelect');
+      const chipsEl = document.getElementById('adminActiveCountriesChips');
+      const allowedSet = getAllowedCountriesSet();
+
+      if (sel) {
+        const sourceList = activeCountryPoolTab === 'all' ? EXTRA_OUTSIDE_COUNTRIES : DEFAULT_CLEAN_COUNTRIES;
+        sel.innerHTML = sourceList
+          .filter(c => !EXCLUDED_COUNTRIES.has(c))
+          .map(c => {
+            const addedMark = allowedSet.has(c) ? ' ✓' : '';
+            return `<option value="${c}">${formatCountryLabel(c)}${addedMark}</option>`;
+          }).join('');
+      }
+
+      if (chipsEl) {
+        const activeArr = [...allowedSet];
+        if (!activeArr.length) {
+          chipsEl.innerHTML = `<span style="color:#fca5a5; font-size:0.74rem;">لا توجد دول مضافة حالياً.</span>`;
+        } else {
+          chipsEl.innerHTML = activeArr.map(code => `
+            <span class="country-chip-tag">
+              <span>${code}</span>
+              <button type="button" class="country-chip-remove" title="إزالة" onclick="adminRemoveCountry('${code.replace(/'/g, "\\'")}')">×</button>
+            </span>
+          `).join('');
+        }
+      }
+    }
+
+    function adminAddCountryToStore() {
+      if (!window.__hayaAdminToken) {
+        showToast('هذا الإجراء مخصص للإدارة فقط.');
+        return;
+      }
+      const customInp = document.getElementById('adminCustomCountryInput');
+      const selEl = document.getElementById('adminCountrySelect');
+      const rawCode = String((customInp && customInp.value.trim()) ? customInp.value : (selEl ? selEl.value : '')).trim().toLowerCase();
+
+      if (!rawCode) {
+        showToast('اختر دولة أو اكتب رمز الدولة بالإنجليزي.');
+        return;
+      }
+      if (EXCLUDED_COUNTRIES.has(rawCode)) {
+        showToast('هذه الدولة مستبعدة.');
+        return;
+      }
+
+      const nextSet = getAllowedCountriesSet();
+      nextSet.add(rawCode);
+      if (customInp) customInp.value = '';
+      saveAllowedCountriesSet(nextSet);
+      showToast(`تمت إضافة دولة (${rawCode}) إلى القائمة.`);
+    }
+
+    function adminRemoveCountry(code) {
+      if (!window.__hayaAdminToken) {
+        showToast('هذا الإجراء مخصص للإدارة فقط.');
+        return;
+      }
+      const clean = String(code || '').trim().toLowerCase();
+      const nextSet = getAllowedCountriesSet();
+      nextSet.delete(clean);
+      saveAllowedCountriesSet(nextSet);
+      showToast(`تمت إزالة دولة (${clean}) من القائمة.`);
+    }
 
     function renderAdsOnStorefront() {
       const cfg = { ...DEFAULT_ADS_CONFIG, ...(window.__hayaAdsConfig || {}) };
@@ -1130,76 +1471,6 @@
       }
     }
 
-    const AUTO_MIN_AVAILABLE = 30;
-    const DEFAULT_BLOCKED_COUNTRIES = ['syria', 'bhutane', 'liberia', 'colombia'];
-    const AUTO_BAD_OPERATORS = new Set([
-      'virtual', 'virtual2', 'virtual4', 'virtual7', 'virtual8',
-      'virtual12', 'virtual15', 'test', 'unknown'
-    ]);
-
-    function getBlockedCountriesSet() {
-      const set = new Set(DEFAULT_BLOCKED_COUNTRIES);
-      try {
-        const raw = localStorage.getItem(BLOCKED_COUNTRIES_STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) {
-            parsed.forEach(c => {
-              const clean = String(c || '').trim().toLowerCase();
-              if (clean) set.add(clean);
-            });
-          }
-        }
-      } catch (_) {}
-      return set;
-    }
-
-    function addBlockedCountryCode(code) {
-      const clean = String(code || '').trim().toLowerCase();
-      if (!clean) return false;
-      const set = getBlockedCountriesSet();
-      set.add(clean);
-      try {
-        localStorage.setItem(BLOCKED_COUNTRIES_STORAGE_KEY, JSON.stringify([...set]));
-      } catch (_) {}
-
-      Object.keys(providerCountriesCache).forEach(prodKey => {
-        providerCountriesCache[prodKey] = filterAndRankCleanCountries(providerCountriesCache[prodKey]);
-        saveCachedProductCountries(prodKey, providerCountriesCache[prodKey]);
-      });
-
-      renderBlockedCountriesPreview();
-      refreshOpenNumberViews();
-      return true;
-    }
-
-    function renderBlockedCountriesPreview() {
-      const el = document.getElementById('adminBlockedCountriesPreview');
-      if (!el) return;
-      const all = [...getBlockedCountriesSet()];
-      el.innerText = `الدول المحظورة حالياً (${all.length}): ${all.join(', ')}`;
-    }
-
-    function adminBanCountryByName() {
-      const inp = document.getElementById('adminBanCountryInput');
-      const val = String(inp ? inp.value : '').trim().toLowerCase();
-      if (!val) {
-        showToast('اكتب اسم الدولة بالإنجليزي مثال: colombia');
-        return;
-      }
-      addBlockedCountryCode(val);
-      if (inp) inp.value = '';
-      showToast(`تمت إزالة وحظر دولة (${val}) من الموقع بالكامل.`);
-    }
-
-    function banCurrentSelectedCountry() {
-      if (!activePackage || !activePackage.selectedCountry) return;
-      const code = activePackage.selectedCountry;
-      const label = activePackage.selectedCountryLabel || code;
-      addBlockedCountryCode(code);
-      showToast(`تم حظر وإزالة (${label}) من القائمة فوراً.`);
-    }
-
     const memoryUrlCache = {};
     const objectUrlCache = {};
     const providerCountriesCache = {};
@@ -1207,12 +1478,12 @@
 
     function filterAndRankCleanCountries(rawList) {
       if (!Array.isArray(rawList)) return [];
-      const blockedSet = getBlockedCountriesSet();
+      const allowedSet = getAllowedCountriesSet();
       const cleanList = [];
 
       rawList.forEach(entry => {
         const countryCode = String(entry?.country || '').trim().toLowerCase();
-        if (!countryCode || blockedSet.has(countryCode)) return;
+        if (!countryCode || EXCLUDED_COUNTRIES.has(countryCode) || !allowedSet.has(countryCode)) return;
 
         let bestOp = '';
         let bestPrice = Infinity;
@@ -1299,41 +1570,38 @@
     const COUNTRY_NAMES_AR = {
       usa: 'الولايات المتحدة (USA)',
       uk: 'بريطانيا (UK)',
-      russia: 'روسيا (Russia)',
       indonesia: 'إندونيسيا (Indonesia)',
       india: 'الهند (India)',
       philippines: 'الفلبين (Philippines)',
       vietnam: 'فيتنام (Vietnam)',
       malaysia: 'ماليزيا (Malaysia)',
-      thailand: 'تايلاند (Thailand)',
+      russia: 'روسيا (Russia)',
       egypt: 'مصر (Egypt)',
       turkey: 'تركيا (Turkey)',
+      netherlands: 'هولندا (Netherlands)',
       germany: 'ألمانيا (Germany)',
       france: 'فرنسا (France)',
-      spain: 'إسبانيا (Spain)',
-      italy: 'إيطاليا (Italy)',
-      netherlands: 'هولندا (Netherlands)',
-      poland: 'بولندا (Poland)',
-      ukraine: 'أوكرانيا (Ukraine)',
-      kazakhstan: 'كازاخستان (Kazakhstan)',
-      brazil: 'البرازيل (Brazil)',
       canada: 'كندا (Canada)',
       australia: 'أستراليا (Australia)',
+      uae: 'الإمارات (UAE)',
+      saudiarabia: 'السعودية (Saudi Arabia)',
+      jordan: 'الأردن (Jordan)',
+      iraq: 'العراق (Iraq)',
       morocco: 'المغرب (Morocco)',
       tunisia: 'تونس (Tunisia)',
       algeria: 'الجزائر (Algeria)',
-      jordan: 'الأردن (Jordan)',
-      saudiarabia: 'السعودية (Saudi Arabia)',
-      uae: 'الإمارات (UAE)',
-      iraq: 'العراق (Iraq)',
-      syria: 'سوريا (Syria)',
-      colombia: 'كولومبيا (Colombia)',
-      easttimor: 'تيمور الشرقية (East Timor)',
-      salvador: 'السلفادور (El Salvador)',
-      liberia: 'ليبيريا (Liberia)',
-      bhutane: 'بوتان (Bhutan)',
-      laos: 'لاوس (Laos)',
-      costarica: 'كوستاريكا (Costa Rica)'
+      brazil: 'البرازيل (Brazil)',
+      argentina: 'الأرجنتين (Argentina)',
+      mexico: 'المكسيك (Mexico)',
+      spain: 'إسبانيا (Spain)',
+      italy: 'إيطاليا (Italy)',
+      poland: 'بولندا (Poland)',
+      romania: 'رومانيا (Romania)',
+      sweden: 'السويد (Sweden)',
+      norway: 'النرويج (Norway)',
+      thailand: 'تايلاند (Thailand)',
+      southkorea: 'كوريا الجنوبية (South Korea)',
+      japan: 'اليابان (Japan)'
     };
 
     function formatCountryLabel(code) {
@@ -1373,6 +1641,7 @@
 
     let activeSmsSession = null;
     let smsPollTimer = null;
+    let adminSessionTickTimer = null;
 
     function saveAdminSessionToStorage(token, email) {
       try {
@@ -1394,7 +1663,7 @@
         if (!raw) return null;
         const parsed = JSON.parse(raw);
         if (!parsed || !parsed.token || !parsed.savedAt) return null;
-        if (Date.now() - Number(parsed.savedAt) > 12 * 60 * 60 * 1000) {
+        if (Date.now() - Number(parsed.savedAt) > ADMIN_SESSION_TTL_MS) {
           sessionStorage.removeItem(ADMIN_SESSION_STORAGE_KEY);
           return null;
         }
@@ -1402,6 +1671,62 @@
       } catch (_) {
         return null;
       }
+    }
+
+    function updateAdminSessionTimerUi() {
+      const reopenBar = document.getElementById('adminReopenBar');
+      const remEl = document.getElementById('adminSessionRemainingText');
+      const saved = restoreAdminSessionFromStorage();
+
+      if (!window.__hayaAdminToken || !saved) {
+        if (reopenBar) reopenBar.style.display = 'none';
+        if (adminSessionTickTimer) {
+          clearInterval(adminSessionTickTimer);
+          adminSessionTickTimer = null;
+        }
+        return;
+      }
+
+      const remMs = Math.max(0, ADMIN_SESSION_TTL_MS - (Date.now() - Number(saved.savedAt)));
+      if (remMs <= 0) {
+        lockAdminSession();
+        return;
+      }
+
+      const remMin = Math.max(1, Math.ceil(remMs / 60000));
+      if (remEl) remEl.innerText = `${remMin} د`;
+
+      const panel = document.getElementById('adminDashboardSection');
+      const isHidden = panel && panel.style.display === 'none';
+      if (reopenBar) reopenBar.style.display = isHidden ? 'flex' : 'none';
+    }
+
+    function startAdminSessionWatcher() {
+      if (adminSessionTickTimer) clearInterval(adminSessionTickTimer);
+      updateAdminSessionTimerUi();
+      adminSessionTickTimer = setInterval(updateAdminSessionTimerUi, 15000);
+    }
+
+    function hideAdminPanelTemporarily() {
+      const saved = restoreAdminSessionFromStorage();
+      if (!saved || !window.__hayaAdminToken) {
+        lockAdminSession();
+        return;
+      }
+      document.getElementById('adminDashboardSection').style.display = 'none';
+      updateAdminSessionTimerUi();
+      showToast('تم إخفاء لوحة التحكم مؤقتاً لمدة 20 دقيقة.');
+    }
+
+    function reopenAdminPanel() {
+      const saved = restoreAdminSessionFromStorage();
+      if (!saved || !window.__hayaAdminToken) {
+        openSecretAdminModal();
+        return;
+      }
+      document.getElementById('adminDashboardSection').style.display = 'block';
+      updateAdminSessionTimerUi();
+      refreshAllAdminData();
     }
 
     function readCachedProductCountries(code) {
@@ -1455,7 +1780,7 @@
       if (promoInp && document.activeElement !== promoInp) {
         promoInp.value = String(window.__hayaNumbersPromoNote || '');
       }
-      renderBlockedCountriesPreview();
+      renderAdminCountryControls();
     }
 
     function applyNumberProfitMargin(basePrice) {
@@ -2141,8 +2466,9 @@
       syncExchangeRateUI();
       syncMarginUI();
       syncAdsAdminInputs();
+      startAdminSessionWatcher();
       if (showWelcomeMsg) {
-        showToast('تم فتح لوحة التحكم.');
+        showToast('تم فتح لوحة التحكم (الجلسة صالحة 20 دقيقة).');
       }
       await refreshAllAdminData();
     }
@@ -2174,6 +2500,7 @@
       window.__hayaAdminToken = '';
       saveAdminSessionToStorage('');
       document.getElementById('adminDashboardSection').style.display = 'none';
+      updateAdminSessionTimerUi();
       showToast('تم قفل لوحة التحكم.');
     }
 
@@ -2577,7 +2904,7 @@
       return cleaned;
     }
 
-    function renderCountrySummaryBox(labelText, priceText, availableCount, countryCode = '') {
+    function renderCountrySummaryBox(labelText, priceText, availableCount) {
       const summaryEl = document.getElementById('mCountrySummary');
       if (!summaryEl) return;
       const promo = String(window.__hayaNumbersPromoNote || '').trim();
@@ -2587,16 +2914,12 @@
       const countNum = Number(availableCount);
       const availHtml = Number.isFinite(countNum) && countNum > 0
         ? `<div class="country-avail-tag">متوفر حالياً (${countNum.toLocaleString()} رقم)</div>`
-        : (countryCode ? `<div style="color:#fca5a5; font-size:0.76rem; margin-top:0.25rem;">أرقام غير متوفرة حالياً</div>` : '');
-      const banBtnHtml = countryCode
-        ? `<div><button type="button" class="ban-country-btn" onclick="banCurrentSelectedCountry()">حظر وإزالة هذه الدولة من الموقع</button></div>`
-        : '';
+        : `<div style="color:#fca5a5; font-size:0.76rem; margin-top:0.25rem;">أرقام غير متوفرة حالياً</div>`;
 
       summaryEl.innerHTML =
         `الدولة: <strong>${labelText}</strong> | السعر النهائي المعتمد: <span class="country-price-tag">${priceText}</span>` +
         availHtml +
-        promoHtml +
-        banBtnHtml;
+        promoHtml;
     }
 
     function handleCountrySelectionChange() {
@@ -2609,13 +2932,13 @@
         const lowestBase = getLowestBasePriceForProduct(activePackage.productCode) ?? Number(activePackage.fallbackBasePrice || 0.25);
         const fallbackFinal = applyNumberProfitMargin(lowestBase);
         activePackage.selectedCountry = null;
-        activePackage.selectedCountryLabel = 'أقل سعر متاح';
+        activePackage.selectedCountryLabel = 'غير متوفر';
         activePackage.selectedOperator = '';
         activePackage.quotedFinalPrice = fallbackFinal;
         activePackage.price = `${fallbackFinal.toFixed(2)}$`;
-        document.getElementById('mPkgName').innerText = `الخدمة: ${activePackage.title} — السعر النهائي: ${activePackage.price}`;
-        renderCountrySummaryBox(activePackage.selectedCountryLabel, activePackage.price, null, '');
-        setCountryUnavailableAlert(!list.length, 'أرقام غير متوفرة حالياً — يرجى المحاولة لاحقاً أو اختيار خدمة أخرى.');
+        document.getElementById('mPkgName').innerText = `الخدمة: ${activePackage.title}`;
+        renderCountrySummaryBox(activePackage.selectedCountryLabel, activePackage.price, 0);
+        setCountryUnavailableAlert(true, 'أرقام غير متوفرة حالياً — يرجى المحاولة لاحقاً أو اختيار خدمة أخرى.');
         return;
       }
 
@@ -2632,7 +2955,7 @@
       document.getElementById('mPkgName').innerText =
         `الخدمة: ${activePackage.title} — الدولة: ${activePackage.selectedCountryLabel} — السعر النهائي: ${activePackage.price}`;
 
-      renderCountrySummaryBox(activePackage.selectedCountryLabel, activePackage.price, countNum, chosen.country);
+      renderCountrySummaryBox(activePackage.selectedCountryLabel, activePackage.price, countNum);
       setCountryUnavailableAlert(
         !hasStock,
         `أرقام غير متوفرة حالياً لدولة (${activePackage.selectedCountryLabel}) — يرجى اختيار دولة أخرى.`
@@ -2657,7 +2980,7 @@
       if (!filtered.length) {
         selectEl.innerHTML = `<option value="">لا توجد دولة متوفرة مطابقة للبحث</option>`;
         activePackage.selectedCountry = null;
-        renderCountrySummaryBox('غير متوفر', activePackage.price, 0, '');
+        renderCountrySummaryBox('غير متوفر', activePackage.price, 0);
         setCountryUnavailableAlert(true, 'أرقام غير متوفرة حالياً لهذا البحث — جرّب دولة أخرى من القائمة.');
         return;
       }
@@ -2807,10 +3130,12 @@
       document.getElementById('topupModal').style.display = 'none';
     }
 
+    initPwaSupport();
     hydrateLocalPricesCacheOnBoot();
     renderAllSections();
     renderAdsOnStorefront();
     renderAdminWalletsList();
+    renderAdminCountryControls();
     syncExchangeRateUI();
     syncMarginUI();
     syncAdsAdminInputs();
@@ -3084,6 +3409,7 @@
       window.__hayaAdminToken = "";
       saveAdminSessionToStorage('');
       document.getElementById("adminDashboardSection").style.display = 'none';
+      updateAdminSessionTimerUi();
       await signOut(auth);
       showToast("تم تسجيل الخروج.");
     };
@@ -3267,8 +3593,7 @@
           ).trim();
 
           if (!buyRes.ok || !phoneNumber) {
-            addBlockedCountryCode(countryCode);
-            setCountryUnavailableAlert(true, `أرقام غير متوفرة حالياً لدولة (${countryLabel}) — تم استبعادها تلقائياً.`);
+            setCountryUnavailableAlert(true, `أرقام غير متوفرة حالياً لدولة (${countryLabel}) — جرّب دولة أخرى.`);
             throw new Error('أرقام غير متوفرة حالياً.');
           }
 
@@ -3743,6 +4068,7 @@
       if (!loggedIn) {
         window.__hayaAdminToken = "";
         document.getElementById("adminDashboardSection").style.display = "none";
+        updateAdminSessionTimerUi();
         document.getElementById("navUserBadge").innerText = "زائر";
         document.getElementById("navBalanceVal").innerText = "0.00";
         document.getElementById("myOrdersList").innerHTML = "";
