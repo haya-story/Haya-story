@@ -947,10 +947,86 @@
     const ADMIN_SESSION_STORAGE_KEY = 'hayastory_admin_session_v1';
     const CANONICAL_USDT_TRC20_ADDRESS = 'TXQEeZHZXs14NjJPbKbLq6c7b6eNACQiXG';
 
+    const AUTO_MIN_AVAILABLE = 30;
+    const AUTO_BAD_COUNTRIES = new Set(['syria', 'bhutane', 'liberia']);
+    const AUTO_BAD_OPERATORS = new Set([
+      'virtual', 'virtual2', 'virtual4', 'virtual7', 'virtual8',
+      'virtual12', 'virtual15', 'test', 'unknown'
+    ]);
+
     const memoryUrlCache = {};
     const objectUrlCache = {};
     const providerCountriesCache = {};
     const providerLoadingSet = {};
+
+    function filterAndRankCleanCountries(rawList) {
+      if (!Array.isArray(rawList)) return [];
+      const cleanList = [];
+
+      rawList.forEach(entry => {
+        const countryCode = String(entry?.country || '').trim().toLowerCase();
+        if (!countryCode || AUTO_BAD_COUNTRIES.has(countryCode)) return;
+
+        let bestOp = '';
+        let bestPrice = Infinity;
+        let bestCount = 0;
+
+        if (entry && typeof entry.operators === 'object' && entry.operators !== null) {
+          Object.entries(entry.operators).forEach(([opKey, opVal]) => {
+            const opName = String(opKey || '').trim().toLowerCase();
+            if (!opName || AUTO_BAD_OPERATORS.has(opName)) return;
+
+            const opCount = Number(opVal?.count ?? opVal?.available ?? opVal?.qty ?? 0);
+            const opPrice = Number(opVal?.cost ?? opVal?.price ?? entry?.basePrice ?? 0);
+
+            if (Number.isFinite(opCount) && opCount >= AUTO_MIN_AVAILABLE && Number.isFinite(opPrice) && opPrice > 0) {
+              if (opCount > bestCount || (opCount === bestCount && opPrice < bestPrice)) {
+                bestOp = opName;
+                bestPrice = opPrice;
+                bestCount = opCount;
+              }
+            }
+          });
+        }
+
+        const totalCount = Number(entry?.availableCount ?? entry?.count ?? 0);
+        const basePrice = Number(entry?.basePrice ?? entry?.price ?? 0);
+
+        if (bestOp && Number.isFinite(bestPrice) && bestPrice > 0) {
+          cleanList.push({
+            ...entry,
+            country: countryCode,
+            basePrice: bestPrice,
+            availableCount: bestCount,
+            recommendedOperator: bestOp
+          });
+        } else if (
+          (!entry || !entry.operators || Object.keys(entry.operators).length === 0) &&
+          Number.isFinite(totalCount) &&
+          totalCount >= AUTO_MIN_AVAILABLE &&
+          Number.isFinite(basePrice) &&
+          basePrice > 0
+        ) {
+          cleanList.push({
+            ...entry,
+            country: countryCode,
+            basePrice,
+            availableCount: totalCount,
+            recommendedOperator: ''
+          });
+        }
+      });
+
+      cleanList.sort((a, b) => {
+        const countDiff = Number(b.availableCount || 0) - Number(a.availableCount || 0);
+        if (Math.abs(countDiff) >= 50) return countDiff;
+        const priceDiff = Number(a.basePrice || 0) - Number(b.basePrice || 0);
+        if (Math.abs(priceDiff) > 0.0001) return priceDiff;
+        return countDiff;
+      });
+
+      return cleanList;
+    }
 
     const NUMBER_SERVICE_ICONS = {
       whatsapp: `<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="#25D366"/><path d="M16.5 14.2c-.2-.1-1.3-.6-1.5-.7-.2-.1-.3-.1-.5.1-.1.2-.6.7-.7.8-.1.1-.3.2-.5.1-.2-.1-1-.4-1.9-1.2-.7-.6-1.2-1.4-1.3-1.6-.1-.2 0-.4.1-.5.1-.1.2-.3.3-.4.1-.1.1-.3.2-.4.1-.2 0-.3 0-.5-.1-.1-.5-1.2-.7-1.6-.2-.4-.4-.3-.5-.3h-.4c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 1.9s.8 2.2.9 2.3c.1.2 1.6 2.5 4 3.5.6.2 1 .4 1.3.5.6.2 1.1.2 1.5.1.5-.1 1.3-.5 1.5-1 .2-.5.2-.9.1-1-.1-.1-.2-.2-.4-.3z" fill="#fff"/></svg>`,
@@ -1089,7 +1165,7 @@
         const parsed = JSON.parse(raw);
         if (!parsed || !Array.isArray(parsed.list) || !parsed.savedAt) return null;
         if (Date.now() - Number(parsed.savedAt) > PRICES_CACHE_TTL_MS) return null;
-        return parsed.list;
+        return filterAndRankCleanCountries(parsed.list);
       } catch (_) {
         return null;
       }
@@ -1148,7 +1224,7 @@
     }
 
     function getLowestBasePriceForProduct(productCode) {
-      const list = providerCountriesCache[productCode];
+      const list = filterAndRankCleanCountries(providerCountriesCache[productCode] || []);
       if (Array.isArray(list) && list.length > 0) {
         const prices = list
           .map(c => Number(c.basePrice))
@@ -1850,7 +1926,7 @@
       if (brand.isNumberService) {
         const selectEl = document.getElementById('mCountrySelect');
         const selectedCountryCode = selectEl ? selectEl.value : '';
-        const list = providerCountriesCache[pkg.productCode] || [];
+        const list = filterAndRankCleanCountries(providerCountriesCache[pkg.productCode] || []);
         const found = list.find(c => c.country === selectedCountryCode);
         const base = found ? Number(found.basePrice) : getLowestBasePriceForProduct(pkg.productCode);
         return base ? applyNumberProfitMargin(base) : null;
@@ -2225,10 +2301,10 @@
       if (!res.ok || !Array.isArray(json.countries)) {
         throw new Error(json.error || 'تعذر جلب الدول من المزوّد');
       }
-      const sorted = [...json.countries].sort((a, b) => Number(a.basePrice || 0) - Number(b.basePrice || 0));
-      providerCountriesCache[code] = sorted;
-      saveCachedProductCountries(code, sorted);
-      return sorted;
+      const cleaned = filterAndRankCleanCountries(json.countries);
+      providerCountriesCache[code] = cleaned;
+      saveCachedProductCountries(code, cleaned);
+      return cleaned;
     }
 
     function renderCountrySummaryBox(labelText, priceText, availableCount) {
@@ -2251,7 +2327,7 @@
     function handleCountrySelectionChange() {
       if (!activePackage || !activePackage.isNumberService) return;
       const selectEl = document.getElementById('mCountrySelect');
-      const list = providerCountriesCache[activePackage.productCode] || [];
+      const list = filterAndRankCleanCountries(providerCountriesCache[activePackage.productCode] || []);
       const chosen = list.find(c => c.country === (selectEl ? selectEl.value : ''));
 
       if (!chosen) {
@@ -2290,7 +2366,7 @@
       const selectEl = document.getElementById('mCountrySelect');
       if (!selectEl) return;
 
-      const list = providerCountriesCache[activePackage.productCode] || [];
+      const list = filterAndRankCleanCountries(providerCountriesCache[activePackage.productCode] || []);
       const filtered = queryText
         ? list.filter(c => {
             const label = formatCountryLabel(c.country).toLowerCase();
@@ -2323,7 +2399,7 @@
       const selectEl = document.getElementById('mCountrySelect');
       if (!selectEl) return;
 
-      const list = providerCountriesCache[pkg.productCode] || [];
+      const list = filterAndRankCleanCountries(providerCountriesCache[pkg.productCode] || []);
       if (!list.length) {
         selectEl.innerHTML = `<option value="">جارٍ جلب الدول...</option>`;
         handleCountrySelectionChange();
@@ -2847,14 +2923,17 @@
         }
 
         if (activeBrand.isNumberService) {
-          const countryCode = activePackage.selectedCountry || (
-            (providerCountriesCache[activePackage.productCode]?.[0]?.country) || 'usa'
-          );
+          const cleanList = filterAndRankCleanCountries(providerCountriesCache[activePackage.productCode] || []);
+          const countryCode = activePackage.selectedCountry || (cleanList[0]?.country) || 'usa';
           const countryLabel = activePackage.selectedCountryLabel || formatCountryLabel(countryCode);
           const productCode = activePackage.productCode || 'whatsapp';
+          const chosenObj = cleanList.find(c => c.country === countryCode);
+          const operatorParam = chosenObj?.recommendedOperator
+            ? `&operator=${encodeURIComponent(chosenObj.recommendedOperator)}`
+            : '';
 
           const buyRes = await fetch(
-            `${API_BASE_URL}/api/5sim/buy?country=${encodeURIComponent(countryCode)}&product=${encodeURIComponent(productCode)}`,
+            `${API_BASE_URL}/api/5sim/buy?country=${encodeURIComponent(countryCode)}&product=${encodeURIComponent(productCode)}${operatorParam}`,
             {
               headers: {
                 Authorization: `Bearer ${idToken}`
