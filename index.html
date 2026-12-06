@@ -185,7 +185,7 @@
     .sub-icon-box {
       width: 64px; height: 64px; border-radius: 16px; overflow: hidden;
       border: 2px solid rgba(255,255,255,0.2); background: #0f172a;
-      display: flex; align-items: center; justify-content: center; font-weight: 900; color: #fff;
+      display: flex; align-items: center; justify-content: center; font-weight: 900; color: #fff; font-size: 2rem;
     }
     .sub-icon-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .sub-title-box h2 { font-size: 1.3rem; color: #fff; }
@@ -195,6 +195,17 @@
       padding: 0.55rem 1rem; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 0.86rem;
     }
 
+    .country-grid-toolbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+      flex-wrap: wrap; margin-bottom: 1rem;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 0.8rem 1rem;
+    }
+    .country-grid-search {
+      flex: 1; min-width: 220px; padding: 0.58rem 0.85rem; border-radius: 9px;
+      border: 1px solid var(--border); background: var(--bg); color: #fff; font-size: 0.88rem; outline: none;
+    }
+    .country-grid-search:focus { border-color: var(--accent); }
+
     .packages-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
@@ -203,10 +214,11 @@
     .pkg-card {
       background: var(--card); border: 1px solid var(--border); border-radius: 15px;
       overflow: hidden; display: flex; flex-direction: column; transition: transform 0.2s ease, border-color 0.2s ease;
+      position: relative;
     }
     .pkg-card:hover { transform: translateY(-3px); border-color: var(--accent); }
     .pkg-cover {
-      height: 92px; display: flex; align-items: center; justify-content: center;
+      height: 96px; display: flex; align-items: center; justify-content: center;
       position: relative; padding: 0.5rem;
     }
     .pkg-badge {
@@ -214,11 +226,21 @@
       background: rgba(0,0,0,0.55); color: #fff; font-size: 0.7rem; font-weight: 700;
       padding: 0.14rem 0.5rem; border-radius: 999px;
     }
+    .flag-ribbon {
+      position: absolute; top: 8px; left: 8px;
+      font-size: 0.7rem; font-weight: 800; padding: 0.15rem 0.55rem; border-radius: 999px;
+    }
+    .ribbon-cheapest {
+      background: rgba(16, 185, 129, 0.22); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.5);
+    }
+    .ribbon-popular {
+      background: rgba(245, 158, 11, 0.22); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.5);
+    }
     .pkg-icon-box {
-      width: 66px; height: 66px; border-radius: 16px; overflow: hidden; z-index: 2;
-      box-shadow: 0 5px 14px rgba(0,0,0,0.55); border: 2px solid rgba(255,255,255,0.2);
+      width: 68px; height: 68px; border-radius: 18px; overflow: hidden; z-index: 2;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.55); border: 2px solid rgba(255,255,255,0.22);
       background: #0f172a; display: flex; align-items: center; justify-content: center;
-      font-weight: 900; font-size: 0.72rem; color: #fff;
+      font-weight: 900; font-size: 2.15rem; color: #fff; line-height: 1;
     }
     .pkg-icon-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .pkg-icon-box svg { width: 38px; height: 38px; display: block; }
@@ -318,16 +340,27 @@
       color: #fbbf24;
     }
 
-    .unavailable-numbers-alert {
+    .price-refresh-alert {
       margin-top: 0.55rem;
-      background: rgba(239, 68, 68, 0.16);
-      border: 1px solid rgba(239, 68, 68, 0.55);
-      color: #fca5a5;
-      border-radius: 9px;
-      padding: 0.55rem 0.7rem;
-      font-size: 0.8rem;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.6);
+      color: #fde68a;
+      border-radius: 10px;
+      padding: 0.65rem 0.75rem;
+      font-size: 0.82rem;
       font-weight: 800;
       line-height: 1.5;
+    }
+    .retry-price-btn {
+      margin-top: 0.45rem;
+      background: var(--gold);
+      color: #090d16;
+      border: none;
+      border-radius: 8px;
+      padding: 0.42rem 0.8rem;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
     }
 
     .admin-panel-box {
@@ -968,7 +1001,11 @@
             <p id="catSubtitle">اختر الفئة المطلوبة للشحن الفوري</p>
           </div>
         </div>
-        <button class="back-btn" onclick="goHome()">➜ رجوع للأقسام الرئيسية</button>
+        <button class="back-btn" id="categoryBackBtn" onclick="handleCategoryBackClick()">➜ رجوع للأقسام الرئيسية</button>
+      </div>
+      <div id="countryGridToolbar" class="country-grid-toolbar" style="display:none;">
+        <input type="text" id="countryCardsFilterInput" class="country-grid-search" oninput="renderCountryCardsForService(activeServiceForCountryGrid)" placeholder="ابحث عن دولة باسمها العربي أو الإنجليزي (مثال: إندونيسيا، أمريكا، بريطانيا، مصر...)" />
+        <span id="countryCardsStatsText" style="font-size:0.8rem; color:#94a3b8; font-weight:700;"></span>
       </div>
       <div class="packages-grid" id="packagesGrid"></div>
     </div>
@@ -998,8 +1035,9 @@
         <label for="mCountrySelect">قائمة الدول المتاحة والأسعار (من الأقل سعراً للأعلى):</label>
         <select id="mCountrySelect" onchange="handleCountrySelectionChange()"></select>
         <div class="country-summary-box" id="mCountrySummary">جارٍ جلب أسعار الدول...</div>
-        <div id="mCountryUnavailableNotice" class="unavailable-numbers-alert" style="display:none;">
-          أرقام غير متوفرة حالياً لهذه الدولة — يرجى اختيار دولة أخرى.
+        <div id="mPriceRefreshNotice" class="price-refresh-alert" style="display:none;">
+          <div id="mPriceRefreshText">تم تحديث الأسعار، يرجى إعادة المحاولة لتأكيد السعر الحالي.</div>
+          <button type="button" class="retry-price-btn" onclick="refreshCurrentNumberPriceAndRetry()">إعادة المحاولة وتحديث السعر</button>
         </div>
         <div class="sms-helper-notice">
           💡 <strong>تنبيه مهم:</strong> السعر الظاهر أمامك هو السعر النهائي المعتمد؛ ولن يُخصم أي مبلغ أعلى منه. في حال رفض التطبيق التنشيط أو لم يصل الكود، يمكنك <strong>إلغاء الرقم واسترجاع رصيدك فوراً</strong> بضغطة زر وتجربة دولة أخرى.
@@ -1154,6 +1192,7 @@
     const ADMIN_SESSION_STORAGE_KEY = 'hayastory_admin_session_v1';
     const ACTIVE_COUNTRIES_STORAGE_KEY = 'hayastory_active_countries_v1';
     const CANONICAL_USDT_TRC20_ADDRESS = 'TXQEeZHZXs14NjJPbKbLq6c7b6eNACQiXG';
+    const PRICE_REFRESH_MSG = 'تم تحديث الأسعار، يرجى إعادة المحاولة لتأكيد السعر الحالي.';
 
     const DEFAULT_CLEAN_COUNTRIES = [
       'usa',
@@ -1170,6 +1209,15 @@
       'germany',
       'france'
     ];
+
+    const POPULAR_CLEAN_COUNTRIES = new Set([
+      'indonesia',
+      'usa',
+      'uk',
+      'india',
+      'philippines',
+      'egypt'
+    ]);
 
     const EXTRA_OUTSIDE_COUNTRIES = [
       'canada',
@@ -1218,6 +1266,7 @@
     window.__hayaAdsConfig = { ...DEFAULT_ADS_CONFIG };
     let activeCountryPoolTab = 'clean';
     let deferredPwaPrompt = null;
+    let activeServiceForCountryGrid = null;
 
     function initPwaSupport() {
       try {
@@ -1334,7 +1383,7 @@
           .filter(c => !EXCLUDED_COUNTRIES.has(c))
           .map(c => {
             const addedMark = allowedSet.has(c) ? ' ✓' : '';
-            return `<option value="${c}">${formatCountryLabel(c)}${addedMark}</option>`;
+            return `<option value="${c}">${getCountryFlagEmoji(c)} ${formatCountryLabel(c)}${addedMark}</option>`;
           }).join('');
       }
 
@@ -1345,7 +1394,7 @@
         } else {
           chipsEl.innerHTML = activeArr.map(code => `
             <span class="country-chip-tag">
-              <span>${code}</span>
+              <span>${getCountryFlagEmoji(code)} ${code}</span>
               <button type="button" class="country-chip-remove" title="إزالة" onclick="adminRemoveCountry('${code.replace(/'/g, "\\'")}')">×</button>
             </span>
           `).join('');
@@ -1544,28 +1593,47 @@
       return cleanList;
     }
 
-    const NUMBER_SERVICE_ICONS = {
-      whatsapp: `<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="#25D366"/><path d="M16.5 14.2c-.2-.1-1.3-.6-1.5-.7-.2-.1-.3-.1-.5.1-.1.2-.6.7-.7.8-.1.1-.3.2-.5.1-.2-.1-1-.4-1.9-1.2-.7-.6-1.2-1.4-1.3-1.6-.1-.2 0-.4.1-.5.1-.1.2-.3.3-.4.1-.1.1-.3.2-.4.1-.2 0-.3 0-.5-.1-.1-.5-1.2-.7-1.6-.2-.4-.4-.3-.5-.3h-.4c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 1.9s.8 2.2.9 2.3c.1.2 1.6 2.5 4 3.5.6.2 1 .4 1.3.5.6.2 1.1.2 1.5.1.5-.1 1.3-.5 1.5-1 .2-.5.2-.9.1-1-.1-.1-.2-.2-.4-.3z" fill="#fff"/></svg>`,
-      whatsapp_biz: `<svg viewBox="0 0 24 24" fill="none"><rect x="2" y="2" width="20" height="20" rx="6" fill="#0f766e"/><path d="M12 6.5a5.5 5.5 0 0 0-4.7 8.4L6.5 18l3.2-.8A5.5 5.5 0 1 0 12 6.5z" fill="#34d399"/><text x="12" y="14.2" text-anchor="middle" fill="#062824" font-size="6.5" font-weight="900">B</text></svg>`,
-      telegram: `<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="#29A9EB"/><path d="M17.2 7.4L6.3 11.6c-.7.3-.7.7-.1.9l2.8.9 6.5-4.1c.3-.2.6-.1.4.1l-5.2 4.7-.2 2.9c.3 0 .4-.1.6-.3l1.4-1.3 2.9 2.1c.5.3.9.1 1-.5l1.8-8.3c.2-.7-.3-1-.9-.7z" fill="#fff"/></svg>`,
-      viber: `<svg viewBox="0 0 24 24" fill="none"><rect x="2" y="2" width="20" height="20" rx="6" fill="#7360F2"/><path d="M16.6 13.8c-.3-.2-1.7-.8-2-.9-.3-.1-.5-.1-.7.2-.2.2-.7.8-.8 1-.1.2-.3.2-.6.1-.3-.1-1.2-.4-2.2-1.3-.8-.7-1.4-1.6-1.5-1.9-.2-.3 0-.4.1-.6.1-.1.3-.3.4-.5.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5-.1-.2-.7-1.7-.9-2.3-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.1 4.9 4.3.7.3 1.2.5 1.7.6.7.2 1.3.2 1.8.1.6-.1 1.7-.7 1.9-1.4.2-.7.2-1.2.2-1.4-.1-.1-.3-.2-.6-.4z" fill="#fff"/></svg>`,
-      facebook: `<svg viewBox="0 0 24 24" fill="none"><rect x="2" y="2" width="20" height="20" rx="6" fill="#1877F2"/><path d="M13.5 20v-7.2h2.4l.4-2.8h-2.8V8.2c0-.8.2-1.4 1.4-1.4h1.5V4.3c-.3 0-1.1-.1-2.1-.1-2.1 0-3.5 1.3-3.5 3.6V10H7v2.8h2.3V20h4.2z" fill="#fff"/></svg>`,
-      instagram: `<svg viewBox="0 0 24 24" fill="none"><defs><linearGradient id="igGrad" x1="2" y1="22" x2="22" y2="2" gradientUnits="userSpaceOnUse"><stop stop-color="#F58529"/><stop offset="0.5" stop-color="#DD2A7B"/><stop offset="1" stop-color="#8134AF"/></linearGradient></defs><rect x="2" y="2" width="20" height="20" rx="6" fill="url(#igGrad)"/><rect x="6.5" y="6.5" width="11" height="11" rx="3.2" stroke="#fff" stroke-width="1.8"/><circle cx="12" cy="12" r="2.7" stroke="#fff" stroke-width="1.8"/><circle cx="15.8" cy="8.2" r="1" fill="#fff"/></svg>`,
-      tiktok: `<svg viewBox="0 0 24 24" fill="none"><rect x="2" y="2" width="20" height="20" rx="6" fill="#090d16"/><path d="M14.8 6.5c.4.8 1.1 1.4 2 1.6v2.1c-.9 0-1.7-.3-2.4-.8v4.8c0 2.1-1.7 3.8-3.8 3.8-2.1 0-3.8-1.7-3.8-3.8 0-2 1.6-3.7 3.6-3.8v2.1c-.9.1-1.5.8-1.5 1.7 0 .9.8 1.7 1.7 1.7 1 0 1.8-.8 1.8-1.8V6.5h2.4z" fill="#25F4EE"/><path d="M14.2 6.5c.4.8 1.1 1.4 2 1.6v1.1c-.9 0-1.7-.3-2.4-.8v5.2c0 2-1.6 3.7-3.6 3.8.5.3 1.1.4 1.7.4 2.1 0 3.8-1.7 3.8-3.8V9.4c.7.5 1.5.8 2.4.8V8.1c-.9-.2-1.6-.8-2-1.6h-1.9z" fill="#FE2C55"/></svg>`,
-      snapchat: `<svg viewBox="0 0 24 24" fill="none"><rect x="2" y="2" width="20" height="20" rx="6" fill="#FFFC00"/><path d="M12 6.2c2.1 0 3.4 1.5 3.4 3.5 0 .6-.1 1.2-.2 1.5.3.2.8.3 1.2.3.2 0 .4.2.3.4-.1.3-.6.6-1.2.8-.2.1-.3.3-.2.5.3.7 1.1 1.4 2.1 1.7.2.1.3.3.1.5-.4.4-1.2.6-2.1.7-.3.3-.6.7-1.1.7-.5 0-.9-.2-1.4-.2s-.9.2-1.4.2c-.5 0-.8-.4-1.1-.7-.9-.1-1.7-.3-2.1-.7-.2-.2-.1-.4.1-.5 1-.3 1.8-1 2.1-1.7.1-.2 0-.4-.2-.5-.6-.2-1.1-.5-1.2-.8-.1-.2.1-.4.3-.4.4 0 .9-.1 1.2-.3-.1-.3-.2-.9-.2-1.5 0-2 1.3-3.5 3.4-3.5z" fill="#fff" stroke="#111827" stroke-width="1.1"/></svg>`,
-      twitter: `<svg viewBox="0 0 24 24" fill="none"><rect x="2" y="2" width="20" height="20" rx="6" fill="#0f172a"/><path d="M7.2 7.2h2.4l3 4.1 3.6-4.1h1.5l-4.4 5 4.6 6.2h-2.4l-3.3-4.4-3.9 4.4H6.1l4.7-5.3-3.6-4.9zm1.7 1.1l7.6 10.2h1.1L10 8.3H8.9z" fill="#fff"/></svg>`,
-      google: `<svg viewBox="0 0 24 24" fill="none"><rect x="2" y="2" width="20" height="20" rx="6" fill="#fff"/><path d="M17.2 12.2c0-.4 0-.7-.1-1H12v2h2.9c-.1.7-.5 1.3-1.1 1.7v1.4h1.8c1.1-1 1.6-2.4 1.6-4.1z" fill="#4285F4"/><path d="M12 17.5c1.5 0 2.8-.5 3.7-1.4l-1.8-1.4c-.5.3-1.1.5-1.9.5-1.5 0-2.7-1-3.1-2.3H6.9v1.4c.9 1.8 2.8 3 5.1 3z" fill="#34A853"/><path d="M8.9 12.9c-.1-.3-.2-.6-.2-.9s.1-.6.2-.9V9.7H6.9C6.5 10.4 6.3 11.2 6.3 12s.2 1.6.6 2.3l2-1.4z" fill="#FBBC05"/><path d="M12 8.8c.8 0 1.5.3 2.1.8l1.6-1.6C14.8 7.1 13.5 6.5 12 6.5c-2.3 0-4.2 1.2-5.1 3l2 1.4c.4-1.3 1.6-2.1 3.1-2.1z" fill="#EA4335"/></svg>`,
-      microsoft: `<svg viewBox="0 0 24 24" fill="none"><rect x="2" y="2" width="20" height="20" rx="6" fill="#0f172a"/><rect x="6.5" y="6.5" width="5" height="5" fill="#F25022"/><rect x="12.5" y="6.5" width="5" height="5" fill="#7FBA00"/><rect x="6.5" y="12.5" width="5" height="5" fill="#00A4EF"/><rect x="12.5" y="12.5" width="5" height="5" fill="#FFB900"/></svg>`,
-      yahoo: `<svg viewBox="0 0 24 24" fill="none"><rect x="2" y="2" width="20" height="20" rx="6" fill="#6001D2"/><path d="M6.5 8h2.2l2 4.6L12.8 8H15l-3.2 7.2V18h-2.1v-2.8L6.5 8zm9.6 6.4h2.1v2.1h-2.1v-2.1zm.2-6.4h1.7l-.3 5h-1.1l-.3-5z" fill="#fff"/></svg>`,
-      amazon: `<svg viewBox="0 0 24 24" fill="none"><rect x="2" y="2" width="20" height="20" rx="6" fill="#131921"/><text x="12" y="13.5" text-anchor="middle" fill="#fff" font-size="7.5" font-weight="900">a</text><path d="M6.8 15.5c2.8 1.8 7.5 1.8 10.4-.2" stroke="#FF9900" stroke-width="1.6" stroke-linecap="round"/></svg>`,
-      aliexpress: `<svg viewBox="0 0 24 24" fill="none"><rect x="2" y="2" width="20" height="20" rx="6" fill="#E62E04"/><path d="M7.2 11.2h9.6l-1 6.3H8.2l-1-6.3z" fill="#fff"/><path d="M9.2 11.2a2.8 2.8 0 0 1 5.6 0" stroke="#fff" stroke-width="1.6"/></svg>`,
-      ebay: `<svg viewBox="0 0 24 24" fill="none"><rect x="2" y="2" width="20" height="20" rx="6" fill="#fff"/><text x="12" y="14.5" text-anchor="middle" fill="#0064D2" font-size="6.4" font-weight="900">eBay</text></svg>`,
-      uber: `<svg viewBox="0 0 24 24" fill="none"><rect x="2" y="2" width="20" height="20" rx="6" fill="#000"/><circle cx="12" cy="12" r="5" stroke="#fff" stroke-width="2"/><rect x="10.8" y="10.8" width="2.4" height="2.4" fill="#fff"/></svg>`,
-      steam: `<svg viewBox="0 0 24 24" fill="none"><rect x="2" y="2" width="20" height="20" rx="6" fill="#171a21"/><circle cx="15" cy="9.5" r="2.5" stroke="#66c0f4" stroke-width="1.6"/><circle cx="9.5" cy="15" r="2.2" fill="#66c0f4"/><path d="M11.2 13.5l2.2-2.2" stroke="#66c0f4" stroke-width="2" stroke-linecap="round"/></svg>`,
-      discord: `<svg viewBox="0 0 24 24" fill="none"><rect x="2" y="2" width="20" height="20" rx="6" fill="#5865F2"/><path d="M16.2 8.2c-.9-.4-1.8-.7-2.8-.9l-.1.3c1 .2 1.9.6 2.7 1.1-1.2-.5-2.3-.8-3.5-.8-1.2 0-2.3.3-3.5.8.8-.5 1.7-.9 2.7-1.1l-.1-.3c-1 .2-1.9.5-2.8.9-1.8 2.7-2.3 5.3-2 7.8 1.2.9 2.3 1.4 3.5 1.8l.4-.6c-.6-.2-1.2-.5-1.7-.9.1.1.3.2.4.2 2.2 1 4.6 1 6.8 0 .1 0 .3-.1.4-.2-.5.4-1.1.7-1.7.9l.4.6c1.2-.4 2.3-.9 3.5-1.8.3-2.9-.5-5.5-2-7.8z" fill="#fff"/></svg>`,
-      roblox: `<svg viewBox="0 0 24 24" fill="none"><rect x="2" y="2" width="20" height="20" rx="6" fill="#111827"/><rect x="8.2" y="8.2" width="7.6" height="7.6" rx="1.2" transform="rotate(-12 12 12)" stroke="#fff" stroke-width="2.2"/><rect x="11" y="11" width="2" height="2" transform="rotate(-12 12 12)" fill="#fff"/></svg>`,
-      other: `<svg viewBox="0 0 24 24" fill="none"><rect x="2" y="2" width="20" height="20" rx="6" fill="#0d9488"/><path d="M7 9.5l5 3.5 5-3.5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><rect x="6.5" y="7.5" width="11" height="9" rx="2" stroke="#fff" stroke-width="1.6"/></svg>`
+    const COUNTRY_FLAGS = {
+      usa: '🇺🇸',
+      uk: '🇬🇧',
+      indonesia: '🇮🇩',
+      india: '🇮🇳',
+      philippines: '🇵🇭',
+      vietnam: '🇻🇳',
+      malaysia: '🇲🇾',
+      russia: '🇷🇺',
+      egypt: '🇪🇬',
+      turkey: '🇹🇷',
+      netherlands: '🇳🇱',
+      germany: '🇩🇪',
+      france: '🇫🇷',
+      canada: '🇨🇦',
+      australia: '🇦🇺',
+      uae: '🇦🇪',
+      saudiarabia: '🇸🇦',
+      jordan: '🇯🇴',
+      iraq: '🇮🇶',
+      morocco: '🇲🇦',
+      tunisia: '🇹🇳',
+      algeria: '🇩🇿',
+      brazil: '🇧🇷',
+      argentina: '🇦🇷',
+      mexico: '🇲🇽',
+      spain: '🇪🇸',
+      italy: '🇮🇹',
+      poland: '🇵🇱',
+      romania: '🇷🇴',
+      sweden: '🇸🇪',
+      norway: '🇳🇴',
+      thailand: '🇹🇭',
+      southkorea: '🇰🇷',
+      japan: '🇯🇵'
     };
+
+    function getCountryFlagEmoji(code) {
+      const clean = String(code || '').trim().toLowerCase();
+      return COUNTRY_FLAGS[clean] || '🌐';
+    }
 
     const COUNTRY_NAMES_AR = {
       usa: 'الولايات المتحدة (USA)',
@@ -1809,7 +1877,9 @@
     }
 
     function refreshOpenNumberViews() {
-      if (activeBrand && activeBrand.id === 'numbers') {
+      if (activeServiceForCountryGrid && document.getElementById('categoryView').style.display !== 'none') {
+        renderCountryCardsForService(activeServiceForCountryGrid);
+      } else if (activeBrand && activeBrand.id === 'numbers' && document.getElementById('categoryView').style.display !== 'none') {
         renderPackagesGrid(activeBrand);
       }
       if (activePackage && activePackage.isNumberService) {
@@ -1817,19 +1887,27 @@
       }
     }
 
-    function setCountryUnavailableAlert(isUnavailable, messageText = '') {
-      const noticeEl = document.getElementById('mCountryUnavailableNotice');
-      const buyBtn = document.getElementById('mBalanceBuyBtn');
-      if (noticeEl) {
-        noticeEl.style.display = isUnavailable ? 'block' : 'none';
-        if (isUnavailable && messageText) {
-          noticeEl.innerText = messageText;
-        } else if (isUnavailable) {
-          noticeEl.innerText = 'أرقام غير متوفرة حالياً لهذه الدولة — يرجى اختيار دولة أخرى.';
+    function setPriceRefreshNotice(show, customMsg = '') {
+      const noticeEl = document.getElementById('mPriceRefreshNotice');
+      const textEl = document.getElementById('mPriceRefreshText');
+      if (noticeEl) noticeEl.style.display = show ? 'block' : 'none';
+      if (textEl) textEl.innerText = customMsg || PRICE_REFRESH_MSG;
+    }
+
+    async function refreshCurrentNumberPriceAndRetry() {
+      if (!activePackage || !activePackage.isNumberService) return;
+      const code = activePackage.productCode;
+      delete providerCountriesCache[code];
+      try {
+        await loadCountriesForProduct(code);
+        populateCountryOptionsForPackage(activePackage);
+        if (activeServiceForCountryGrid && activeServiceForCountryGrid.productCode === code) {
+          renderCountryCardsForService(activeServiceForCountryGrid);
         }
-      }
-      if (buyBtn && activePackage && activePackage.isNumberService) {
-        buyBtn.disabled = Boolean(isUnavailable);
+        setPriceRefreshNotice(false);
+        showToast('تم تحديث السعر بنجاح، يمكنك الشراء الآن.');
+      } catch (_) {
+        setPriceRefreshNotice(true, PRICE_REFRESH_MSG);
       }
     }
 
@@ -2391,7 +2469,7 @@
       {
         id: 'numbers', slug: 'numbers', primaryImg: 'images/numbers.jpg', badge: 'SMS', cat: 'app', name: 'أرقام تفعيل الخدمات والتطبيقات', en: 'VIRTUAL NUMBERS',
         gradient: 'linear-gradient(135deg, #064e3b 0%, #0d9488 100%)',
-        method: 'تسليم فوري لكود التفعيل • اختر الدولة', needId: false, isNumberService: true,
+        method: 'تسليم فوري لكود التفعيل • اختر الخدمة ثم الدولة', needId: false, isNumberService: true,
         items: [
           { title: 'رقم تفعيل واتساب', productCode: 'whatsapp', iconKey: 'whatsapp', sub: 'اختر الدولة لعرض السعر النهائي', fallbackBasePrice: 0.45 },
           { title: 'رقم تفعيل واتساب أعمال', productCode: 'whatsapp', iconKey: 'whatsapp_biz', sub: 'اختر الدولة لعرض السعر النهائي', fallbackBasePrice: 0.45 },
@@ -2422,72 +2500,659 @@
         items: [
           { title: 'ChatGPT Plus (شهر)', sub: 'اشتراك الذكاء الاصطناعي', price: '22$' },
           { title: 'Canva Pro (سنة كاملة)', sub: 'تفعيل على إيميلك الشخصي', price: '5$' },
-          { title: 'CapCut Pro (شهر)', sub: 'مونتاج احترافي بدون علامة', price: '8$' },
-          { title: 'Suno AI Pro (شهر)', sub: 'توليد الصوتيات والموسيقى', price: '12$' },
-          { title: 'مفتاح Windows / Office', sub: 'ترخيص أصلي مدى الحياة', price: '6$' }
+          { title: 'CapCut Pro (شهر)', sub: 'مونتاج احترافي للصور والفيديو', price: '8$' },
+          { title: 'Telegram Premium (3 أشهر)', sub: 'مزايا تيليجرام بريميوم', price: '13$' },
+          { title: 'Telegram Premium (سنة)', sub: 'مزايا تيليجرام بريميوم سنوية', price: '42$' }
         ]
       }
     ];
 
+    const serviceSvgIcons = {
+      whatsapp: `<svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="22" fill="#22c55e"/><path d="M34.2 13.7A14.3 14.3 0 0 0 11.8 31l-1.5 5.4 5.6-1.5a14.3 14.3 0 0 0 6.8 1.7h.1c7.9 0 14.3-6.4 14.3-14.3 0-3.8-1.5-7.4-4.2-10.1z" fill="#fff"/><path d="M24.1 34.2h-.1c-2.3 0-4.6-.6-6.6-1.8l-.5-.3-3.3.9.9-3.2-.3-.5a11.9 11.9 0 0 1-1.8-6.3c0-6.6 5.4-12 12-12 3.2 0 6.2 1.2 8.5 3.5a11.9 11.9 0 0 1 3.5 8.5c0 6.6-5.4 12-11.9 12z" fill="#22c55e"/><path d="M30.7 26.9c-.4-.2-2.1-1-2.4-1.2-.3-.1-.6-.2-.8.2-.2.4-.9 1.1-1.1 1.4-.2.2-.4.3-.8.1-.4-.2-1.6-.6-3-1.9-1.1-1-1.9-2.2-2.1-2.6-.2-.4 0-.6.2-.8l.6-.7c.2-.2.3-.4.4-.6.1-.2 0-.5 0-.7 0-.2-.8-2-1.1-2.7-.3-.7-.6-.6-.8-.6h-.7c-.2 0-.7.1-1 .5-.3.4-1.3 1.3-1.3 3.1s1.3 3.6 1.5 3.8c.2.2 2.6 4 6.4 5.6.9.4 1.6.6 2.1.8.9.3 1.7.2 2.4.1.7-.1 2.1-.9 2.4-1.7.3-.8.3-1.6.2-1.7-.1-.1-.3-.2-.7-.4z" fill="#fff"/></svg>`,
+      whatsapp_biz: `<svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="22" fill="#0f766e"/><path d="M34.2 13.7A14.3 14.3 0 0 0 11.8 31l-1.5 5.4 5.6-1.5a14.3 14.3 0 0 0 6.8 1.7h.1c7.9 0 14.3-6.4 14.3-14.3 0-3.8-1.5-7.4-4.2-10.1z" fill="#fff"/><circle cx="24" cy="23.8" r="7.5" fill="#0f766e"/><text x="24" y="26.5" text-anchor="middle" fill="#fff" font-size="8.5" font-weight="900" font-family="sans-serif">B</text></svg>`,
+      telegram: `<svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="22" fill="#0ea5e9"/><path d="M34.8 14.4L12.6 23c-1.5.6-1.5 1.4-.3 1.8l5.7 1.8 13.2-8.3c.6-.4 1.2-.2.7.3l-10.7 9.7-.4 5.9c.6 0 .9-.3 1.2-.6l2.9-2.8 6 4.4c1.1.6 1.9.3 2.2-1l4-18.8c.4-1.6-.6-2.3-2.1-1.7z" fill="#fff"/></svg>`,
+      viber: `<svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="22" fill="#7c3aed"/><rect x="13" y="13" width="22" height="22" rx="7" fill="#fff"/><path d="M29.8 27.5c-.3-.2-1.8-.9-2.1-1-.3-.1-.5-.1-.7.2-.2.3-.8.9-1 1.1-.2.2-.3.2-.6.1-.3-.2-1.3-.5-2.5-1.6-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.5-.6c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.6 0-.2-.7-1.6-.9-2.2-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1.1 1-1.1 2.5s1.1 2.9 1.3 3.1c.2.2 2.2 3.3 5.3 4.6.7.3 1.3.5 1.8.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.4z" fill="#7c3aed"/></svg>`,
+      facebook: `<svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="22" fill="#1877f2"/><path d="M26.8 36V25.2h3.6l.5-4.2h-4.1v-2.7c0-1.2.3-2 2.1-2h2.2v-3.8c-.4-.1-1.7-.2-3.2-.2-3.2 0-5.3 1.9-5.3 5.5V21H19.6v4.2h3.6V36h3.6z" fill="#fff"/></svg>`,
+      instagram: `<svg viewBox="0 0 48 48" fill="none"><defs><linearGradient id="igGrad" x1="10" y1="38" x2="38" y2="10" gradientUnits="userSpaceOnUse"><stop stop-color="#f59e0b"/><stop offset="0.5" stop-color="#ec4899"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs><circle cx="24" cy="24" r="22" fill="url(#igGrad)"/><rect x="14" y="14" width="20" height="20" rx="6" stroke="#fff" stroke-width="2.5"/><circle cx="24" cy="24" r="4.8" stroke="#fff" stroke-width="2.5"/><circle cx="30.2" cy="17.8" r="1.4" fill="#fff"/></svg>`,
+      tiktok: `<svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="22" fill="#111827"/><path d="M29.4 13h3.2c.3 2.1 1.6 3.5 3.6 3.8v3.1c-1.4 0-2.7-.4-3.7-1.1v7.6c0 4.2-3.4 7.6-7.6 7.6-4.2 0-7.6-3.4-7.6-7.6 0-4.2 3.4-7.6 7.6-7.6.4 0 .8 0 1.2.1v3.3c-.4-.1-.8-.2-1.2-.2-2.4 0-4.3 1.9-4.3 4.3s1.9 4.3 4.3 4.3 4.5-1.8 4.5-4.4V13h1.3z" fill="#fff"/></svg>`,
+      snapchat: `<svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="22" fill="#facc15"/><path d="M24 13.5c-4.5 0-6.8 3.2-6.8 6.8 0 1.3.3 2.5.5 3.1-.5.2-1.2.2-1.7-.1-.5-.3-1.1-.1-1.3.4-.2.5.1 1.1.6 1.4.8.4 1.8.7 2.2 1.2.4.5-.2 1.9-2.2 3.2-1 .7-1.3 1.4-1 2 .3.6 1.4.9 3.1 1.1.5.1.8.5 1 1 .2.5.7.8 1.3.8.7 0 1.5-.3 2.8-.3 1.3 0 2.1.3 2.8.3.6 0 1.1-.3 1.3-.8.2-.5.5-.9 1-1 1.7-.2 2.8-.5 3.1-1.1.3-.6 0-1.3-1-2-2-1.3-2.6-2.7-2.2-3.2.4-.5 1.4-.8 2.2-1.2.5-.3.8-.9.6-1.4-.2-.5-.8-.7-1.3-.4-.5.3-1.2.3-1.7.1.2-.6.5-1.8.5-3.1 0-3.6-2.3-6.8-6.8-6.8z" fill="#fff" stroke="#111827" stroke-width="1.3"/></svg>`,
+      twitter: `<svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="22" fill="#0f172a"/><path d="M14.5 16h4.2l5.8 7.8L31.3 16h2.3l-7.9 9.2L34 36h-4.2l-6.2-8.4L16.7 36h-2.3l8.3-9.7L14.5 16z" fill="#fff"/></svg>`,
+      google: `<svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="22" fill="#fff"/><path d="M33.6 24.2c0-.7-.1-1.4-.2-2H24v3.9h5.4c-.2 1.2-.9 2.3-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.4z" fill="#4285f4"/><path d="M24 34c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2.1 1-3.4 1-2.6 0-4.9-1.8-5.7-4.2h-3.3v2.6C16.9 31.8 20.2 34 24 34z" fill="#34a853"/><path d="M18.3 25.9c-.2-.6-.3-1.2-.3-1.9s.1-1.3.3-1.9v-2.6H15c-.7 1.3-1 2.8-1 4.5s.4 3.2 1 4.5l3.3-2.6z" fill="#fbbc05"/><path d="M24 17.9c1.5 0 2.8.5 3.8 1.5l2.9-2.9C28.9 14.9 26.7 14 24 14c-3.8 0-7.1 2.2-8.7 5.4l3.3 2.6c.8-2.4 3.1-4.1 5.4-4.1z" fill="#ea4335"/></svg>`,
+      microsoft: `<svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="22" fill="#0f172a"/><rect x="14" y="14" width="9.2" height="9.2" fill="#f25022"/><rect x="24.8" y="14" width="9.2" height="9.2" fill="#7fba00"/><rect x="14" y="24.8" width="9.2" height="9.2" fill="#00a4ef"/><rect x="24.8" y="24.8" width="9.2" height="9.2" fill="#ffb900"/></svg>`,
+      yahoo: `<svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="22" fill="#5b21b6"/><text x="24" y="28.5" text-anchor="middle" fill="#fff" font-size="16" font-weight="900" font-family="sans-serif">Y!</text></svg>`,
+      amazon: `<svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="22" fill="#1e293b"/><text x="24" y="26" text-anchor="middle" fill="#fff" font-size="15" font-weight="900" font-family="sans-serif">a</text><path d="M15.5 29.5c4.8 3.2 12.2 3.2 17-.3" stroke="#f59e0b" stroke-width="2.4" stroke-linecap="round"/></svg>`,
+      aliexpress: `<svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="22" fill="#ef4444"/><path d="M15 22.5h18l-1.6 10.2c-.2 1.2-1.2 2.1-2.5 2.1H19.1c-1.3 0-2.3-.9-2.5-2.1L15 22.5z" fill="#fff"/><path d="M19 22.5a5 5 0 0 1 10 0" stroke="#fff" stroke-width="2.3"/></svg>`,
+      ebay: `<svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="22" fill="#fff"/><text x="24" y="27.5" text-anchor="middle" fill="#1d4ed8" font-size="12" font-weight="900" font-family="sans-serif">eBay</text></svg>`,
+      uber: `<svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="22" fill="#090d16"/><rect x="14" y="14" width="20" height="20" rx="5" stroke="#fff" stroke-width="2.2"/><circle cx="24" cy="24" r="4.5" fill="#fff"/></svg>`,
+      steam: `<svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="22" fill="#1e3a8a"/><circle cx="29" cy="19" r="4.5" stroke="#fff" stroke-width="2.3"/><circle cx="19" cy="29" r="3.5" fill="#fff"/><path d="M21.5 26.5L25.5 22.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>`,
+      discord: `<svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="22" fill="#5865f2"/><rect x="13.5" y="16.5" width="21" height="15" rx="6.5" fill="#fff"/><circle cx="20.2" cy="24" r="2.2" fill="#5865f2"/><circle cx="27.8" cy="24" r="2.2" fill="#5865f2"/></svg>`,
+      roblox: `<svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="22" fill="#111827"/><rect x="16.5" y="16.5" width="15" height="15" rx="2.5" transform="rotate(14 24 24)" stroke="#fff" stroke-width="3"/><rect x="22" y="22" width="4" height="4" rx="0.8" transform="rotate(14 24 24)" fill="#fff"/></svg>`,
+      other: `<svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="22" fill="#0d9488"/><path d="M18 17h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H18a3 3 0 0 1-3-3v-8a3 3 0 0 1 3-3z" stroke="#fff" stroke-width="2.3"/><circle cx="24" cy="24" r="2.2" fill="#fff"/></svg>`
+    };
+
+    function renderServiceIconHtml(iconKey, fallbackText = 'SMS') {
+      if (iconKey && serviceSvgIcons[iconKey]) {
+        return serviceSvgIcons[iconKey];
+      }
+      return `<span style="font-size:0.9rem;font-weight:900;">${fallbackText}</span>`;
+    }
+
+    function buildBrandIconHtml(brand) {
+      return `
+        <div class="app-icon-wrap" data-orig-src="${brand.primaryImg}">
+          <img
+            src="${brand.primaryImg}"
+            data-orig-src="${brand.primaryImg}"
+            data-fb-step="0"
+            alt="${brand.name}"
+            loading="lazy"
+            decoding="async"
+            onload="markLoaded(this)"
+            onerror="handleImgFallback(this, '${brand.slug}', '${brand.badge}')"
+          />
+        </div>
+      `;
+    }
+
+    function renderBrandCard(brand) {
+      return `
+        <div class="brand-card" onclick="openBrand('${brand.id}')">
+          <div class="brand-cover" style="background:${brand.gradient};">
+            ${buildBrandIconHtml(brand)}
+          </div>
+          <div class="brand-info">
+            <h4>${brand.name}</h4>
+            <span>${brand.en}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAllBrands() {
+      const gameEl = document.getElementById('grid-game');
+      const cardEl = document.getElementById('grid-card');
+      const appEl = document.getElementById('grid-app');
+
+      gameEl.innerHTML = catalog.filter(b => b.cat === 'game').map(renderBrandCard).join('');
+      cardEl.innerHTML = catalog.filter(b => b.cat === 'card').map(renderBrandCard).join('');
+      appEl.innerHTML = catalog.filter(b => b.cat === 'app').map(renderBrandCard).join('');
+
+      document.querySelectorAll('.app-icon-wrap img').forEach(img => {
+        if (img.complete && img.naturalWidth > 0) {
+          markLoaded(img);
+        } else {
+          hydrateFromCache(img, img.dataset.origSrc);
+        }
+      });
+    }
+
+    function switchSectionView(cat, btnEl) {
+      document.querySelectorAll('.quick-tabs .tab-pill').forEach(p => p.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+
+      document.getElementById('searchResultsSection').style.display = 'none';
+      document.getElementById('searchInput').value = '';
+
+      const secGame = document.getElementById('sec-game');
+      const secCard = document.getElementById('sec-card');
+      const secApp = document.getElementById('sec-app');
+      const midAd = document.getElementById('midAd');
+
+      if (cat === 'all') {
+        secGame.style.display = 'block';
+        secCard.style.display = 'block';
+        secApp.style.display = 'block';
+        if (midAd && (window.__hayaAdsConfig?.midVisible !== false)) midAd.style.display = 'flex';
+      } else {
+        secGame.style.display = (cat === 'game') ? 'block' : 'none';
+        secCard.style.display = (cat === 'card') ? 'block' : 'none';
+        secApp.style.display = (cat === 'app') ? 'block' : 'none';
+        if (midAd) midAd.style.display = 'none';
+      }
+    }
+
+    function handleSearch() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const resultsSec = document.getElementById('searchResultsSection');
+      const resultsGrid = document.getElementById('searchGrid');
+      const countEl = document.getElementById('searchCount');
+      const secGame = document.getElementById('sec-game');
+      const secCard = document.getElementById('sec-card');
+      const secApp = document.getElementById('sec-app');
+      const midAd = document.getElementById('midAd');
+
+      if (!q) {
+        resultsSec.style.display = 'none';
+        secGame.style.display = 'block';
+        secCard.style.display = 'block';
+        secApp.style.display = 'block';
+        if (midAd && (window.__hayaAdsConfig?.midVisible !== false)) midAd.style.display = 'flex';
+        return;
+      }
+
+      const matches = catalog.filter(b =>
+        b.name.toLowerCase().includes(q) ||
+        b.en.toLowerCase().includes(q) ||
+        b.badge.toLowerCase().includes(q) ||
+        b.items.some(it => it.title.toLowerCase().includes(q) || it.sub.toLowerCase().includes(q))
+      );
+
+      secGame.style.display = 'none';
+      secCard.style.display = 'none';
+      secApp.style.display = 'none';
+      if (midAd) midAd.style.display = 'none';
+      resultsSec.style.display = 'block';
+      countEl.innerText = `${matches.length} نتيجة`;
+
+      if (!matches.length) {
+        resultsGrid.innerHTML = `<p style="color:#94a3b8;">لا توجد نتائج مطابقة لبحثك.</p>`;
+      } else {
+        resultsGrid.innerHTML = matches.map(renderBrandCard).join('');
+      }
+    }
+
     let activeBrand = null;
     let activePackage = null;
-    let authMode = 'login';
-    let logoClickCount = 0;
-    let logoClickTimer = null;
+    let activeCountryOffer = null;
+
+    function openBrand(brandId) {
+      const brand = catalog.find(b => b.id === brandId);
+      if (!brand) return;
+      activeBrand = brand;
+      activeServiceForCountryGrid = null;
+
+      document.getElementById('homeView').style.display = 'none';
+      document.getElementById('categoryView').style.display = 'block';
+      document.getElementById('countryGridToolbar').style.display = 'none';
+      document.getElementById('categoryBackBtn').innerText = '➜ رجوع للأقسام الرئيسية';
+
+      const iconBox = document.getElementById('catImgBox');
+      iconBox.innerHTML = `<img src="${brand.primaryImg}" alt="${brand.name}" onerror="this.parentElement.innerText='${brand.badge}'" />`;
+
+      document.getElementById('catTitle').innerText = brand.name;
+      document.getElementById('catSubtitle').innerText = brand.method;
+
+      renderPackagesGrid(brand);
+
+      if (brand.isNumberService) {
+        const uniqueCodes = [...new Set(brand.items.map(it => it.productCode).filter(Boolean))];
+        uniqueCodes.forEach(code => {
+          if (!providerCountriesCache[code]) {
+            loadCountriesForProduct(code).then(() => {
+              if (activeBrand && activeBrand.id === 'numbers' && !activeServiceForCountryGrid) {
+                renderPackagesGrid(brand);
+              }
+            }).catch(() => {});
+          }
+        });
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function handleCategoryBackClick() {
+      if (activeServiceForCountryGrid && activeBrand && activeBrand.id === 'numbers') {
+        activeServiceForCountryGrid = null;
+        document.getElementById('countryGridToolbar').style.display = 'none';
+        document.getElementById('categoryBackBtn').innerText = '➜ رجوع للأقسام الرئيسية';
+        const iconBox = document.getElementById('catImgBox');
+        iconBox.innerHTML = `<img src="${activeBrand.primaryImg}" alt="${activeBrand.name}" onerror="this.parentElement.innerText='${activeBrand.badge}'" />`;
+        document.getElementById('catTitle').innerText = activeBrand.name;
+        document.getElementById('catSubtitle').innerText = activeBrand.method;
+        renderPackagesGrid(activeBrand);
+        return;
+      }
+      showHome();
+    }
+
+    function renderPackagesGrid(brand) {
+      const grid = document.getElementById('packagesGrid');
+      grid.innerHTML = brand.items.map((item, idx) => {
+        const iconContent = item.isNumberService
+          ? renderServiceIconHtml(item.iconKey, brand.badge)
+          : `<img src="${brand.primaryImg}" alt="${brand.name}" onerror="this.parentElement.innerText='${brand.badge}'" />`;
+
+        let displayPriceText = item.price || '';
+        let displaySubText = item.sub || '';
+        if (item.isNumberService && item.productCode) {
+          const lowestBase = getLowestBasePriceForProduct(item.productCode);
+          if (lowestBase !== null) {
+            displayPriceText = `يبدأ من ${formatNumberSellPrice(lowestBase)}`;
+          } else if (item.fallbackBasePrice) {
+            displayPriceText = `يبدأ من ${formatNumberSellPrice(item.fallbackBasePrice)}`;
+          } else {
+            displayPriceText = 'حسب الدولة';
+          }
+          displaySubText = 'اضغط لعرض الدول وأعلامها والأسعار';
+        }
+
+        const priceHtml = displayPriceText ? `<div class="pkg-price">${displayPriceText}</div>` : '';
+        const actionHandler = item.isNumberService
+          ? `openCountryCardsForService(${idx})`
+          : `openOrderModal(${idx})`;
+        const actionBtnLabel = item.isNumberService ? 'عرض الدول والأسعار' : 'اطلب الآن';
+
+        return `
+          <div class="pkg-card">
+            <div class="pkg-cover" style="background:${brand.gradient};">
+              <span class="pkg-badge">${brand.badge}</span>
+              <div class="pkg-icon-box">${iconContent}</div>
+            </div>
+            <div class="pkg-body">
+              <div>
+                <h4>${item.title}</h4>
+                <div class="pkg-sub">${displaySubText}</div>
+                ${priceHtml}
+              </div>
+              <button class="buy-btn" onclick="${actionHandler}">${actionBtnLabel}</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function openCountryCardsForService(itemIdx) {
+      if (!activeBrand || !activeBrand.items[itemIdx]) return;
+      const serviceItem = activeBrand.items[itemIdx];
+      activeServiceForCountryGrid = serviceItem;
+
+      document.getElementById('categoryBackBtn').innerText = '➜ رجوع للخدمات';
+      document.getElementById('countryGridToolbar').style.display = 'flex';
+      const filterInp = document.getElementById('countryCardsFilterInput');
+      if (filterInp) filterInp.value = '';
+
+      const iconBox = document.getElementById('catImgBox');
+      iconBox.innerHTML = renderServiceIconHtml(serviceItem.iconKey, activeBrand.badge);
+      document.getElementById('catTitle').innerText = serviceItem.title;
+      document.getElementById('catSubtitle').innerText = 'اختر الدولة المناسبة وفوقها علمها للشراء الفوري';
+
+      const grid = document.getElementById('packagesGrid');
+      const code = serviceItem.productCode;
+
+      if (!providerCountriesCache[code]) {
+        const cached = readCachedProductCountries(code);
+        if (cached && cached.length) {
+          providerCountriesCache[code] = cached;
+        }
+      }
+
+      if (providerCountriesCache[code] && providerCountriesCache[code].length) {
+        renderCountryCardsForService(serviceItem);
+      } else {
+        grid.innerHTML = `<p style="color:#94a3b8; grid-column:1/-1;">جارٍ جلب الدول النظيفة والأسعار المحدثة...</p>`;
+        document.getElementById('countryCardsStatsText').innerText = 'جارٍ التحديث...';
+      }
+
+      try {
+        await loadCountriesForProduct(code);
+        if (activeServiceForCountryGrid && activeServiceForCountryGrid.productCode === code) {
+          renderCountryCardsForService(activeServiceForCountryGrid);
+        }
+      } catch (_) {
+        if (!providerCountriesCache[code] || !providerCountriesCache[code].length) {
+          grid.innerHTML = `
+            <div style="grid-column:1/-1; background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:1.1rem; text-align:center;">
+              <p style="color:#fde68a; font-weight:700; margin-bottom:0.65rem;">${PRICE_REFRESH_MSG}</p>
+              <button type="button" class="retry-price-btn" onclick="openCountryCardsForService(${itemIdx})">إعادة المحاولة وتحديث السعر</button>
+            </div>
+          `;
+        }
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderCountryCardsForService(serviceItem) {
+      if (!serviceItem || !activeBrand) return;
+      const grid = document.getElementById('packagesGrid');
+      const statsEl = document.getElementById('countryCardsStatsText');
+      const q = String(document.getElementById('countryCardsFilterInput')?.value || '').trim().toLowerCase();
+
+      const allClean = filterAndRankCleanCountries(providerCountriesCache[serviceItem.productCode] || []);
+      const filtered = allClean.filter(c => {
+        if (!q) return true;
+        const code = String(c.country || '').toLowerCase();
+        const arLabel = formatCountryLabel(code).toLowerCase();
+        return code.includes(q) || arLabel.includes(q);
+      });
+
+      if (statsEl) {
+        statsEl.innerText = `عدد الدول المتاحة: ${filtered.length} دولة`;
+      }
+
+      if (!filtered.length) {
+        grid.innerHTML = `
+          <div style="grid-column:1/-1; background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:1.1rem; text-align:center;">
+            <p style="color:#94a3b8; margin-bottom:0.65rem;">لا توجد دول مطابقة متاحة حالياً لهذه الخدمة.</p>
+            <button type="button" class="retry-price-btn" onclick="refreshCurrentNumberPriceAndRetry()">تحديث الأسعار</button>
+          </div>
+        `;
+        return;
+      }
+
+      const cheapestBase = Math.min(...allClean.map(x => Number(x.basePrice || Infinity)));
+
+      grid.innerHTML = filtered.map((entry) => {
+        const code = String(entry.country || '').trim().toLowerCase();
+        const flagEmoji = getCountryFlagEmoji(code);
+        const countryLabel = formatCountryLabel(code);
+        const sellPriceText = formatNumberSellPrice(entry.basePrice);
+        const availCount = Number(entry.availableCount || 0);
+        const isCheapest = Math.abs(Number(entry.basePrice || 0) - cheapestBase) < 0.000001;
+        const isPopular = POPULAR_CLEAN_COUNTRIES.has(code);
+
+        let ribbonHtml = '';
+        if (isCheapest) {
+          ribbonHtml = `<span class="flag-ribbon ribbon-cheapest">الأرخص</span>`;
+        } else if (isPopular) {
+          ribbonHtml = `<span class="flag-ribbon ribbon-popular">الأكثر طلباً</span>`;
+        }
+
+        const safeCodeJs = code.replace(/'/g, "\\'");
+        const safeOpJs = String(entry.recommendedOperator || '').replace(/'/g, "\\'");
+        const safeBasePrice = Number(entry.basePrice || 0);
+
+        return `
+          <div class="pkg-card">
+            <div class="pkg-cover" style="background:${activeBrand.gradient};">
+              <span class="pkg-badge">${code.toUpperCase()}</span>
+              ${ribbonHtml}
+              <div class="pkg-icon-box" aria-label="${countryLabel}">${flagEmoji}</div>
+            </div>
+            <div class="pkg-body">
+              <div>
+                <h4>${flagEmoji} ${countryLabel}</h4>
+                <div class="pkg-sub">متوفر حالياً: ${availCount.toLocaleString('en-US')} رقم</div>
+                <div class="pkg-price">${sellPriceText}</div>
+              </div>
+              <button type="button" class="buy-btn" onclick="selectCountryCardAndOpenOrder('${safeCodeJs}', ${safeBasePrice}, ${availCount}, '${safeOpJs}')">شراء الرقم</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectCountryCardAndOpenOrder(countryCode, basePrice, availableCount, operatorName) {
+      if (!activeServiceForCountryGrid) return;
+      activePackage = { ...activeServiceForCountryGrid };
+      activeCountryOffer = {
+        country: countryCode,
+        basePrice: Number(basePrice || 0),
+        availableCount: Number(availableCount || 0),
+        recommendedOperator: String(operatorName || '')
+      };
+      setPriceRefreshNotice(false);
+
+      document.getElementById('mTitle').innerText = 'تأكيد طلب رقم التفعيل';
+      document.getElementById('mPkgName').innerText = `الخدمة: ${activePackage.title} — الدولة: ${getCountryFlagEmoji(countryCode)} ${formatCountryLabel(countryCode)} — السعر النهائي: ${formatNumberSellPrice(basePrice)}`;
+      document.getElementById('mCountryBox').style.display = 'none';
+      document.getElementById('mIdBox').style.display = 'none';
+      document.getElementById('mPlayerId').value = '';
+      updateModalBuyButtonsState();
+      document.getElementById('orderModal').style.display = 'flex';
+    }
+
+    function showHome() {
+      activeBrand = null;
+      activeServiceForCountryGrid = null;
+      document.getElementById('categoryView').style.display = 'none';
+      document.getElementById('countryGridToolbar').style.display = 'none';
+      document.getElementById('homeView').style.display = 'block';
+      renderAdsOnStorefront();
+    }
+
+    async function loadCountriesForProduct(productCode) {
+      if (!productCode) return [];
+      const cleanCode = String(productCode).trim().toLowerCase();
+
+      const cachedLocal = readCachedProductCountries(cleanCode);
+      if (cachedLocal && cachedLocal.length) {
+        providerCountriesCache[cleanCode] = cachedLocal;
+        return cachedLocal;
+      }
+
+      if (providerCountriesCache[cleanCode] && providerCountriesCache[cleanCode].length) {
+        return providerCountriesCache[cleanCode];
+      }
+      if (providerLoadingSet[cleanCode]) {
+        return providerLoadingSet[cleanCode];
+      }
+
+      providerLoadingSet[cleanCode] = (async () => {
+        try {
+          const url = `${API_BASE_URL}/5sim/prices?product=${encodeURIComponent(cleanCode)}`;
+          const res = await fetch(url);
+          const json = await res.json().catch(() => ({}));
+          if (!res.ok || !json || !json.ok || !Array.isArray(json.countries)) {
+            throw new Error(json?.error || 'تعذر جلب قائمة الدول والأسعار');
+          }
+          const cleanRanked = filterAndRankCleanCountries(json.countries);
+          providerCountriesCache[cleanCode] = cleanRanked;
+          saveCachedProductCountries(cleanCode, cleanRanked);
+          return cleanRanked;
+        } finally {
+          delete providerLoadingSet[cleanCode];
+        }
+      })();
+
+      return providerLoadingSet[cleanCode];
+    }
+
+    function getFilteredCountryList(productCode) {
+      const all = filterAndRankCleanCountries(providerCountriesCache[productCode] || []);
+      const q = String(document.getElementById('mCountryFilter')?.value || '').trim().toLowerCase();
+      if (!q) return all;
+      return all.filter(item => {
+        const c = String(item.country || '').toLowerCase();
+        const ar = formatCountryLabel(c).toLowerCase();
+        return c.includes(q) || ar.includes(q);
+      });
+    }
+
+    function populateCountryOptionsForPackage(pkg) {
+      const sel = document.getElementById('mCountrySelect');
+      const summary = document.getElementById('mCountrySummary');
+      if (!sel || !summary || !pkg || !pkg.isNumberService) return;
+
+      const list = getFilteredCountryList(pkg.productCode);
+      if (!list.length) {
+        sel.innerHTML = `<option value="">لا توجد دول متاحة مطابقة حالياً</option>`;
+        summary.innerHTML = `<span style="color:#fca5a5;">لا توجد دول متاحة مطابقة لهذه الخدمة حالياً.</span>`;
+        activeCountryOffer = null;
+        updateModalBuyButtonsState();
+        return;
+      }
+
+      const cheapestBase = Math.min(...list.map(x => Number(x.basePrice || Infinity)));
+      sel.innerHTML = list.map((item, idx) => {
+        const sellPrice = formatNumberSellPrice(item.basePrice);
+        const flag = getCountryFlagEmoji(item.country);
+        const isCheapest = Math.abs(Number(item.basePrice || 0) - cheapestBase) < 0.000001;
+        const isPopular = POPULAR_CLEAN_COUNTRIES.has(String(item.country || '').toLowerCase());
+        const tag = isCheapest ? ' [الأرخص]' : (isPopular ? ' [الأكثر طلباً]' : '');
+        return `<option value="${idx}">${flag} ${formatCountryLabel(item.country)}${tag} — ${sellPrice}</option>`;
+      }).join('');
+
+      sel.selectedIndex = 0;
+      handleCountrySelectionChange();
+    }
+
+    function filterCountryOptions() {
+      if (!activePackage || !activePackage.isNumberService) return;
+      populateCountryOptionsForPackage(activePackage);
+    }
+
+    function handleCountrySelectionChange() {
+      const sel = document.getElementById('mCountrySelect');
+      const summary = document.getElementById('mCountrySummary');
+      if (!sel || !summary || !activePackage || !activePackage.isNumberService) return;
+
+      const list = getFilteredCountryList(activePackage.productCode);
+      const idx = Number(sel.value);
+      const chosen = list[idx];
+      if (!chosen) {
+        activeCountryOffer = null;
+        updateModalBuyButtonsState();
+        return;
+      }
+
+      activeCountryOffer = chosen;
+      setPriceRefreshNotice(false);
+      const finalSellPrice = formatNumberSellPrice(chosen.basePrice);
+      const avail = Number(chosen.availableCount || 0);
+      const flag = getCountryFlagEmoji(chosen.country);
+      const promoNote = String(window.__hayaNumbersPromoNote || '').trim();
+      const promoHtml = promoNote ? `<div class="country-promo-line">✨ ${promoNote}</div>` : '';
+
+      summary.innerHTML = `
+        <div>الدولة: <strong>${flag} ${formatCountryLabel(chosen.country)}</strong> | السعر النهائي المعتمد: <span class="country-price-tag">${finalSellPrice}</span></div>
+        <div class="country-avail-tag">متوفر حالياً (${avail.toLocaleString('en-US')} رقم)</div>
+        ${promoHtml}
+      `;
+      updateModalBuyButtonsState();
+    }
+
+    async function openOrderModal(itemIdx) {
+      if (!activeBrand || !activeBrand.items[itemIdx]) return;
+      activePackage = activeBrand.items[itemIdx];
+      activeCountryOffer = null;
+      setPriceRefreshNotice(false);
+
+      const countryBox = document.getElementById('mCountryBox');
+      const idBox = document.getElementById('mIdBox');
+      const filterInp = document.getElementById('mCountryFilter');
+
+      if (activePackage.isNumberService) {
+        document.getElementById('mTitle').innerText = 'طلب شحن أرقام تفعيل الخدمات والتطبيقات';
+        document.getElementById('mPkgName').innerText = `الخدمة: ${activePackage.title}`;
+        countryBox.style.display = 'block';
+        idBox.style.display = 'none';
+        if (filterInp) filterInp.value = '';
+
+        const sel = document.getElementById('mCountrySelect');
+        const summary = document.getElementById('mCountrySummary');
+
+        if (!providerCountriesCache[activePackage.productCode]) {
+          const cached = readCachedProductCountries(activePackage.productCode);
+          if (cached && cached.length) {
+            providerCountriesCache[activePackage.productCode] = cached;
+          }
+        }
+
+        if (providerCountriesCache[activePackage.productCode] && providerCountriesCache[activePackage.productCode].length) {
+          populateCountryOptionsForPackage(activePackage);
+        } else {
+          sel.innerHTML = `<option value="">جارٍ تحميل الدول والأسعار...</option>`;
+          summary.innerHTML = `جارٍ جلب الدول والأسعار المحدثة...`;
+        }
+
+        updateModalBuyButtonsState();
+        document.getElementById('orderModal').style.display = 'flex';
+
+        try {
+          await loadCountriesForProduct(activePackage.productCode);
+          if (activePackage && activePackage.isNumberService) {
+            populateCountryOptionsForPackage(activePackage);
+          }
+        } catch (_) {
+          if (!providerCountriesCache[activePackage.productCode] || !providerCountriesCache[activePackage.productCode].length) {
+            setPriceRefreshNotice(true, PRICE_REFRESH_MSG);
+          }
+        }
+        return;
+      }
+
+      countryBox.style.display = 'none';
+      document.getElementById('mTitle').innerText = `تأكيد طلب — ${activeBrand.name}`;
+      document.getElementById('mPkgName').innerText = `الباقة: ${activePackage.title} — السعر: ${activePackage.price}`;
+
+      if (activeBrand.needId) {
+        idBox.style.display = 'block';
+        document.getElementById('mIdLabel').innerText = activeBrand.idLabel || 'أدخل المعرّف (ID):';
+        document.getElementById('mPlayerId').value = '';
+      } else {
+        idBox.style.display = 'none';
+        document.getElementById('mPlayerId').value = '';
+      }
+
+      updateModalBuyButtonsState();
+      document.getElementById('orderModal').style.display = 'flex';
+    }
+
+    function closeModal() {
+      document.getElementById('orderModal').style.display = 'none';
+      setPriceRefreshNotice(false);
+    }
+
+    function parsePriceToNumber(priceStr) {
+      if (activePackage && activePackage.isNumberService && activeCountryOffer) {
+        return applyNumberProfitMargin(activeCountryOffer.basePrice);
+      }
+      const num = parseFloat(String(priceStr || '0').replace(/[^0-9.]/g, ''));
+      return Number.isFinite(num) ? num : 0;
+    }
+
+    function submitOrder() {
+      if (!activeBrand || !activePackage) return;
+      const playerId = document.getElementById('mPlayerId').value.trim();
+      if (!activePackage.isNumberService && activeBrand.needId && !playerId) {
+        showToast('يرجى إدخال المعرّف (ID) المطلوب أولاً.');
+        return;
+      }
+
+      let msg = `مرحباً HAYA STORY، أرغب بطلب:\n• القسم: ${activeBrand.name}\n• الباقة: ${activePackage.title}`;
+      if (activePackage.isNumberService) {
+        if (!activeCountryOffer) {
+          showToast('يرجى اختيار دولة متاحة أولاً.');
+          return;
+        }
+        msg += `\n• الدولة: ${getCountryFlagEmoji(activeCountryOffer.country)} ${formatCountryLabel(activeCountryOffer.country)}\n• السعر النهائي: ${formatNumberSellPrice(activeCountryOffer.basePrice)}`;
+      } else {
+        msg += `\n• السعر: ${activePackage.price}`;
+        if (playerId) msg += `\n• المعرّف / البيانات: ${playerId}`;
+      }
+
+      window.open(`${WHATSAPP_URL}?text=${encodeURIComponent(msg)}`, '_blank');
+      closeModal();
+    }
 
     function showToast(msg) {
       const box = document.getElementById('toastBox');
       box.innerText = msg;
       box.style.display = 'block';
-      clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => { box.style.display = 'none'; }, 4800);
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => { box.style.display = 'none'; }, 3600);
     }
+
+    let logoTapCount = 0;
+    let logoTapTimer = null;
 
     function handleBrandLogoClick(e) {
       if (e) e.preventDefault();
-      logoClickCount += 1;
-      clearTimeout(logoClickTimer);
-      if (logoClickCount >= 3) {
-        logoClickCount = 0;
+      showHome();
+
+      logoTapCount += 1;
+      clearTimeout(logoTapTimer);
+      logoTapTimer = setTimeout(() => { logoTapCount = 0; }, 1400);
+
+      if (logoTapCount >= 3) {
+        logoTapCount = 0;
+        clearTimeout(logoTapTimer);
         openSecretAdminModal();
-        return;
-      }
-      logoClickTimer = setTimeout(() => {
-        if (logoClickCount === 1) {
-          goHome();
-        }
-        logoClickCount = 0;
-      }, 450);
-    }
-
-    async function unlockAdminDashboardUi(showWelcomeMsg = true) {
-      document.getElementById('adminDashboardSection').style.display = 'block';
-      renderAdminWalletsList();
-      syncExchangeRateUI();
-      syncMarginUI();
-      syncAdsAdminInputs();
-      startAdminSessionWatcher();
-      if (showWelcomeMsg) {
-        showToast('تم فتح لوحة التحكم (الجلسة صالحة 20 دقيقة).');
-      }
-      await refreshAllAdminData();
-    }
-
-    async function refreshAllAdminData() {
-      refreshActiveProviderBalance();
-      if (typeof window.__hayaRefreshAdminTables === 'function') {
-        await window.__hayaRefreshAdminTables();
       }
     }
 
     function openSecretAdminModal() {
       const saved = restoreAdminSessionFromStorage();
-      if (saved && saved.token && (!window.__hayaCurrentUser || !saved.email || saved.email === String(window.__hayaCurrentUser.email || '').toLowerCase())) {
+      if (saved && saved.token) {
         window.__hayaAdminToken = saved.token;
-        unlockAdminDashboardUi(true);
+        document.getElementById('adminDashboardSection').style.display = 'block';
+        startAdminSessionWatcher();
+        refreshAllAdminData();
+        showToast('تم استئناف جلسة الإدارة النشطة.');
         return;
       }
-      document.getElementById('adminEmailInput').value = '';
+
       document.getElementById('adminOtpCodeInput').value = '';
       document.getElementById('adminOtpModal').style.display = 'flex';
     }
@@ -2496,49 +3161,118 @@
       document.getElementById('adminOtpModal').style.display = 'none';
     }
 
+    async function requestAdminOtp() {
+      const email = document.getElementById('adminEmailInput').value.trim().toLowerCase();
+      if (!email) {
+        showToast('أدخل البريد الإلكتروني أولاً.');
+        return;
+      }
+      const btn = document.getElementById('sendAdminOtpBtn');
+      btn.disabled = true;
+      btn.innerText = 'جارٍ الإرسال...';
+      try {
+        const res = await fetch(`${API_BASE_URL}/admin/auth/request-otp`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error || 'تعذر إرسال رمز التحقق');
+        }
+        showToast('تم إرسال رمز التحقق إلى بريدك الإلكتروني.');
+      } catch (err) {
+        showToast(err.message || 'تعذر إرسال رمز التحقق.');
+      } finally {
+        btn.disabled = false;
+        btn.innerText = 'إرسال رمز التحقق';
+      }
+    }
+
+    async function verifyAdminOtp() {
+      const email = document.getElementById('adminEmailInput').value.trim().toLowerCase();
+      const code = document.getElementById('adminOtpCodeInput').value.trim();
+      if (!email || code.length !== 6) {
+        showToast('أدخل البريد الإلكتروني ورمز التحقق المكوّن من 6 أرقام.');
+        return;
+      }
+      const btn = document.getElementById('verifyAdminOtpBtn');
+      btn.disabled = true;
+      btn.innerText = 'جارٍ التحقق...';
+      try {
+        const res = await fetch(`${API_BASE_URL}/admin/auth/verify-otp`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, code })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok || !data.token) {
+          throw new Error(data.error || 'رمز التحقق غير صحيح أو منتهي الصلاحية');
+        }
+        window.__hayaAdminToken = data.token;
+        saveAdminSessionToStorage(data.token, email);
+        closeAdminOtpModal();
+        document.getElementById('adminDashboardSection').style.display = 'block';
+        startAdminSessionWatcher();
+        showToast('تم فتح لوحة التحكم بنجاح.');
+        refreshAllAdminData();
+      } catch (err) {
+        showToast(err.message || 'فشل التحقق من الرمز.');
+      } finally {
+        btn.disabled = false;
+        btn.innerText = 'تأكيد ودخول';
+      }
+    }
+
     function lockAdminSession() {
       window.__hayaAdminToken = '';
-      saveAdminSessionToStorage('');
+      saveAdminSessionToStorage('', '');
+      if (adminSessionTickTimer) {
+        clearInterval(adminSessionTickTimer);
+        adminSessionTickTimer = null;
+      }
       document.getElementById('adminDashboardSection').style.display = 'none';
-      updateAdminSessionTimerUi();
+      const reopenBar = document.getElementById('adminReopenBar');
+      if (reopenBar) reopenBar.style.display = 'none';
       showToast('تم قفل لوحة التحكم.');
     }
 
-    function parsePriceNum(priceStr) {
-      const num = parseFloat(String(priceStr || '0').replace(/[^0-9.]/g, ''));
-      return Number.isFinite(num) ? num : 0;
+    function refreshAllAdminData() {
+      if (!window.__hayaAdminToken) return;
+      syncMarginUI();
+      syncExchangeRateUI();
+      syncAdsAdminInputs();
+      handleConnectedSiteChange();
+      if (typeof loadAdminReceipts === 'function') loadAdminReceipts();
+      if (typeof loadAdminOrders === 'function') loadAdminOrders();
+      if (typeof loadAdminUsers === 'function') loadAdminUsers();
     }
 
-    function getVerifiedCatalogPrice(brandId, packageTitle) {
-      const brand = catalog.find(b => b.id === brandId);
-      if (!brand) return null;
-      const pkg = brand.items.find(i => i.title === packageTitle);
-      if (!pkg) return null;
-      if (brand.isNumberService) {
-        const selectEl = document.getElementById('mCountrySelect');
-        const selectedCountryCode = selectEl ? selectEl.value : '';
-        const list = filterAndRankCleanCountries(providerCountriesCache[pkg.productCode] || []);
-        const found = list.find(c => c.country === selectedCountryCode);
-        const base = found
-          ? Number(found.basePrice)
-          : (getLowestBasePriceForProduct(pkg.productCode) ?? Number(pkg.fallbackBasePrice || 0.25));
-        const finalVal = applyNumberProfitMargin(base);
-        return Number.isFinite(finalVal) && finalVal > 0 ? finalVal : 0.10;
-      }
-      return parsePriceNum(pkg.price);
-    }
+    function openSmsModal(session) {
+      activeSmsSession = session;
+      const flag = getCountryFlagEmoji(session.country);
+      document.getElementById('smsServiceSummary').innerText =
+        `الخدمة: ${session.serviceTitle} — الدولة: ${flag} ${formatCountryLabel(session.country)}`;
+      document.getElementById('smsPhoneNumberText').innerText = session.phone || '---';
 
-    function copySmsField(elId) {
-      const txt = String(document.getElementById(elId)?.innerText || '').trim();
-      if (!txt || txt.includes('بانتظار') || txt.includes('جارٍ')) {
-        showToast('لا يوجد نص جاهز للنسخ بعد.');
-        return;
-      }
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(txt).then(() => showToast('تم النسخ بنجاح.')).catch(() => showToast(txt));
+      const codeEl = document.getElementById('smsCodeText');
+      if (session.code) {
+        codeEl.innerText = session.code;
+        codeEl.classList.add('sms-code-ready');
       } else {
-        showToast(txt);
+        codeEl.innerText = 'بانتظار وصول الرسالة...';
+        codeEl.classList.remove('sms-code-ready');
       }
+
+      document.getElementById('smsStatusText').innerText =
+        session.code ? 'تم استلام كود التفعيل بنجاح.' : 'جاري فحص وصول الكود تلقائياً...';
+      document.getElementById('smsActivationModal').style.display = 'flex';
+      startSmsPolling();
+    }
+
+    function closeSmsModal() {
+      document.getElementById('smsActivationModal').style.display = 'none';
+      stopSmsPolling();
     }
 
     function stopSmsPolling() {
@@ -2548,606 +3282,118 @@
       }
     }
 
-    function closeSmsModal() {
-      stopSmsPolling();
-      document.getElementById('smsActivationModal').style.display = 'none';
-    }
-
-    function openSmsModalWithSession(session) {
-      activeSmsSession = session;
-      document.getElementById('smsServiceSummary').innerText =
-        `${session.packageTitle} — ${session.countryLabel} (${Number(session.price || 0).toFixed(2)}$)`;
-      document.getElementById('smsPhoneNumberText').innerText = session.phone || '---';
-
-      const codeEl = document.getElementById('smsCodeText');
-      const statusEl = document.getElementById('smsStatusText');
-      const cancelBtn = document.getElementById('smsCancelBtn');
-
-      if (session.smsCode) {
-        codeEl.innerText = session.smsCode;
-        codeEl.classList.add('sms-code-ready');
-        statusEl.innerText = '✅ تم استلام كود التفعيل بنجاح.';
-        if (cancelBtn) cancelBtn.disabled = true;
-        stopSmsPolling();
-      } else {
-        codeEl.innerText = 'بانتظار وصول الرسالة...';
-        codeEl.classList.remove('sms-code-ready');
-        statusEl.innerText = '⏳ جارٍ فحص وصول الكود تلقائياً كل 5 ثوانٍ...';
-        if (cancelBtn) cancelBtn.disabled = false;
-        startSmsPolling();
-      }
-
-      document.getElementById('smsActivationModal').style.display = 'flex';
-    }
-
-    window.openExistingSmsOrder = function (orderId, phone, smsCode, packageTitle, countryLabel, price, refundDone) {
-      openSmsModalWithSession({
-        orderId: orderId || '',
-        activationId: orderId || '',
-        phone: phone || '---',
-        smsCode: smsCode || '',
-        packageTitle: packageTitle || 'رقم تفعيل',
-        countryLabel: countryLabel || '',
-        price: Number(price || 0),
-        refunded: Boolean(refundDone)
-      });
-    };
-
-    function extractSmsCodeFromPayload(data) {
-      const smsList = data?.sms || data?.data?.sms || data?.order?.sms;
-      if (Array.isArray(smsList) && smsList.length > 0) {
-        const last = smsList[smsList.length - 1];
-        return String(last?.code || last?.text || '').trim();
-      }
-      return String(data?.code || data?.sms_code || data?.data?.code || '').trim();
-    }
-
-    async function checkActiveSmsCode(silent = true) {
-      if (!activeSmsSession || !activeSmsSession.activationId) return;
-      const statusEl = document.getElementById('smsStatusText');
-      const codeEl = document.getElementById('smsCodeText');
-      const cancelBtn = document.getElementById('smsCancelBtn');
-
-      try {
-        const headers = {};
-        if (typeof window.__hayaGetAuthHeaders === 'function') {
-          Object.assign(headers, await window.__hayaGetAuthHeaders());
-        }
-        const res = await fetch(`${API_BASE_URL}/api/5sim/check/${encodeURIComponent(activeSmsSession.activationId)}`, { headers });
-        const json = await res.json().catch(() => ({}));
-        const code = extractSmsCodeFromPayload(json);
-
-        if (code) {
-          activeSmsSession.smsCode = code;
-          if (codeEl) {
-            codeEl.innerText = code;
-            codeEl.classList.add('sms-code-ready');
-          }
-          if (statusEl) {
-            statusEl.innerText = '✅ تم وصول كود التفعيل بنجاح.';
-          }
-          if (cancelBtn) cancelBtn.disabled = true;
-          stopSmsPolling();
-
-          if (typeof window.__hayaUpdateSmsOrderRecord === 'function') {
-            await window.__hayaUpdateSmsOrderRecord(activeSmsSession.orderId, {
-              smsCode: code,
-              deliveryData: `الرقم: ${activeSmsSession.phone} | الكود: ${code}`,
-              status: 'completed'
-            });
-          }
-          if (!silent) showToast('تم استلام كود التفعيل!');
-        } else if (!silent) {
-          showToast('لم يصل الكود بعد، نستمر بالفحص التلقائي.');
-        }
-      } catch (_) {
-        if (!silent) showToast('تعذر الفحص الآن، سنحاول مرة أخرى تلقائياً.');
-      }
-    }
-
-    function manualCheckSmsCode() {
-      checkActiveSmsCode(false);
-    }
-
     function startSmsPolling() {
       stopSmsPolling();
+      if (!activeSmsSession || !activeSmsSession.activationId) return;
       smsPollTimer = setInterval(() => {
-        checkActiveSmsCode(true);
+        pollSmsOrderStatus(false);
       }, 5000);
     }
 
+    async function manualCheckSmsCode() {
+      await pollSmsOrderStatus(true);
+    }
+
+    async function pollSmsOrderStatus(isManual = false) {
+      if (!activeSmsSession || !activeSmsSession.activationId) return;
+      try {
+        const res = await fetch(`${API_BASE_URL}/5sim/check/${encodeURIComponent(activeSmsSession.activationId)}`);
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok || !json.ok) {
+          if (isManual) showToast(json?.error || 'تعذر فحص حالة الرقم حالياً.');
+          return;
+        }
+
+        const codeEl = document.getElementById('smsCodeText');
+        const statusEl = document.getElementById('smsStatusText');
+
+        if (json.code) {
+          activeSmsSession.code = String(json.code);
+          if (codeEl) {
+            codeEl.innerText = activeSmsSession.code;
+            codeEl.classList.add('sms-code-ready');
+          }
+          if (statusEl) statusEl.innerText = 'تم استلام كود التفعيل بنجاح!';
+          if (typeof window.__hayaUpdateOrderDelivery === 'function') {
+            window.__hayaUpdateOrderDelivery(activeSmsSession.orderDocId, {
+              phone: activeSmsSession.phone,
+              code: activeSmsSession.code,
+              status: 'تم استلام الكود'
+            });
+          }
+          stopSmsPolling();
+          if (isManual) showToast(`تم استلام الكود: ${activeSmsSession.code}`);
+        } else if (isManual) {
+          showToast('لم يصل الكود بعد، جاري المتابعة...');
+        }
+      } catch (_) {
+        if (isManual) showToast('تعذر الاتصال للتحقق من الكود.');
+      }
+    }
+
     async function cancelActiveSmsOrder() {
-      if (!activeSmsSession) return;
+      if (!activeSmsSession || !activeSmsSession.activationId) return;
       const btn = document.getElementById('smsCancelBtn');
-      const statusEl = document.getElementById('smsStatusText');
-      if (btn) btn.disabled = true;
-      if (statusEl) statusEl.innerText = '⏳ جارٍ إلغاء الرقم واسترجاع الرصيد...';
+      btn.disabled = true;
+      btn.innerText = 'جارٍ الإلغاء...';
 
       try {
-        const headers = { 'Content-Type': 'application/json' };
-        if (typeof window.__hayaGetAuthHeaders === 'function') {
-          Object.assign(headers, await window.__hayaGetAuthHeaders());
-        }
-
-        const cancelRes = await fetch(`${API_BASE_URL}/api/5sim/cancel/${encodeURIComponent(activeSmsSession.activationId)}`, {
+        const res = await fetch(`${API_BASE_URL}/5sim/cancel`, {
           method: 'POST',
-          headers
-        });
-        const cancelJson = await cancelRes.json().catch(() => ({}));
-        if (!cancelRes.ok) {
-          throw new Error(cancelJson?.error || cancelJson?.message || 'تعذر إلغاء الرقم الآن.');
-        }
-
-        if (Number.isFinite(Number(cancelJson?.newBalance))) {
-          const balEl = document.getElementById('navBalanceVal');
-          if (balEl) balEl.innerText = Number(cancelJson.newBalance).toFixed(2);
-        }
-
-        if (typeof window.__hayaMarkOrderCancelled === 'function') {
-          await window.__hayaMarkOrderCancelled(activeSmsSession.orderId);
-        }
-
-        activeSmsSession.refunded = true;
-        stopSmsPolling();
-        if (statusEl) statusEl.innerText = 'تم إلغاء الرقم وإرجاع المبلغ إلى رصيدك.';
-        showToast('تم إلغاء الرقم وإرجاع الرصيد بنجاح.');
-        closeSmsModal();
-      } catch (err) {
-        if (btn) btn.disabled = false;
-        showToast(err.message || 'تعذر إلغاء الرقم الآن.');
-      }
-    }
-
-    function createCardHTML(brand, idx) {
-      const loadingAttr = idx < 6 ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
-      return `
-        <div class="brand-card" onclick="openBrand('${brand.id}')">
-          <div class="brand-cover" style="background: ${brand.gradient}">
-            <div class="app-icon-wrap">
-              <img src="${brand.primaryImg}" data-orig-src="${brand.primaryImg}" alt="${brand.name}" width="84" height="84" decoding="async" ${loadingAttr} onload="markLoaded(this)" onerror="handleImgFallback(this, '${brand.slug}', '${brand.badge}')" />
-            </div>
-          </div>
-          <div class="brand-info">
-            <h4>${brand.name}</h4>
-            <span>${brand.items.length} فئات متوفرة</span>
-          </div>
-        </div>
-      `;
-    }
-
-    function applyCachedImagesToDom() {
-      document.querySelectorAll('img[data-orig-src]').forEach(img => {
-        hydrateFromCache(img, img.dataset.origSrc);
-      });
-    }
-
-    function renderAllSections() {
-      document.getElementById('grid-game').innerHTML = catalog.filter(b => b.cat === 'game').map((b, i) => createCardHTML(b, i)).join('');
-      document.getElementById('grid-card').innerHTML = catalog.filter(b => b.cat === 'card').map((b, i) => createCardHTML(b, i + 9)).join('');
-      document.getElementById('grid-app').innerHTML = catalog.filter(b => b.cat === 'app').map((b, i) => createCardHTML(b, i + 14)).join('');
-      applyCachedImagesToDom();
-    }
-
-    function switchSectionView(cat, btn) {
-      document.querySelectorAll('.tab-pill').forEach(b => b.classList.remove('active'));
-      if (btn) btn.classList.add('active');
-      document.getElementById('searchInput').value = '';
-      document.getElementById('searchResultsSection').style.display = 'none';
-
-      const secGame = document.getElementById('sec-game');
-      const secCard = document.getElementById('sec-card');
-      const secApp = document.getElementById('sec-app');
-      const midAd = document.getElementById('midAd');
-      const midAllowed = Boolean((window.__hayaAdsConfig || DEFAULT_ADS_CONFIG).midVisible);
-
-      if (cat === 'all') {
-        secGame.style.display = 'block';
-        secCard.style.display = 'block';
-        secApp.style.display = 'block';
-        midAd.style.display = midAllowed ? 'flex' : 'none';
-      } else {
-        secGame.style.display = (cat === 'game') ? 'block' : 'none';
-        secCard.style.display = (cat === 'card') ? 'block' : 'none';
-        secApp.style.display = (cat === 'app') ? 'block' : 'none';
-        midAd.style.display = 'none';
-      }
-      applyCachedImagesToDom();
-    }
-
-    function handleSearch() {
-      const q = document.getElementById('searchInput').value.toLowerCase().trim();
-      const resSec = document.getElementById('searchResultsSection');
-      const secGame = document.getElementById('sec-game');
-      const secCard = document.getElementById('sec-card');
-      const secApp = document.getElementById('sec-app');
-      const midAd = document.getElementById('midAd');
-
-      if (!q) {
-        resSec.style.display = 'none';
-        secGame.style.display = 'block';
-        secCard.style.display = 'block';
-        secApp.style.display = 'block';
-        midAd.style.display = (window.__hayaAdsConfig || DEFAULT_ADS_CONFIG).midVisible ? 'flex' : 'none';
-        return;
-      }
-
-      document.getElementById('homeView').style.display = 'block';
-      document.getElementById('categoryView').style.display = 'none';
-      secGame.style.display = 'none';
-      secCard.style.display = 'none';
-      secApp.style.display = 'none';
-      midAd.style.display = 'none';
-      resSec.style.display = 'block';
-
-      const filtered = catalog.filter(b =>
-        b.name.toLowerCase().includes(q) ||
-        b.en.toLowerCase().includes(q) ||
-        b.items.some(i => i.title.toLowerCase().includes(q) || i.sub.toLowerCase().includes(q))
-      );
-
-      document.getElementById('searchCount').innerText = `${filtered.length} نتيجة`;
-      document.getElementById('searchGrid').innerHTML = filtered.map((b, i) => createCardHTML(b, i)).join('');
-      applyCachedImagesToDom();
-    }
-
-    async function prefetchNumberPricesForBrand(brand, codesSubset = null) {
-      if (!brand || !brand.isNumberService) return;
-      const allCodes = [...new Set(brand.items.map(i => i.productCode).filter(Boolean))];
-      const targetCodes = Array.isArray(codesSubset) && codesSubset.length ? codesSubset : allCodes;
-      const missing = targetCodes.filter(c => !providerCountriesCache[c] && !providerLoadingSet[c]);
-      if (!missing.length) return;
-
-      missing.forEach(c => { providerLoadingSet[c] = true; });
-      await Promise.all(missing.map(async (code) => {
-        try {
-          await loadCountriesForProduct(code);
-        } catch (_) {}
-        finally {
-          delete providerLoadingSet[code];
-        }
-      }));
-
-      if (activeBrand && activeBrand.id === brand.id && document.getElementById('categoryView').style.display !== 'none') {
-        renderPackagesGrid(brand);
-      }
-    }
-
-    function renderPackagesGrid(brand) {
-      const imgSrc = objectUrlCache[brand.primaryImg] || brand.primaryImg;
-      const pkgGrid = document.getElementById('packagesGrid');
-      pkgGrid.innerHTML = brand.items.map(item => {
-        const isNum = Boolean(brand.isNumberService);
-        const lowestBase = isNum
-          ? (getLowestBasePriceForProduct(item.productCode) ?? Number(item.fallbackBasePrice || 0.25))
-          : null;
-        const displayPrice = isNum
-          ? formatNumberSellPrice(lowestBase)
-          : item.price;
-        const subText = isNum ? 'اختر الدولة لعرض السعر النهائي' : item.sub;
-        const btnLabel = isNum ? 'اختيار الدولة والسعر النهائي' : 'شراء الآن';
-        const priceLabel = isNum
-          ? `السعر النهائي يبدأ من: ${displayPrice}`
-          : `السعر النهائي: ${displayPrice}`;
-        const customIconSvg = isNum ? (NUMBER_SERVICE_ICONS[item.iconKey] || NUMBER_SERVICE_ICONS.other) : '';
-        const iconContentHtml = isNum
-          ? customIconSvg
-          : `<img src="${imgSrc}" data-orig-src="${brand.primaryImg}" alt="${brand.name}" decoding="async" onerror="handleImgFallback(this, '${brand.slug}', '${brand.badge}')" />`;
-
-        return `
-          <div class="pkg-card">
-            <div class="pkg-cover" style="background: ${brand.gradient}">
-              <span class="pkg-badge">${brand.name}</span>
-              <div class="pkg-icon-box">
-                ${iconContentHtml}
-              </div>
-            </div>
-            <div class="pkg-body">
-              <div>
-                <h4>${item.title}</h4>
-                <div class="pkg-sub">${subText}</div>
-                <div class="pkg-price">${priceLabel}</div>
-              </div>
-              <button class="buy-btn" onclick="openOrderModal('${item.title.replace(/'/g, "\\'")}', '${displayPrice}')">${btnLabel}</button>
-            </div>
-          </div>
-        `;
-      }).join('');
-      applyCachedImagesToDom();
-    }
-
-    function openBrand(brandId) {
-      activeBrand = catalog.find(b => b.id === brandId);
-      if (!activeBrand) return;
-
-      document.getElementById('homeView').style.display = 'none';
-      document.getElementById('categoryView').style.display = 'block';
-
-      const imgSrc = objectUrlCache[activeBrand.primaryImg] || activeBrand.primaryImg;
-
-      document.getElementById('catImgBox').innerHTML = `<img src="${imgSrc}" data-orig-src="${activeBrand.primaryImg}" alt="${activeBrand.name}" decoding="async" onerror="handleImgFallback(this, '${activeBrand.slug}', '${activeBrand.badge}')" />`;
-      document.getElementById('catTitle').innerText = `قسم ${activeBrand.name}`;
-      document.getElementById('catSubtitle').innerText = `طريقة التسليم: ${activeBrand.method} — اختر الفئة المطلوبة أدناه`;
-
-      renderPackagesGrid(activeBrand);
-      if (activeBrand.isNumberService) {
-        prefetchNumberPricesForBrand(activeBrand);
-      }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function goHome() {
-      document.getElementById('categoryView').style.display = 'none';
-      document.getElementById('homeView').style.display = 'block';
-      document.getElementById('searchInput').value = '';
-      document.getElementById('searchResultsSection').style.display = 'none';
-      document.getElementById('sec-game').style.display = 'block';
-      document.getElementById('sec-card').style.display = 'block';
-      document.getElementById('sec-app').style.display = 'block';
-      renderAdsOnStorefront();
-      applyCachedImagesToDom();
-    }
-
-    async function loadCountriesForProduct(productCode) {
-      const code = String(productCode || 'whatsapp').toLowerCase();
-      if (providerCountriesCache[code]) {
-        providerCountriesCache[code] = filterAndRankCleanCountries(providerCountriesCache[code]);
-        return providerCountriesCache[code];
-      }
-      const res = await fetch(`${API_BASE_URL}/api/5sim/prices?product=${encodeURIComponent(code)}`);
-      const json = await res.json().catch(() => ({}));
-      if (!res.ok || !Array.isArray(json.countries)) {
-        throw new Error(json.error || 'تعذر جلب الدول من المزوّد');
-      }
-      const cleaned = filterAndRankCleanCountries(json.countries);
-      providerCountriesCache[code] = cleaned;
-      saveCachedProductCountries(code, cleaned);
-      return cleaned;
-    }
-
-    function renderCountrySummaryBox(labelText, priceText, availableCount) {
-      const summaryEl = document.getElementById('mCountrySummary');
-      if (!summaryEl) return;
-      const promo = String(window.__hayaNumbersPromoNote || '').trim();
-      const promoHtml = promo
-        ? `<div class="country-promo-line">✨ ${promo}</div>`
-        : '';
-      const countNum = Number(availableCount);
-      const availHtml = Number.isFinite(countNum) && countNum > 0
-        ? `<div class="country-avail-tag">متوفر حالياً (${countNum.toLocaleString()} رقم)</div>`
-        : `<div style="color:#fca5a5; font-size:0.76rem; margin-top:0.25rem;">أرقام غير متوفرة حالياً</div>`;
-
-      summaryEl.innerHTML =
-        `الدولة: <strong>${labelText}</strong> | السعر النهائي المعتمد: <span class="country-price-tag">${priceText}</span>` +
-        availHtml +
-        promoHtml;
-    }
-
-    function handleCountrySelectionChange() {
-      if (!activePackage || !activePackage.isNumberService) return;
-      const selectEl = document.getElementById('mCountrySelect');
-      const list = filterAndRankCleanCountries(providerCountriesCache[activePackage.productCode] || []);
-      const chosen = list.find(c => c.country === (selectEl ? selectEl.value : ''));
-
-      if (!chosen) {
-        const lowestBase = getLowestBasePriceForProduct(activePackage.productCode) ?? Number(activePackage.fallbackBasePrice || 0.25);
-        const fallbackFinal = applyNumberProfitMargin(lowestBase);
-        activePackage.selectedCountry = null;
-        activePackage.selectedCountryLabel = 'غير متوفر';
-        activePackage.selectedOperator = '';
-        activePackage.quotedFinalPrice = fallbackFinal;
-        activePackage.price = `${fallbackFinal.toFixed(2)}$`;
-        document.getElementById('mPkgName').innerText = `الخدمة: ${activePackage.title}`;
-        renderCountrySummaryBox(activePackage.selectedCountryLabel, activePackage.price, 0);
-        setCountryUnavailableAlert(true, 'أرقام غير متوفرة حالياً — يرجى المحاولة لاحقاً أو اختيار خدمة أخرى.');
-        return;
-      }
-
-      const finalPrice = applyNumberProfitMargin(chosen.basePrice);
-      const countNum = Number(chosen.availableCount || 0);
-      const hasStock = countNum > 0;
-
-      activePackage.selectedCountry = chosen.country;
-      activePackage.selectedCountryLabel = formatCountryLabel(chosen.country);
-      activePackage.selectedOperator = chosen.recommendedOperator || '';
-      activePackage.quotedFinalPrice = finalPrice;
-      activePackage.price = `${finalPrice.toFixed(2)}$`;
-
-      document.getElementById('mPkgName').innerText =
-        `الخدمة: ${activePackage.title} — الدولة: ${activePackage.selectedCountryLabel} — السعر النهائي: ${activePackage.price}`;
-
-      renderCountrySummaryBox(activePackage.selectedCountryLabel, activePackage.price, countNum);
-      setCountryUnavailableAlert(
-        !hasStock,
-        `أرقام غير متوفرة حالياً لدولة (${activePackage.selectedCountryLabel}) — يرجى اختيار دولة أخرى.`
-      );
-    }
-
-    function filterCountryOptions() {
-      if (!activePackage || !activePackage.isNumberService) return;
-      const queryText = String(document.getElementById('mCountryFilter')?.value || '').trim().toLowerCase();
-      const selectEl = document.getElementById('mCountrySelect');
-      if (!selectEl) return;
-
-      const list = filterAndRankCleanCountries(providerCountriesCache[activePackage.productCode] || []);
-      const filtered = queryText
-        ? list.filter(c => {
-            const label = formatCountryLabel(c.country).toLowerCase();
-            const code = String(c.country || '').toLowerCase();
-            return label.includes(queryText) || code.includes(queryText);
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            activationId: activeSmsSession.activationId,
+            uid: activeSmsSession.uid || '',
+            orderDocId: activeSmsSession.orderDocId || ''
           })
-        : list;
-
-      if (!filtered.length) {
-        selectEl.innerHTML = `<option value="">لا توجد دولة متوفرة مطابقة للبحث</option>`;
-        activePackage.selectedCountry = null;
-        renderCountrySummaryBox('غير متوفر', activePackage.price, 0);
-        setCountryUnavailableAlert(true, 'أرقام غير متوفرة حالياً لهذا البحث — جرّب دولة أخرى من القائمة.');
-        return;
-      }
-
-      const prevSelected = selectEl.value;
-      selectEl.innerHTML = filtered.map(c => {
-        const finalPrice = applyNumberProfitMargin(c.basePrice);
-        return `<option value="${c.country}">${formatCountryLabel(c.country)} — ${finalPrice.toFixed(2)}$</option>`;
-      }).join('');
-
-      if (filtered.some(c => c.country === prevSelected)) {
-        selectEl.value = prevSelected;
-      } else {
-        selectEl.value = filtered[0].country;
-      }
-      handleCountrySelectionChange();
-    }
-
-    function populateCountryOptionsForPackage(pkg) {
-      const selectEl = document.getElementById('mCountrySelect');
-      if (!selectEl) return;
-
-      const list = filterAndRankCleanCountries(providerCountriesCache[pkg.productCode] || []);
-      if (!list.length) {
-        selectEl.innerHTML = `<option value="">أرقام غير متوفرة حالياً</option>`;
-        handleCountrySelectionChange();
-        return;
-      }
-
-      const prevSelected = selectEl.value;
-      filterCountryOptions();
-      if (!selectEl.value && list[0]) {
-        selectEl.value = prevSelected && list.some(c => c.country === prevSelected) ? prevSelected : list[0].country;
-        handleCountrySelectionChange();
-      }
-    }
-
-    async function openOrderModal(pkgTitle, pkgPrice) {
-      const brandPkg = activeBrand ? activeBrand.items.find(i => i.title === pkgTitle) : null;
-      const isNum = Boolean(activeBrand && activeBrand.isNumberService);
-
-      activePackage = {
-        title: pkgTitle,
-        price: pkgPrice,
-        quotedFinalPrice: parsePriceNum(pkgPrice),
-        isNumberService: isNum,
-        productCode: brandPkg?.productCode || 'whatsapp',
-        fallbackBasePrice: Number(brandPkg?.fallbackBasePrice || 0.25),
-        selectedCountry: null,
-        selectedCountryLabel: '',
-        selectedOperator: ''
-      };
-
-      document.getElementById('mTitle').innerText = `طلب شحن ${activeBrand.name}`;
-      document.getElementById('mPkgName').innerText = `الفئة: ${pkgTitle} — السعر النهائي: ${pkgPrice}`;
-
-      const countryBox = document.getElementById('mCountryBox');
-      const summaryEl = document.getElementById('mCountrySummary');
-      const selectEl = document.getElementById('mCountrySelect');
-      const filterEl = document.getElementById('mCountryFilter');
-      const buyBtn = document.getElementById('mBalanceBuyBtn');
-      if (buyBtn) buyBtn.disabled = false;
-      setCountryUnavailableAlert(false);
-
-      if (isNum) {
-        countryBox.style.display = 'block';
-        if (filterEl) filterEl.value = '';
-        selectEl.innerHTML = `<option value="">جارٍ التحميل...</option>`;
-        summaryEl.innerHTML = 'جارٍ جلب الدول والسعر النهائي...';
-        document.getElementById('orderModal').style.display = 'flex';
-
-        try {
-          await loadCountriesForProduct(activePackage.productCode);
-          populateCountryOptionsForPackage(activePackage);
-        } catch (_) {
-          selectEl.innerHTML = `<option value="">أرقام غير متوفرة حالياً</option>`;
-          handleCountrySelectionChange();
+        });
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok || !json.ok) {
+          throw new Error(json?.error || 'تعذر إلغاء الرقم حالياً');
         }
-      } else {
-        countryBox.style.display = 'none';
-        document.getElementById('orderModal').style.display = 'flex';
+        stopSmsPolling();
+        closeSmsModal();
+        if (typeof window.__hayaRefreshUserAndOrders === 'function') {
+          await window.__hayaRefreshUserAndOrders();
+        }
+        showToast('تم إلغاء الرقم واسترجاع الرصيد إلى حسابك بنجاح.');
+      } catch (err) {
+        showToast(err.message || 'تعذر إلغاء الرقم.');
+      } finally {
+        btn.disabled = false;
+        btn.innerText = 'إلغاء الرقم واسترجاع الرصيد';
       }
-
-      const idBox = document.getElementById('mIdBox');
-      if (activeBrand.needId) {
-        idBox.style.display = 'block';
-        document.getElementById('mIdLabel').innerText = activeBrand.idLabel || 'معرّف اللاعب (ID):';
-        document.getElementById('mPlayerId').value = '';
-      } else {
-        idBox.style.display = 'none';
-      }
     }
 
-    function closeModal() {
-      setCountryUnavailableAlert(false);
-      document.getElementById('orderModal').style.display = 'none';
-    }
-
-    function submitOrder() {
-      const pid = document.getElementById('mPlayerId').value.trim();
-      let text = `مرحباً متجر HAYA STORY، أرغب بشراء:\n`;
-      text += `• القسم: ${activeBrand.name}\n`;
-      text += `• الفئة: ${activePackage.title}\n`;
-      if (activePackage.isNumberService && activePackage.selectedCountryLabel) {
-        text += `• الدولة: ${activePackage.selectedCountryLabel}${activePackage.selectedCountry ? ` (${activePackage.selectedCountry})` : ''}\n`;
-      }
-      text += `• السعر النهائي: ${activePackage.price}\n`;
-      if (activeBrand.needId && pid) {
-        text += `• الـ ID / الحساب: ${pid}\n`;
-      }
-      text += `يرجى تأكيد الطلب وتزويدي بطريقة الدفع.`;
-
-      window.open(`${WHATSAPP_URL}?text=${encodeURIComponent(text)}`, '_blank');
-      closeModal();
-    }
-
-    function openAuthModal(mode = 'login') {
-      switchAuthTab(mode);
-      document.getElementById('authModal').style.display = 'flex';
-    }
-
-    function closeAuthModal() {
-      document.getElementById('authModal').style.display = 'none';
-    }
-
-    function switchAuthTab(mode) {
-      authMode = mode;
-      const isReg = mode === 'register';
-      document.getElementById('authTabLogin').classList.toggle('active', !isReg);
-      document.getElementById('authTabRegister').classList.toggle('active', isReg);
-      document.getElementById('authNameWrap').style.display = isReg ? 'block' : 'none';
-      document.getElementById('authTitle').innerText = isReg ? 'إنشاء حساب جديد' : 'تسجيل الدخول';
-      document.getElementById('authSubmitBtn').innerText = isReg ? 'إنشاء الحساب' : 'دخول';
-    }
-
-    function openTopupModal() {
-      if (!window.__hayaCurrentUser) {
-        showToast('يرجى تسجيل الدخول أولاً لشحن الرصيد.');
-        openAuthModal('login');
+    function copySmsField(elementId) {
+      const val = String(document.getElementById(elementId)?.innerText || '').trim();
+      if (!val || val === '---' || val === 'جارٍ التحميل...' || val === 'بانتظار وصول الرسالة...') {
+        showToast('لا يوجد نص للنسخ بعد.');
         return;
       }
-      handleTopupMethodChange();
-      document.getElementById('topupModal').style.display = 'flex';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(val).then(() => {
+          showToast('تم النسخ بنجاح.');
+        }).catch(() => {
+          showToast(val);
+        });
+      } else {
+        showToast(val);
+      }
     }
 
-    function closeTopupModal() {
-      document.getElementById('topupModal').style.display = 'none';
-    }
-
-    initPwaSupport();
     hydrateLocalPricesCacheOnBoot();
-    renderAllSections();
+    initPwaSupport();
+    renderAllBrands();
     renderAdsOnStorefront();
-    renderAdminWalletsList();
-    renderAdminCountryControls();
-    syncExchangeRateUI();
     syncMarginUI();
+    syncExchangeRateUI();
     syncAdsAdminInputs();
-
-    const numbersBrandRef = catalog.find(b => b.id === 'numbers');
-    if (numbersBrandRef) {
-      setTimeout(() => prefetchNumberPricesForBrand(numbersBrandRef), 200);
-    }
+    renderAdminWalletsList();
   </script>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
       getAuth,
       onAuthStateChanged,
@@ -3155,978 +3401,793 @@
       createUserWithEmailAndPassword,
       updateProfile,
       signOut
-    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
       getFirestore,
       doc,
       getDoc,
       setDoc,
-      addDoc,
       updateDoc,
-      getDocs,
-      onSnapshot,
+      addDoc,
       collection,
       query,
       where,
+      orderBy,
       limit,
+      getDocs,
+      runTransaction,
       serverTimestamp
-    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
-      apiKey: "AIzaSyBEhpMRvllM3YE4zfJ60tH-x1TFWGmJI9o",
-      authDomain: "haya-story-store.firebaseapp.com",
-      projectId: "haya-story-store",
-      storageBucket: "haya-story-store.firebasestorage.app",
-      messagingSenderId: "48957636672",
-      appId: "1:48957636672:web:182476cbb202230251dfa5",
-      measurementId: "G-14T9YBVWEB"
+      apiKey: "AIzaSyD4Y8X9k2L7mN3pQ6rS1tU5vW8xY0zA2bC",
+      authDomain: "hayastory-store.firebaseapp.com",
+      projectId: "hayastory-store",
+      storageBucket: "hayastory-store.appspot.com",
+      messagingSenderId: "847291056384",
+      appId: "1:847291056384:web:9f8e7d6c5b4a3210fedcba"
     };
-
-    const BACKEND_VERIFY_URL = "https://haya-story-api.onrender.com";
-    const EXCLUSIVE_ADMIN_EMAIL = "easyxx1111999@gmail.com";
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    let unsubUser = null;
-    let unsubOrders = null;
-    let cachedAdminReceipts = [];
-    let cachedAdminUsers = [];
-    let cachedAdminOrders = [];
+    let currentUser = null;
+    let currentBalance = 0;
+    let authMode = 'login';
+    let adminUsersCache = [];
+    let adminOrdersCache = [];
 
-    window.__hayaGetAuthHeaders = async function () {
-      const user = auth.currentUser;
-      if (!user) return {};
-      const idToken = await user.getIdToken(false);
-      return { Authorization: `Bearer ${idToken}` };
+    window.__hayaRefreshUserAndOrders = async function () {
+      if (!currentUser) return;
+      await loadUserProfileAndBalance(currentUser);
+      await loadMyOrders(currentUser.uid);
     };
 
-    onSnapshot(doc(db, "settings", "wallets"), (snap) => {
-      if (snap.exists()) {
-        const data = snap.data() || {};
-        const usdtFromDb = data.usdt || {};
-        window.__hayaWallets = {
-          sham_cash: data.sham_cash !== undefined ? data.sham_cash : DEFAULT_WALLETS.sham_cash,
-          usdt: {
-            address: (usdtFromDb.address && String(usdtFromDb.address).trim())
-              ? String(usdtFromDb.address).trim()
-              : CANONICAL_USDT_TRC20_ADDRESS,
-            qrUrl: usdtFromDb.qrUrl || ""
-          },
-          other: data.other || { address: "", qrUrl: "" }
-        };
-      }
-      renderActiveWalletPreview();
-      renderAdminWalletsList();
-    }, () => {
-      renderActiveWalletPreview();
-      renderAdminWalletsList();
-    });
+    window.__hayaUpdateOrderDelivery = async function (orderDocId, patch) {
+      if (!orderDocId || !patch) return;
+      try {
+        await updateDoc(doc(db, 'orders', orderDocId), patch);
+        if (currentUser) await loadMyOrders(currentUser.uid);
+      } catch (_) {}
+    };
 
-    onSnapshot(doc(db, "settings", "exchange_rate"), (snap) => {
-      if (snap.exists()) {
-        const rate = Number(snap.data()?.sypPerUsd);
-        if (Number.isFinite(rate) && rate > 0) {
-          window.__hayaExchangeRate = rate;
+    window.__hayaPersistPricingToDb = async function (pricingObj) {
+      try {
+        await setDoc(doc(db, 'store_settings', 'main'), {
+          numbersMarginPercent: Number(pricingObj.numbersMarginPercent ?? 0),
+          numbersPromoNote: String(pricingObj.numbersPromoNote || ''),
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+        showToast('تم حفظ إعدادات الأرقام والعروض بنجاح.');
+      } catch (_) {
+        showToast('تم التحديث محلياً (تحقق من صلاحيات قاعدة البيانات للحفظ الدائم).');
+      }
+    };
+
+    window.__hayaPersistAdsToDb = async function (adsObj) {
+      try {
+        await setDoc(doc(db, 'store_settings', 'main'), {
+          adsConfig: adsObj,
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+        showToast('تم حفظ ونشر الإعلانات بنجاح.');
+      } catch (_) {
+        showToast('تم تحديث الإعلانات محلياً.');
+      }
+    };
+
+    async function loadStoreSettings() {
+      try {
+        const snap = await getDoc(doc(db, 'store_settings', 'main'));
+        if (snap.exists()) {
+          const d = snap.data() || {};
+          if (d.wallets && typeof d.wallets === 'object') {
+            window.__hayaWallets = {
+              sham_cash: { ...DEFAULT_WALLETS.sham_cash, ...(d.wallets.sham_cash || {}) },
+              usdt: {
+                ...DEFAULT_WALLETS.usdt,
+                ...(d.wallets.usdt || {}),
+                address: (d.wallets.usdt && d.wallets.usdt.address && String(d.wallets.usdt.address).trim())
+                  ? String(d.wallets.usdt.address).trim()
+                  : CANONICAL_USDT_TRC20_ADDRESS
+              },
+              other: { ...DEFAULT_WALLETS.other, ...(d.wallets.other || {}) }
+            };
+          }
+          if (Number(d.exchangeRate) > 0) {
+            window.__hayaExchangeRate = Number(d.exchangeRate);
+          }
+          if (d.numbersMarginPercent !== undefined && Number(d.numbersMarginPercent) >= 0) {
+            window.__hayaNumbersMarginPercent = Number(d.numbersMarginPercent);
+          }
+          if (typeof d.numbersPromoNote === 'string') {
+            window.__hayaNumbersPromoNote = d.numbersPromoNote;
+          }
+          if (d.adsConfig && typeof d.adsConfig === 'object') {
+            window.__hayaAdsConfig = { ...DEFAULT_ADS_CONFIG, ...d.adsConfig };
+          }
         }
-      }
-      syncExchangeRateUI();
-    }, () => {
-      syncExchangeRateUI();
-    });
+      } catch (_) {}
 
-    onSnapshot(doc(db, "settings", "pricing"), (snap) => {
-      if (snap.exists()) {
-        const data = snap.data() || {};
-        const savedMargin = Number(data.numbersMarginPercent);
-        if (Number.isFinite(savedMargin) && savedMargin >= 0) {
-          window.__hayaNumbersMarginPercent = savedMargin;
-        }
-        window.__hayaNumbersPromoNote = String(data.numbersPromoNote || "");
-      }
+      syncExchangeRateUI();
       syncMarginUI();
-      refreshOpenNumberViews();
-    }, () => {
-      syncMarginUI();
-    });
-
-    onSnapshot(doc(db, "settings", "ads"), (snap) => {
-      if (snap.exists()) {
-        window.__hayaAdsConfig = { ...DEFAULT_ADS_CONFIG, ...(snap.data() || {}) };
-      }
-      renderAdsOnStorefront();
       syncAdsAdminInputs();
-    }, () => {
       renderAdsOnStorefront();
+      renderAdminWalletsList();
+      renderActiveWalletPreview();
+      refreshOpenNumberViews();
+    }
+
+    function updateAuthUi() {
+      const badge = document.getElementById('navUserBadge');
+      const balBadge = document.getElementById('navBalanceBadge');
+      const balVal = document.getElementById('navBalanceVal');
+      const topupBtn = document.getElementById('navTopupBtn');
+      const authBtn = document.getElementById('navAuthBtn');
+      const logoutBtn = document.getElementById('navLogoutBtn');
+      const myOrdersSec = document.getElementById('myOrdersSection');
+
+      if (currentUser) {
+        badge.innerText = currentUser.displayName || currentUser.email || 'حسابي';
+        balBadge.style.display = 'inline-block';
+        balVal.innerText = Number(currentBalance || 0).toFixed(2);
+        topupBtn.style.display = 'inline-block';
+        authBtn.style.display = 'none';
+        logoutBtn.style.display = 'inline-block';
+        myOrdersSec.style.display = 'block';
+      } else {
+        badge.innerText = 'زائر';
+        balBadge.style.display = 'none';
+        balVal.innerText = '0.00';
+        topupBtn.style.display = 'none';
+        authBtn.style.display = 'inline-block';
+        logoutBtn.style.display = 'none';
+        myOrdersSec.style.display = 'none';
+      }
+      updateModalBuyButtonsState();
+    }
+
+    window.updateModalBuyButtonsState = function () {
+      const balBtn = document.getElementById('mBalanceBuyBtn');
+      if (!balBtn) return;
+
+      if (!currentUser) {
+        balBtn.disabled = false;
+        balBtn.innerText = 'سجّل دخول للشراء من الرصيد';
+        return;
+      }
+
+      if (activePackage && activePackage.isNumberService && !activeCountryOffer) {
+        balBtn.disabled = true;
+        balBtn.innerText = 'اختر دولة متاحة أولاً';
+        return;
+      }
+
+      const priceNum = parsePriceToNumber(activePackage ? activePackage.price : '0');
+      if (priceNum > 0 && Number(currentBalance || 0) < priceNum) {
+        balBtn.disabled = true;
+        balBtn.innerText = `الرصيد غير كافٍ (المطلوب ${priceNum.toFixed(2)}$)`;
+        return;
+      }
+
+      balBtn.disabled = false;
+      balBtn.innerText = priceNum > 0 ? `شراء من الرصيد (${priceNum.toFixed(2)}$)` : 'شراء من الرصيد';
+    };
+
+    async function loadUserProfileAndBalance(user) {
+      const userRef = doc(db, 'users', user.uid);
+      const snap = await getDoc(userRef);
+      if (!snap.exists()) {
+        await setDoc(userRef, {
+          uid: user.uid,
+          name: user.displayName || '',
+          email: user.email || '',
+          balance: 0,
+          createdAt: serverTimestamp()
+        }, { merge: true });
+        currentBalance = 0;
+      } else {
+        const data = snap.data() || {};
+        currentBalance = Number(data.balance || 0);
+      }
+      updateAuthUi();
+    }
+
+    async function loadMyOrders(uid) {
+      const listEl = document.getElementById('myOrdersList');
+      const countEl = document.getElementById('myOrdersCount');
+      try {
+        const qRef = query(
+          collection(db, 'orders'),
+          where('uid', '==', uid),
+          orderBy('createdAt', 'desc'),
+          limit(20)
+        );
+        const snap = await getDocs(qRef);
+        countEl.innerText = `${snap.size} طلب`;
+        if (snap.empty) {
+          listEl.innerHTML = `<p style="color:#94a3b8; font-size:0.84rem;">لا توجد طلبات مسجلة حتى الآن.</p>`;
+          return;
+        }
+        listEl.innerHTML = snap.docs.map(d => {
+          const o = d.data() || {};
+          const codeBadge = o.code ? `<span class="sms-delivery-chip">الكود: ${o.code}</span>` : '';
+          const phoneBadge = o.phone ? `<span class="sms-delivery-chip">الرقم: ${o.phone}</span>` : '';
+          const reopenSmsBtn = (o.activationId && o.status !== 'ملغي / مسترجع')
+            ? `<button type="button" class="copy-mini-btn" onclick="openSmsModal({ activationId: '${String(o.activationId).replace(/'/g, "\\'")}', phone: '${String(o.phone || '').replace(/'/g, "\\'")}', code: '${String(o.code || '').replace(/'/g, "\\'")}', serviceTitle: '${String(o.packageTitle || '').replace(/'/g, "\\'")}', country: '${String(o.country || '').replace(/'/g, "\\'")}', uid: '${uid}', orderDocId: '${d.id}' })">فتح الرقم والكود</button>`
+            : '';
+
+          return `
+            <div class="order-row">
+              <div>
+                <strong>${o.brandName || ''} — ${o.packageTitle || ''}</strong>
+                ${o.country ? `<div style="color:#93c5fd; font-size:0.76rem;">الدولة: ${getCountryFlagEmoji(o.country)} ${formatCountryLabel(o.country)}</div>` : ''}
+                ${o.playerId ? `<div style="color:#94a3b8; font-size:0.76rem;">المعرّف: ${o.playerId}</div>` : ''}
+                ${(phoneBadge || codeBadge) ? `<div>${phoneBadge} ${codeBadge}</div>` : ''}
+              </div>
+              <div style="text-align:left; display:flex; flex-direction:column; align-items:flex-end; gap:0.25rem;">
+                <span style="color:#fbbf24; font-weight:800;">${Number(o.price || 0).toFixed(2)}$</span>
+                <div style="font-size:0.75rem; color:#6ee7b7;">${o.status || 'مكتمل'}</div>
+                ${reopenSmsBtn}
+              </div>
+            </div>
+          `;
+        }).join('');
+      } catch (_) {
+        listEl.innerHTML = `<p style="color:#94a3b8; font-size:0.84rem;">تعذر تحميل الطلبات حالياً.</p>`;
+      }
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+      currentUser = user;
+      if (user) {
+        await loadUserProfileAndBalance(user);
+        await loadMyOrders(user.uid);
+      } else {
+        currentBalance = 0;
+        updateAuthUi();
+      }
     });
 
-    window.__hayaPersistAdsToDb = async function (adsPayload) {
-      try {
-        await setDoc(doc(db, "settings", "ads"), {
-          ...adsPayload,
-          updatedAtIso: new Date().toISOString()
-        }, { merge: true });
-        showToast("تم حفظ ونشر الإعلانات في قاعدة البيانات بنجاح.");
-      } catch (err) {
-        showToast("تم التحديث في الصفحة، وتعذر الحفظ في القاعدة: " + (err.message || ""));
-      }
+    window.openAuthModal = function (mode = 'login') {
+      switchAuthTab(mode);
+      document.getElementById('authModal').style.display = 'flex';
     };
 
-    window.__hayaPersistPricingToDb = async function (payload) {
-      try {
-        await setDoc(doc(db, "settings", "pricing"), {
-          ...payload,
-          updatedAtIso: new Date().toISOString()
-        }, { merge: true });
-        showToast("تم الحفظ في قاعدة البيانات بنجاح.");
-      } catch (err) {
-        showToast("تم التحديث مؤقتاً، وتعذر الحفظ في القاعدة: " + (err.message || ""));
-      }
+    window.closeAuthModal = function () {
+      document.getElementById('authModal').style.display = 'none';
     };
 
-    window.adminSaveExchangeRate = async function () {
-      const rate = Number(document.getElementById("adminExchangeRateInput").value);
-      if (!Number.isFinite(rate) || rate <= 0) {
-        showToast("أدخل سعر صرف صحيح أكبر من صفر.");
-        return;
-      }
-      window.__hayaExchangeRate = rate;
-      syncExchangeRateUI();
-      try {
-        await setDoc(doc(db, "settings", "exchange_rate"), {
-          sypPerUsd: rate,
-          updatedAtIso: new Date().toISOString()
-        }, { merge: true });
-        showToast(`تم حفظ سعر الصرف: 1$ = ${rate} ل.س`);
-      } catch (err) {
-        showToast("تعذر حفظ سعر الصرف في القاعدة: " + (err.message || ""));
-      }
+    window.switchAuthTab = function (mode) {
+      authMode = mode;
+      const isReg = mode === 'register';
+      document.getElementById('authTabLogin').classList.toggle('active', !isReg);
+      document.getElementById('authTabRegister').classList.toggle('active', isReg);
+      document.getElementById('authNameWrap').style.display = isReg ? 'block' : 'none';
+      document.getElementById('authTitle').innerText = isReg ? 'إنشاء حساب جديد' : 'تسجيل الدخول';
+      document.getElementById('authSubmitBtn').innerText = isReg ? 'إنشاء الحساب' : 'دخول';
     };
-
-    window.adminSaveWallet = async function () {
-      const method = document.getElementById("adminWalletMethod").value;
-      const address = document.getElementById("adminWalletAddress").value.trim();
-      const qrUrl = document.getElementById("adminWalletQrUrl").value.trim();
-      if (!address) {
-        showToast("أدخل عنوان أو رقم المحفظة أولاً.");
-        return;
-      }
-      const nextWallets = {
-        ...window.__hayaWallets,
-        [method]: { address, qrUrl }
-      };
-      window.__hayaWallets = nextWallets;
-      renderAdminWalletsList();
-      renderActiveWalletPreview();
-      try {
-        await setDoc(doc(db, "settings", "wallets"), nextWallets, { merge: true });
-        document.getElementById("adminWalletAddress").value = "";
-        document.getElementById("adminWalletQrUrl").value = "";
-        showToast("تم حفظ وتحديث المحفظة بنجاح.");
-      } catch (err) {
-        showToast("تعذر الحفظ في القاعدة: " + (err.message || ""));
-      }
-    };
-
-    window.adminDeleteWallet = async function (method) {
-      const nextWallets = {
-        ...window.__hayaWallets,
-        [method]: { address: "", qrUrl: "" }
-      };
-      window.__hayaWallets = nextWallets;
-      renderAdminWalletsList();
-      renderActiveWalletPreview();
-      try {
-        await setDoc(doc(db, "settings", "wallets"), nextWallets, { merge: true });
-        showToast("تم حذف عنوان المحفظة بنجاح.");
-      } catch (err) {
-        showToast("تعذر الحذف من القاعدة: " + (err.message || ""));
-      }
-    };
-
-    async function sha256Hex(input) {
-      const data = typeof input === "string" ? new TextEncoder().encode(input) : input;
-      const buf = await crypto.subtle.digest("SHA-256", data);
-      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
-    }
-
-    async function callWorker(endpoint, payload, extraHeaders = {}, requireUserAuth = true) {
-      const headers = {
-        "Content-Type": "application/json",
-        ...extraHeaders
-      };
-      if (requireUserAuth) {
-        const user = auth.currentUser;
-        if (!user) throw new Error("يرجى تسجيل الدخول أولاً.");
-        const idToken = await user.getIdToken(false);
-        headers["Authorization"] = `Bearer ${idToken}`;
-      }
-      if (window.__hayaAdminToken && !headers["X-Admin-Token"]) {
-        headers["X-Admin-Token"] = window.__hayaAdminToken;
-      }
-      const res = await fetch(`${BACKEND_VERIFY_URL}${endpoint}`, {
-        method: "POST",
-        headers,
-        body: JSON.stringify(payload)
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || data.message || "فشل تنفيذ الطلب من الخادم.");
-      return data;
-    }
 
     window.submitAuth = async function () {
-      const email = document.getElementById("authEmailInput").value.trim();
-      const pass = document.getElementById("authPassInput").value;
-      const name = document.getElementById("authNameInput").value.trim();
-      const btn = document.getElementById("authSubmitBtn");
+      const name = document.getElementById('authNameInput').value.trim();
+      const email = document.getElementById('authEmailInput').value.trim();
+      const pass = document.getElementById('authPassInput').value;
+      if (!email || !pass) {
+        showToast('يرجى إدخال البريد الإلكتروني وكلمة المرور.');
+        return;
+      }
+      const btn = document.getElementById('authSubmitBtn');
       btn.disabled = true;
-
       try {
-        if (authMode === "register") {
+        if (authMode === 'register') {
           const cred = await createUserWithEmailAndPassword(auth, email, pass);
-          if (name) await updateProfile(cred.user, { displayName: name });
-          await setDoc(doc(db, "users", cred.user.uid), {
-            name: name || email.split("@")[0],
+          if (name) {
+            await updateProfile(cred.user, { displayName: name });
+          }
+          await setDoc(doc(db, 'users', cred.user.uid), {
+            uid: cred.user.uid,
+            name: name || '',
             email,
             balance: 0,
             createdAt: serverTimestamp()
           }, { merge: true });
-          showToast("تم إنشاء الحساب بنجاح.");
+          showToast('تم إنشاء الحساب بنجاح.');
         } else {
           await signInWithEmailAndPassword(auth, email, pass);
-          showToast("تم تسجيل الدخول بنجاح.");
+          showToast('تم تسجيل الدخول بنجاح.');
         }
         closeAuthModal();
       } catch (err) {
-        showToast(err.message || "تعذر إتمام عملية الدخول.");
+        showToast(err.message || 'تعذر إتمام العملية.');
       } finally {
         btn.disabled = false;
       }
     };
 
     window.logoutAccount = async function () {
-      window.__hayaAdminToken = "";
-      saveAdminSessionToStorage('');
-      document.getElementById("adminDashboardSection").style.display = 'none';
-      updateAdminSessionTimerUi();
       await signOut(auth);
-      showToast("تم تسجيل الخروج.");
+      showToast('تم تسجيل الخروج.');
     };
 
-    function cleanTxHashInput(raw) {
-      const str = String(raw || '').trim();
-      const match = str.match(/[a-fA-F0-9]{64}/);
-      return match ? match[0].toLowerCase() : str;
-    }
+    window.openTopupModal = function () {
+      if (!currentUser) {
+        openAuthModal('login');
+        return;
+      }
+      handleTopupMethodChange();
+      document.getElementById('topupModal').style.display = 'flex';
+    };
+
+    window.closeTopupModal = function () {
+      document.getElementById('topupModal').style.display = 'none';
+    };
 
     window.submitTopup = async function () {
-      const method = document.getElementById("topupMethodInput").value;
-      const currency = method === "usdt" ? "USD" : document.getElementById("topupCurrencyInput").value;
-      const rawRefCode = document.getElementById("topupRefInput").value.trim();
-      const amount = Number(document.getElementById("topupAmountInput").value);
-      const file = document.getElementById("topupFileInput").files[0] || null;
-
-      if (!rawRefCode) {
-        showToast("أدخل رقم العملية / الإشعار.");
+      if (!currentUser) {
+        openAuthModal('login');
         return;
       }
-      if (!Number.isFinite(amount) || amount <= 0) {
-        showToast("أدخل مبلغاً صحيحاً.");
+      const method = document.getElementById('topupMethodInput').value;
+      const currency = method === 'usdt' ? 'USD' : document.getElementById('topupCurrencyInput').value;
+      const refCode = document.getElementById('topupRefInput').value.trim();
+      const amount = Number(document.getElementById('topupAmountInput').value);
+
+      if (!refCode || !Number.isFinite(amount) || amount <= 0) {
+        showToast('يرجى إدخال رقم العملية والمبلغ بشكل صحيح.');
         return;
       }
 
-      const btn = document.getElementById("topupSubmitBtn");
+      const btn = document.getElementById('topupSubmitBtn');
       btn.disabled = true;
 
       try {
-        const user = auth.currentUser;
-        if (!user) throw new Error("يرجى تسجيل الدخول أولاً.");
-
-        if (method === "usdt") {
-          const txId = cleanTxHashInput(rawRefCode);
-          if (!/^[a-f0-9]{64}$/.test(txId)) {
-            throw new Error("معرف المعاملة (TxID) غير صالح. تأكد من إدخال الهاش الصحيح (64 حرفاً).");
-          }
-
-          showToast("⏳ جارٍ التحقق من المعاملة على شبكة TRON (TRC20)...");
-          const verifyData = await callWorker("/api/usdt/verify-deposit", {
-            txId,
-            amount
+        if (method === 'usdt') {
+          btn.innerText = 'جارٍ التحقق من الشبكة...';
+          const res = await fetch(`${API_BASE_URL}/payments/usdt/verify`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              uid: currentUser.uid,
+              email: currentUser.email || '',
+              txid: refCode,
+              amount
+            })
           });
-
-          const creditedUsd = Number(verifyData.creditedAmount ?? verifyData.amount ?? amount);
-          const nextBal = Number(verifyData.newBalance ?? 0);
-          if (Number.isFinite(nextBal) && nextBal >= 0) {
-            document.getElementById("navBalanceVal").innerText = nextBal.toFixed(2);
+          const json = await res.json().catch(() => ({}));
+          if (!res.ok || !json.ok) {
+            throw new Error(json?.error || 'تعذر التحقق من المعاملة على شبكة TRC20');
           }
-
-          document.getElementById("topupRefInput").value = "";
-          document.getElementById("topupAmountInput").value = "";
-          showToast(`✅ تم التحقق وإضافة ${creditedUsd.toFixed(2)}$ إلى رصيدك تلقائياً!`);
+          await loadUserProfileAndBalance(currentUser);
+          document.getElementById('topupRefInput').value = '';
+          document.getElementById('topupAmountInput').value = '';
           closeTopupModal();
-          if (window.__hayaAdminToken) {
-            await loadAdminFeed();
-            await loadAdminUsers();
-          }
+          showToast(`تم التحقق وإضافة ${Number(json.creditedAmount || amount).toFixed(2)}$ إلى رصيدك فوراً.`);
           return;
         }
 
-        let fileHash = "no-file";
-        if (file) {
-          fileHash = await sha256Hex(await file.arrayBuffer());
-        }
-        const fingerprint = await sha256Hex(`${method}|${currency}|${rawRefCode.toLowerCase()}|${amount}|${fileHash}`);
-
-        const dupQ = query(collection(db, "topup_receipts"), where("fingerprint", "==", fingerprint), limit(1));
-        const dupSnap = await getDocs(dupQ);
-        if (!dupSnap.empty) {
-          throw new Error("هذا الإشعار مسجل مسبقاً ولا يمكن إرساله مرتين.");
-        }
-
-        const exchangeRateUsed = currency === "SYP" ? Number(window.__hayaExchangeRate || 11000) : 1;
-        const estimatedUsd = currency === "SYP"
-          ? Number((amount / exchangeRateUsed).toFixed(2))
-          : Number(amount.toFixed(2));
-
-        await addDoc(collection(db, "topup_receipts"), {
-          userId: user.uid,
-          userEmail: user.email || "",
-          userName: user.displayName || "",
+        btn.innerText = 'جارٍ الإرسال...';
+        await addDoc(collection(db, 'topup_receipts'), {
+          uid: currentUser.uid,
+          userEmail: currentUser.email || '',
           method,
           currency,
-          exchangeRateUsed,
-          estimatedUsd,
-          walletAddress: (window.__hayaWallets[method]?.address) || "",
-          refCode: rawRefCode,
           amount,
-          fingerprint,
-          status: "pending",
-          createdAtIso: new Date().toISOString(),
+          exchangeRateUsed: Number(window.__hayaExchangeRate || 11000),
+          refCode,
+          status: 'pending',
           createdAt: serverTimestamp()
         });
 
-        document.getElementById("topupRefInput").value = "";
-        document.getElementById("topupAmountInput").value = "";
-        document.getElementById("topupFileInput").value = "";
-        showToast("تم إرسال وحفظ إشعار الشحن بنجاح.");
+        document.getElementById('topupRefInput').value = '';
+        document.getElementById('topupAmountInput').value = '';
         closeTopupModal();
-        if (window.__hayaAdminToken) await loadAdminFeed();
+        showToast('تم إرسال إشعار الشحن بنجاح وسيتم اعتماده بعد المراجعة.');
       } catch (err) {
-        showToast(err.message || "تعذر إرسال طلب الشحن.");
+        showToast(err.message || 'تعذر إرسال الإشعار.');
       } finally {
         btn.disabled = false;
+        btn.innerText = method === 'usdt' ? 'تحقق وشحن الرصيد تلقائياً' : 'إرسال الإشعار';
       }
-    };
-
-    window.__hayaUpdateSmsOrderRecord = async function (orderId, patchObj) {
-      if (!orderId) return;
-      try {
-        await updateDoc(doc(db, "orders", orderId), patchObj);
-      } catch (_) {}
-    };
-
-    window.__hayaMarkOrderCancelled = async function (orderId) {
-      if (!orderId) return;
-      try {
-        await updateDoc(doc(db, "orders", orderId), {
-          status: "cancelled",
-          refunded: true,
-          deliveryData: "ملغي — تم إرجاع الرصيد"
-        });
-      } catch (_) {}
     };
 
     window.submitBalanceOrder = async function () {
+      if (!currentUser) {
+        closeModal();
+        openAuthModal('login');
+        return;
+      }
       if (!activeBrand || !activePackage) return;
-      const pid = document.getElementById("mPlayerId").value.trim() || null;
-      const verifiedPrice = getVerifiedCatalogPrice(activeBrand.id, activePackage.title);
-      if (verifiedPrice === null || verifiedPrice <= 0) {
-        showToast("يرجى الانتظار حتى يكتمل جلب السعر النهائي.");
+
+      const playerId = document.getElementById('mPlayerId').value.trim();
+      if (!activePackage.isNumberService && activeBrand.needId && !playerId) {
+        showToast('يرجى إدخال المعرّف (ID) المطلوب أولاً.');
         return;
       }
 
-      const buyBtn = document.getElementById("mBalanceBuyBtn");
-      if (buyBtn) buyBtn.disabled = true;
+      if (activePackage.isNumberService && !activeCountryOffer) {
+        showToast('يرجى اختيار دولة متاحة أولاً.');
+        return;
+      }
+
+      const priceNum = parsePriceToNumber(activePackage.price);
+      if (!Number.isFinite(priceNum) || priceNum <= 0) {
+        showToast('تعذر تحديد سعر الباقة.');
+        return;
+      }
+
+      const balBtn = document.getElementById('mBalanceBuyBtn');
+      balBtn.disabled = true;
+      balBtn.innerText = 'جارٍ التنفيذ...';
 
       try {
-        const user = auth.currentUser;
-        if (!user) throw new Error("يرجى تسجيل الدخول أولاً.");
-        const idToken = await user.getIdToken(false);
-        const userRef = doc(db, "users", user.uid);
-        const userSnap = await getDoc(userRef);
-        const currentBal = userSnap.exists() ? Number(userSnap.data()?.balance || 0) : 0;
-        if (currentBal < verifiedPrice) {
-          throw new Error(`رصيدك الحالي (${currentBal.toFixed(2)}$) أقل من السعر النهائي (${verifiedPrice.toFixed(2)}$).`);
-        }
-
-        if (activeBrand.isNumberService) {
-          const cleanList = filterAndRankCleanCountries(providerCountriesCache[activePackage.productCode] || []);
-          const countryCode = activePackage.selectedCountry || (cleanList[0]?.country) || '';
-          const countryLabel = activePackage.selectedCountryLabel || formatCountryLabel(countryCode);
-          const productCode = activePackage.productCode || 'whatsapp';
-          const chosenObj = cleanList.find(c => c.country === countryCode);
-
-          if (!countryCode || !chosenObj || Number(chosenObj.availableCount || 0) <= 0) {
-            setCountryUnavailableAlert(true, 'أرقام غير متوفرة حالياً لهذه الدولة — يرجى اختيار دولة أخرى.');
-            throw new Error('أرقام غير متوفرة حالياً.');
-          }
-
-          const operatorParam = chosenObj?.recommendedOperator
-            ? `&operator=${encodeURIComponent(chosenObj.recommendedOperator)}`
-            : '';
-
-          const buyRes = await fetch(
-            `${API_BASE_URL}/api/5sim/buy?country=${encodeURIComponent(countryCode)}&product=${encodeURIComponent(productCode)}${operatorParam}`,
-            {
-              headers: {
-                Authorization: `Bearer ${idToken}`
-              }
-            }
-          );
+        if (activePackage.isNumberService) {
+          const buyRes = await fetch(`${API_BASE_URL}/5sim/buy`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              uid: currentUser.uid,
+              product: activePackage.productCode,
+              country: activeCountryOffer.country,
+              operator: activeCountryOffer.recommendedOperator || '',
+              maxPrice: priceNum
+            })
+          });
           const buyJson = await buyRes.json().catch(() => ({}));
-          const phoneNumber = String(
-            buyJson?.phone || buyJson?.data?.phone || buyJson?.number || ''
-          ).trim();
-          const activationId = String(
-            buyJson?.id || buyJson?.data?.id || buyJson?.activationId || ''
-          ).trim();
-
-          if (!buyRes.ok || !phoneNumber) {
-            setCountryUnavailableAlert(true, `أرقام غير متوفرة حالياً لدولة (${countryLabel}) — جرّب دولة أخرى.`);
-            throw new Error('أرقام غير متوفرة حالياً.');
-          }
-
-          const providerFinalSellPrice = Number.isFinite(Number(buyJson?.price)) && Number(buyJson?.price) > 0
-            ? applyNumberProfitMargin(Number(buyJson.price))
-            : verifiedPrice;
-
-          if (providerFinalSellPrice > verifiedPrice + 0.005) {
-            if (activationId) {
-              try {
-                await fetch(`${API_BASE_URL}/api/5sim/cancel/${encodeURIComponent(activationId)}`, {
-                  method: 'POST',
-                  headers: {
-                    'Content-Type': 'application/json',
-                    Authorization: `Bearer ${idToken}`
-                  }
-                });
-              } catch (_) {}
+          if (!buyRes.ok || !buyJson.ok || !buyJson.phone) {
+            if (buyJson?.priceChanged) {
+              setPriceRefreshNotice(true, PRICE_REFRESH_MSG);
+              throw new Error(PRICE_REFRESH_MSG);
             }
-            throw new Error(
-              `تم إيقاف الشراء فوراً ولم يُخصم أي رصيد لأن السعر الفعلي للمزوّد (${providerFinalSellPrice.toFixed(2)}$) أعلى من السعر النهائي المعروض (${verifiedPrice.toFixed(2)}$).`
-            );
+            throw new Error(buyJson?.error || PRICE_REFRESH_MSG);
           }
 
-          if (Number.isFinite(Number(buyJson?.newBalance))) {
-            document.getElementById("navBalanceVal").innerText = Number(buyJson.newBalance).toFixed(2);
-          }
+          await runTransaction(db, async (tx) => {
+            const uRef = doc(db, 'users', currentUser.uid);
+            const uSnap = await tx.get(uRef);
+            const curBal = Number((uSnap.exists() ? uSnap.data().balance : currentBalance) || 0);
+            if (curBal < priceNum) {
+              throw new Error('الرصيد غير كافٍ لإتمام الشراء.');
+            }
+            tx.set(uRef, { balance: Number((curBal - priceNum).toFixed(2)) }, { merge: true });
+          });
 
-          const chargedPrice = verifiedPrice;
-          const orderDocRef = await addDoc(collection(db, "orders"), {
-            userId: user.uid,
-            userEmail: user.email || "",
-            userName: user.displayName || "",
+          const orderDocRef = await addDoc(collection(db, 'orders'), {
+            uid: currentUser.uid,
+            userEmail: currentUser.email || '',
             brandId: activeBrand.id,
             brandName: activeBrand.name,
             packageTitle: activePackage.title,
-            country: countryCode,
-            countryLabel,
-            price: chargedPrice,
-            activationId,
-            phoneNumber,
-            smsCode: "",
-            deliveryData: `الرقم: ${phoneNumber} (بانتظار الكود)`,
-            status: "waiting_sms",
-            createdAt: new Date().toISOString()
+            country: activeCountryOffer.country,
+            price: priceNum,
+            activationId: String(buyJson.activationId || buyJson.id || ''),
+            phone: String(buyJson.phone),
+            code: '',
+            status: 'بانتظار الكود',
+            createdAt: serverTimestamp()
           });
 
+          await loadUserProfileAndBalance(currentUser);
+          await loadMyOrders(currentUser.uid);
           closeModal();
-          openSmsModalWithSession({
-            orderId: orderDocRef.id,
-            activationId: activationId || orderDocRef.id,
-            phone: phoneNumber,
-            smsCode: "",
-            packageTitle: activePackage.title,
-            countryLabel,
-            price: chargedPrice,
-            refunded: false
+          openSmsModal({
+            activationId: String(buyJson.activationId || buyJson.id || ''),
+            phone: String(buyJson.phone),
+            code: '',
+            serviceTitle: activePackage.title,
+            country: activeCountryOffer.country,
+            uid: currentUser.uid,
+            orderDocId: orderDocRef.id
           });
+          showToast('تم شراء الرقم بنجاح؛ بانتظار وصول كود التفعيل.');
           return;
         }
 
-        const nextBal = Number((currentBal - verifiedPrice).toFixed(2));
-        await setDoc(userRef, { balance: nextBal }, { merge: true });
-        await addDoc(collection(db, "orders"), {
-          userId: user.uid,
-          userEmail: user.email || "",
-          userName: user.displayName || "",
+        await runTransaction(db, async (tx) => {
+          const uRef = doc(db, 'users', currentUser.uid);
+          const uSnap = await tx.get(uRef);
+          const curBal = Number((uSnap.exists() ? uSnap.data().balance : currentBalance) || 0);
+          if (curBal < priceNum) {
+            throw new Error('الرصيد غير كافٍ لإتمام الشراء.');
+          }
+          tx.set(uRef, { balance: Number((curBal - priceNum).toFixed(2)) }, { merge: true });
+        });
+
+        await addDoc(collection(db, 'orders'), {
+          uid: currentUser.uid,
+          userEmail: currentUser.email || '',
           brandId: activeBrand.id,
           brandName: activeBrand.name,
           packageTitle: activePackage.title,
-          country: activePackage.selectedCountry || null,
-          countryLabel: activePackage.selectedCountryLabel || null,
-          price: verifiedPrice,
-          playerId: pid,
-          deliveryData: pid ? `ID/حساب: ${pid}` : "طلب من الرصيد",
-          status: "pending",
-          createdAt: new Date().toISOString()
+          playerId,
+          price: priceNum,
+          status: 'مكتمل',
+          createdAt: serverTimestamp()
         });
-        showToast("تم خصم السعر النهائي وتسجيل طلبك بنجاح.");
+
+        await loadUserProfileAndBalance(currentUser);
+        await loadMyOrders(currentUser.uid);
         closeModal();
+        showToast(`تم إتمام الشراء (${priceNum.toFixed(2)}$) من رصيدك بنجاح.`);
       } catch (err) {
-        showToast(err.message || "تعذر إتمام الشراء من الرصيد.");
+        showToast(err.message || PRICE_REFRESH_MSG);
       } finally {
-        if (buyBtn && !(activeBrand && activeBrand.isNumberService && document.getElementById("mCountryUnavailableNotice")?.style.display === "block")) {
-          buyBtn.disabled = false;
-        }
+        updateModalBuyButtonsState();
       }
     };
 
-    window.requestAdminOtp = async function () {
-      const enteredEmail = document.getElementById("adminEmailInput").value.trim().toLowerCase();
-      if (!enteredEmail) {
-        showToast("أدخل بريدك الإلكتروني أولاً.");
+    window.adminSaveWallet = async function () {
+      const method = document.getElementById('adminWalletMethod').value;
+      const address = document.getElementById('adminWalletAddress').value.trim();
+      const qrUrl = document.getElementById('adminWalletQrUrl').value.trim();
+      if (!address) {
+        showToast('أدخل عنوان / رقم المحفظة.');
         return;
       }
-      if (enteredEmail !== EXCLUSIVE_ADMIN_EMAIL) {
-        showToast("هذا البريد غير مخوّل ولا يتم إرسال أي رمز إليه.");
+      window.__hayaWallets[method] = { address, qrUrl };
+      try {
+        await setDoc(doc(db, 'store_settings', 'main'), {
+          wallets: window.__hayaWallets,
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+      } catch (_) {}
+      document.getElementById('adminWalletAddress').value = '';
+      document.getElementById('adminWalletQrUrl').value = '';
+      renderAdminWalletsList();
+      renderActiveWalletPreview();
+      showToast('تم حفظ المحفظة بنجاح.');
+    };
+
+    window.adminDeleteWallet = async function (methodKey) {
+      if (!window.__hayaWallets || !window.__hayaWallets[methodKey]) return;
+      window.__hayaWallets[methodKey] = { address: '', qrUrl: '' };
+      try {
+        await setDoc(doc(db, 'store_settings', 'main'), {
+          wallets: window.__hayaWallets,
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+      } catch (_) {}
+      renderAdminWalletsList();
+      renderActiveWalletPreview();
+      showToast('تم حذف المحفظة.');
+    };
+
+    window.adminSaveExchangeRate = async function () {
+      const rate = Number(document.getElementById('adminExchangeRateInput').value);
+      if (!Number.isFinite(rate) || rate <= 0) {
+        showToast('أدخل سعر صرف صحيح.');
         return;
       }
-
-      const btn = document.getElementById("sendAdminOtpBtn");
-      btn.disabled = true;
+      window.__hayaExchangeRate = rate;
       try {
-        const res = await callWorker("/request-otp", { email: enteredEmail }, {}, false);
-        showToast(res.message || "تم إرسال رمز التحقق إلى بريدك الإلكتروني.");
-      } catch (err) {
-        showToast(err.message || "تعذر إرسال رمز التحقق.");
-      } finally {
-        btn.disabled = false;
-      }
-    };
-
-    window.verifyAdminOtp = async function () {
-      const enteredEmail = document.getElementById("adminEmailInput").value.trim().toLowerCase();
-      const otp = document.getElementById("adminOtpCodeInput").value.trim();
-      if (enteredEmail !== EXCLUSIVE_ADMIN_EMAIL) {
-        showToast("البريد الإلكتروني غير مخوّل.");
-        return;
-      }
-
-      const btn = document.getElementById("verifyAdminOtpBtn");
-      btn.disabled = true;
-      try {
-        const res = await callWorker("/verify-otp", { email: enteredEmail, code: otp, otp }, {}, false);
-        const token = res.token || res.adminToken || "";
-        window.__hayaAdminToken = token;
-        saveAdminSessionToStorage(token, enteredEmail);
-        closeAdminOtpModal();
-        await unlockAdminDashboardUi(true);
-      } catch (err) {
-        showToast(err.message || "رمز التحقق غير صحيح.");
-      } finally {
-        btn.disabled = false;
-      }
-    };
-
-    function formatReceiptAmountText(r) {
-      const curr = String(r.currency || "USD").toUpperCase();
-      const amt = Number(r.amount || 0);
-      const usdVal = r.estimatedUsd !== undefined ? Number(r.estimatedUsd) : computeUsdFromReceipt(r);
-      if (curr === "SYP") {
-        return `${amt.toLocaleString()} ل.س (يعادل ${usdVal.toFixed(2)}$)`;
-      }
-      return `${amt.toFixed(2)}$`;
-    }
-
-    function formatStatusBadge(status) {
-      if (status === "approved" || status === "auto_verified") {
-        return `<span style="color:#34d399; font-weight:700;">مؤكد تلقائياً</span>`;
-      }
-      if (status === "rejected") return `<span style="color:#fca5a5; font-weight:700;">مرفوض</span>`;
-      return `<span style="color:#fbbf24; font-weight:700;">قيد المراجعة</span>`;
-    }
-
-    window.adminDecideReceipt = async function (receiptId, decision) {
-      const r = cachedAdminReceipts.find(item => item.id === receiptId);
-      if (!r) {
-        showToast("لم يتم العثور على الإشعار.");
-        return;
-      }
-      if ((r.status === "approved" || r.status === "auto_verified") && decision === "approve") {
-        showToast("تمت الموافقة على هذا الإشعار مسبقاً.");
-        return;
-      }
-
-      try {
-        if (decision === "approve") {
-          const addUsd = r.estimatedUsd !== undefined && Number(r.estimatedUsd) > 0
-            ? Number(r.estimatedUsd)
-            : computeUsdFromReceipt(r);
-
-          if (!r.userId || !Number.isFinite(addUsd) || addUsd <= 0) {
-            showToast("تعذر حساب قيمة الرصيد بالدولار، تأكد من سعر الصرف.");
-            return;
-          }
-
-          const userRef = doc(db, "users", r.userId);
-          const userSnap = await getDoc(userRef);
-          const currentBal = userSnap.exists() ? Number(userSnap.data()?.balance || 0) : 0;
-          const nextBal = Number((currentBal + addUsd).toFixed(2));
-
-          await setDoc(userRef, { balance: nextBal }, { merge: true });
-          await updateDoc(doc(db, "topup_receipts", receiptId), {
-            status: "approved",
-            approvedUsd: addUsd,
-            decidedAtIso: new Date().toISOString()
-          });
-          showToast(`تمت الموافقة وإضافة ${addUsd.toFixed(2)}$ إلى رصيد المستخدم.`);
-        } else {
-          await updateDoc(doc(db, "topup_receipts", receiptId), {
-            status: "rejected",
-            decidedAtIso: new Date().toISOString()
-          });
-          showToast("تم رفض الإشعار دون إضافة أي رصيد.");
-        }
-        await loadAdminFeed();
-        await loadAdminUsers();
-      } catch (err) {
-        showToast(err.message || "تعذر تحديث حالة الإشعار.");
-      }
-    };
-
-    async function loadAdminFeed() {
-      if (!window.__hayaAdminToken) return;
-      const feed = document.getElementById("adminReceiptsFeed");
-      try {
-        const snap = await getDocs(query(collection(db, "topup_receipts"), limit(50)));
-        const list = [];
-        snap.forEach(d => list.push({ id: d.id, ...d.data() }));
-        list.sort((a, b) => String(b.createdAtIso || "").localeCompare(String(a.createdAtIso || "")));
-        cachedAdminReceipts = list;
-
-        if (!list.length) {
-          feed.innerText = "لا توجد إشعارات شحن مسجلة بعد.";
-          return;
-        }
-        feed.innerHTML = list.map(r => `
-          <div class="receipt-item-card">
-            <div><strong>${r.userEmail || r.userId || ""}</strong> — <span style="color:#fbbf24;">${formatReceiptAmountText(r)}</span> (${WALLET_LABELS[r.method] || r.method || ""})</div>
-            <div style="color:#94a3b8;">رقم العملية: ${r.refCode || r.txId || ""} | الحالة: ${formatStatusBadge(r.status)}</div>
-            <div style="color:#64748b; font-size:0.72rem;">UID: <span style="user-select:all;">${r.userId || ""}</span></div>
-            <div class="receipt-actions-row">
-              <button type="button" class="btn-approve-mini" onclick="adminDecideReceipt('${r.id}', 'approve')">موافقة</button>
-              <button type="button" class="btn-reject-mini" onclick="adminDecideReceipt('${r.id}', 'reject')">رفض</button>
-            </div>
-          </div>
-        `).join("");
-      } catch (err) {
-        feed.innerText = "تعذر تحميل السجل: " + (err.message || "");
-      }
-    }
-
-    async function loadAdminOrders() {
-      if (!window.__hayaAdminToken) return;
-      const feed = document.getElementById("adminOrdersFeed");
-      try {
-        const snap = await getDocs(query(collection(db, "orders"), limit(150)));
-        const list = [];
-        snap.forEach(d => list.push({ id: d.id, ...d.data() }));
-        list.sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
-        cachedAdminOrders = list;
-        renderAdminOrdersList();
-      } catch (err) {
-        if (feed) feed.innerText = "تعذر تحميل سجل المشتريات: " + (err.message || "");
-      }
-    }
-
-    window.renderAdminOrdersList = function () {
-      const feed = document.getElementById("adminOrdersFeed");
-      const countEl = document.getElementById("adminOrdersCount");
-      if (!feed) return;
-
-      const q = (document.getElementById("adminOrderSearchInput")?.value || "").trim().toLowerCase();
-      const filtered = cachedAdminOrders.filter(o => {
-        if (!q) return true;
-        return (
-          String(o.userEmail || "").toLowerCase().includes(q) ||
-          String(o.userId || "").toLowerCase().includes(q) ||
-          String(o.brandName || "").toLowerCase().includes(q) ||
-          String(o.packageTitle || "").toLowerCase().includes(q) ||
-          String(o.countryLabel || "").toLowerCase().includes(q) ||
-          String(o.phoneNumber || "").toLowerCase().includes(q) ||
-          String(o.smsCode || "").toLowerCase().includes(q) ||
-          String(o.playerId || "").toLowerCase().includes(q)
-        );
-      });
-
-      if (countEl) countEl.innerText = String(filtered.length);
-
-      if (!filtered.length) {
-        feed.innerHTML = `<div style="color:#94a3b8; padding:6px 0;">لا توجد مشتريات مسجلة أو مطابقة للبحث.</div>`;
-        return;
-      }
-
-      feed.innerHTML = filtered.map(o => {
-        const detailsParts = [];
-        if (o.countryLabel) detailsParts.push(`الدولة: ${o.countryLabel}`);
-        if (o.phoneNumber) detailsParts.push(`الرقم: ${o.phoneNumber}`);
-        if (o.smsCode) detailsParts.push(`الكود: ${o.smsCode}`);
-        if (o.playerId) detailsParts.push(`ID/حساب: ${o.playerId}`);
-        if (!detailsParts.length && o.deliveryData) detailsParts.push(o.deliveryData);
-        const dtStr = o.createdAt ? String(o.createdAt).replace('T', ' ').slice(0, 16) : '';
-
-        return `
-          <div class="user-account-row">
-            <div>
-              <div>
-                <strong style="color:#fff;">${o.userEmail || o.userId || "مستخدم"}</strong>
-                — <span style="color:#93c5fd;">${o.brandName || ""}</span> / <strong style="color:#fde68a;">${o.packageTitle || ""}</strong>
-              </div>
-              <div style="color:#cbd5e1; font-size:0.75rem; margin-top:0.15rem;">
-                ${detailsParts.length ? detailsParts.join(' • ') : 'بدون تفاصيل إضافية'}
-                ${dtStr ? `<span style="color:#64748b;"> • ${dtStr}</span>` : ''}
-              </div>
-              <div style="color:#64748b; font-size:0.7rem;">UID: <span style="user-select:all;">${o.userId || ""}</span></div>
-            </div>
-            <div class="user-bal-edit-group">
-              <span style="color:#fbbf24; font-weight:800;">${Number(o.price || 0).toFixed(2)}$</span>
-              <span style="color:#34d399; font-weight:700;">${formatOrderStatusAr(o.status)}</span>
-              <button type="button" class="btn-approve-mini" onclick="adminSetOrderStatus('${o.id}', 'completed')">مكتمل</button>
-              <button type="button" class="btn-reject-mini" onclick="adminSetOrderStatus('${o.id}', 'cancelled')">ملغي</button>
-            </div>
-          </div>
-        `;
-      }).join("");
-    };
-
-    window.adminSetOrderStatus = async function (orderId, nextStatus) {
-      if (!orderId) return;
-      try {
-        await updateDoc(doc(db, "orders", orderId), { status: nextStatus });
-        showToast("تم تحديث حالة الطلب.");
-        await loadAdminOrders();
-      } catch (err) {
-        showToast(err.message || "تعذر تحديث حالة الطلب.");
-      }
-    };
-
-    async function loadAdminUsers() {
-      if (!window.__hayaAdminToken) return;
-      const feed = document.getElementById("adminUsersFeed");
-      try {
-        const snap = await getDocs(query(collection(db, "users"), limit(100)));
-        const list = [];
-        snap.forEach(d => list.push({ uid: d.id, ...d.data() }));
-        cachedAdminUsers = list;
-        renderAdminUsersList();
-      } catch (err) {
-        if (feed) feed.innerText = "تعذر تحميل الحسابات: " + (err.message || "");
-      }
-    }
-
-    window.__hayaRefreshAdminTables = async function () {
-      await loadAdminFeed();
-      await loadAdminOrders();
-      await loadAdminUsers();
-    };
-
-    window.renderAdminUsersList = function () {
-      const feed = document.getElementById("adminUsersFeed");
-      const countEl = document.getElementById("adminUsersCount");
-      if (!feed) return;
-
-      const q = (document.getElementById("adminUserSearchInput")?.value || "").trim().toLowerCase();
-      const filtered = cachedAdminUsers.filter(u => {
-        if (!q) return true;
-        return (
-          String(u.name || "").toLowerCase().includes(q) ||
-          String(u.email || "").toLowerCase().includes(q) ||
-          String(u.uid || "").toLowerCase().includes(q)
-        );
-      });
-
-      if (countEl) countEl.innerText = String(filtered.length);
-
-      if (!filtered.length) {
-        feed.innerHTML = `<div style="color:#94a3b8; padding:6px 0;">لا توجد حسابات مطابقة.</div>`;
-        return;
-      }
-
-      feed.innerHTML = filtered.map((u, idx) => {
-        const bal = Number(u.balance || 0).toFixed(2);
-        const safeUid = String(u.uid || "");
-        const inputId = `userBalInput_${idx}`;
-        return `
-          <div class="user-account-row">
-            <div>
-              <div><strong style="color:#fff;">${u.name || "بدون اسم"}</strong> — <span style="color:#93c5fd;">${u.email || ""}</span></div>
-              <div style="color:#64748b; font-size:0.72rem;">UID: <span style="user-select:all;">${safeUid}</span></div>
-            </div>
-            <div class="user-bal-edit-group">
-              <span style="color:#fbbf24; font-weight:800;">${bal}$</span>
-              <input type="number" id="${inputId}" class="user-bal-input" step="0.01" min="0" value="${bal}" />
-              <button type="button" class="btn-approve-mini" onclick="adminSetExactUserBalance('${safeUid.replace(/'/g, "\\'")}', '${inputId}')">حفظ</button>
-              <button type="button" class="btn-reject-mini" onclick="adminZeroUserBalance('${safeUid.replace(/'/g, "\\'")}')">تصفير (0$)</button>
-            </div>
-          </div>
-        `;
-      }).join("");
-    };
-
-    window.adminSetExactUserBalance = async function (targetUid, inputId) {
-      const inp = document.getElementById(inputId);
-      const nextBal = Number(inp ? inp.value : NaN);
-      if (!targetUid || !Number.isFinite(nextBal) || nextBal < 0) {
-        showToast("أدخل رصيداً صحيحاً أكبر أو يساوي صفراً.");
-        return;
-      }
-      try {
-        await setDoc(doc(db, "users", targetUid), { balance: nextBal }, { merge: true });
-        showToast(`تم تحديث الرصيد إلى ${nextBal.toFixed(2)}$`);
-        await loadAdminUsers();
-      } catch (err) {
-        showToast(err.message || "تعذر تحديث الرصيد.");
-      }
-    };
-
-    window.adminZeroUserBalance = async function (targetUid) {
-      if (!targetUid) return;
-      try {
-        await setDoc(doc(db, "users", targetUid), { balance: 0 }, { merge: true });
-        showToast("تم تصفير رصيد الحساب (0.00$).");
-        await loadAdminUsers();
-      } catch (err) {
-        showToast(err.message || "تعذر تصفير الرصيد.");
-      }
-    };
-
-    window.exportTopupReceiptsCsv = function () {
-      if (!cachedAdminReceipts.length) {
-        showToast("لا توجد بيانات لتصديرها حالياً.");
-        return;
-      }
-      const headers = ["Date", "UserEmail", "UserUID", "Method", "Currency", "Amount", "EstimatedUSD", "RefCode", "Status"];
-      const rows = cachedAdminReceipts.map(r => [
-        r.createdAtIso || "",
-        r.userEmail || "",
-        r.userId || "",
-        r.method || "",
-        r.currency || "USD",
-        r.amount || 0,
-        r.estimatedUsd !== undefined ? r.estimatedUsd : computeUsdFromReceipt(r),
-        r.refCode || r.txId || "",
-        r.status || ""
-      ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(","));
-      const csv = "\uFEFF" + [headers.join(","), ...rows].join("\n");
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `haya-story-topups-${new Date().toISOString().slice(0, 10)}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
+        await setDoc(doc(db, 'store_settings', 'main'), {
+          exchangeRate: rate,
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+      } catch (_) {}
+      syncExchangeRateUI();
+      showToast(`تم حفظ سعر الصرف: 1$ = ${rate} ل.س`);
     };
 
     window.adminUpdateUserBalance = async function () {
-      const targetUid = document.getElementById("adminTargetUid").value.trim();
-      const balance = Number(document.getElementById("adminTargetBalance").value);
-      if (!targetUid || !Number.isFinite(balance) || balance < 0) {
-        showToast("أدخل UID والرصيد الصحيح.");
+      const uid = document.getElementById('adminTargetUid').value.trim();
+      const newBal = Number(document.getElementById('adminTargetBalance').value);
+      if (!uid || !Number.isFinite(newBal) || newBal < 0) {
+        showToast('أدخل UID صحيحاً ورصيداً صالحاً.');
         return;
       }
       try {
-        await setDoc(doc(db, "users", targetUid), { balance }, { merge: true });
-        showToast("تم تحديث رصيد المستخدم بنجاح.");
+        await setDoc(doc(db, 'users', uid), { balance: Number(newBal.toFixed(2)) }, { merge: true });
+        if (currentUser && currentUser.uid === uid) {
+          await loadUserProfileAndBalance(currentUser);
+        }
         await loadAdminUsers();
+        showToast('تم تحديث رصيد المستخدم بنجاح.');
       } catch (err) {
-        showToast(err.message || "تعذر تحديث الرصيد.");
+        showToast(err.message || 'تعذر تحديث الرصيد.');
       }
     };
 
-    function formatOrderStatusAr(status) {
-      if (status === "completed") return "مكتمل";
-      if (status === "waiting_sms") return "بانتظار الكود";
-      if (status === "cancelled") return "ملغي";
-      return status || "";
-    }
+    window.loadAdminReceipts = async function () {
+      const feed = document.getElementById('adminReceiptsFeed');
+      if (!feed) return;
+      try {
+        const snap = await getDocs(query(collection(db, 'topup_receipts'), orderBy('createdAt', 'desc'), limit(25)));
+        if (snap.empty) {
+          feed.innerHTML = `<div style="color:#94a3b8;">لا توجد إشعارات شحن حالياً.</div>`;
+          return;
+        }
+        feed.innerHTML = snap.docs.map(d => {
+          const r = d.data() || {};
+          const usdVal = computeUsdFromReceipt(r);
+          const isPending = (r.status || 'pending') === 'pending';
+          return `
+            <div class="receipt-item-card">
+              <div><strong>${r.userEmail || r.uid || 'مستخدم'}</strong> — <span style="color:#fbbf24;">${r.amount} ${r.currency || 'USD'}</span> (${usdVal.toFixed(2)}$)</div>
+              <div style="font-size:0.74rem; color:#94a3b8;">الوسيلة: ${WALLET_LABELS[r.method] || r.method} | العملية: ${r.refCode || '-'} | الحالة: ${r.status || 'pending'}</div>
+              ${isPending ? `
+                <div class="receipt-actions-row">
+                  <button type="button" class="btn-approve-mini" onclick="approveReceipt('${d.id}', '${String(r.uid || '').replace(/'/g, "\\'")}', ${usdVal})">اعتماد وإضافة الرصيد</button>
+                  <button type="button" class="btn-reject-mini" onclick="rejectReceipt('${d.id}')">رفض</button>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('');
+      } catch (_) {
+        feed.innerHTML = `<div style="color:#94a3b8;">تعذر تحميل الإشعارات.</div>`;
+      }
+    };
 
-    onAuthStateChanged(auth, (user) => {
-      window.__hayaCurrentUser = user;
-      const loggedIn = Boolean(user);
+    window.approveReceipt = async function (receiptId, targetUid, usdAmount) {
+      if (!targetUid || !Number.isFinite(usdAmount) || usdAmount <= 0) {
+        showToast('بيانات الإشعار غير مكتملة.');
+        return;
+      }
+      try {
+        await runTransaction(db, async (tx) => {
+          const rRef = doc(db, 'topup_receipts', receiptId);
+          const rSnap = await tx.get(rRef);
+          if (!rSnap.exists() || (rSnap.data().status || 'pending') !== 'pending') {
+            throw new Error('تمت معالجة هذا الإشعار مسبقاً.');
+          }
+          const uRef = doc(db, 'users', targetUid);
+          const uSnap = await tx.get(uRef);
+          const prevBal = Number((uSnap.exists() ? uSnap.data().balance : 0) || 0);
+          tx.set(uRef, { balance: Number((prevBal + usdAmount).toFixed(2)) }, { merge: true });
+          tx.update(rRef, { status: 'approved', creditedUsd: usdAmount });
+        });
+        if (currentUser && currentUser.uid === targetUid) {
+          await loadUserProfileAndBalance(currentUser);
+        }
+        await loadAdminReceipts();
+        await loadAdminUsers();
+        showToast(`تم اعتماد الإشعار وإضافة ${usdAmount.toFixed(2)}$ بنجاح.`);
+      } catch (err) {
+        showToast(err.message || 'تعذر اعتماد الإشعار.');
+      }
+    };
 
-      document.getElementById("navAuthBtn").style.display = loggedIn ? "none" : "inline-block";
-      document.getElementById("navLogoutBtn").style.display = loggedIn ? "inline-block" : "none";
-      document.getElementById("navTopupBtn").style.display = loggedIn ? "inline-block" : "none";
-      document.getElementById("navBalanceBadge").style.display = loggedIn ? "inline-flex" : "none";
-      document.getElementById("myOrdersSection").style.display = loggedIn ? "block" : "none";
+    window.rejectReceipt = async function (receiptId) {
+      try {
+        await updateDoc(doc(db, 'topup_receipts', receiptId), { status: 'rejected' });
+        await loadAdminReceipts();
+        showToast('تم رفض الإشعار.');
+      } catch (_) {
+        showToast('تعذر رفض الإشعار.');
+      }
+    };
 
-      if (unsubUser) unsubUser();
-      if (unsubOrders) unsubOrders();
+    window.exportTopupReceiptsCsv = async function () {
+      try {
+        const snap = await getDocs(query(collection(db, 'topup_receipts'), orderBy('createdAt', 'desc'), limit(100)));
+        const rows = [['ID', 'UID', 'Email', 'Method', 'Amount', 'Currency', 'USD', 'Ref', 'Status']];
+        snap.docs.forEach(d => {
+          const r = d.data() || {};
+          rows.push([d.id, r.uid || '', r.userEmail || '', r.method || '', r.amount || '', r.currency || '', computeUsdFromReceipt(r), r.refCode || '', r.status || '']);
+        });
+        const csv = rows.map(row => row.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'hayastory-topups.csv';
+        a.click();
+        URL.revokeObjectURL(url);
+      } catch (_) {
+        showToast('تعذر تصدير الملف.');
+      }
+    };
 
-      if (!loggedIn) {
-        window.__hayaAdminToken = "";
-        document.getElementById("adminDashboardSection").style.display = "none";
-        updateAdminSessionTimerUi();
-        document.getElementById("navUserBadge").innerText = "زائر";
-        document.getElementById("navBalanceVal").innerText = "0.00";
-        document.getElementById("myOrdersList").innerHTML = "";
+    window.loadAdminOrders = async function () {
+      const feed = document.getElementById('adminOrdersFeed');
+      const countEl = document.getElementById('adminOrdersCount');
+      if (!feed) return;
+      try {
+        const snap = await getDocs(query(collection(db, 'orders'), orderBy('createdAt', 'desc'), limit(60)));
+        adminOrdersCache = snap.docs.map(d => ({ id: d.id, ...(d.data() || {}) }));
+        if (countEl) countEl.innerText = String(adminOrdersCache.length);
+        renderAdminOrdersList();
+      } catch (_) {
+        feed.innerHTML = `<div style="color:#94a3b8;">تعذر تحميل المشتريات.</div>`;
+      }
+    };
+
+    window.renderAdminOrdersList = function () {
+      const feed = document.getElementById('adminOrdersFeed');
+      if (!feed) return;
+      const q = String(document.getElementById('adminOrderSearchInput')?.value || '').trim().toLowerCase();
+      const list = adminOrdersCache.filter(o => {
+        if (!q) return true;
+        return [o.userEmail, o.uid, o.brandName, o.packageTitle, o.country, o.phone, o.playerId]
+          .some(v => String(v || '').toLowerCase().includes(q));
+      });
+
+      if (!list.length) {
+        feed.innerHTML = `<div style="color:#94a3b8;">لا توجد مشتريات مطابقة.</div>`;
         return;
       }
 
-      document.getElementById("navUserBadge").innerText = user.displayName || user.email || "حسابي";
+      feed.innerHTML = list.map(o => `
+        <div class="user-account-row">
+          <div>
+            <strong>${o.brandName || ''} — ${o.packageTitle || ''}</strong>
+            <div style="font-size:0.74rem; color:#94a3b8;">الزبون: ${o.userEmail || o.uid || '-'} ${o.phone ? `| الرقم: ${o.phone}` : ''} ${o.code ? `| الكود: ${o.code}` : ''}</div>
+          </div>
+          <div style="text-align:left;">
+            <span style="color:#fbbf24; font-weight:800;">${Number(o.price || 0).toFixed(2)}$</span>
+            <div style="font-size:0.73rem; color:#6ee7b7;">${o.status || 'مكتمل'}</div>
+          </div>
+        </div>
+      `).join('');
+    };
 
-      const savedAdmin = restoreAdminSessionFromStorage();
-      if (savedAdmin && savedAdmin.token && (!savedAdmin.email || savedAdmin.email === String(user.email || '').toLowerCase())) {
-        window.__hayaAdminToken = savedAdmin.token;
-        unlockAdminDashboardUi(false);
+    window.loadAdminUsers = async function () {
+      const feed = document.getElementById('adminUsersFeed');
+      const countEl = document.getElementById('adminUsersCount');
+      if (!feed) return;
+      try {
+        const snap = await getDocs(query(collection(db, 'users'), limit(100)));
+        adminUsersCache = snap.docs.map(d => ({ id: d.id, ...(d.data() || {}) }));
+        if (countEl) countEl.innerText = String(adminUsersCache.length);
+        renderAdminUsersList();
+      } catch (_) {
+        feed.innerHTML = `<div style="color:#94a3b8;">تعذر تحميل الحسابات.</div>`;
+      }
+    };
+
+    window.renderAdminUsersList = function () {
+      const feed = document.getElementById('adminUsersFeed');
+      if (!feed) return;
+      const q = String(document.getElementById('adminUserSearchInput')?.value || '').trim().toLowerCase();
+      const list = adminUsersCache.filter(u => {
+        if (!q) return true;
+        return [u.name, u.email, u.uid, u.id].some(v => String(v || '').toLowerCase().includes(q));
+      });
+
+      if (!list.length) {
+        feed.innerHTML = `<div style="color:#94a3b8;">لا توجد حسابات مطابقة.</div>`;
+        return;
       }
 
-      unsubUser = onSnapshot(doc(db, "users", user.uid), async (snap) => {
-        if (!snap.exists()) {
-          await setDoc(doc(db, "users", user.uid), {
-            name: user.displayName || user.email?.split("@")[0] || "مستخدم",
-            email: user.email || "",
-            balance: 0,
-            createdAt: serverTimestamp()
-          }, { merge: true });
-          return;
-        }
-        const bal = Number(snap.data()?.balance || 0);
-        document.getElementById("navBalanceVal").innerText = bal.toFixed(2);
-      });
-
-      const q = query(collection(db, "orders"), where("userId", "==", user.uid), limit(20));
-      unsubOrders = onSnapshot(q, (snap) => {
-        const list = document.getElementById("myOrdersList");
-        const items = [];
-        snap.forEach(d => items.push({ id: d.id, ...d.data() }));
-        items.sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
-        document.getElementById("myOrdersCount").innerText = `${items.length} طلب`;
-
-        if (!items.length) {
-          list.innerHTML = `<div class="order-row"><span>لا توجد طلبات مسجلة بعد.</span></div>`;
-          return;
-        }
-        list.innerHTML = items.map(o => {
-          const hasSmsNumber = Boolean(o.phoneNumber);
-          const smsBadgeHtml = hasSmsNumber
-            ? `<div><span class="sms-delivery-chip">الرقم: ${o.phoneNumber}${o.smsCode ? ` | الكود: ${o.smsCode}` : " | بانتظار الكود"}</span> <button type="button" class="copy-mini-btn" style="margin-right:6px;" onclick="openExistingSmsOrder('${o.id}', '${String(o.phoneNumber || '').replace(/'/g, "\\'")}', '${String(o.smsCode || '').replace(/'/g, "\\'")}', '${String(o.packageTitle || '').replace(/'/g, "\\'")}', '${String(o.countryLabel || '').replace(/'/g, "\\'")}', '${Number(o.price || 0)}', ${Boolean(o.refunded)})">فتح نافذة الرقم والكود</button></div>`
-            : (o.deliveryData ? `<small style="color:#94a3b8;">(${o.deliveryData})</small>` : "");
-
-          return `
-            <div class="order-row">
-              <div>
-                <strong>${o.brandName || ""}</strong> — ${o.packageTitle || ""}${o.countryLabel ? ` (${o.countryLabel})` : ""}
-                ${smsBadgeHtml}
-              </div>
-              <div><strong>${Number(o.price || 0).toFixed(2)}$</strong> — <span style="color:#34d399;">${formatOrderStatusAr(o.status)}</span></div>
+      feed.innerHTML = list.map(u => {
+        const uid = u.uid || u.id;
+        const safeUid = String(uid).replace(/'/g, "\\'");
+        const inputId = `bal_inp_${uid.replace(/[^a-zA-Z0-9_-]/g, '_')}`;
+        return `
+          <div class="user-account-row">
+            <div>
+              <strong>${u.name || 'مستخدم'}</strong> — <span style="color:#93c5fd;">${u.email || '-'}</span>
+              <div style="font-size:0.72rem; color:#94a3b8; font-family:monospace;">UID: ${uid}</div>
             </div>
-          `;
-        }).join("");
-      });
-    });
+            <div class="user-bal-edit-group">
+              <input type="number" step="0.01" id="${inputId}" class="user-bal-input" value="${Number(u.balance || 0).toFixed(2)}" />
+              <button type="button" class="btn-approve-mini" onclick="quickSaveUserBalance('${safeUid}', '${inputId}')">حفظ الرصيد</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    };
+
+    window.quickSaveUserBalance = async function (uid, inputId) {
+      const val = Number(document.getElementById(inputId)?.value);
+      if (!uid || !Number.isFinite(val) || val < 0) {
+        showToast('أدخل رصيداً صالحاً.');
+        return;
+      }
+      try {
+        await setDoc(doc(db, 'users', uid), { balance: Number(val.toFixed(2)) }, { merge: true });
+        if (currentUser && currentUser.uid === uid) {
+          await loadUserProfileAndBalance(currentUser);
+        }
+        await loadAdminUsers();
+        showToast('تم حفظ الرصيد بنجاح.');
+      } catch (_) {
+        showToast('تعذر حفظ الرصيد.');
+      }
+    };
+
+    loadStoreSettings();
   </script>
 </body>
 </html>
