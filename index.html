@@ -284,22 +284,51 @@
       font-weight: 900; font-size: 0.72rem; color: #fff;
     }
     .pkg-icon-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .pkg-icon-box svg { width: 38px; height: 38px; display: block; }
-    .flag-badge-icon {
-      font-size: 2.2rem;
-      line-height: 1;
+    .pkg-icon-box svg { width: 42px; height: 42px; display: block; }
+    .flag-art-box {
+      width: 100%;
+      height: 100%;
       display: flex;
       align-items: center;
       justify-content: center;
+      background: #0f172a;
+    }
+    .flag-art-box svg {
       width: 100%;
       height: 100%;
-      background: linear-gradient(145deg, #1e293b 0%, #0f172a 100%);
+      display: block;
+    }
+    .flag-inline-badge {
+      display: inline-flex;
+      align-items: center;
+      vertical-align: middle;
+      width: 24px;
+      height: 16px;
+      border-radius: 3px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.28);
+      margin-left: 6px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.4);
+    }
+    .flag-inline-badge svg {
+      width: 100%;
+      height: 100%;
+      display: block;
     }
     .pkg-body {
       padding: 0.85rem 0.75rem; text-align: center; display: flex; flex-direction: column;
       gap: 0.55rem; flex: 1; justify-content: space-between; background: var(--surface);
     }
-    .pkg-body h4 { font-size: 0.96rem; color: #fff; font-weight: 800; }
+    .pkg-body h4 {
+      font-size: 0.96rem;
+      color: #fff;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+    }
     .pkg-body .pkg-sub { font-size: 0.76rem; color: var(--muted); }
     .pkg-price {
       background: rgba(245, 158, 11, 0.14);
@@ -999,7 +1028,7 @@
       </div>
 
       <div class="quick-tabs">
-        <button class="tab-pill active" onclick="switchSectionView('all', this)">أرقام التفعيل أولاً (الكل)</button>
+        <button class="tab-pill active" onclick="switchSectionView('all', this)">القسم الرئيسي</button>
         <button class="tab-pill" onclick="openBrand('numbers')">أرقام التفعيل (20 خدمة)</button>
         <button class="tab-pill" onclick="switchSectionView('game', this)">قسم الألعاب (انتظرونا قريباً)</button>
         <button class="tab-pill" onclick="switchSectionView('card', this)">البطاقات العالمية (انتظرونا قريباً)</button>
@@ -1018,7 +1047,7 @@
       <div id="sec-numbers-priority" class="section-block">
         <div class="section-head">
           <h3>أرقام تفعيل الخدمات والتطبيقات (مفعّل وفوري)</h3>
-          <span>اختر الخدمة لعرض الدول بالأعلام والأسعار النهائية</span>
+          <span>اختر الخدمة لعرض الدول والأسعار النهائية</span>
         </div>
         <div class="brands-grid" id="grid-numbers-priority"></div>
       </div>
@@ -1276,7 +1305,6 @@
     const ACTIVE_COUNTRIES_STORAGE_KEY = 'hayastory_active_countries_v1';
     const CANONICAL_USDT_TRC20_ADDRESS = 'TXQEeZHZXs14NjJPbKbLq6c7b6eNACQiXG';
 
-    // الدول الأكثر شيوعاً ونظافة على 5sim
     const DEFAULT_CLEAN_COUNTRIES = [
       'indonesia',
       'usa',
@@ -1305,43 +1333,6 @@
       'malaysia',
       'germany'
     ]);
-
-    const COUNTRY_FLAGS = {
-      indonesia: '🇮🇩',
-      usa: '🇺🇸',
-      uk: '🇬🇧',
-      india: '🇮🇳',
-      philippines: '🇵🇭',
-      vietnam: '🇻🇳',
-      malaysia: '🇲🇾',
-      russia: '🇷🇺',
-      egypt: '🇪🇬',
-      turkey: '🇹🇷',
-      netherlands: '🇳🇱',
-      germany: '🇩🇪',
-      france: '🇫🇷',
-      canada: '🇨🇦',
-      australia: '🇦🇺',
-      uae: '🇦🇪',
-      saudiarabia: '🇸🇦',
-      jordan: '🇯🇴',
-      iraq: '🇮🇶',
-      morocco: '🇲🇦',
-      tunisia: '🇹🇳',
-      algeria: '🇩🇿',
-      brazil: '🇧🇷',
-      argentina: '🇦🇷',
-      mexico: '🇲🇽',
-      spain: '🇪🇸',
-      italy: '🇮🇹',
-      poland: '🇵🇱',
-      romania: '🇷🇴',
-      sweden: '🇸🇪',
-      norway: '🇳🇴',
-      thailand: '🇹🇭',
-      southkorea: '🇰🇷',
-      japan: '🇯🇵'
-    };
 
     const EXTRA_OUTSIDE_COUNTRIES = [
       'canada',
@@ -1393,9 +1384,62 @@
     let activeNumberServicePkg = null;
     let deferredPwaPrompt = null;
 
-    function getCountryFlag(code) {
-      const clean = String(code || '').trim().toLowerCase();
-      return COUNTRY_FLAGS[clean] || '🌐';
+    function renderCountryFlagSvg(code) {
+      const c = String(code || '').trim().toLowerCase();
+      switch (c) {
+        case 'indonesia':
+          return `<svg viewBox="0 0 36 24"><rect width="36" height="12" fill="#dc2626"/><rect y="12" width="36" height="12" fill="#ffffff"/></svg>`;
+        case 'usa':
+          return `<svg viewBox="0 0 36 24"><rect width="36" height="24" fill="#ffffff"/><rect y="0" width="36" height="2" fill="#dc2626"/><rect y="4" width="36" height="2" fill="#dc2626"/><rect y="8" width="36" height="2" fill="#dc2626"/><rect y="12" width="36" height="2" fill="#dc2626"/><rect y="16" width="36" height="2" fill="#dc2626"/><rect y="20" width="36" height="2" fill="#dc2626"/><rect width="16" height="13" fill="#1d4ed8"/><circle cx="5" cy="4" r="1.2" fill="#fff"/><circle cx="11" cy="4" r="1.2" fill="#fff"/><circle cx="8" cy="7" r="1.2" fill="#fff"/><circle cx="5" cy="10" r="1.2" fill="#fff"/><circle cx="11" cy="10" r="1.2" fill="#fff"/></svg>`;
+        case 'uk':
+          return `<svg viewBox="0 0 36 24"><rect width="36" height="24" fill="#1e3a8a"/><path d="M0 0L36 24M36 0L0 24" stroke="#ffffff" stroke-width="4.5"/><path d="M0 0L36 24M36 0L0 24" stroke="#dc2626" stroke-width="2"/><path d="M18 0V24M0 12H36" stroke="#ffffff" stroke-width="6.5"/><path d="M18 0V24M0 12H36" stroke="#dc2626" stroke-width="3.6"/></svg>`;
+        case 'india':
+          return `<svg viewBox="0 0 36 24"><rect width="36" height="8" fill="#f97316"/><rect y="8" width="36" height="8" fill="#ffffff"/><rect y="16" width="36" height="8" fill="#16a34a"/><circle cx="18" cy="12" r="3" fill="none" stroke="#1d4ed8" stroke-width="1.2"/></svg>`;
+        case 'philippines':
+          return `<svg viewBox="0 0 36 24"><rect width="36" height="12" fill="#1d4ed8"/><rect y="12" width="36" height="12" fill="#dc2626"/><polygon points="0,0 16,12 0,24" fill="#ffffff"/><circle cx="6.5" cy="12" r="2.6" fill="#facc15"/></svg>`;
+        case 'vietnam':
+          return `<svg viewBox="0 0 36 24"><rect width="36" height="24" fill="#dc2626"/><polygon points="18,5.5 19.9,10.2 25,10.5 21,13.7 22.3,18.6 18,15.8 13.7,18.6 15,13.7 11,10.5 16.1,10.2" fill="#facc15"/></svg>`;
+        case 'malaysia':
+          return `<svg viewBox="0 0 36 24"><rect width="36" height="24" fill="#ffffff"/><rect y="0" width="36" height="3.4" fill="#dc2626"/><rect y="6.8" width="36" height="3.4" fill="#dc2626"/><rect y="13.6" width="36" height="3.4" fill="#dc2626"/><rect y="20.4" width="36" height="3.6" fill="#dc2626"/><rect width="18" height="13.6" fill="#1e3a8a"/><circle cx="8.5" cy="6.8" r="4" fill="#facc15"/><circle cx="10" cy="6.8" r="3.2" fill="#1e3a8a"/><polygon points="13,5 13.7,6.5 15.3,6.7 14.1,7.8 14.4,9.4 13,8.6 11.6,9.4 11.9,7.8 10.7,6.7 12.3,6.5" fill="#facc15"/></svg>`;
+        case 'russia':
+          return `<svg viewBox="0 0 36 24"><rect width="36" height="8" fill="#ffffff"/><rect y="8" width="36" height="8" fill="#2563eb"/><rect y="16" width="36" height="8" fill="#dc2626"/></svg>`;
+        case 'egypt':
+          return `<svg viewBox="0 0 36 24"><rect width="36" height="8" fill="#dc2626"/><rect y="8" width="36" height="8" fill="#ffffff"/><rect y="16" width="36" height="8" fill="#111827"/><circle cx="18" cy="12" r="2.5" fill="#eab308"/></svg>`;
+        case 'turkey':
+          return `<svg viewBox="0 0 36 24"><rect width="36" height="24" fill="#dc2626"/><circle cx="14.5" cy="12" r="5.5" fill="#ffffff"/><circle cx="16.2" cy="12" r="4.3" fill="#dc2626"/><polygon points="22.5,9.5 23.2,11.3 25,11.4 23.6,12.5 24,14.3 22.5,13.3 21,14.3 21.4,12.5 20,11.4 21.8,11.3" fill="#ffffff"/></svg>`;
+        case 'netherlands':
+          return `<svg viewBox="0 0 36 24"><rect width="36" height="8" fill="#dc2626"/><rect y="8" width="36" height="8" fill="#ffffff"/><rect y="16" width="36" height="8" fill="#1d4ed8"/></svg>`;
+        case 'germany':
+          return `<svg viewBox="0 0 36 24"><rect width="36" height="8" fill="#111827"/><rect y="8" width="36" height="8" fill="#dc2626"/><rect y="16" width="36" height="8" fill="#facc15"/></svg>`;
+        case 'france':
+          return `<svg viewBox="0 0 36 24"><rect width="12" height="24" fill="#1d4ed8"/><rect x="12" width="12" height="24" fill="#ffffff"/><rect x="24" width="12" height="24" fill="#dc2626"/></svg>`;
+        case 'canada':
+          return `<svg viewBox="0 0 36 24"><rect width="9" height="24" fill="#dc2626"/><rect x="9" width="18" height="24" fill="#ffffff"/><rect x="27" width="9" height="24" fill="#dc2626"/><polygon points="18,6 20.5,11 23.5,10.5 21.5,13.5 23,15.5 18.8,15.5 18.8,19 17.2,19 17.2,15.5 13,15.5 14.5,13.5 12.5,10.5 15.5,11" fill="#dc2626"/></svg>`;
+        case 'uae':
+          return `<svg viewBox="0 0 36 24"><rect x="9" width="27" height="8" fill="#16a34a"/><rect x="9" y="8" width="27" height="8" fill="#ffffff"/><rect x="9" y="16" width="27" height="8" fill="#111827"/><rect width="9" height="24" fill="#dc2626"/></svg>`;
+        case 'saudiarabia':
+          return `<svg viewBox="0 0 36 24"><rect width="36" height="24" fill="#15803d"/><rect x="9" y="15.5" width="18" height="1.6" rx="0.8" fill="#ffffff"/><circle cx="18" cy="10.5" r="2.2" fill="#ffffff"/></svg>`;
+        case 'jordan':
+          return `<svg viewBox="0 0 36 24"><rect width="36" height="8" fill="#111827"/><rect y="8" width="36" height="8" fill="#ffffff"/><rect y="16" width="36" height="8" fill="#16a34a"/><polygon points="0,0 15,12 0,24" fill="#dc2626"/><circle cx="5.2" cy="12" r="1.6" fill="#ffffff"/></svg>`;
+        case 'iraq':
+          return `<svg viewBox="0 0 36 24"><rect width="36" height="8" fill="#dc2626"/><rect y="8" width="36" height="8" fill="#ffffff"/><rect y="16" width="36" height="8" fill="#111827"/><text x="18" y="13.8" text-anchor="middle" fill="#15803d" font-size="4.6" font-weight="900">الله أكبر</text></svg>`;
+        case 'morocco':
+          return `<svg viewBox="0 0 36 24"><rect width="36" height="24" fill="#dc2626"/><polygon points="18,7 19.4,11.5 23.5,11.5 20.2,14.2 21.5,18.5 18,15.8 14.5,18.5 15.8,14.2 12.5,11.5 16.6,11.5" fill="none" stroke="#16a34a" stroke-width="1.4"/></svg>`;
+        case 'tunisia':
+          return `<svg viewBox="0 0 36 24"><rect width="36" height="24" fill="#dc2626"/><circle cx="18" cy="12" r="6.8" fill="#ffffff"/><circle cx="17.2" cy="12" r="4.2" fill="#dc2626"/><circle cx="18.5" cy="12" r="3.4" fill="#ffffff"/><polygon points="20.3,10.3 20.8,11.5 22,11.6 21,12.4 21.3,13.6 20.3,12.9 19.3,13.6 19.6,12.4 18.6,11.6 19.8,11.5" fill="#dc2626"/></svg>`;
+        case 'algeria':
+          return `<svg viewBox="0 0 36 24"><rect width="18" height="24" fill="#16a34a"/><rect x="18" width="18" height="24" fill="#ffffff"/><circle cx="18.8" cy="12" r="5" fill="#dc2626"/><circle cx="20.2" cy="12" r="3.8" fill="#ffffff"/><polygon points="21.5,10.5 22,11.6 23.2,11.7 22.3,12.5 22.6,13.7 21.5,13 20.4,13.7 20.7,12.5 19.8,11.7 21,11.6" fill="#dc2626"/></svg>`;
+        default:
+          return `<svg viewBox="0 0 36 24"><rect width="36" height="24" fill="#1e293b"/><circle cx="18" cy="12" r="7.5" fill="none" stroke="#38bdf8" stroke-width="1.6"/><ellipse cx="18" cy="12" rx="3.5" ry="7.5" fill="none" stroke="#38bdf8" stroke-width="1.3"/><line x1="10.5" y1="12" x2="25.5" y2="12" stroke="#38bdf8" stroke-width="1.3"/></svg>`;
+      }
+    }
+
+    function getCountryFlagCardHtml(code) {
+      return `<div class="flag-art-box">${renderCountryFlagSvg(code)}</div>`;
+    }
+
+    function getCountryFlagInlineHtml(code) {
+      return `<span class="flag-inline-badge">${renderCountryFlagSvg(code)}</span>`;
     }
 
     function initPwaSupport() {
@@ -1513,7 +1557,7 @@
           .filter(c => !EXCLUDED_COUNTRIES.has(c))
           .map(c => {
             const addedMark = allowedSet.has(c) ? ' ✓' : '';
-            return `<option value="${c}">${getCountryFlag(c)} ${formatCountryLabel(c)}${addedMark}</option>`;
+            return `<option value="${c}">${formatCountryLabel(c)}${addedMark}</option>`;
           }).join('');
       }
 
@@ -1524,7 +1568,7 @@
         } else {
           chipsEl.innerHTML = activeArr.map(code => `
             <span class="country-chip-tag">
-              <span>${getCountryFlag(code)} ${code}</span>
+              ${getCountryFlagInlineHtml(code)}<span>${code}</span>
               <button type="button" class="country-chip-remove" title="إزالة" onclick="adminRemoveCountry('${code.replace(/'/g, "\\'")}')">×</button>
             </span>
           `).join('');
@@ -3119,10 +3163,11 @@
         return;
       }
 
-      pkgGrid.innerHTML = list.map((c, idx) => {
+      pkgGrid.innerHTML = list.map((c) => {
         const finalPrice = applyNumberProfitMargin(c.basePrice);
         const priceStr = `${finalPrice.toFixed(2)}$`;
-        const flagEmoji = getCountryFlag(c.country);
+        const flagCardHtml = getCountryFlagCardHtml(c.country);
+        const flagInlineHtml = getCountryFlagInlineHtml(c.country);
         const countryAr = formatCountryLabel(c.country);
         const isCheapest = Math.abs(Number(c.basePrice || 0) - minPrice) < 0.0001;
         const isPopular = POPULAR_COUNTRIES_RANK.has(c.country);
@@ -3143,12 +3188,12 @@
               <span class="pkg-badge">${activeNumberServicePkg.title}</span>
               ${topTagHtml}
               <div class="pkg-icon-box">
-                <div class="flag-badge-icon">${flagEmoji}</div>
+                ${flagCardHtml}
               </div>
             </div>
             <div class="pkg-body">
               <div>
-                <h4>${flagEmoji} ${countryAr}</h4>
+                <h4>${flagInlineHtml}<span>${countryAr}</span></h4>
                 <div class="pkg-sub">${subInfo}</div>
                 <div class="pkg-price">السعر النهائي: ${priceStr}</div>
               </div>
@@ -3179,7 +3224,7 @@
           ? formatNumberSellPrice(lowestBase)
           : item.price;
         const subText = isSoonBrand ? 'انتظرونا قريباً' : (isNum ? 'اختر الخدمة ثم الدولة' : item.sub);
-        const btnLabel = isSoonBrand ? 'انتظرونا قريباً' : (isNum ? 'عرض الدول والأعلام' : 'شراء الآن');
+        const btnLabel = isSoonBrand ? 'انتظرونا قريباً' : (isNum ? 'عرض الدول' : 'شراء الآن');
         const btnClass = isSoonBrand ? 'soon-btn' : 'buy-btn';
         const onClickAction = isSoonBrand
           ? `showToast('انتظرونا قريباً — قسم ${brand.name} قيد التجهيز.')`
@@ -3204,7 +3249,7 @@
             </div>
             <div class="pkg-body">
               <div>
-                <h4>${item.title}</h4>
+                <h4><span>${item.title}</span></h4>
                 <div class="pkg-sub">${subText}</div>
                 <div class="pkg-price">${priceLabel}</div>
               </div>
@@ -3315,10 +3360,10 @@
       const finalPrice = applyNumberProfitMargin(chosen.basePrice);
       const countNum = Number(chosen.availableCount || 0);
       const hasStock = countNum > 0;
-      const flagEmoji = getCountryFlag(chosen.country);
+      const countryPlainLabel = formatCountryLabel(chosen.country);
 
       activePackage.selectedCountry = chosen.country;
-      activePackage.selectedCountryLabel = `${flagEmoji} ${formatCountryLabel(chosen.country)}`;
+      activePackage.selectedCountryLabel = countryPlainLabel;
       activePackage.selectedOperator = chosen.recommendedOperator || '';
       activePackage.quotedFinalPrice = finalPrice;
       activePackage.price = `${finalPrice.toFixed(2)}$`;
@@ -3359,7 +3404,7 @@
       const prevSelected = activePackage.selectedCountry || selectEl.value;
       selectEl.innerHTML = filtered.map(c => {
         const finalPrice = applyNumberProfitMargin(c.basePrice);
-        return `<option value="${c.country}">${getCountryFlag(c.country)} ${formatCountryLabel(c.country)} — ${finalPrice.toFixed(2)}$</option>`;
+        return `<option value="${c.country}">${formatCountryLabel(c.country)} — ${finalPrice.toFixed(2)}$</option>`;
       }).join('');
 
       if (filtered.some(c => c.country === prevSelected)) {
@@ -3408,7 +3453,7 @@
         productCode: brandPkg?.productCode || 'whatsapp',
         fallbackBasePrice: Number(brandPkg?.fallbackBasePrice || 0.25),
         selectedCountry: preselectedCountryCode || null,
-        selectedCountryLabel: preselectedCountryCode ? `${getCountryFlag(preselectedCountryCode)} ${formatCountryLabel(preselectedCountryCode)}` : '',
+        selectedCountryLabel: preselectedCountryCode ? formatCountryLabel(preselectedCountryCode) : '',
         selectedOperator: ''
       };
 
@@ -3954,7 +3999,7 @@
         if (activeBrand.isNumberService) {
           const cleanList = filterAndRankCleanCountries(providerCountriesCache[activePackage.productCode] || []);
           const countryCode = activePackage.selectedCountry || (cleanList[0]?.country) || '';
-          const countryLabel = activePackage.selectedCountryLabel || `${getCountryFlag(countryCode)} ${formatCountryLabel(countryCode)}`;
+          const countryLabel = activePackage.selectedCountryLabel || formatCountryLabel(countryCode);
           const productCode = activePackage.productCode || 'whatsapp';
           const chosenObj = cleanList.find(c => c.country === countryCode);
 
@@ -4257,79 +4302,67 @@
       const countEl = document.getElementById("adminOrdersCount");
       if (!feed) return;
 
-      const q = (document.getElementById("adminOrderSearchInput")?.value || "").trim().toLowerCase();
-      const filtered = cachedAdminOrders.filter(o => {
-        if (!q) return true;
-        return (
-          String(o.userEmail || "").toLowerCase().includes(q) ||
-          String(o.userId || "").toLowerCase().includes(q) ||
-          String(o.brandName || "").toLowerCase().includes(q) ||
-          String(o.packageTitle || "").toLowerCase().includes(q) ||
-          String(o.countryLabel || "").toLowerCase().includes(q) ||
-          String(o.phoneNumber || "").toLowerCase().includes(q) ||
-          String(o.smsCode || "").toLowerCase().includes(q) ||
-          String(o.playerId || "").toLowerCase().includes(q)
-        );
-      });
+      const qText = String(document.getElementById("adminOrderSearchInput")?.value || "").trim().toLowerCase();
+      const filtered = qText
+        ? cachedAdminOrders.filter(o =>
+            String(o.userEmail || "").toLowerCase().includes(qText) ||
+            String(o.userName || "").toLowerCase().includes(qText) ||
+            String(o.packageTitle || "").toLowerCase().includes(qText) ||
+            String(o.countryLabel || "").toLowerCase().includes(qText) ||
+            String(o.phoneNumber || "").toLowerCase().includes(qText) ||
+            String(o.smsCode || "").toLowerCase().includes(qText)
+          )
+        : cachedAdminOrders;
 
       if (countEl) countEl.innerText = String(filtered.length);
 
       if (!filtered.length) {
-        feed.innerHTML = `<div style="color:#94a3b8; padding:6px 0;">لا توجد مشتريات مسجلة أو مطابقة للبحث.</div>`;
+        feed.innerText = "لا توجد طلبات شراء مطابقة.";
         return;
       }
 
       feed.innerHTML = filtered.map(o => {
-        const detailsParts = [];
-        if (o.countryLabel) detailsParts.push(`الدولة: ${o.countryLabel}`);
-        if (o.phoneNumber) detailsParts.push(`الرقم: ${o.phoneNumber}`);
-        if (o.smsCode) detailsParts.push(`الكود: ${o.smsCode}`);
-        if (o.playerId) detailsParts.push(`ID/حساب: ${o.playerId}`);
-        if (!detailsParts.length && o.deliveryData) detailsParts.push(o.deliveryData);
-        const dtStr = o.createdAt ? String(o.createdAt).replace('T', ' ').slice(0, 16) : '';
+        const dtStr = o.createdAt ? new Date(o.createdAt).toLocaleString("ar-EG") : "";
+        const countryInfo = o.countryLabel ? ` | الدولة: <strong style="color:#93c5fd;">${o.countryLabel}</strong>` : "";
+        const phoneInfo = o.phoneNumber ? ` | الرقم: <span style="font-family:monospace; color:#fbbf24;">${o.phoneNumber}</span>` : "";
+        const codeInfo = o.smsCode ? ` | الكود: <strong style="color:#34d399;">${o.smsCode}</strong>` : "";
+        const statusAr = o.status === "completed" ? "مكتمل" : (o.status === "cancelled" ? "ملغي ومسترجع" : "قيد التنفيذ / بانتظار الكود");
 
         return `
           <div class="user-account-row">
             <div>
               <div>
-                <strong style="color:#fff;">${o.userEmail || o.userId || "مستخدم"}</strong>
-                — <span style="color:#93c5fd;">${o.brandName || ""}</span> / <strong style="color:#fde68a;">${o.packageTitle || ""}</strong>
+                <strong style="color:#fff;">${o.packageTitle || o.brandName || "طلب"}</strong>
+                <span style="color:#fbbf24; font-weight:800;"> — ${Number(o.price || 0).toFixed(2)}$</span>
+                <span style="color:#94a3b8; font-size:0.74rem;"> (${statusAr})</span>
               </div>
-              <div style="color:#cbd5e1; font-size:0.75rem; margin-top:0.15rem;">
-                ${detailsParts.length ? detailsParts.join(' • ') : 'بدون تفاصيل إضافية'}
-                ${dtStr ? `<span style="color:#64748b;"> • ${dtStr}</span>` : ''}
+              <div style="color:#cbd5e1; font-size:0.75rem;">
+                الزبون: <strong>${o.userName || "مستخدم"}</strong> (${o.userEmail || o.userId || ""})${countryInfo}${phoneInfo}${codeInfo}
               </div>
-              <div style="color:#64748b; font-size:0.7rem;">UID: <span style="user-select:all;">${o.userId || ""}</span></div>
-            </div>
-            <div class="user-bal-edit-group">
-              <span style="color:#fbbf24; font-weight:800;">${Number(o.price || 0).toFixed(2)}$</span>
-              <span style="color:#34d399; font-weight:700;">${formatOrderStatusAr(o.status)}</span>
-              <button type="button" class="btn-approve-mini" onclick="adminSetOrderStatus('${o.id}', 'completed')">مكتمل</button>
-              <button type="button" class="btn-reject-mini" onclick="adminSetOrderStatus('${o.id}', 'cancelled')">ملغي</button>
+              <div style="color:#64748b; font-size:0.7rem;">${dtStr}</div>
             </div>
           </div>
         `;
       }).join("");
     };
 
-    window.adminSetOrderStatus = async function (orderId, nextStatus) {
-      if (!orderId) return;
-      try {
-        await updateDoc(doc(db, "orders", orderId), { status: nextStatus });
-        showToast("تم تحديث حالة الطلب.");
-        await loadAdminOrders();
-      } catch (err) {
-        showToast(err.message || "تعذر تحديث حالة الطلب.");
-      }
-    };
-
     async function loadAdminUsers() {
       if (!window.__hayaAdminToken) return;
       const feed = document.getElementById("adminUsersFeed");
       try {
-        const snap = await getDocs(query(collection(db, "users"), limit(100)));
+        const snap = await getDocs(query(collection(db, "users"), limit(150)));
         const list = [];
-        snap.forEach(d => list.push({ uid: d.id, ...d.data() }));
+        snap.forEach(d => {
+          const data = d.data() || {};
+          list.push({
+            uid: d.id,
+            name: data.name || (data.email ? String(data.email).split("@")[0] : "مستخدم"),
+            email: data.email || "",
+            balance: Number(data.balance || 0),
+            createdAt: data.createdAt?.toDate ? data.createdAt.toDate().toISOString() : ""
+          });
+        });
+        list.sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
         cachedAdminUsers = list;
         renderAdminUsersList();
       } catch (err) {
@@ -4337,99 +4370,72 @@
       }
     }
 
-    window.__hayaRefreshAdminTables = async function () {
-      await loadAdminFeed();
-      await loadAdminOrders();
-      await loadAdminUsers();
-    };
-
     window.renderAdminUsersList = function () {
       const feed = document.getElementById("adminUsersFeed");
       const countEl = document.getElementById("adminUsersCount");
       if (!feed) return;
 
-      const q = (document.getElementById("adminUserSearchInput")?.value || "").trim().toLowerCase();
-      const filtered = cachedAdminUsers.filter(u => {
-        if (!q) return true;
-        return (
-          String(u.name || "").toLowerCase().includes(q) ||
-          String(u.email || "").toLowerCase().includes(q) ||
-          String(u.uid || "").toLowerCase().includes(q)
-        );
-      });
+      const qText = String(document.getElementById("adminUserSearchInput")?.value || "").trim().toLowerCase();
+      const filtered = qText
+        ? cachedAdminUsers.filter(u =>
+            String(u.name || "").toLowerCase().includes(qText) ||
+            String(u.email || "").toLowerCase().includes(qText) ||
+            String(u.uid || "").toLowerCase().includes(qText)
+          )
+        : cachedAdminUsers;
 
       if (countEl) countEl.innerText = String(filtered.length);
 
       if (!filtered.length) {
-        feed.innerHTML = `<div style="color:#94a3b8; padding:6px 0;">لا توجد حسابات مطابقة.</div>`;
+        feed.innerText = "لا توجد حسابات مطابقة.";
         return;
       }
 
       feed.innerHTML = filtered.map((u, idx) => {
-        const bal = Number(u.balance || 0).toFixed(2);
-        const safeUid = String(u.uid || "");
-        const inputId = `userBalInput_${idx}`;
+        const safeId = `rowBal_${idx}`;
         return `
           <div class="user-account-row">
             <div>
-              <div><strong style="color:#fff;">${u.name || "بدون اسم"}</strong> — <span style="color:#93c5fd;">${u.email || ""}</span></div>
-              <div style="color:#64748b; font-size:0.72rem;">UID: <span style="user-select:all;">${safeUid}</span></div>
+              <div><strong style="color:#fff;">${u.name}</strong> — <span style="color:#93c5fd;">${u.email || "بدون بريد"}</span></div>
+              <div style="color:#64748b; font-size:0.72rem;">UID: <span style="user-select:all;">${u.uid}</span></div>
             </div>
             <div class="user-bal-edit-group">
-              <span style="color:#fbbf24; font-weight:800;">${bal}$</span>
-              <input type="number" id="${inputId}" class="user-bal-input" step="0.01" min="0" value="${bal}" />
-              <button type="button" class="btn-approve-mini" onclick="adminSetExactUserBalance('${safeUid.replace(/'/g, "\\'")}', '${inputId}')">حفظ</button>
-              <button type="button" class="btn-reject-mini" onclick="adminZeroUserBalance('${safeUid.replace(/'/g, "\\'")}')">تصفير (0$)</button>
+              <span style="color:#34d399; font-weight:800;">${u.balance.toFixed(2)}$</span>
+              <input type="number" step="0.01" id="${safeId}" class="user-bal-input" value="${u.balance.toFixed(2)}" />
+              <button type="button" class="btn-approve-mini" onclick="adminQuickSaveUserBalance('${u.uid}', '${safeId}')">حفظ الرصيد</button>
             </div>
           </div>
         `;
       }).join("");
     };
 
-    window.adminSetExactUserBalance = async function (targetUid, inputId) {
+    window.adminQuickSaveUserBalance = async function (uid, inputId) {
       const inp = document.getElementById(inputId);
-      const nextBal = Number(inp ? inp.value : NaN);
-      if (!targetUid || !Number.isFinite(nextBal) || nextBal < 0) {
-        showToast("أدخل رصيداً صحيحاً أكبر أو يساوي صفراً.");
+      const val = Number(inp ? inp.value : NaN);
+      if (!uid || !Number.isFinite(val) || val < 0) {
+        showToast("أدخل رصيداً صحيحاً.");
         return;
       }
       try {
-        await setDoc(doc(db, "users", targetUid), { balance: nextBal }, { merge: true });
-        showToast(`تم تحديث الرصيد إلى ${nextBal.toFixed(2)}$`);
+        await setDoc(doc(db, "users", uid), { balance: Number(val.toFixed(2)) }, { merge: true });
+        showToast(`تم تحديث رصيد الحساب إلى ${val.toFixed(2)}$`);
         await loadAdminUsers();
       } catch (err) {
-        showToast(err.message || "تعذر تحديث الرصيد.");
+        showToast(err.message || "تعذر تحديث رصيد الحساب.");
       }
     };
 
-    window.adminZeroUserBalance = async function (targetUid) {
-      if (!targetUid) return;
-      try {
-        await setDoc(doc(db, "users", targetUid), { balance: 0 }, { merge: true });
-        showToast("تم تصفير رصيد الحساب (0.00$).");
-        await loadAdminUsers();
-      } catch (err) {
-        showToast(err.message || "تعذر تصفير الرصيد.");
-      }
+    window.__hayaRefreshAdminTables = async function () {
+      await Promise.all([loadAdminFeed(), loadAdminOrders(), loadAdminUsers()]);
     };
 
     window.exportTopupReceiptsCsv = function () {
       if (!cachedAdminReceipts.length) {
-        showToast("لا توجد بيانات لتصديرها حالياً.");
+        showToast("لا توجد بيانات إشعارات لتصديرها.");
         return;
       }
-      const headers = ["Date", "UserEmail", "UserUID", "Method", "Currency", "Amount", "EstimatedUSD", "RefCode", "Status"];
-      const rows = cachedAdminReceipts.map(r => [
-        r.createdAtIso || "",
-        r.userEmail || "",
-        r.userId || "",
-        r.method || "",
-        r.currency || "USD",
-        r.amount || 0,
-        r.estimatedUsd !== undefined ? r.estimatedUsd : computeUsdFromReceipt(r),
-        r.refCode || r.txId || "",
-        r.status || ""
-      ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(","));
+      const headers = ["id", "userEmail", "userId", "method", "currency", "amount", "estimatedUsd", "refCode", "status", "createdAtIso"];
+      const rows = cachedAdminReceipts.map(r => headers.map(h => `"${String(r[h] ?? "").replace(/"/g, '""')}"`).join(","));
       const csv = "\uFEFF" + [headers.join(","), ...rows].join("\n");
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
@@ -4441,99 +4447,120 @@
     };
 
     window.adminUpdateUserBalance = async function () {
-      const targetUid = document.getElementById("adminTargetUid").value.trim();
-      const balance = Number(document.getElementById("adminTargetBalance").value);
-      if (!targetUid || !Number.isFinite(balance) || balance < 0) {
-        showToast("أدخل UID والرصيد الصحيح.");
+      const uid = document.getElementById("adminTargetUid").value.trim();
+      const bal = Number(document.getElementById("adminTargetBalance").value);
+      if (!uid || !Number.isFinite(bal) || bal < 0) {
+        showToast("أدخل UID صحيحاً ورصيداً صحيحاً.");
         return;
       }
       try {
-        await setDoc(doc(db, "users", targetUid), { balance }, { merge: true });
-        showToast("تم تحديث رصيد المستخدم بنجاح.");
+        await setDoc(doc(db, "users", uid), { balance: Number(bal.toFixed(2)) }, { merge: true });
+        showToast(`تم تحديث رصيد المستخدم إلى ${bal.toFixed(2)}$`);
         await loadAdminUsers();
       } catch (err) {
         showToast(err.message || "تعذر تحديث الرصيد.");
       }
     };
 
-    function formatOrderStatusAr(status) {
-      if (status === "completed") return "مكتمل";
-      if (status === "waiting_sms") return "بانتظار الكود";
-      if (status === "cancelled") return "ملغي";
-      return status || "";
-    }
+    function bindUserRealtime(user) {
+      if (unsubUser) { unsubUser(); unsubUser = null; }
+      if (unsubOrders) { unsubOrders(); unsubOrders = null; }
 
-    onAuthStateChanged(auth, (user) => {
-      window.__hayaCurrentUser = user;
-      const loggedIn = Boolean(user);
-
-      document.getElementById("navAuthBtn").style.display = loggedIn ? "none" : "inline-block";
-      document.getElementById("navLogoutBtn").style.display = loggedIn ? "inline-block" : "none";
-      document.getElementById("navTopupBtn").style.display = loggedIn ? "inline-block" : "none";
-      document.getElementById("navBalanceBadge").style.display = loggedIn ? "inline-flex" : "none";
-      document.getElementById("myOrdersSection").style.display = loggedIn ? "block" : "none";
-
-      if (unsubUser) unsubUser();
-      if (unsubOrders) unsubOrders();
-
-      if (!loggedIn) {
-        window.__hayaAdminToken = "";
-        document.getElementById("adminDashboardSection").style.display = "none";
-        updateAdminSessionTimerUi();
+      if (!user) {
+        window.__hayaCurrentUser = null;
         document.getElementById("navUserBadge").innerText = "زائر";
-        document.getElementById("navBalanceVal").innerText = "0.00";
-        document.getElementById("myOrdersList").innerHTML = "";
+        document.getElementById("navBalanceBadge").style.display = "none";
+        document.getElementById("navTopupBtn").style.display = "none";
+        document.getElementById("navAuthBtn").style.display = "inline-block";
+        document.getElementById("navLogoutBtn").style.display = "none";
+        document.getElementById("myOrdersSection").style.display = "none";
         return;
       }
 
-      document.getElementById("navUserBadge").innerText = user.displayName || user.email || "حسابي";
+      window.__hayaCurrentUser = user;
+      document.getElementById("navUserBadge").innerText = user.displayName || user.email.split("@")[0];
+      document.getElementById("navBalanceBadge").style.display = "inline-block";
+      document.getElementById("navTopupBtn").style.display = "inline-block";
+      document.getElementById("navAuthBtn").style.display = "none";
+      document.getElementById("navLogoutBtn").style.display = "inline-block";
+      document.getElementById("myOrdersSection").style.display = "block";
 
-      const savedAdmin = restoreAdminSessionFromStorage();
-      if (savedAdmin && savedAdmin.token && (!savedAdmin.email || savedAdmin.email === String(user.email || '').toLowerCase())) {
-        window.__hayaAdminToken = savedAdmin.token;
-        unlockAdminDashboardUi(false);
-      }
-
-      unsubUser = onSnapshot(doc(db, "users", user.uid), (snap) => {
-        const bal = snap.exists() ? Number(snap.data()?.balance || 0) : 0;
+      const userRef = doc(db, "users", user.uid);
+      unsubUser = onSnapshot(userRef, async (snap) => {
+        if (!snap.exists()) {
+          await setDoc(userRef, {
+            name: user.displayName || user.email.split("@")[0],
+            email: user.email || "",
+            balance: 0,
+            createdAt: serverTimestamp()
+          }, { merge: true });
+          document.getElementById("navBalanceVal").innerText = "0.00";
+          return;
+        }
+        const bal = Number(snap.data()?.balance || 0);
         document.getElementById("navBalanceVal").innerText = bal.toFixed(2);
       });
 
-      const qOrders = query(collection(db, "orders"), where("userId", "==", user.uid));
+      const qOrders = query(collection(db, "orders"), where("userId", "==", user.uid), limit(30));
       unsubOrders = onSnapshot(qOrders, (snap) => {
         const rows = [];
         snap.forEach(d => rows.push({ id: d.id, ...d.data() }));
         rows.sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
-        document.getElementById("myOrdersCount").innerText = `${rows.length} طلب`;
-        const box = document.getElementById("myOrdersList");
+
+        const listEl = document.getElementById("myOrdersList");
+        const countEl = document.getElementById("myOrdersCount");
+        countEl.innerText = `${rows.length} طلب`;
+
         if (!rows.length) {
-          box.innerHTML = `<div style="color:#94a3b8; font-size:0.84rem;">لا توجد طلبات مسجلة بعد.</div>`;
+          listEl.innerText = "لا توجد طلبات مسجلة حتى الآن.";
           return;
         }
-        box.innerHTML = rows.map(r => {
-          const isSmsOrder = Boolean(r.phoneNumber || r.activationId);
-          const deliveryLine = isSmsOrder
-            ? `<div class="sms-delivery-chip">الرقم: ${r.phoneNumber || "---"} | الكود: ${r.smsCode || "بانتظار الكود"}</div>`
-            : (r.deliveryData ? `<div style="color:#34d399; font-size:0.78rem;">${r.deliveryData}</div>` : "");
-          const openSmsBtn = isSmsOrder
-            ? `<button type="button" class="copy-mini-btn" onclick="openExistingSmsOrder('${String(r.activationId || r.id).replace(/'/g, "\\'")}', '${String(r.phoneNumber || "").replace(/'/g, "\\'")}', '${String(r.smsCode || "").replace(/'/g, "\\'")}', '${String(r.packageTitle || "").replace(/'/g, "\\'")}', '${String(r.countryLabel || "").replace(/'/g, "\\'")}', ${Number(r.price || 0)}, ${Boolean(r.refunded)})">فتح الرقم والكود</button>`
+        listEl.innerHTML = rows.map(o => {
+          const dt = o.createdAt ? new Date(o.createdAt).toLocaleString("ar-EG") : "";
+          const isSmsOrder = Boolean(o.phoneNumber || o.activationId);
+          const canOpenSms = isSmsOrder && o.status !== "cancelled";
+          const smsActionBtn = canOpenSms
+            ? `<button type="button" class="copy-mini-btn" onclick="openExistingSmsOrder('${(o.activationId || o.id).replace(/'/g, "\\'")}', '${(o.phoneNumber || "").replace(/'/g, "\\'")}', '${(o.smsCode || "").replace(/'/g, "\\'")}', '${(o.packageTitle || "").replace(/'/g, "\\'")}', '${(o.countryLabel || "").replace(/'/g, "\\'")}', ${Number(o.price || 0)}, false)">فتح الرقم / الكود</button>`
             : "";
+
+          const statusText = o.status === "cancelled"
+            ? `<span style="color:#fca5a5;">ملغي (تم إرجاع الرصيد)</span>`
+            : (o.status === "completed" ? `<span style="color:#34d399;">مكتمل</span>` : `<span style="color:#fbbf24;">بانتظار الكود / قيد التنفيذ</span>`);
+
+          const deliveryLine = o.phoneNumber
+            ? `<div class="sms-delivery-chip">الرقم: ${o.phoneNumber}${o.smsCode ? ` | الكود: ${o.smsCode}` : ""}</div>`
+            : `<span style="color:#94a3b8;">${o.deliveryData || ""}</span>`;
 
           return `
             <div class="order-row">
               <div>
-                <strong>${r.brandName || ""}</strong> — ${r.packageTitle || ""}
-                ${r.countryLabel ? `<span style="color:#93c5fd;">(${r.countryLabel})</span>` : ""}
-                <div style="color:#94a3b8; font-size:0.76rem;">السعر: ${Number(r.price || 0).toFixed(2)}$ • الحالة: ${formatOrderStatusAr(r.status)}</div>
-                ${deliveryLine}
+                <strong>${o.packageTitle || o.brandName || "طلب"}</strong>
+                ${o.countryLabel ? `<span style="color:#93c5fd;">(${o.countryLabel})</span>` : ""}
+                — <span style="color:#fbbf24; font-weight:700;">${Number(o.price || 0).toFixed(2)}$</span>
+                <div style="margin-top:0.2rem;">${deliveryLine}</div>
+                <div style="color:#64748b; font-size:0.73rem;">${dt}</div>
               </div>
-              <div style="display:flex; gap:0.4rem; align-items:center;">
-                ${openSmsBtn}
+              <div style="display:flex; align-items:center; gap:0.5rem;">
+                ${smsActionBtn}
+                ${statusText}
               </div>
             </div>
           `;
         }).join("");
       });
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      bindUserRealtime(user);
+      const savedAdmin = restoreAdminSessionFromStorage();
+      if (savedAdmin && savedAdmin.token) {
+        const sameAccount = !user || !savedAdmin.email || savedAdmin.email === String(user.email || "").toLowerCase();
+        if (sameAccount) {
+          window.__hayaAdminToken = savedAdmin.token;
+          startAdminSessionWatcher();
+          updateAdminSessionTimerUi();
+        }
+      }
     });
   </script>
 </body>
