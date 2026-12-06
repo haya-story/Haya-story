@@ -558,6 +558,17 @@
       font-size: 0.76rem;
       margin-top: 0.25rem;
     }
+    .country-low-stock-tag {
+      color: #fca5a5;
+      font-size: 0.75rem;
+      font-weight: 700;
+      margin-top: 0.25rem;
+    }
+    .country-live-sync-note {
+      color: #93c5fd;
+      font-size: 0.72rem;
+      margin-top: 0.3rem;
+    }
     .country-promo-line {
       margin-top: 0.45rem;
       padding-top: 0.45rem;
@@ -812,7 +823,10 @@
       <p id="mPkgName">الباقة المختارة</p>
 
       <div id="mCountryBox" style="display:none;">
-        <label for="mCountryFilter">ابحث عن دولة أو اختر من القائمة (من الأرخص للأغلى):</label>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem; margin-bottom:0.35rem;">
+          <label for="mCountryFilter" style="margin-bottom:0;">ابحث عن دولة أو اختر من القائمة (من الأرخص للأغلى):</label>
+          <button type="button" class="copy-mini-btn" id="mRefreshPricesBtn" onclick="refreshCurrentProductPrices(false)">تحديث الأسعار</button>
+        </div>
         <input type="text" id="mCountryFilter" class="country-filter-input" oninput="filterCountryOptions()" placeholder="اكتب اسم الدولة للبحث السريع..." />
         <label for="mCountrySelect">قائمة الدول والأسعار:</label>
         <select id="mCountrySelect" onchange="handleCountrySelectionChange()"></select>
@@ -961,6 +975,7 @@
     const API_BASE_URL = 'https://haya-story-api.onrender.com';
     const LOW_BALANCE_THRESHOLD = 2.00;
     const PRICES_CACHE_TTL_MS = 10 * 60 * 1000;
+    const LIVE_PRICES_POLL_MS = 60 * 1000;
     const ADMIN_SESSION_STORAGE_KEY = 'hayastory_admin_session_v1';
     const CANONICAL_USDT_TRC20_ADDRESS = 'TXQEeZHZXs14NjJPbKbLq6c7b6eNACQiXG';
 
@@ -968,6 +983,7 @@
     const objectUrlCache = {};
     const providerCountriesCache = {};
     const providerLoadingSet = {};
+    let livePricesPollTimer = null;
 
     const NUMBER_SERVICE_ICONS = {
       whatsapp: `<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="#25D366"/><path d="M16.5 14.2c-.2-.1-1.3-.6-1.5-.7-.2-.1-.3-.1-.5.1-.1.2-.6.7-.7.8-.1.1-.3.2-.5.1-.2-.1-1-.4-1.9-1.2-.7-.6-1.2-1.4-1.3-1.6-.1-.2 0-.4.1-.5.1-.1.2-.3.3-.4.1-.1.1-.3.2-.4.1-.2 0-.3 0-.5-.1-.1-.5-1.2-.7-1.6-.2-.4-.4-.3-.5-.3h-.4c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 1.9s.8 2.2.9 2.3c.1.2 1.6 2.5 4 3.5.6.2 1 .4 1.3.5.6.2 1.1.2 1.5.1.5-.1 1.3-.5 1.5-1 .2-.5.2-.9.1-1-.1-.1-.2-.2-.4-.3z" fill="#fff"/></svg>`,
@@ -1025,6 +1041,7 @@
       syria: 'سوريا (Syria)',
       easttimor: 'تيمور الشرقية (East Timor)',
       salvador: 'السلفادور (El Salvador)',
+      suriname: 'سورينام (Suriname)',
       liberia: 'ليبيريا (Liberia)',
       bhutane: 'بوتان (Bhutan)',
       laos: 'لاوس (Laos)',
@@ -1871,7 +1888,7 @@
         const list = providerCountriesCache[pkg.productCode] || [];
         const found = list.find(c => c.country === selectedCountryCode);
         const base = found ? Number(found.basePrice) : getLowestBasePriceForProduct(pkg.productCode);
-        return base ? applyNumberProfitMargin(base) : null;
+        return base && base > 0 ? applyNumberProfitMargin(base) : null;
       }
       return parsePriceNum(pkg.price);
     }
@@ -2173,7 +2190,7 @@
         const displayPrice = isNum
           ? (hasRealPrice ? formatNumberSellPrice(lowestBase) : 'جارٍ جلب السعر...')
           : item.price;
-        const subText = isNum ? 'اختر الدولة لعرض كافة الأسعار' : item.sub;
+        const subText = isNum ? 'تحديث مستمر للأسعار والتوفر' : item.sub;
         const btnLabel = isNum ? 'اختيار الدولة والأسعار' : 'شراء الآن';
         const priceLabel = isNum
           ? (hasRealPrice ? `يبدأ من: ${displayPrice}` : displayPrice)
@@ -2241,20 +2258,68 @@
       applyCachedImagesToDom();
     }
 
-    async function loadCountriesForProduct(productCode) {
+    async function loadCountriesForProduct(productCode, forceRefresh = false) {
       const code = String(productCode || 'whatsapp').toLowerCase();
-      if (providerCountriesCache[code]) {
+      if (!forceRefresh && providerCountriesCache[code]) {
         return providerCountriesCache[code];
       }
-      const res = await fetch(`${API_BASE_URL}/api/5sim/prices?product=${encodeURIComponent(code)}`);
+      const res = await fetch(`${API_BASE_URL}/api/5sim/prices?product=${encodeURIComponent(code)}&_t=${Date.now()}`, {
+        cache: 'no-store'
+      });
       const json = await res.json().catch(() => ({}));
       if (!res.ok || !Array.isArray(json.countries)) {
         throw new Error(json.error || 'تعذر جلب الدول من المزوّد');
       }
-      const sorted = [...json.countries].sort((a, b) => Number(a.basePrice || 0) - Number(b.basePrice || 0));
+      const sorted = [...json.countries].sort((a, b) => {
+        const availA = Number(a.availableCount || 0) > 0 ? 1 : 0;
+        const availB = Number(b.availableCount || 0) > 0 ? 1 : 0;
+        if (availA !== availB) return availB - availA;
+        return Number(a.basePrice || 0) - Number(b.basePrice || 0);
+      });
       providerCountriesCache[code] = sorted;
       saveCachedProductCountries(code, sorted);
       return sorted;
+    }
+
+    function stopLivePricesPolling() {
+      if (livePricesPollTimer) {
+        clearInterval(livePricesPollTimer);
+        livePricesPollTimer = null;
+      }
+    }
+
+    function startLivePricesPolling() {
+      stopLivePricesPolling();
+      livePricesPollTimer = setInterval(() => {
+        const modalOpen = document.getElementById('orderModal')?.style.display === 'flex';
+        if (!modalOpen || !activePackage || !activePackage.isNumberService) {
+          stopLivePricesPolling();
+          return;
+        }
+        refreshCurrentProductPrices(true);
+      }, LIVE_PRICES_POLL_MS);
+    }
+
+    async function refreshCurrentProductPrices(silent = false) {
+      if (!activePackage || !activePackage.isNumberService) return;
+      const btn = document.getElementById('mRefreshPricesBtn');
+      if (btn && !silent) btn.disabled = true;
+      try {
+        await loadCountriesForProduct(activePackage.productCode, true);
+        populateCountryOptionsForPackage(activePackage);
+        if (!silent) showToast('تم تحديث الأسعار والتوفر من المزوّد.');
+      } catch (_) {
+        if (!silent) showToast('تعذر تحديث الأسعار الآن، حاول مرة أخرى.');
+      } finally {
+        if (btn && !silent) btn.disabled = false;
+      }
+    }
+
+    function formatCountryOptionText(c) {
+      const finalPrice = applyNumberProfitMargin(c.basePrice);
+      const count = Number(c.availableCount || 0);
+      const stockLabel = count > 0 ? `متوفر (${count})` : 'توفر محدود/غير مؤكد';
+      return `${formatCountryLabel(c.country)} — ${finalPrice.toFixed(2)}$ [${stockLabel}]`;
     }
 
     function renderCountrySummaryBox(labelText, priceText, availableCount) {
@@ -2264,13 +2329,25 @@
       const promoHtml = promo
         ? `<div class="country-promo-line">✨ ${promo}</div>`
         : '';
-      const availHtml = (availableCount !== undefined && availableCount !== null && Number(availableCount) > 0)
-        ? `<div class="country-avail-tag">متوفر حالياً (${Number(availableCount).toLocaleString()} رقم)</div>`
-        : '';
+
+      let availHtml = '';
+      if (availableCount !== undefined && availableCount !== null) {
+        const numCount = Number(availableCount);
+        if (numCount > 15) {
+          availHtml = `<div class="country-avail-tag">✅ توفر جيد حالياً (${numCount.toLocaleString()} رقم)</div>`;
+        } else if (numCount > 0) {
+          availHtml = `<div class="country-low-stock-tag">⚠️ توفر محدود حالياً (${numCount.toLocaleString()} رقم فقط — قد يتأخر أو يرفض المزوّد)</div>`;
+        } else {
+          availHtml = `<div class="country-low-stock-tag">⚠️ التوفر غير مؤكد حالياً في هذه الدولة — يُنصح بتجربة دولة بتوفر أعلى</div>`;
+        }
+      }
+
+      const syncNoteHtml = `<div class="country-live-sync-note">🔄 يتم تحديث الأسعار والتوفر تلقائياً كل دقيقة لضمان دقة البيانات</div>`;
 
       summaryEl.innerHTML =
         `الدولة: <strong>${labelText}</strong> | السعر النهائي: <span class="country-price-tag">${priceText}</span>` +
         availHtml +
+        syncNoteHtml +
         promoHtml;
     }
 
@@ -2333,8 +2410,7 @@
 
       const prevSelected = selectEl.value;
       selectEl.innerHTML = filtered.map(c => {
-        const finalPrice = applyNumberProfitMargin(c.basePrice);
-        return `<option value="${c.country}">${formatCountryLabel(c.country)} — ${finalPrice.toFixed(2)}$</option>`;
+        return `<option value="${c.country}">${formatCountryOptionText(c)}</option>`;
       }).join('');
 
       if (filtered.some(c => c.country === prevSelected)) {
@@ -2391,15 +2467,17 @@
         selectEl.innerHTML = `<option value="">جارٍ التحميل...</option>`;
         summaryEl.innerHTML = 'جارٍ جلب الدول والأسعار...';
         document.getElementById('orderModal').style.display = 'flex';
+        startLivePricesPolling();
 
         try {
-          await loadCountriesForProduct(activePackage.productCode);
+          await loadCountriesForProduct(activePackage.productCode, true);
           populateCountryOptionsForPackage(activePackage);
         } catch (_) {
           selectEl.innerHTML = `<option value="">تعذر جلب الدول حالياً</option>`;
           handleCountrySelectionChange();
         }
       } else {
+        stopLivePricesPolling();
         countryBox.style.display = 'none';
         document.getElementById('orderModal').style.display = 'flex';
       }
@@ -2415,6 +2493,7 @@
     }
 
     function closeModal() {
+      stopLivePricesPolling();
       document.getElementById('orderModal').style.display = 'none';
     }
 
@@ -2961,7 +3040,7 @@
       if (!activeBrand || !activePackage) return;
       const pid = document.getElementById("mPlayerId").value.trim() || null;
       const verifiedPrice = getVerifiedCatalogPrice(activeBrand.id, activePackage.title);
-      if (verifiedPrice === null || verifiedPrice <= 0) {
+      if (verifiedPrice === null || !Number.isFinite(verifiedPrice) || verifiedPrice <= 0) {
         showToast("يرجى الانتظار حتى يكتمل جلب السعر الحقيقي.");
         return;
       }
@@ -2976,14 +3055,16 @@
         const userRef = doc(db, "users", user.uid);
         const userSnap = await getDoc(userRef);
         const currentBal = userSnap.exists() ? Number(userSnap.data()?.balance || 0) : 0;
-        if (currentBal < verifiedPrice) {
-          throw new Error("رصيدك الحالي غير كافٍ لإتمام هذه الباقة.");
+        if (!Number.isFinite(currentBal) || currentBal < verifiedPrice) {
+          throw new Error(`رصيدك الحالي (${Number(currentBal || 0).toFixed(2)}$) غير كافٍ لإتمام هذه الباقة (${verifiedPrice.toFixed(2)}$).`);
         }
 
         if (activeBrand.isNumberService) {
-          const countryCode = activePackage.selectedCountry || (
-            (providerCountriesCache[activePackage.productCode]?.[0]?.country) || 'usa'
-          );
+          const selectEl = document.getElementById('mCountrySelect');
+          const chosenCode = selectEl && selectEl.value ? selectEl.value : activePackage.selectedCountry;
+          const list = providerCountriesCache[activePackage.productCode] || [];
+          const foundCountry = list.find(c => c.country === chosenCode) || list[0];
+          const countryCode = chosenCode || foundCountry?.country || 'usa';
           const countryLabel = activePackage.selectedCountryLabel || formatCountryLabel(countryCode);
           const productCode = activePackage.productCode || 'whatsapp';
 
@@ -3003,8 +3084,11 @@
             buyJson?.id || buyJson?.data?.id || buyJson?.activationId || ''
           ).trim();
 
-          if (!buyRes.ok || !phoneNumber) {
+          if (!buyRes.ok) {
             throw new Error(buyJson?.error || buyJson?.message || "تعذر شراء الرقم من المزوّد حالياً.");
+          }
+          if (!phoneNumber || !activationId) {
+            throw new Error(buyJson?.error || "لم يتم استلام رقم تفعيل صالح من المزوّد، يرجى تجربة دولة أخرى.");
           }
 
           if (Number.isFinite(Number(buyJson?.newBalance))) {
