@@ -75,6 +75,12 @@
       color: #fff; text-decoration: none; padding: 0.48rem 0.85rem;
       border-radius: 10px; font-size: 0.82rem; font-weight: 700; white-space: nowrap;
     }
+    .nav-share-btn {
+      background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%);
+      color: #090d16; border: none; padding: 0.48rem 0.85rem;
+      border-radius: 10px; font-size: 0.82rem; font-weight: 800; white-space: nowrap; cursor: pointer;
+    }
+    .nav-share-btn:hover { filter: brightness(1.06); }
     .nav-telegram {
       background: linear-gradient(135deg, #0284c7 0%, #0ea5e9 100%);
       color: #fff; text-decoration: none; padding: 0.48rem 0.85rem;
@@ -864,6 +870,7 @@
         <button type="button" class="nav-btn nav-btn-red" id="navLogoutBtn" style="display:none;" onclick="logoutAccount()">خروج</button>
         <a href="https://t.me/HAYASTORY1" target="_blank" class="nav-telegram" id="navTelegramLink">تيليغرام: @HAYASTORY1</a>
         <a href="https://wa.me/16073712916" target="_blank" class="nav-contact" id="navWhatsappLink">واتساب: 16073712916</a>
+        <button type="button" class="nav-share-btn" id="navShareBtn" onclick="shareStorefront()">مشاركة الموقع</button>
       </div>
     </div>
   </nav>
@@ -1124,12 +1131,12 @@
   <!-- PWA Install Banner -->
   <div class="pwa-install-banner" id="pwaInstallBanner">
     <div class="pwa-install-text">
-      <strong>تثبيت تطبيق HAYA STORY على الهاتف</strong>
-      <span id="pwaInstallHint">أضف المتجر إلى الشاشة الرئيسية للوصول السريع كأي تطبيق.</span>
+      <strong id="pwaInstallTitle">هل تريد تنزيل تطبيق HAYA STORY؟</strong>
+      <span id="pwaInstallHint">ثبّت المتجر على جهازك ليظهر كتطبيق دائم على الشاشة الرئيسية دون أن يضيع.</span>
     </div>
     <div class="pwa-install-actions">
-      <button type="button" class="buy-btn" style="padding:0.45rem 0.8rem;" id="pwaInstallBtn" onclick="triggerPwaInstall()">تثبيت</button>
-      <button type="button" class="btn-cancel" style="padding:0.45rem 0.65rem;" onclick="dismissPwaBanner()">إغلاق</button>
+      <button type="button" class="buy-btn" style="padding:0.45rem 0.85rem;" id="pwaInstallBtn" onclick="triggerPwaInstall()">تنزيل التطبيق</button>
+      <button type="button" class="btn-cancel" style="padding:0.45rem 0.65rem;" onclick="dismissPwaBanner()">لاحقاً</button>
     </div>
   </div>
 
@@ -1442,6 +1449,42 @@
       return `<span class="flag-inline-badge">${renderCountryFlagSvg(code)}</span>`;
     }
 
+    async function shareStorefront() {
+      const shareUrl = window.location.href || 'https://zawiyatalhadath.github.io/Haya-story/';
+      const shareTitle = 'HAYA STORY — أرقام التفعيل والشحن الفوري';
+      const shareText = 'تفضل بزيارة متجر HAYA STORY لأرقام التفعيل الفورية والخدمات الرقمية:';
+
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: shareTitle,
+            text: shareText,
+            url: shareUrl
+          });
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try {
+          await navigator.clipboard.writeText(`${shareText} ${shareUrl}`);
+          showToast('تم نسخ رابط الموقع بنجاح — يمكنك لصقه ومشاركته أينما تشاء.');
+          return;
+        } catch (_) {}
+      }
+
+      showToast(`رابط الموقع: ${shareUrl}`);
+    }
+
+    function showPwaBannerIfNeeded() {
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      if (isStandalone) return;
+      const banner = document.getElementById('pwaInstallBanner');
+      if (banner) banner.style.display = 'flex';
+    }
+
     function initPwaSupport() {
       try {
         const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="42" fill="#0e1626"/><text x="96" y="114" text-anchor="middle" fill="#f59e0b" font-size="62" font-weight="900" font-family="sans-serif">HS</text></svg>`;
@@ -1481,28 +1524,45 @@
       window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
         deferredPwaPrompt = e;
-        const banner = document.getElementById('pwaInstallBanner');
-        if (banner) banner.style.display = 'flex';
+        const btn = document.getElementById('pwaInstallBtn');
+        if (btn) {
+          btn.style.display = 'inline-block';
+          btn.innerText = 'تنزيل التطبيق';
+        }
+        showPwaBannerIfNeeded();
       });
 
       const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent || '');
+      const hint = document.getElementById('pwaInstallHint');
+      const btn = document.getElementById('pwaInstallBtn');
+
       if (isIos) {
-        const hint = document.getElementById('pwaInstallHint');
-        const btn = document.getElementById('pwaInstallBtn');
-        const banner = document.getElementById('pwaInstallBanner');
-        if (hint) hint.innerText = 'من متصفح Safari اضغط زر المشاركة ثم "إضافة إلى الشاشة الرئيسية".';
+        if (hint) hint.innerText = 'من متصفح Safari اضغط زر المشاركة (⬆️) ثم اختر "إضافة إلى الشاشة الرئيسية".';
         if (btn) btn.style.display = 'none';
-        if (banner) banner.style.display = 'flex';
+      } else if (hint && btn) {
+        hint.innerText = 'ثبّت المتجر كتطبيق على هاتفك أو اللابتوب ليظهر فوراً أمامك على الشاشة.';
+        btn.style.display = 'inline-block';
       }
+
+      setTimeout(showPwaBannerIfNeeded, 700);
     }
 
     async function triggerPwaInstall() {
-      if (!deferredPwaPrompt) return;
-      deferredPwaPrompt.prompt();
-      await deferredPwaPrompt.userChoice.catch(() => {});
-      deferredPwaPrompt = null;
-      const banner = document.getElementById('pwaInstallBanner');
-      if (banner) banner.style.display = 'none';
+      if (deferredPwaPrompt) {
+        deferredPwaPrompt.prompt();
+        await deferredPwaPrompt.userChoice.catch(() => {});
+        deferredPwaPrompt = null;
+        const banner = document.getElementById('pwaInstallBanner');
+        if (banner) banner.style.display = 'none';
+        return;
+      }
+
+      const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent || '');
+      if (isIos) {
+        showToast('في آيفون: اضغط مشاركة ثم "إضافة إلى الشاشة الرئيسية".');
+      } else {
+        showToast('من قائمة المتصفح (⋮) اختر "تثبيت التطبيق" أو "إضافة إلى الشاشة الرئيسية".');
+      }
     }
 
     function dismissPwaBanner() {
@@ -4248,43 +4308,97 @@
         await loadAdminFeed();
         await loadAdminUsers();
       } catch (err) {
-        showToast(err.message || "تعذر تحديث حالة الإشعار.");
+        showToast("تعذر تحديث حالة الإشعار: " + (err.message || ""));
       }
     };
 
-    async function loadAdminFeed() {
-      if (!window.__hayaAdminToken) return;
-      const feed = document.getElementById("adminReceiptsFeed");
-      try {
-        const snap = await getDocs(query(collection(db, "topup_receipts"), limit(50)));
-        const list = [];
-        snap.forEach(d => list.push({ id: d.id, ...d.data() }));
-        list.sort((a, b) => String(b.createdAtIso || "").localeCompare(String(a.createdAtIso || "")));
-        cachedAdminReceipts = list;
-
-        if (!list.length) {
-          feed.innerText = "لا توجد إشعارات شحن مسجلة بعد.";
-          return;
-        }
-        feed.innerHTML = list.map(r => `
-          <div class="receipt-item-card">
-            <div><strong>${r.userEmail || r.userId || ""}</strong> — <span style="color:#fbbf24;">${formatReceiptAmountText(r)}</span> (${WALLET_LABELS[r.method] || r.method || ""})</div>
-            <div style="color:#94a3b8;">رقم العملية: ${r.refCode || r.txId || ""} | الحالة: ${formatStatusBadge(r.status)}</div>
-            <div style="color:#64748b; font-size:0.72rem;">UID: <span style="user-select:all;">${r.userId || ""}</span></div>
-            <div class="receipt-actions-row">
-              <button type="button" class="btn-approve-mini" onclick="adminDecideReceipt('${r.id}', 'approve')">موافقة</button>
-              <button type="button" class="btn-reject-mini" onclick="adminDecideReceipt('${r.id}', 'reject')">رفض</button>
-            </div>
-          </div>
-        `).join("");
-      } catch (err) {
-        feed.innerText = "تعذر تحميل السجل: " + (err.message || "");
+    window.exportTopupReceiptsCsv = function () {
+      if (!cachedAdminReceipts.length) {
+        showToast("لا توجد إشعارات لتصديرها.");
+        return;
       }
-    }
+      const headers = ["ReceiptID", "UserEmail", "UserID", "Method", "Amount", "Currency", "EstimatedUSD", "RefCode", "Status", "Date"];
+      const rows = cachedAdminReceipts.map(r => {
+        const usdVal = r.estimatedUsd !== undefined ? Number(r.estimatedUsd) : computeUsdFromReceipt(r);
+        return [
+          r.id,
+          r.userEmail || "",
+          r.userId || "",
+          r.method || "",
+          r.amount || 0,
+          r.currency || "USD",
+          usdVal.toFixed(2),
+          r.refCode || "",
+          r.status || "pending",
+          r.createdAtIso || ""
+        ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(",");
+      });
+      const csvContent = "\uFEFF" + [headers.join(","), ...rows].join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `hayastory-topups-${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("تم تصدير ملف CSV بنجاح.");
+    };
 
-    async function loadAdminOrders() {
-      if (!window.__hayaAdminToken) return;
+    window.renderAdminOrdersList = function () {
       const feed = document.getElementById("adminOrdersFeed");
+      const countEl = document.getElementById("adminOrdersCount");
+      if (!feed) return;
+
+      const q = String(document.getElementById("adminOrderSearchInput")?.value || "").trim().toLowerCase();
+      const filtered = cachedAdminOrders.filter(o => {
+        if (!q) return true;
+        return (
+          String(o.userEmail || "").toLowerCase().includes(q) ||
+          String(o.userName || "").toLowerCase().includes(q) ||
+          String(o.userId || "").toLowerCase().includes(q) ||
+          String(o.packageTitle || "").toLowerCase().includes(q) ||
+          String(o.brandName || "").toLowerCase().includes(q) ||
+          String(o.countryLabel || "").toLowerCase().includes(q) ||
+          String(o.phoneNumber || "").toLowerCase().includes(q) ||
+          String(o.smsCode || "").toLowerCase().includes(q)
+        );
+      });
+
+      if (countEl) countEl.innerText = String(filtered.length);
+
+      if (!filtered.length) {
+        feed.innerHTML = `<div style="color:#94a3b8;">لا توجد مشتريات مسجلة مطابقة للبحث.</div>`;
+        return;
+      }
+
+      feed.innerHTML = filtered.slice(0, 100).map(o => {
+        const who = o.userEmail || o.userName || o.userId || "مستخدم";
+        const countryPart = o.countryLabel ? ` | ${o.countryLabel}` : "";
+        const priceNum = Number(o.price || 0);
+        const deliveryInfo = o.phoneNumber
+          ? `الرقم: ${o.phoneNumber}${o.smsCode ? ` | الكود: ${o.smsCode}` : " | بانتظار الكود"}`
+          : (o.deliveryData || o.playerId || "");
+        const dateStr = o.createdAt ? String(o.createdAt).replace("T", " ").slice(0, 16) : "";
+
+        return `
+          <div class="user-account-row">
+            <div>
+              <div><strong style="color:#fff;">${o.packageTitle || o.brandName || "طلب"}</strong>${countryPart} — <span style="color:#fbbf24; font-weight:800;">${priceNum.toFixed(2)}$</span></div>
+              <div style="font-size:0.74rem; color:#94a3b8;">الزبون: <span style="color:#93c5fd;">${who}</span> ${dateStr ? `| ${dateStr}` : ""}</div>
+              ${deliveryInfo ? `<div class="sms-delivery-chip">${deliveryInfo}</div>` : ""}
+            </div>
+            <div>${formatStatusBadge(o.status || "pending")}</div>
+          </div>
+        `;
+      }).join("");
+    };
+
+    window.loadAdminOrders = async function () {
+      const feed = document.getElementById("adminOrdersFeed");
+      if (!feed) return;
+      feed.innerHTML = "جارٍ تحميل سجل المشتريات...";
       try {
         const snap = await getDocs(query(collection(db, "orders"), limit(150)));
         const list = [];
@@ -4293,135 +4407,106 @@
         cachedAdminOrders = list;
         renderAdminOrdersList();
       } catch (err) {
-        if (feed) feed.innerText = "تعذر تحميل سجل المشتريات: " + (err.message || "");
+        feed.innerHTML = `<div style="color:#fca5a5;">تعذر تحميل المشتريات: ${err.message || ""}</div>`;
       }
-    }
-
-    window.renderAdminOrdersList = function () {
-      const feed = document.getElementById("adminOrdersFeed");
-      const countEl = document.getElementById("adminOrdersCount");
-      if (!feed) return;
-
-      const qText = String(document.getElementById("adminOrderSearchInput")?.value || "").trim().toLowerCase();
-      const filtered = qText
-        ? cachedAdminOrders.filter(o =>
-            String(o.userEmail || "").toLowerCase().includes(qText) ||
-            String(o.userName || "").toLowerCase().includes(qText) ||
-            String(o.packageTitle || "").toLowerCase().includes(qText) ||
-            String(o.countryLabel || "").toLowerCase().includes(qText) ||
-            String(o.phoneNumber || "").toLowerCase().includes(qText) ||
-            String(o.smsCode || "").toLowerCase().includes(qText)
-          )
-        : cachedAdminOrders;
-
-      if (countEl) countEl.innerText = String(filtered.length);
-
-      if (!filtered.length) {
-        feed.innerText = "لا توجد طلبات شراء مطابقة.";
-        return;
-      }
-
-      feed.innerHTML = filtered.map(o => {
-        const dtStr = o.createdAt ? new Date(o.createdAt).toLocaleString("ar-EG") : "";
-        const countryInfo = o.countryLabel ? ` | الدولة: <strong style="color:#93c5fd;">${o.countryLabel}</strong>` : "";
-        const phoneInfo = o.phoneNumber ? ` | الرقم: <span style="font-family:monospace; color:#fbbf24;">${o.phoneNumber}</span>` : "";
-        const codeInfo = o.smsCode ? ` | الكود: <strong style="color:#34d399;">${o.smsCode}</strong>` : "";
-        const statusAr = o.status === "completed" ? "مكتمل" : (o.status === "cancelled" ? "ملغي ومسترجع" : "قيد التنفيذ / بانتظار الكود");
-
-        return `
-          <div class="user-account-row">
-            <div>
-              <div>
-                <strong style="color:#fff;">${o.packageTitle || o.brandName || "طلب"}</strong>
-                <span style="color:#fbbf24; font-weight:800;"> — ${Number(o.price || 0).toFixed(2)}$</span>
-                <span style="color:#94a3b8; font-size:0.74rem;"> (${statusAr})</span>
-              </div>
-              <div style="color:#cbd5e1; font-size:0.75rem;">
-                الزبون: <strong>${o.userName || "مستخدم"}</strong> (${o.userEmail || o.userId || ""})${countryInfo}${phoneInfo}${codeInfo}
-              </div>
-              <div style="color:#64748b; font-size:0.7rem;">${dtStr}</div>
-            </div>
-          </div>
-        `;
-      }).join("");
     };
-
-    async function loadAdminUsers() {
-      if (!window.__hayaAdminToken) return;
-      const feed = document.getElementById("adminUsersFeed");
-      try {
-        const snap = await getDocs(query(collection(db, "users"), limit(150)));
-        const list = [];
-        snap.forEach(d => {
-          const data = d.data() || {};
-          list.push({
-            uid: d.id,
-            name: data.name || (data.email ? String(data.email).split("@")[0] : "مستخدم"),
-            email: data.email || "",
-            balance: Number(data.balance || 0),
-            createdAt: data.createdAt?.toDate ? data.createdAt.toDate().toISOString() : ""
-          });
-        });
-        list.sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
-        cachedAdminUsers = list;
-        renderAdminUsersList();
-      } catch (err) {
-        if (feed) feed.innerText = "تعذر تحميل الحسابات: " + (err.message || "");
-      }
-    }
 
     window.renderAdminUsersList = function () {
       const feed = document.getElementById("adminUsersFeed");
       const countEl = document.getElementById("adminUsersCount");
       if (!feed) return;
 
-      const qText = String(document.getElementById("adminUserSearchInput")?.value || "").trim().toLowerCase();
-      const filtered = qText
-        ? cachedAdminUsers.filter(u =>
-            String(u.name || "").toLowerCase().includes(qText) ||
-            String(u.email || "").toLowerCase().includes(qText) ||
-            String(u.uid || "").toLowerCase().includes(qText)
-          )
-        : cachedAdminUsers;
+      const q = String(document.getElementById("adminUserSearchInput")?.value || "").trim().toLowerCase();
+      const filtered = cachedAdminUsers.filter(u => {
+        if (!q) return true;
+        return (
+          String(u.email || "").toLowerCase().includes(q) ||
+          String(u.name || "").toLowerCase().includes(q) ||
+          String(u.id || "").toLowerCase().includes(q)
+        );
+      });
 
       if (countEl) countEl.innerText = String(filtered.length);
 
       if (!filtered.length) {
-        feed.innerText = "لا توجد حسابات مطابقة.";
+        feed.innerHTML = `<div style="color:#94a3b8;">لا توجد حسابات مسجلة مطابقة للبحث.</div>`;
         return;
       }
 
       feed.innerHTML = filtered.map((u, idx) => {
-        const safeId = `rowBal_${idx}`;
+        const bal = Number(u.balance || 0).toFixed(2);
+        const displayName = u.name || (u.email ? u.email.split("@")[0] : "مستخدم");
         return `
           <div class="user-account-row">
             <div>
-              <div><strong style="color:#fff;">${u.name}</strong> — <span style="color:#93c5fd;">${u.email || "بدون بريد"}</span></div>
-              <div style="color:#64748b; font-size:0.72rem;">UID: <span style="user-select:all;">${u.uid}</span></div>
+              <div><strong style="color:#fff;">${displayName}</strong> — <span style="color:#93c5fd;">${u.email || "بدون بريد"}</span></div>
+              <div style="font-size:0.72rem; color:#94a3b8; font-family:monospace;">UID: ${u.id}</div>
             </div>
             <div class="user-bal-edit-group">
-              <span style="color:#34d399; font-weight:800;">${u.balance.toFixed(2)}$</span>
-              <input type="number" step="0.01" id="${safeId}" class="user-bal-input" value="${u.balance.toFixed(2)}" />
-              <button type="button" class="btn-approve-mini" onclick="adminQuickSaveUserBalance('${u.uid}', '${safeId}')">حفظ الرصيد</button>
+              <span style="color:#34d399; font-weight:800;">الرصيد: ${bal}$</span>
+              <input type="number" step="0.01" id="userBalInp_${idx}" class="user-bal-input" value="${bal}" />
+              <button type="button" class="btn-approve-mini" onclick="adminQuickSaveUserBalance('${u.id}', 'userBalInp_${idx}')">حفظ</button>
+              <button type="button" class="copy-mini-btn" onclick="adminSelectUid('${u.id}')">تحديد</button>
             </div>
           </div>
         `;
       }).join("");
     };
 
+    window.adminSelectUid = function (uid) {
+      const inp = document.getElementById("adminTargetUid");
+      if (inp) {
+        inp.value = uid;
+        inp.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+      showToast("تم تحديد UID المستخدم في حقل التعديل.");
+    };
+
     window.adminQuickSaveUserBalance = async function (uid, inputId) {
       const inp = document.getElementById(inputId);
-      const val = Number(inp ? inp.value : NaN);
-      if (!uid || !Number.isFinite(val) || val < 0) {
+      const balance = Number(inp ? inp.value : NaN);
+      if (!uid || !Number.isFinite(balance)) {
         showToast("أدخل رصيداً صحيحاً.");
         return;
       }
       try {
-        await setDoc(doc(db, "users", uid), { balance: Number(val.toFixed(2)) }, { merge: true });
-        showToast(`تم تحديث رصيد الحساب إلى ${val.toFixed(2)}$`);
+        await setDoc(doc(db, "users", uid), { balance: Number(balance.toFixed(2)) }, { merge: true });
+        showToast("تم تحديث رصيد المستخدم بنجاح.");
         await loadAdminUsers();
       } catch (err) {
-        showToast(err.message || "تعذر تحديث رصيد الحساب.");
+        showToast("تعذر تحديث الرصيد: " + (err.message || ""));
+      }
+    };
+
+    window.loadAdminUsers = async function () {
+      const feed = document.getElementById("adminUsersFeed");
+      if (!feed) return;
+      feed.innerHTML = "جارٍ تحميل الحسابات...";
+      try {
+        const snap = await getDocs(collection(db, "users"));
+        const list = [];
+        snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+        list.sort((a, b) => Number(b.balance || 0) - Number(a.balance || 0));
+        cachedAdminUsers = list;
+        renderAdminUsersList();
+      } catch (err) {
+        feed.innerHTML = `<div style="color:#fca5a5;">تعذر تحميل الحسابات: ${err.message || ""}</div>`;
+      }
+    };
+
+    window.adminUpdateUserBalance = async function () {
+      const uid = document.getElementById("adminTargetUid").value.trim();
+      const balance = Number(document.getElementById("adminTargetBalance").value);
+      if (!uid || !Number.isFinite(balance)) {
+        showToast("أدخل UID صحيحاً ورصيداً صحيحاً.");
+        return;
+      }
+      try {
+        await setDoc(doc(db, "users", uid), { balance: Number(balance.toFixed(2)) }, { merge: true });
+        showToast("تم تحديث رصيد المستخدم في قاعدة البيانات.");
+        await loadAdminUsers();
+      } catch (err) {
+        showToast("تعذر تحديث الرصيد: " + (err.message || ""));
       }
     };
 
@@ -4429,138 +4514,143 @@
       await Promise.all([loadAdminFeed(), loadAdminOrders(), loadAdminUsers()]);
     };
 
-    window.exportTopupReceiptsCsv = function () {
-      if (!cachedAdminReceipts.length) {
-        showToast("لا توجد بيانات إشعارات لتصديرها.");
-        return;
-      }
-      const headers = ["id", "userEmail", "userId", "method", "currency", "amount", "estimatedUsd", "refCode", "status", "createdAtIso"];
-      const rows = cachedAdminReceipts.map(r => headers.map(h => `"${String(r[h] ?? "").replace(/"/g, '""')}"`).join(","));
-      const csv = "\uFEFF" + [headers.join(","), ...rows].join("\n");
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `haya-story-topups-${new Date().toISOString().slice(0, 10)}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-    };
-
-    window.adminUpdateUserBalance = async function () {
-      const uid = document.getElementById("adminTargetUid").value.trim();
-      const bal = Number(document.getElementById("adminTargetBalance").value);
-      if (!uid || !Number.isFinite(bal) || bal < 0) {
-        showToast("أدخل UID صحيحاً ورصيداً صحيحاً.");
-        return;
-      }
+    async function loadAdminFeed() {
+      const feed = document.getElementById("adminReceiptsFeed");
+      if (!feed) return;
+      feed.innerHTML = "جارٍ التحميل...";
       try {
-        await setDoc(doc(db, "users", uid), { balance: Number(bal.toFixed(2)) }, { merge: true });
-        showToast(`تم تحديث رصيد المستخدم إلى ${bal.toFixed(2)}$`);
-        await loadAdminUsers();
-      } catch (err) {
-        showToast(err.message || "تعذر تحديث الرصيد.");
-      }
-    };
+        const snap = await getDocs(query(collection(db, "topup_receipts"), limit(50)));
+        const list = [];
+        snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+        list.sort((a, b) => String(b.createdAtIso || "").localeCompare(String(a.createdAtIso || "")));
+        cachedAdminReceipts = list;
 
-    function bindUserRealtime(user) {
+        if (!list.length) {
+          feed.innerHTML = "لا توجد إشعارات شحن حتى الآن.";
+          return;
+        }
+        feed.innerHTML = list.map(r => {
+          const isPending = !r.status || r.status === "pending";
+          const actionsHtml = isPending
+            ? `<div class="receipt-actions-row">
+                 <button type="button" class="btn-approve-mini" onclick="adminDecideReceipt('${r.id}', 'approve')">موافقة وإضافة الرصيد</button>
+                 <button type="button" class="btn-reject-mini" onclick="adminDecideReceipt('${r.id}', 'reject')">رفض</button>
+               </div>`
+            : "";
+
+          return `
+            <div class="receipt-item-card">
+              <div><strong style="color:#fbbf24;">${WALLET_LABELS[r.method] || r.method}</strong> — ${formatReceiptAmountText(r)} — ${formatStatusBadge(r.status || "pending")}</div>
+              <div>المرجع: <span style="font-family:monospace;">${r.refCode}</span></div>
+              <div style="font-size:0.72rem; color:#94a3b8;">المستخدم: ${r.userEmail || r.userId}</div>
+              ${actionsHtml}
+            </div>
+          `;
+        }).join("");
+      } catch (err) {
+        feed.innerHTML = `تعذر تحميل السجل: ${err.message || ""}`;
+      }
+    }
+
+    function renderMyOrders(list) {
+      const sec = document.getElementById("myOrdersSection");
+      const box = document.getElementById("myOrdersList");
+      const cnt = document.getElementById("myOrdersCount");
+      if (!list.length) {
+        sec.style.display = "none";
+        return;
+      }
+      sec.style.display = "block";
+      cnt.innerText = `${list.length} طلب`;
+      box.innerHTML = list.map(o => {
+        const countryTag = o.countryLabel ? ` — ${o.countryLabel}` : "";
+        const priceNum = Number(o.price || 0);
+        const safePkg = String(o.packageTitle || o.brandName || "رقم تفعيل").replace(/'/g, "\\'");
+        const safeCountry = String(o.countryLabel || "").replace(/'/g, "\\'");
+        const safePhone = String(o.phoneNumber || "").replace(/'/g, "\\'");
+        const safeCode = String(o.smsCode || "").replace(/'/g, "\\'");
+        const isRefunded = Boolean(o.refunded || o.status === "cancelled");
+
+        const openSmsBtn = o.phoneNumber
+          ? `<button type="button" class="copy-mini-btn" onclick="openExistingSmsOrder('${o.id}', '${safePhone}', '${safeCode}', '${safePkg}', '${safeCountry}', ${priceNum}, ${isRefunded})">عرض الرقم والكود</button>`
+          : "";
+
+        return `
+          <div class="order-row">
+            <div>
+              <div><strong>${o.packageTitle || o.brandName}</strong>${countryTag} — <span style="color:#fbbf24; font-weight:700;">${priceNum.toFixed(2)}$</span></div>
+              ${o.phoneNumber ? `<div class="sms-delivery-chip">الرقم: ${o.phoneNumber}${o.smsCode ? ` | الكود: ${o.smsCode}` : " | بانتظار الكود"}</div>` : ""}
+            </div>
+            <div style="display:flex; align-items:center; gap:0.5rem;">
+              ${openSmsBtn}
+              <span>${formatStatusBadge(o.status || "pending")}</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    onAuthStateChanged(auth, async (user) => {
       if (unsubUser) { unsubUser(); unsubUser = null; }
       if (unsubOrders) { unsubOrders(); unsubOrders = null; }
 
+      window.__hayaCurrentUser = user || null;
+
+      const userBadge = document.getElementById("navUserBadge");
+      const balBadge = document.getElementById("navBalanceBadge");
+      const topupBtn = document.getElementById("navTopupBtn");
+      const authBtn = document.getElementById("navAuthBtn");
+      const logoutBtn = document.getElementById("navLogoutBtn");
+
       if (!user) {
-        window.__hayaCurrentUser = null;
-        document.getElementById("navUserBadge").innerText = "زائر";
-        document.getElementById("navBalanceBadge").style.display = "none";
-        document.getElementById("navTopupBtn").style.display = "none";
-        document.getElementById("navAuthBtn").style.display = "inline-block";
-        document.getElementById("navLogoutBtn").style.display = "none";
+        window.__hayaAdminToken = "";
+        saveAdminSessionToStorage('');
+        document.getElementById("adminDashboardSection").style.display = "none";
+        updateAdminSessionTimerUi();
+        userBadge.innerText = "زائر";
+        balBadge.style.display = "none";
+        topupBtn.style.display = "none";
+        authBtn.style.display = "inline-block";
+        logoutBtn.style.display = "none";
         document.getElementById("myOrdersSection").style.display = "none";
         return;
       }
 
-      window.__hayaCurrentUser = user;
-      document.getElementById("navUserBadge").innerText = user.displayName || user.email.split("@")[0];
-      document.getElementById("navBalanceBadge").style.display = "inline-block";
-      document.getElementById("navTopupBtn").style.display = "inline-block";
-      document.getElementById("navAuthBtn").style.display = "none";
-      document.getElementById("navLogoutBtn").style.display = "inline-block";
-      document.getElementById("myOrdersSection").style.display = "block";
+      userBadge.innerText = user.displayName || user.email.split("@")[0];
+      balBadge.style.display = "inline-block";
+      topupBtn.style.display = "inline-block";
+      authBtn.style.display = "none";
+      logoutBtn.style.display = "inline-block";
+
+      const savedAdmin = restoreAdminSessionFromStorage();
+      if (savedAdmin && savedAdmin.token && (!savedAdmin.email || savedAdmin.email === String(user.email || "").toLowerCase())) {
+        window.__hayaAdminToken = savedAdmin.token;
+        await unlockAdminDashboardUi(false);
+      }
 
       const userRef = doc(db, "users", user.uid);
-      unsubUser = onSnapshot(userRef, async (snap) => {
-        if (!snap.exists()) {
-          await setDoc(userRef, {
-            name: user.displayName || user.email.split("@")[0],
-            email: user.email || "",
-            balance: 0,
-            createdAt: serverTimestamp()
-          }, { merge: true });
-          document.getElementById("navBalanceVal").innerText = "0.00";
-          return;
-        }
-        const bal = Number(snap.data()?.balance || 0);
+      const snap = await getDoc(userRef);
+      if (!snap.exists()) {
+        await setDoc(userRef, {
+          name: user.displayName || user.email.split("@")[0],
+          email: user.email,
+          balance: 0,
+          createdAt: serverTimestamp()
+        }, { merge: true });
+      }
+
+      unsubUser = onSnapshot(userRef, (docSnap) => {
+        const bal = docSnap.exists() ? Number(docSnap.data()?.balance || 0) : 0;
         document.getElementById("navBalanceVal").innerText = bal.toFixed(2);
       });
 
-      const qOrders = query(collection(db, "orders"), where("userId", "==", user.uid), limit(30));
-      unsubOrders = onSnapshot(qOrders, (snap) => {
-        const rows = [];
-        snap.forEach(d => rows.push({ id: d.id, ...d.data() }));
-        rows.sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
-
-        const listEl = document.getElementById("myOrdersList");
-        const countEl = document.getElementById("myOrdersCount");
-        countEl.innerText = `${rows.length} طلب`;
-
-        if (!rows.length) {
-          listEl.innerText = "لا توجد طلبات مسجلة حتى الآن.";
-          return;
-        }
-        listEl.innerHTML = rows.map(o => {
-          const dt = o.createdAt ? new Date(o.createdAt).toLocaleString("ar-EG") : "";
-          const isSmsOrder = Boolean(o.phoneNumber || o.activationId);
-          const canOpenSms = isSmsOrder && o.status !== "cancelled";
-          const smsActionBtn = canOpenSms
-            ? `<button type="button" class="copy-mini-btn" onclick="openExistingSmsOrder('${(o.activationId || o.id).replace(/'/g, "\\'")}', '${(o.phoneNumber || "").replace(/'/g, "\\'")}', '${(o.smsCode || "").replace(/'/g, "\\'")}', '${(o.packageTitle || "").replace(/'/g, "\\'")}', '${(o.countryLabel || "").replace(/'/g, "\\'")}', ${Number(o.price || 0)}, false)">فتح الرقم / الكود</button>`
-            : "";
-
-          const statusText = o.status === "cancelled"
-            ? `<span style="color:#fca5a5;">ملغي (تم إرجاع الرصيد)</span>`
-            : (o.status === "completed" ? `<span style="color:#34d399;">مكتمل</span>` : `<span style="color:#fbbf24;">بانتظار الكود / قيد التنفيذ</span>`);
-
-          const deliveryLine = o.phoneNumber
-            ? `<div class="sms-delivery-chip">الرقم: ${o.phoneNumber}${o.smsCode ? ` | الكود: ${o.smsCode}` : ""}</div>`
-            : `<span style="color:#94a3b8;">${o.deliveryData || ""}</span>`;
-
-          return `
-            <div class="order-row">
-              <div>
-                <strong>${o.packageTitle || o.brandName || "طلب"}</strong>
-                ${o.countryLabel ? `<span style="color:#93c5fd;">(${o.countryLabel})</span>` : ""}
-                — <span style="color:#fbbf24; font-weight:700;">${Number(o.price || 0).toFixed(2)}$</span>
-                <div style="margin-top:0.2rem;">${deliveryLine}</div>
-                <div style="color:#64748b; font-size:0.73rem;">${dt}</div>
-              </div>
-              <div style="display:flex; align-items:center; gap:0.5rem;">
-                ${smsActionBtn}
-                ${statusText}
-              </div>
-            </div>
-          `;
-        }).join("");
+      const ordersQ = query(collection(db, "orders"), where("userId", "==", user.uid));
+      unsubOrders = onSnapshot(ordersQ, (qSnap) => {
+        const list = [];
+        qSnap.forEach(d => list.push({ id: d.id, ...d.data() }));
+        list.sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+        renderMyOrders(list);
       });
-    }
-
-    onAuthStateChanged(auth, (user) => {
-      bindUserRealtime(user);
-      const savedAdmin = restoreAdminSessionFromStorage();
-      if (savedAdmin && savedAdmin.token) {
-        const sameAccount = !user || !savedAdmin.email || savedAdmin.email === String(user.email || "").toLowerCase();
-        if (sameAccount) {
-          window.__hayaAdminToken = savedAdmin.token;
-          startAdminSessionWatcher();
-          updateAdminSessionTimerUi();
-        }
-      }
     });
   </script>
 </body>
