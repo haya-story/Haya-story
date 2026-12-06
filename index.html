@@ -613,7 +613,7 @@
         <button type="button" class="nav-btn nav-btn-green" id="navTopupBtn" style="display:none;" onclick="openTopupModal()">شحن الرصيد</button>
         <button type="button" class="nav-btn" id="navAuthBtn" onclick="openAuthModal('login')">دخول / حساب</button>
         <button type="button" class="nav-btn nav-btn-red" id="navLogoutBtn" style="display:none;" onclick="logoutAccount()">خروج</button>
-        <a href="https://wa.me/963953445723" target="_blank" class="nav-contact">تواصل مباشر: 0953445723</a>
+        <a href="https://t.me/HayaStore_2026_bot" target="_blank" class="nav-contact">تليجرام: @HayaStore_2026_bot</a>
       </div>
     </div>
   </nav>
@@ -625,7 +625,7 @@
         <h2>عروض <span>HAYA STORY</span> للشحن الفوري والموزعين!</h2>
         <p>شحن جميع الألعاب والبطاقات الرقمية وأرقام التفعيل بأسرع وقت — متاح أيضاً حجز هذه المساحة لإعلاناتكم التجارية.</p>
       </div>
-      <a href="https://wa.me/963953445723?text=مرحباً،%20أرغب%20بالاستفسار%20عن%20العروض%20أو%20حجز%20مساحة%20إعلانية" target="_blank" class="ad-cta">احجز إعلانك الآن</a>
+      <a href="https://t.me/HayaStore_2026_bot" target="_blank" class="ad-cta">احجز إعلانك الآن</a>
     </div>
 
     <div id="homeView">
@@ -702,6 +702,23 @@
             </div>
             <div id="adminReceiptsFeed" style="font-size:0.78rem; color:#cbd5e1; max-height:280px; overflow-y:auto;">جارٍ التحميل...</div>
           </div>
+
+          <div class="admin-card-sub" id="adminAdsCard">
+            <h4>إدارة وتعديل الإعلانات الرئيسية</h4>
+            <label style="font-size:0.78rem; color:#93c5fd; display:block; margin-bottom:0.25rem; font-weight:700;">البانر العلوي:</label>
+            <input type="text" id="adminTopAdTitle" class="admin-mini-input" placeholder="عنوان الإعلان العلوي" />
+            <input type="text" id="adminTopAdDesc" class="admin-mini-input" placeholder="نص الإعلان العلوي" />
+            <input type="text" id="adminTopAdCtaText" class="admin-mini-input" placeholder="نص زر الإعلان العلوي" />
+            <input type="text" id="adminTopAdCtaUrl" class="admin-mini-input" placeholder="رابط زر الإعلان العلوي (https://... أو #...)" />
+
+            <label style="font-size:0.78rem; color:#93c5fd; display:block; margin-top:0.35rem; margin-bottom:0.25rem; font-weight:700;">البانر الأوسط:</label>
+            <input type="text" id="adminMidAdTitle" class="admin-mini-input" placeholder="عنوان الإعلان الأوسط" />
+            <input type="text" id="adminMidAdDesc" class="admin-mini-input" placeholder="نص الإعلان الأوسط" />
+            <input type="text" id="adminMidAdCtaText" class="admin-mini-input" placeholder="نص زر الإعلان الأوسط" />
+            <input type="text" id="adminMidAdCtaUrl" class="admin-mini-input" placeholder="رابط زر الإعلان الأوسط (https://... أو #...)" />
+
+            <button type="button" class="buy-btn" onclick="adminSaveAds()">حفظ وتحديث الإعلانات</button>
+          </div>
         </div>
 
         <div class="users-admin-box">
@@ -732,12 +749,12 @@
         <div class="brands-grid" id="searchGrid"></div>
       </div>
 
-      <div id="sec-game" class="section-block">
+      <div id="sec-app" class="section-block">
         <div class="section-head">
-          <h3>شحن الألعاب المباشر</h3>
-          <span>اختر اللعبة لعرض كافة الفئات والأسعار</span>
+          <h3>أرقام التفعيل وتطبيقات الدردشة والذكاء الاصطناعي</h3>
+          <span>اختر القسم المطلوب لعرض الباقات والأسعار</span>
         </div>
-        <div class="brands-grid" id="grid-game"></div>
+        <div class="brands-grid" id="grid-app"></div>
       </div>
 
       <div class="ad-banner-mid" id="midAd">
@@ -745,23 +762,23 @@
           <h4>مساحة إعلانية مميزة — أعلن لمتجرك أو صفحتك هنا</h4>
           <p>تظهر هذه المساحة لجميع زوار متجر HAYA STORY يومياً وبشكل مريح وجذاب.</p>
         </div>
-        <a href="https://wa.me/963953445723?text=مرحباً،%20أرغب%20بحجز%20المساحة%20الإعلانية%20الوسطى" target="_blank" class="ad-mid-btn">تواصل للإعلان</a>
+        <a href="https://t.me/HayaStore_2026_bot" target="_blank" class="ad-mid-btn">تواصل عبر تليجرام</a>
+      </div>
+
+      <div id="sec-game" class="section-block">
+        <div class="section-head">
+          <h3>شحن الألعاب المباشر</h3>
+          <span>قيد التجهيز — ترقبونا قريباً</span>
+        </div>
+        <div class="brands-grid" id="grid-game"></div>
       </div>
 
       <div id="sec-card" class="section-block">
         <div class="section-head">
           <h3>البطاقات الرقمية والمتاجر العالمية</h3>
-          <span>أكواد رقمية فورية ومضمونة 100%</span>
+          <span>قيد التجهيز — ترقبونا قريباً</span>
         </div>
         <div class="brands-grid" id="grid-card"></div>
-      </div>
-
-      <div id="sec-app" class="section-block">
-        <div class="section-head">
-          <h3>تطبيقات الدردشة، الذكاء الاصطناعي، وأرقام التفعيل</h3>
-          <span>اختر القسم المطلوب لعرض الباقات والأسعار</span>
-        </div>
-        <div class="brands-grid" id="grid-app"></div>
       </div>
 
       <div id="myOrdersSection" class="section-block" style="display:none;">
@@ -811,7 +828,7 @@
       </div>
       <div class="modal-actions">
         <button type="button" class="btn-balance-buy" id="mBalanceBuyBtn" onclick="submitBalanceOrder()">شراء من الرصيد</button>
-        <button type="button" class="btn-confirm" id="mWhatsappBuyBtn" onclick="submitOrder()">طلب عبر واتساب</button>
+        <button type="button" class="btn-confirm" id="mTelegramBuyBtn" onclick="submitOrder()">طلب عبر تليجرام</button>
         <button type="button" class="btn-cancel" onclick="closeModal()">إلغاء</button>
       </div>
     </div>
@@ -936,7 +953,7 @@
   <div class="toast-msg" id="toastBox"></div>
 
   <footer>
-    جميع الحقوق محفوظة © HAYA STORY 2026 | خدمة العملاء والطلبات والإعلانات: 0953445723
+    جميع الحقوق محفوظة © HAYA STORY 2026 | للتواصل والطلبات والإعلانات عبر تليجرام فقط: @HayaStore_2026_bot
   </footer>
 
   <script>
@@ -1399,7 +1416,7 @@
       const noteText = WALLET_NOTES[method] || '';
 
       if (!wallet.address) {
-        box.innerHTML = `<div style="color:#fca5a5; font-size:0.83rem; font-weight:700;">هذه الوسيلة غير مفعّلة حالياً أو بانتظار تحديث العنوان. يرجى اختيار وسيلة أخرى أو التواصل عبر واتساب.</div>`;
+        box.innerHTML = `<div style="color:#fca5a5; font-size:0.83rem; font-weight:700;">هذه الوسيلة غير مفعّلة حالياً أو بانتظار تحديث العنوان. يرجى اختيار وسيلة أخرى أو التواصل عبر تليجرام @HayaStore_2026_bot.</div>`;
         return;
       }
 
@@ -1801,6 +1818,7 @@
       renderAdminWalletsList();
       syncExchangeRateUI();
       syncMarginUI();
+      renderAdsDom(true);
       if (showWelcomeMsg) {
         showToast('تم فتح لوحة التحكم.');
       }
@@ -2030,6 +2048,9 @@
 
     function createCardHTML(brand, idx) {
       const loadingAttr = idx < 6 ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
+      const isComingSoonCat = (brand.cat === 'game' || brand.cat === 'card');
+      const statusText = isComingSoonCat ? 'قيد التجهيز — ترقبونا قريباً' : `${brand.items.length} فئات متوفرة`;
+      const statusStyle = isComingSoonCat ? ' style="color:#fbbf24; font-weight:700;"' : '';
       return `
         <div class="brand-card" onclick="openBrand('${brand.id}')">
           <div class="brand-cover" style="background: ${brand.gradient}">
@@ -2039,7 +2060,7 @@
           </div>
           <div class="brand-info">
             <h4>${brand.name}</h4>
-            <span>${brand.items.length} فئات متوفرة</span>
+            <span${statusStyle}>${statusText}</span>
           </div>
         </div>
       `;
@@ -2052,9 +2073,10 @@
     }
 
     function renderAllSections() {
-      document.getElementById('grid-game').innerHTML = catalog.filter(b => b.cat === 'game').map((b, i) => createCardHTML(b, i)).join('');
-      document.getElementById('grid-card').innerHTML = catalog.filter(b => b.cat === 'card').map((b, i) => createCardHTML(b, i + 9)).join('');
-      document.getElementById('grid-app').innerHTML = catalog.filter(b => b.cat === 'app').map((b, i) => createCardHTML(b, i + 14)).join('');
+      const appItems = catalog.filter(b => b.cat === 'app').sort((a, b) => (a.id === 'numbers' ? -1 : b.id === 'numbers' ? 1 : 0));
+      document.getElementById('grid-app').innerHTML = appItems.map((b, i) => createCardHTML(b, i)).join('');
+      document.getElementById('grid-game').innerHTML = catalog.filter(b => b.cat === 'game').map((b, i) => createCardHTML(b, i + 5)).join('');
+      document.getElementById('grid-card').innerHTML = catalog.filter(b => b.cat === 'card').map((b, i) => createCardHTML(b, i + 14)).join('');
       applyCachedImagesToDom();
     }
 
@@ -2197,6 +2219,10 @@
       document.getElementById('catSubtitle').innerText = `طريقة التسليم: ${activeBrand.method} — اختر الفئة المطلوبة أدناه`;
 
       renderPackagesGrid(activeBrand);
+      if (activeBrand.cat === 'game' || activeBrand.cat === 'card') {
+        const noticeHtml = `<div style="grid-column:1/-1; background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.45); color:#fde68a; border-radius:12px; padding:0.85rem 1rem; text-align:center; font-weight:700; margin-bottom:0.25rem;">قيد التجهيز — ترقبونا قريباً</div>`;
+        document.getElementById('packagesGrid').insertAdjacentHTML('afterbegin', noticeHtml);
+      }
       if (activeBrand.isNumberService) {
         prefetchNumberPricesForBrand(activeBrand);
       }
@@ -2406,7 +2432,10 @@
       }
       text += `يرجى تأكيد الطلب وتزويدي بطريقة الدفع.`;
 
-      window.open(`https://wa.me/963953445723?text=${encodeURIComponent(text)}`, '_blank');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => {});
+      }
+      window.open(`https://t.me/HayaStore_2026_bot`, '_blank');
       closeModal();
     }
 
@@ -2443,11 +2472,95 @@
       document.getElementById('topupModal').style.display = 'none';
     }
 
+    const DEFAULT_ADS = {
+      topTitle: 'عروض HAYA STORY للشحن الفوري والموزعين!',
+      topDesc: 'شحن جميع الألعاب والبطاقات الرقمية وأرقام التفعيل بأسرع وقت — متاح أيضاً حجز هذه المساحة لإعلاناتكم التجارية.',
+      topCtaText: 'احجز إعلانك الآن',
+      topCtaUrl: 'https://t.me/HayaStore_2026_bot',
+      midTitle: 'مساحة إعلانية مميزة — أعلن لمتجرك أو صفحتك هنا',
+      midDesc: 'تظهر هذه المساحة لجميع زوار متجر HAYA STORY يومياً وبشكل مريح وجذاب.',
+      midCtaText: 'تواصل عبر تليجرام',
+      midCtaUrl: 'https://t.me/HayaStore_2026_bot'
+    };
+    window.__hayaAds = JSON.parse(JSON.stringify(DEFAULT_ADS));
+
+    function sanitizeAdUrl(url) {
+      const clean = String(url || '').trim();
+      if (!clean) return 'https://t.me/HayaStore_2026_bot';
+      if (/^(https?:\/\/|#|\/)/i.test(clean)) return clean;
+      return 'https://' + clean;
+    }
+
+    function renderAdsDom(syncInputs = false) {
+      const ads = { ...DEFAULT_ADS, ...(window.__hayaAds || {}) };
+      const topH2 = document.querySelector('#topAd .ad-content h2');
+      const topP = document.querySelector('#topAd .ad-content p');
+      const topA = document.querySelector('#topAd .ad-cta');
+      if (topH2) {
+        topH2.innerHTML = ads.topTitle.includes('HAYA STORY')
+          ? ads.topTitle.replace('HAYA STORY', '<span>HAYA STORY</span>')
+          : ads.topTitle;
+      }
+      if (topP) topP.innerText = ads.topDesc;
+      if (topA) {
+        topA.innerText = ads.topCtaText;
+        topA.href = sanitizeAdUrl(ads.topCtaUrl);
+      }
+
+      const midH4 = document.querySelector('#midAd .ad-mid-text h4');
+      const midP = document.querySelector('#midAd .ad-mid-text p');
+      const midA = document.querySelector('#midAd .ad-mid-btn');
+      if (midH4) midH4.innerText = ads.midTitle;
+      if (midP) midP.innerText = ads.midDesc;
+      if (midA) {
+        midA.innerText = ads.midCtaText;
+        midA.href = sanitizeAdUrl(ads.midCtaUrl);
+      }
+
+      if (syncInputs) {
+        const map = {
+          adminTopAdTitle: ads.topTitle,
+          adminTopAdDesc: ads.topDesc,
+          adminTopAdCtaText: ads.topCtaText,
+          adminTopAdCtaUrl: ads.topCtaUrl,
+          adminMidAdTitle: ads.midTitle,
+          adminMidAdDesc: ads.midDesc,
+          adminMidAdCtaText: ads.midCtaText,
+          adminMidAdCtaUrl: ads.midCtaUrl
+        };
+        Object.entries(map).forEach(([id, val]) => {
+          const el = document.getElementById(id);
+          if (el && document.activeElement !== el) el.value = val || '';
+        });
+      }
+    }
+
+    async function adminSaveAds() {
+      const nextAds = {
+        topTitle: String(document.getElementById('adminTopAdTitle')?.value || '').trim() || DEFAULT_ADS.topTitle,
+        topDesc: String(document.getElementById('adminTopAdDesc')?.value || '').trim() || DEFAULT_ADS.topDesc,
+        topCtaText: String(document.getElementById('adminTopAdCtaText')?.value || '').trim() || DEFAULT_ADS.topCtaText,
+        topCtaUrl: sanitizeAdUrl(document.getElementById('adminTopAdCtaUrl')?.value || DEFAULT_ADS.topCtaUrl),
+        midTitle: String(document.getElementById('adminMidAdTitle')?.value || '').trim() || DEFAULT_ADS.midTitle,
+        midDesc: String(document.getElementById('adminMidAdDesc')?.value || '').trim() || DEFAULT_ADS.midDesc,
+        midCtaText: String(document.getElementById('adminMidAdCtaText')?.value || '').trim() || DEFAULT_ADS.midCtaText,
+        midCtaUrl: sanitizeAdUrl(document.getElementById('adminMidAdCtaUrl')?.value || DEFAULT_ADS.midCtaUrl)
+      };
+      window.__hayaAds = nextAds;
+      renderAdsDom(true);
+      if (typeof window.__hayaPersistAdsToDb === 'function') {
+        await window.__hayaPersistAdsToDb(nextAds);
+      } else {
+        showToast('تم تحديث الإعلانات بنجاح.');
+      }
+    }
+
     hydrateLocalPricesCacheOnBoot();
     renderAllSections();
     renderAdminWalletsList();
     syncExchangeRateUI();
     syncMarginUI();
+    renderAdsDom(true);
 
     const popularNumberCodes = ['whatsapp', 'telegram', 'facebook', 'tiktok', 'google'];
     const numbersBrandRef = catalog.find(b => b.id === 'numbers');
@@ -2559,6 +2672,27 @@
     }, () => {
       syncMarginUI();
     });
+
+    onSnapshot(doc(db, "settings", "ads"), (snap) => {
+      if (snap.exists()) {
+        window.__hayaAds = { ...DEFAULT_ADS, ...(snap.data() || {}) };
+      }
+      renderAdsDom(true);
+    }, () => {
+      renderAdsDom(true);
+    });
+
+    window.__hayaPersistAdsToDb = async function (adsPayload) {
+      try {
+        await setDoc(doc(db, "settings", "ads"), {
+          ...adsPayload,
+          updatedAtIso: new Date().toISOString()
+        }, { merge: true });
+        showToast("تم حفظ وتحديث الإعلانات في قاعدة البيانات بنجاح.");
+      } catch (err) {
+        showToast("تم التحديث في الصفحة، وتعذر الحفظ في القاعدة: " + (err.message || ""));
+      }
+    };
 
     window.__hayaPersistPricingToDb = async function (payload) {
       try {
