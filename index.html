@@ -1025,6 +1025,7 @@
       syria: 'سوريا (Syria)',
       easttimor: 'تيمور الشرقية (East Timor)',
       salvador: 'السلفادور (El Salvador)',
+      suriname: 'سورينام (Suriname)',
       liberia: 'ليبيريا (Liberia)',
       bhutane: 'بوتان (Bhutan)',
       laos: 'لاوس (Laos)',
@@ -1871,7 +1872,7 @@
         const list = providerCountriesCache[pkg.productCode] || [];
         const found = list.find(c => c.country === selectedCountryCode);
         const base = found ? Number(found.basePrice) : getLowestBasePriceForProduct(pkg.productCode);
-        return base ? applyNumberProfitMargin(base) : null;
+        return base && base > 0 ? applyNumberProfitMargin(base) : null;
       }
       return parsePriceNum(pkg.price);
     }
@@ -2961,7 +2962,7 @@
       if (!activeBrand || !activePackage) return;
       const pid = document.getElementById("mPlayerId").value.trim() || null;
       const verifiedPrice = getVerifiedCatalogPrice(activeBrand.id, activePackage.title);
-      if (verifiedPrice === null || verifiedPrice <= 0) {
+      if (verifiedPrice === null || !Number.isFinite(verifiedPrice) || verifiedPrice <= 0) {
         showToast("يرجى الانتظار حتى يكتمل جلب السعر الحقيقي.");
         return;
       }
@@ -2976,14 +2977,16 @@
         const userRef = doc(db, "users", user.uid);
         const userSnap = await getDoc(userRef);
         const currentBal = userSnap.exists() ? Number(userSnap.data()?.balance || 0) : 0;
-        if (currentBal < verifiedPrice) {
-          throw new Error("رصيدك الحالي غير كافٍ لإتمام هذه الباقة.");
+        if (!Number.isFinite(currentBal) || currentBal < verifiedPrice) {
+          throw new Error(`رصيدك الحالي (${Number(currentBal || 0).toFixed(2)}$) غير كافٍ لإتمام هذه الباقة (${verifiedPrice.toFixed(2)}$).`);
         }
 
         if (activeBrand.isNumberService) {
-          const countryCode = activePackage.selectedCountry || (
-            (providerCountriesCache[activePackage.productCode]?.[0]?.country) || 'usa'
-          );
+          const selectEl = document.getElementById('mCountrySelect');
+          const chosenCode = selectEl && selectEl.value ? selectEl.value : activePackage.selectedCountry;
+          const list = providerCountriesCache[activePackage.productCode] || [];
+          const foundCountry = list.find(c => c.country === chosenCode) || list[0];
+          const countryCode = chosenCode || foundCountry?.country || 'usa';
           const countryLabel = activePackage.selectedCountryLabel || formatCountryLabel(countryCode);
           const productCode = activePackage.productCode || 'whatsapp';
 
@@ -3003,8 +3006,11 @@
             buyJson?.id || buyJson?.data?.id || buyJson?.activationId || ''
           ).trim();
 
-          if (!buyRes.ok || !phoneNumber) {
+          if (!buyRes.ok) {
             throw new Error(buyJson?.error || buyJson?.message || "تعذر شراء الرقم من المزوّد حالياً.");
+          }
+          if (!phoneNumber || !activationId) {
+            throw new Error(buyJson?.error || "لم يتم استلام رقم تفعيل صالح من المزوّد، يرجى تجربة دولة أخرى.");
           }
 
           if (Number.isFinite(Number(buyJson?.newBalance))) {
