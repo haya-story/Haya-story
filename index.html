@@ -658,7 +658,7 @@
             </div>
 
             <div style="margin-top:0.75rem; padding-top:0.65rem; border-top:1px solid #1e293b;">
-              <label style="font-size:0.78rem; color:#fbbf24; display:block; margin-bottom:0.3rem; font-weight:700;">هامش ربح الأرقام (%):</label>
+              <label style="font-size:0.78rem; color:#fbbf24; display:block; margin-bottom:0.3rem; font-weight:700;">هامش الربح (%):</label>
               <div style="display:flex; gap:0.45rem; align-items:center; margin-bottom:0.65rem;">
                 <input type="number" id="adminNumbersMarginInput" class="admin-mini-input" style="margin-bottom:0;" step="1" min="0" max="500" value="0" placeholder="0" />
                 <button type="button" class="copy-mini-btn" style="padding:0.55rem 0.85rem;" onclick="adminSaveNumbersMargin()">حفظ</button>
@@ -795,9 +795,9 @@
       <p id="mPkgName">الباقة المختارة</p>
 
       <div id="mCountryBox" style="display:none;">
-        <label for="mCountryFilter">ابحث عن دولة أو اختر من القائمة (من الأرخص للأغلى):</label>
+        <label for="mCountryFilter">ابحث عن دولة أو اختر من القائمة (من الأقل سعراً إلى الأعلى سعراً):</label>
         <input type="text" id="mCountryFilter" class="country-filter-input" oninput="filterCountryOptions()" placeholder="اكتب اسم الدولة للبحث السريع..." />
-        <label for="mCountrySelect">قائمة الدول والأسعار:</label>
+        <label for="mCountrySelect">قائمة الدول والأسعار (من الأقل سعراً للأعلى):</label>
         <select id="mCountrySelect" onchange="handleCountrySelectionChange()"></select>
         <div class="country-summary-box" id="mCountrySummary">جارٍ جلب أسعار الدول...</div>
         <div class="sms-helper-notice">
@@ -980,7 +980,7 @@
             const opPrice = Number(opVal?.cost ?? opVal?.price ?? entry?.basePrice ?? 0);
 
             if (Number.isFinite(opCount) && opCount >= AUTO_MIN_AVAILABLE && Number.isFinite(opPrice) && opPrice > 0) {
-              if (opCount > bestCount || (opCount === bestCount && opPrice < bestPrice)) {
+              if (opPrice < bestPrice || (opPrice === bestPrice && opCount > bestCount)) {
                 bestOp = opName;
                 bestPrice = opPrice;
                 bestCount = opCount;
@@ -1018,11 +1018,9 @@
       });
 
       cleanList.sort((a, b) => {
-        const countDiff = Number(b.availableCount || 0) - Number(a.availableCount || 0);
-        if (Math.abs(countDiff) >= 50) return countDiff;
         const priceDiff = Number(a.basePrice || 0) - Number(b.basePrice || 0);
-        if (Math.abs(priceDiff) > 0.0001) return priceDiff;
-        return countDiff;
+        if (Math.abs(priceDiff) > 0.000001) return priceDiff;
+        return Number(b.availableCount || 0) - Number(a.availableCount || 0);
       });
 
       return cleanList;
@@ -1262,7 +1260,7 @@
           numbersPromoNote: String(window.__hayaNumbersPromoNote || '')
         });
       } else {
-        showToast(`تم حفظ هامش ربح الأرقام: ${val}%`);
+        showToast(`تم حفظ هامش الربح: ${val}%`);
       }
     }
 
@@ -1805,26 +1803,26 @@
         gradient: 'linear-gradient(135deg, #064e3b 0%, #0d9488 100%)',
         method: 'تسليم فوري لكود التفعيل • اختر الدولة', needId: false, isNumberService: true,
         items: [
-          { title: 'رقم تفعيل واتساب', productCode: 'whatsapp', iconKey: 'whatsapp', sub: 'اختر الدولة لعرض السعر' },
-          { title: 'رقم تفعيل واتساب أعمال', productCode: 'whatsapp', iconKey: 'whatsapp_biz', sub: 'اختر الدولة لعرض السعر' },
-          { title: 'رقم تفعيل تيليجرام', productCode: 'telegram', iconKey: 'telegram', sub: 'اختر الدولة لعرض السعر' },
-          { title: 'رقم تفعيل فايبر / لاين', productCode: 'viber', iconKey: 'viber', sub: 'اختر الدولة لعرض السعر' },
-          { title: 'رقم تفعيل فيسبوك', productCode: 'facebook', iconKey: 'facebook', sub: 'اختر الدولة لعرض السعر' },
-          { title: 'رقم تفعيل إنستغرام', productCode: 'instagram', iconKey: 'instagram', sub: 'اختر الدولة لعرض السعر' },
-          { title: 'رقم تفعيل تيك توك', productCode: 'tiktok', iconKey: 'tiktok', sub: 'اختر الدولة لعرض السعر' },
-          { title: 'رقم تفعيل سناب شات', productCode: 'snapchat', iconKey: 'snapchat', sub: 'اختر الدولة لعرض السعر' },
-          { title: 'رقم تفعيل إكس (تويتر)', productCode: 'twitter', iconKey: 'twitter', sub: 'اختر الدولة لعرض السعر' },
-          { title: 'رقم تفعيل جوجل / جيميل / يوتيوب', productCode: 'google', iconKey: 'google', sub: 'اختر الدولة لعرض السعر' },
-          { title: 'رقم تفعيل مايكروسوفت / أوتلوك', productCode: 'microsoft', iconKey: 'microsoft', sub: 'اختر الدولة لعرض السعر' },
-          { title: 'رقم تفعيل ياهو', productCode: 'yahoo', iconKey: 'yahoo', sub: 'اختر الدولة لعرض السعر' },
-          { title: 'رقم تفعيل أمازون', productCode: 'amazon', iconKey: 'amazon', sub: 'اختر الدولة لعرض السعر' },
-          { title: 'رقم تفعيل علي إكسبريس', productCode: 'aliexpress', iconKey: 'aliexpress', sub: 'اختر الدولة لعرض السعر' },
-          { title: 'رقم تفعيل إيباي', productCode: 'ebay', iconKey: 'ebay', sub: 'اختر الدولة لعرض السعر' },
-          { title: 'رقم تفعيل أوبر', productCode: 'uber', iconKey: 'uber', sub: 'اختر الدولة لعرض السعر' },
-          { title: 'رقم تفعيل ستيم / إيبك جيمز', productCode: 'steam', iconKey: 'steam', sub: 'اختر الدولة لعرض السعر' },
-          { title: 'رقم تفعيل ديسكورد', productCode: 'discord', iconKey: 'discord', sub: 'اختر الدولة لعرض السعر' },
-          { title: 'رقم تفعيل روبلوكس / تويتش', productCode: 'roblox', iconKey: 'roblox', sub: 'اختر الدولة لعرض السعر' },
-          { title: 'تفعيل عام (جميع المنصات الأخرى)', productCode: 'other', iconKey: 'other', sub: 'اختر الدولة لعرض السعر' }
+          { title: 'رقم تفعيل واتساب', productCode: 'whatsapp', iconKey: 'whatsapp', sub: 'اختر الدولة لعرض السعر', fallbackBasePrice: 0.45 },
+          { title: 'رقم تفعيل واتساب أعمال', productCode: 'whatsapp', iconKey: 'whatsapp_biz', sub: 'اختر الدولة لعرض السعر', fallbackBasePrice: 0.45 },
+          { title: 'رقم تفعيل تيليجرام', productCode: 'telegram', iconKey: 'telegram', sub: 'اختر الدولة لعرض السعر', fallbackBasePrice: 0.35 },
+          { title: 'رقم تفعيل فايبر / لاين', productCode: 'viber', iconKey: 'viber', sub: 'اختر الدولة لعرض السعر', fallbackBasePrice: 0.15 },
+          { title: 'رقم تفعيل فيسبوك', productCode: 'facebook', iconKey: 'facebook', sub: 'اختر الدولة لعرض السعر', fallbackBasePrice: 0.12 },
+          { title: 'رقم تفعيل إنستغرام', productCode: 'instagram', iconKey: 'instagram', sub: 'اختر الدولة لعرض السعر', fallbackBasePrice: 0.12 },
+          { title: 'رقم تفعيل تيك توك', productCode: 'tiktok', iconKey: 'tiktok', sub: 'اختر الدولة لعرض السعر', fallbackBasePrice: 0.14 },
+          { title: 'رقم تفعيل سناب شات', productCode: 'snapchat', iconKey: 'snapchat', sub: 'اختر الدولة لعرض السعر', fallbackBasePrice: 0.20 },
+          { title: 'رقم تفعيل إكس (تويتر)', productCode: 'twitter', iconKey: 'twitter', sub: 'اختر الدولة لعرض السعر', fallbackBasePrice: 0.18 },
+          { title: 'رقم تفعيل جوجل / جيميل / يوتيوب', productCode: 'google', iconKey: 'google', sub: 'اختر الدولة لعرض السعر', fallbackBasePrice: 0.25 },
+          { title: 'رقم تفعيل مايكروسوفت / أوتلوك', productCode: 'microsoft', iconKey: 'microsoft', sub: 'اختر الدولة لعرض السعر', fallbackBasePrice: 0.20 },
+          { title: 'رقم تفعيل ياهو', productCode: 'yahoo', iconKey: 'yahoo', sub: 'اختر الدولة لعرض السعر', fallbackBasePrice: 0.18 },
+          { title: 'رقم تفعيل أمازون', productCode: 'amazon', iconKey: 'amazon', sub: 'اختر الدولة لعرض السعر', fallbackBasePrice: 0.20 },
+          { title: 'رقم تفعيل علي إكسبريس', productCode: 'aliexpress', iconKey: 'aliexpress', sub: 'اختر الدولة لعرض السعر', fallbackBasePrice: 0.12 },
+          { title: 'رقم تفعيل إيباي', productCode: 'ebay', iconKey: 'ebay', sub: 'اختر الدولة لعرض السعر', fallbackBasePrice: 0.25 },
+          { title: 'رقم تفعيل أوبر', productCode: 'uber', iconKey: 'uber', sub: 'اختر الدولة لعرض السعر', fallbackBasePrice: 0.22 },
+          { title: 'رقم تفعيل ستيم / إيبك جيمز', productCode: 'steam', iconKey: 'steam', sub: 'اختر الدولة لعرض السعر', fallbackBasePrice: 0.18 },
+          { title: 'رقم تفعيل ديسكورد', productCode: 'discord', iconKey: 'discord', sub: 'اختر الدولة لعرض السعر', fallbackBasePrice: 0.16 },
+          { title: 'رقم تفعيل روبلوكس / تويتش', productCode: 'roblox', iconKey: 'roblox', sub: 'اختر الدولة لعرض السعر', fallbackBasePrice: 0.15 },
+          { title: 'تفعيل عام (جميع المنصات الأخرى)', productCode: 'other', iconKey: 'other', sub: 'اختر الدولة لعرض السعر', fallbackBasePrice: 0.10 }
         ]
       },
       {
@@ -1928,8 +1926,10 @@
         const selectedCountryCode = selectEl ? selectEl.value : '';
         const list = filterAndRankCleanCountries(providerCountriesCache[pkg.productCode] || []);
         const found = list.find(c => c.country === selectedCountryCode);
-        const base = found ? Number(found.basePrice) : getLowestBasePriceForProduct(pkg.productCode);
-        return base ? applyNumberProfitMargin(base) : null;
+        const base = found
+          ? Number(found.basePrice)
+          : (getLowestBasePriceForProduct(pkg.productCode) ?? Number(pkg.fallbackBasePrice || 0.25));
+        return applyNumberProfitMargin(base);
       }
       return parsePriceNum(pkg.price);
     }
@@ -2222,15 +2222,16 @@
       const pkgGrid = document.getElementById('packagesGrid');
       pkgGrid.innerHTML = brand.items.map(item => {
         const isNum = Boolean(brand.isNumberService);
-        const lowestBase = isNum ? getLowestBasePriceForProduct(item.productCode) : null;
-        const hasRealPrice = isNum ? (lowestBase !== null && lowestBase > 0) : true;
+        const lowestBase = isNum
+          ? (getLowestBasePriceForProduct(item.productCode) ?? Number(item.fallbackBasePrice || 0.25))
+          : null;
         const displayPrice = isNum
-          ? (hasRealPrice ? formatNumberSellPrice(lowestBase) : 'جارٍ جلب السعر...')
+          ? formatNumberSellPrice(lowestBase)
           : item.price;
         const subText = isNum ? 'اختر الدولة لعرض كافة الأسعار' : item.sub;
         const btnLabel = isNum ? 'اختيار الدولة والأسعار' : 'شراء الآن';
         const priceLabel = isNum
-          ? (hasRealPrice ? `يبدأ من: ${displayPrice}` : displayPrice)
+          ? `يبدأ من: ${displayPrice}`
           : `السعر: ${displayPrice}`;
         const customIconSvg = isNum ? (NUMBER_SERVICE_ICONS[item.iconKey] || NUMBER_SERVICE_ICONS.other) : '';
         const iconContentHtml = isNum
@@ -2331,21 +2332,13 @@
       const chosen = list.find(c => c.country === (selectEl ? selectEl.value : ''));
 
       if (!chosen) {
-        const lowestBase = getLowestBasePriceForProduct(activePackage.productCode);
-        if (lowestBase !== null && lowestBase > 0) {
-          const fallbackFinal = applyNumberProfitMargin(lowestBase);
-          activePackage.selectedCountry = null;
-          activePackage.selectedCountryLabel = 'أقل سعر متاح';
-          activePackage.price = `${fallbackFinal.toFixed(2)}$`;
-          document.getElementById('mPkgName').innerText = `الخدمة: ${activePackage.title} — السعر: ${activePackage.price}`;
-          renderCountrySummaryBox(activePackage.selectedCountryLabel, activePackage.price, null);
-        } else {
-          activePackage.selectedCountry = null;
-          activePackage.selectedCountryLabel = 'جارٍ التحديث';
-          activePackage.price = 'جارٍ جلب السعر...';
-          document.getElementById('mPkgName').innerText = `الخدمة: ${activePackage.title}`;
-          renderCountrySummaryBox('جارٍ التحديث', 'جارٍ جلب السعر...', null);
-        }
+        const lowestBase = getLowestBasePriceForProduct(activePackage.productCode) ?? Number(activePackage.fallbackBasePrice || 0.25);
+        const fallbackFinal = applyNumberProfitMargin(lowestBase);
+        activePackage.selectedCountry = null;
+        activePackage.selectedCountryLabel = 'أقل سعر متاح';
+        activePackage.price = `${fallbackFinal.toFixed(2)}$`;
+        document.getElementById('mPkgName').innerText = `الخدمة: ${activePackage.title} — السعر: ${activePackage.price}`;
+        renderCountrySummaryBox(activePackage.selectedCountryLabel, activePackage.price, null);
         return;
       }
 
@@ -2423,6 +2416,7 @@
         price: pkgPrice,
         isNumberService: isNum,
         productCode: brandPkg?.productCode || 'whatsapp',
+        fallbackBasePrice: Number(brandPkg?.fallbackBasePrice || 0.25),
         selectedCountry: null,
         selectedCountryLabel: ''
       };
@@ -2525,10 +2519,9 @@
     syncExchangeRateUI();
     syncMarginUI();
 
-    const popularNumberCodes = ['whatsapp', 'telegram', 'facebook', 'tiktok', 'google'];
     const numbersBrandRef = catalog.find(b => b.id === 'numbers');
     if (numbersBrandRef) {
-      setTimeout(() => prefetchNumberPricesForBrand(numbersBrandRef, popularNumberCodes), 400);
+      setTimeout(() => prefetchNumberPricesForBrand(numbersBrandRef), 200);
     }
   </script>
 
