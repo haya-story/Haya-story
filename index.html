@@ -613,7 +613,7 @@
         <button type="button" class="nav-btn nav-btn-green" id="navTopupBtn" style="display:none;" onclick="openTopupModal()">شحن الرصيد</button>
         <button type="button" class="nav-btn" id="navAuthBtn" onclick="openAuthModal('login')">دخول / حساب</button>
         <button type="button" class="nav-btn nav-btn-red" id="navLogoutBtn" style="display:none;" onclick="logoutAccount()">خروج</button>
-        <a href="https://wa.me/963953445723" target="_blank" class="nav-contact">تواصل مباشر: 0953445723</a>
+        <a href="https://t.me/HayaStore_2026_bot" target="_blank" class="nav-contact">تليجرام: @HayaStore_2026_bot</a>
       </div>
     </div>
   </nav>
@@ -625,7 +625,7 @@
         <h2>عروض <span>HAYA STORY</span> للشحن الفوري والموزعين!</h2>
         <p>شحن جميع الألعاب والبطاقات الرقمية وأرقام التفعيل بأسرع وقت — متاح أيضاً حجز هذه المساحة لإعلاناتكم التجارية.</p>
       </div>
-      <a href="https://wa.me/963953445723?text=مرحباً،%20أرغب%20بالاستفسار%20عن%20العروض%20أو%20حجز%20مساحة%20إعلانية" target="_blank" class="ad-cta">احجز إعلانك الآن</a>
+      <a href="https://t.me/HayaStore_2026_bot" target="_blank" class="ad-cta">احجز إعلانك الآن</a>
     </div>
 
     <div id="homeView">
@@ -735,7 +735,7 @@
       <div id="sec-game" class="section-block">
         <div class="section-head">
           <h3>شحن الألعاب المباشر</h3>
-          <span>اختر اللعبة لعرض كافة الفئات والأسعار</span>
+          <span>قيد التجهيز — ترقبونا قريباً</span>
         </div>
         <div class="brands-grid" id="grid-game"></div>
       </div>
@@ -745,13 +745,13 @@
           <h4>مساحة إعلانية مميزة — أعلن لمتجرك أو صفحتك هنا</h4>
           <p>تظهر هذه المساحة لجميع زوار متجر HAYA STORY يومياً وبشكل مريح وجذاب.</p>
         </div>
-        <a href="https://wa.me/963953445723?text=مرحباً،%20أرغب%20بحجز%20المساحة%20الإعلانية%20الوسطى" target="_blank" class="ad-mid-btn">تواصل للإعلان</a>
+        <a href="https://t.me/HayaStore_2026_bot" target="_blank" class="ad-mid-btn">تواصل عبر تليجرام</a>
       </div>
 
       <div id="sec-card" class="section-block">
         <div class="section-head">
           <h3>البطاقات الرقمية والمتاجر العالمية</h3>
-          <span>أكواد رقمية فورية ومضمونة 100%</span>
+          <span>قيد التجهيز — ترقبونا قريباً</span>
         </div>
         <div class="brands-grid" id="grid-card"></div>
       </div>
@@ -811,7 +811,7 @@
       </div>
       <div class="modal-actions">
         <button type="button" class="btn-balance-buy" id="mBalanceBuyBtn" onclick="submitBalanceOrder()">شراء من الرصيد</button>
-        <button type="button" class="btn-confirm" id="mWhatsappBuyBtn" onclick="submitOrder()">طلب عبر واتساب</button>
+        <button type="button" class="btn-confirm" id="mTelegramBuyBtn" onclick="submitOrder()">طلب عبر تليجرام</button>
         <button type="button" class="btn-cancel" onclick="closeModal()">إلغاء</button>
       </div>
     </div>
@@ -936,7 +936,7 @@
   <div class="toast-msg" id="toastBox"></div>
 
   <footer>
-    جميع الحقوق محفوظة © HAYA STORY 2026 | خدمة العملاء والطلبات والإعلانات: 0953445723
+    جميع الحقوق محفوظة © HAYA STORY 2026 | للتواصل والطلبات والإعلانات عبر تليجرام فقط: @HayaStore_2026_bot
   </footer>
 
   <script>
@@ -1399,7 +1399,7 @@
       const noteText = WALLET_NOTES[method] || '';
 
       if (!wallet.address) {
-        box.innerHTML = `<div style="color:#fca5a5; font-size:0.83rem; font-weight:700;">هذه الوسيلة غير مفعّلة حالياً أو بانتظار تحديث العنوان. يرجى اختيار وسيلة أخرى أو التواصل عبر واتساب.</div>`;
+        box.innerHTML = `<div style="color:#fca5a5; font-size:0.83rem; font-weight:700;">هذه الوسيلة غير مفعّلة حالياً أو بانتظار تحديث العنوان. يرجى اختيار وسيلة أخرى أو التواصل عبر تليجرام @HayaStore_2026_bot.</div>`;
         return;
       }
 
@@ -2030,6 +2030,9 @@
 
     function createCardHTML(brand, idx) {
       const loadingAttr = idx < 6 ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
+      const isComingSoonCat = (brand.cat === 'game' || brand.cat === 'card');
+      const statusText = isComingSoonCat ? 'قيد التجهيز — ترقبونا قريباً' : `${brand.items.length} فئات متوفرة`;
+      const statusStyle = isComingSoonCat ? ' style="color:#fbbf24; font-weight:700;"' : '';
       return `
         <div class="brand-card" onclick="openBrand('${brand.id}')">
           <div class="brand-cover" style="background: ${brand.gradient}">
@@ -2039,7 +2042,7 @@
           </div>
           <div class="brand-info">
             <h4>${brand.name}</h4>
-            <span>${brand.items.length} فئات متوفرة</span>
+            <span${statusStyle}>${statusText}</span>
           </div>
         </div>
       `;
@@ -2197,6 +2200,10 @@
       document.getElementById('catSubtitle').innerText = `طريقة التسليم: ${activeBrand.method} — اختر الفئة المطلوبة أدناه`;
 
       renderPackagesGrid(activeBrand);
+      if (activeBrand.cat === 'game' || activeBrand.cat === 'card') {
+        const noticeHtml = `<div style="grid-column:1/-1; background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.45); color:#fde68a; border-radius:12px; padding:0.85rem 1rem; text-align:center; font-weight:700; margin-bottom:0.25rem;">قيد التجهيز — ترقبونا قريباً</div>`;
+        document.getElementById('packagesGrid').insertAdjacentHTML('afterbegin', noticeHtml);
+      }
       if (activeBrand.isNumberService) {
         prefetchNumberPricesForBrand(activeBrand);
       }
@@ -2406,7 +2413,10 @@
       }
       text += `يرجى تأكيد الطلب وتزويدي بطريقة الدفع.`;
 
-      window.open(`https://wa.me/963953445723?text=${encodeURIComponent(text)}`, '_blank');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => {});
+      }
+      window.open(`https://t.me/HayaStore_2026_bot`, '_blank');
       closeModal();
     }
 
