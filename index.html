@@ -125,11 +125,23 @@
 
     .section-block { margin-bottom: 1.8rem; }
     .section-head {
-      display: flex; align-items: center; justify-content: space-between;
+      display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap;
       margin-bottom: 0.9rem; padding-bottom: 0.45rem; border-bottom: 1px solid var(--border);
     }
     .section-head h3 { font-size: 1.15rem; color: #fff; }
     .section-head span { font-size: 0.8rem; color: var(--muted); }
+
+    .soon-pill {
+      display: inline-block;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      color: #fbbf24;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 0.15rem 0.6rem;
+      border-radius: 999px;
+      margin-top: 0.35rem;
+    }
 
     .brands-grid {
       display: grid;
@@ -144,6 +156,7 @@
       contain-intrinsic-size: 210px;
     }
     .brand-card:hover { transform: translateY(-4px); border-color: var(--gold); }
+    .brand-card.is-soon { opacity: 0.88; }
     .brand-cover {
       height: 118px; display: flex; align-items: center; justify-content: center;
       position: relative; padding: 0.6rem;
@@ -195,6 +208,40 @@
       padding: 0.55rem 1rem; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 0.86rem;
     }
 
+    .country-toolbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 0.85rem 1rem;
+      margin-bottom: 1.15rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .country-sort-group {
+      display: flex;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .sort-pill-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      padding: 0.42rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .sort-pill-btn.active, .sort-pill-btn:hover {
+      background: var(--accent);
+      color: #06281e;
+      border-color: var(--accent);
+    }
+
     .packages-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
@@ -205,14 +252,30 @@
       overflow: hidden; display: flex; flex-direction: column; transition: transform 0.2s ease, border-color 0.2s ease;
     }
     .pkg-card:hover { transform: translateY(-3px); border-color: var(--accent); }
+    .pkg-card.is-soon-card { border-color: rgba(245, 158, 11, 0.35); }
     .pkg-cover {
       height: 92px; display: flex; align-items: center; justify-content: center;
       position: relative; padding: 0.5rem;
     }
     .pkg-badge {
       position: absolute; top: 8px; right: 8px;
-      background: rgba(0,0,0,0.55); color: #fff; font-size: 0.7rem; font-weight: 700;
+      background: rgba(0,0,0,0.58); color: #fff; font-size: 0.7rem; font-weight: 700;
       padding: 0.14rem 0.5rem; border-radius: 999px;
+    }
+    .pkg-tag-top {
+      position: absolute; top: 8px; left: 8px;
+      font-size: 0.68rem; font-weight: 800;
+      padding: 0.14rem 0.52rem; border-radius: 999px;
+    }
+    .tag-cheapest {
+      background: rgba(16, 185, 129, 0.22);
+      border: 1px solid rgba(16, 185, 129, 0.65);
+      color: #6ee7b7;
+    }
+    .tag-popular {
+      background: rgba(245, 158, 11, 0.24);
+      border: 1px solid rgba(245, 158, 11, 0.68);
+      color: #fcd34d;
     }
     .pkg-icon-box {
       width: 66px; height: 66px; border-radius: 16px; overflow: hidden; z-index: 2;
@@ -222,6 +285,16 @@
     }
     .pkg-icon-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .pkg-icon-box svg { width: 38px; height: 38px; display: block; }
+    .flag-badge-icon {
+      font-size: 2.2rem;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(145deg, #1e293b 0%, #0f172a 100%);
+    }
     .pkg-body {
       padding: 0.85rem 0.75rem; text-align: center; display: flex; flex-direction: column;
       gap: 0.55rem; flex: 1; justify-content: space-between; background: var(--surface);
@@ -243,6 +316,17 @@
       width: 100%; background: linear-gradient(135deg, #059669 0%, #10b981 100%);
       color: #fff; border: none; padding: 0.58rem; border-radius: 9px;
       font-weight: 700; font-size: 0.85rem; cursor: pointer;
+    }
+    .soon-btn {
+      width: 100%;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fbbf24;
+      padding: 0.58rem;
+      border-radius: 9px;
+      font-weight: 800;
+      font-size: 0.84rem;
+      cursor: pointer;
     }
 
     .orders-box {
@@ -316,6 +400,18 @@
     }
     .sms-helper-notice strong {
       color: #fbbf24;
+    }
+
+    .price-update-alert {
+      margin-top: 0.55rem;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.65);
+      color: #fde68a;
+      border-radius: 9px;
+      padding: 0.6rem 0.75rem;
+      font-size: 0.82rem;
+      font-weight: 800;
+      line-height: 1.55;
     }
 
     .unavailable-numbers-alert {
@@ -729,7 +825,7 @@
     <div class="nav-inner">
       <a href="#" class="logo" id="brandLogo" onclick="handleBrandLogoClick(event)">HAYA <span>STORY</span></a>
       <div class="nav-search" id="searchContainer">
-        <input type="text" id="searchInput" autocomplete="off" oninput="handleSearch()" placeholder="ابحث عن لعبة أو بطاقة أو رقم تفعيل (واتساب، تيليجرام، جوجل، تيك توك...)" />
+        <input type="text" id="searchInput" autocomplete="off" oninput="handleSearch()" placeholder="ابحث عن رقم تفعيل (واتساب، تيليجرام، جوجل، تيك توك...) أو لعبة أو بطاقة..." />
       </div>
       <div class="nav-actions">
         <span class="nav-pill" id="navUserBadge">زائر</span>
@@ -757,8 +853,8 @@
     <div class="ad-banner-top" id="topAd">
       <span class="ad-tag">مساحة إعلانية</span>
       <div class="ad-content">
-        <h2 id="topAdTitle">عروض <span>HAYA STORY</span> للشحن الفوري والموزعين!</h2>
-        <p id="topAdDesc">شحن جميع الألعاب والبطاقات الرقمية وأرقام التفعيل بأسرع وقت — متاح أيضاً حجز هذه المساحة لإعلاناتكم التجارية.</p>
+        <h2 id="topAdTitle">عروض <span>HAYA STORY</span> لأرقام التفعيل والشحن الفوري!</h2>
+        <p id="topAdDesc">أرقام تفعيل فورية للتطبيقات والمنصات، وقسم الألعاب والبطاقات قريباً — متاح أيضاً حجز هذه المساحة لإعلاناتكم التجارية.</p>
       </div>
       <a href="https://wa.me/16073712916?text=مرحباً،%20أرغب%20بالاستفسار%20عن%20العروض%20أو%20حجز%20مساحة%20إعلانية" target="_blank" class="ad-cta" id="topAdCta">احجز إعلانك الآن</a>
     </div>
@@ -782,8 +878,8 @@
             </div>
             <label style="font-size:0.78rem; color:#cbd5e1; display:block; margin-bottom:0.3rem;">المزوّد المرتبط حالياً:</label>
             <select id="adminConnectedSiteSelect" class="admin-mini-select" onchange="handleConnectedSiteChange()">
-              <option value="5sim">مزوّد الأرقام الفورية</option>
-              <option value="cards_pending">مزوّد البطاقات (قيد الربط لاحقاً)</option>
+              <option value="5sim">مزوّد الأرقام الفورية (مفعّل)</option>
+              <option value="cards_pending">مزوّد البطاقات والألعاب (انتظرونا قريباً)</option>
             </select>
 
             <div class="provider-balance-box" id="providerBalanceBox">
@@ -903,11 +999,11 @@
       </div>
 
       <div class="quick-tabs">
-        <button class="tab-pill active" onclick="switchSectionView('all', this)">عرض جميع الأقسام</button>
-        <button class="tab-pill" onclick="switchSectionView('game', this)">قسم الألعاب (9)</button>
-        <button class="tab-pill" onclick="switchSectionView('card', this)">البطاقات العالمية (5)</button>
-        <button class="tab-pill" onclick="switchSectionView('app', this)">التطبيقات والبرامج (5)</button>
+        <button class="tab-pill active" onclick="switchSectionView('all', this)">أرقام التفعيل أولاً (الكل)</button>
         <button class="tab-pill" onclick="openBrand('numbers')">أرقام التفعيل (20 خدمة)</button>
+        <button class="tab-pill" onclick="switchSectionView('game', this)">قسم الألعاب (انتظرونا قريباً)</button>
+        <button class="tab-pill" onclick="switchSectionView('card', this)">البطاقات العالمية (انتظرونا قريباً)</button>
+        <button class="tab-pill" onclick="switchSectionView('app', this)">التطبيقات والباقات (انتظرونا قريباً)</button>
       </div>
 
       <div id="searchResultsSection" class="section-block" style="display: none;">
@@ -918,12 +1014,13 @@
         <div class="brands-grid" id="searchGrid"></div>
       </div>
 
-      <div id="sec-game" class="section-block">
+      <!-- القسم الأول والمفعّل: أرقام التفعيل -->
+      <div id="sec-numbers-priority" class="section-block">
         <div class="section-head">
-          <h3>شحن الألعاب المباشر</h3>
-          <span>اختر اللعبة لعرض كافة الفئات والأسعار</span>
+          <h3>أرقام تفعيل الخدمات والتطبيقات (مفعّل وفوري)</h3>
+          <span>اختر الخدمة لعرض الدول بالأعلام والأسعار النهائية</span>
         </div>
-        <div class="brands-grid" id="grid-game"></div>
+        <div class="brands-grid" id="grid-numbers-priority"></div>
       </div>
 
       <div class="ad-banner-mid" id="midAd">
@@ -934,18 +1031,27 @@
         <a href="https://wa.me/16073712916?text=مرحباً،%20أرغب%20بحجز%20المساحة%20الإعلانية%20الوسطى" target="_blank" class="ad-mid-btn" id="midAdBtn">تواصل للإعلان</a>
       </div>
 
+      <!-- الأقسام القادمة تحت الأرقام: انتظرونا قريباً -->
+      <div id="sec-game" class="section-block">
+        <div class="section-head">
+          <h3>شحن الألعاب المباشر — انتظرونا قريباً</h3>
+          <span>جاري تجهيز وربط المزوّد — انتظرونا قريباً</span>
+        </div>
+        <div class="brands-grid" id="grid-game"></div>
+      </div>
+
       <div id="sec-card" class="section-block">
         <div class="section-head">
-          <h3>البطاقات الرقمية والمتاجر العالمية</h3>
-          <span>أكواد رقمية فورية ومضمونة 100%</span>
+          <h3>البطاقات الرقمية والمتاجر العالمية — انتظرونا قريباً</h3>
+          <span>جاري تجهيز وربط المزوّد — انتظرونا قريباً</span>
         </div>
         <div class="brands-grid" id="grid-card"></div>
       </div>
 
       <div id="sec-app" class="section-block">
         <div class="section-head">
-          <h3>تطبيقات الدردشة، الذكاء الاصطناعي، وأرقام التفعيل</h3>
-          <span>اختر القسم المطلوب لعرض الباقات والأسعار</span>
+          <h3>التطبيقات والاشتراكات الرقمية — انتظرونا قريباً</h3>
+          <span>جاري تجهيز وربط المزوّد — انتظرونا قريباً</span>
         </div>
         <div class="brands-grid" id="grid-app"></div>
       </div>
@@ -964,12 +1070,24 @@
         <div class="sub-brand-identity">
           <div class="sub-icon-box" id="catImgBox"></div>
           <div class="sub-title-box">
-            <h2 id="catTitle">اسم اللعبة</h2>
-            <p id="catSubtitle">اختر الفئة المطلوبة للشحن الفوري</p>
+            <h2 id="catTitle">اسم القسم</h2>
+            <p id="catSubtitle">اختر الفئة أو الدولة المطلوبة</p>
           </div>
         </div>
         <button class="back-btn" onclick="goHome()">➜ رجوع للأقسام الرئيسية</button>
       </div>
+
+      <div id="countryToolbar" class="country-toolbar" style="display:none;">
+        <div class="country-sort-group">
+          <button type="button" class="sort-pill-btn active" id="sortAllBtn" onclick="setCountrySortMode('all', this)">جميع الدول</button>
+          <button type="button" class="sort-pill-btn" id="sortCheapestBtn" onclick="setCountrySortMode('cheapest', this)">الأرخص سعراً</button>
+          <button type="button" class="sort-pill-btn" id="sortPopularBtn" onclick="setCountrySortMode('popular', this)">الأكثر طلباً</button>
+        </div>
+        <div style="flex:1; min-width:200px; max-width:290px;">
+          <input type="text" id="gridCountrySearchInput" class="country-filter-input" style="margin-bottom:0;" oninput="renderCountryCardsGrid()" placeholder="ابحث عن دولة (إندونيسيا، أمريكا، مصر...)" />
+        </div>
+      </div>
+
       <div class="packages-grid" id="packagesGrid"></div>
     </div>
   </div>
@@ -993,16 +1111,19 @@
       <p id="mPkgName">الباقة المختارة</p>
 
       <div id="mCountryBox" style="display:none;">
-        <label for="mCountryFilter">ابحث عن دولة أو اختر من القائمة (من الأقل سعراً إلى الأعلى سعراً):</label>
+        <label for="mCountryFilter">ابحث عن دولة أو اختر من القائمة:</label>
         <input type="text" id="mCountryFilter" class="country-filter-input" oninput="filterCountryOptions()" placeholder="اكتب اسم الدولة للبحث السريع..." />
-        <label for="mCountrySelect">قائمة الدول المتاحة والأسعار (من الأقل سعراً للأعلى):</label>
+        <label for="mCountrySelect">قائمة الدول المتاحة والأسعار:</label>
         <select id="mCountrySelect" onchange="handleCountrySelectionChange()"></select>
         <div class="country-summary-box" id="mCountrySummary">جارٍ جلب أسعار الدول...</div>
+        <div id="mPriceRefreshAlert" class="price-update-alert" style="display:none;">
+          تم تحديث السعر، يرجى إعادة المحاولة لتأكيد السعر.
+        </div>
         <div id="mCountryUnavailableNotice" class="unavailable-numbers-alert" style="display:none;">
           أرقام غير متوفرة حالياً لهذه الدولة — يرجى اختيار دولة أخرى.
         </div>
         <div class="sms-helper-notice">
-          💡 <strong>تنبيه مهم:</strong> السعر الظاهر أمامك هو السعر النهائي المعتمد؛ ولن يُخصم أي مبلغ أعلى منه. في حال رفض التطبيق التنشيط أو لم يصل الكود، يمكنك <strong>إلغاء الرقم واسترجاع رصيدك فوراً</strong> بضغطة زر وتجربة دولة أخرى.
+          💡 <strong>تنبيه مهم:</strong> السعر الظاهر أمامك هو السعر النهائي المعتمد؛ ولن يُخصم أي مبلغ أعلى منه. في حال تأخر الكود أو لم يتم التنشيط، يمكنك <strong>إلغاء الرقم واسترجاع رصيدك فوراً</strong> بضغطة زر وتجربة دولة أخرى.
         </div>
       </div>
 
@@ -1041,7 +1162,7 @@
       </div>
 
       <div class="sms-helper-notice">
-        💡 إذا رفض التطبيق تنشيط الرقم (بسبب قيود التطبيق أو الدولة) أو تأخر الكود، اضغط <strong>إلغاء الرقم واسترجاع الرصيد</strong> لإعادة المبلغ فوراً إلى حسابك وجرّب دولة ثانية.
+        💡 إذا لم يصل الكود أو واجهت أي صعوبة في التفعيل، اضغط <strong>إلغاء الرقم واسترجاع الرصيد</strong> لإعادة المبلغ فوراً إلى حسابك وجرّب دولة ثانية.
       </div>
 
       <div class="modal-actions">
@@ -1155,10 +1276,11 @@
     const ACTIVE_COUNTRIES_STORAGE_KEY = 'hayastory_active_countries_v1';
     const CANONICAL_USDT_TRC20_ADDRESS = 'TXQEeZHZXs14NjJPbKbLq6c7b6eNACQiXG';
 
+    // الدول الأكثر شيوعاً ونظافة على 5sim
     const DEFAULT_CLEAN_COUNTRIES = [
+      'indonesia',
       'usa',
       'uk',
-      'indonesia',
       'india',
       'philippines',
       'vietnam',
@@ -1170,6 +1292,56 @@
       'germany',
       'france'
     ];
+
+    const POPULAR_COUNTRIES_RANK = new Set([
+      'indonesia',
+      'usa',
+      'uk',
+      'egypt',
+      'turkey',
+      'india',
+      'philippines',
+      'vietnam',
+      'malaysia',
+      'germany'
+    ]);
+
+    const COUNTRY_FLAGS = {
+      indonesia: '🇮🇩',
+      usa: '🇺🇸',
+      uk: '🇬🇧',
+      india: '🇮🇳',
+      philippines: '🇵🇭',
+      vietnam: '🇻🇳',
+      malaysia: '🇲🇾',
+      russia: '🇷🇺',
+      egypt: '🇪🇬',
+      turkey: '🇹🇷',
+      netherlands: '🇳🇱',
+      germany: '🇩🇪',
+      france: '🇫🇷',
+      canada: '🇨🇦',
+      australia: '🇦🇺',
+      uae: '🇦🇪',
+      saudiarabia: '🇸🇦',
+      jordan: '🇯🇴',
+      iraq: '🇮🇶',
+      morocco: '🇲🇦',
+      tunisia: '🇹🇳',
+      algeria: '🇩🇿',
+      brazil: '🇧🇷',
+      argentina: '🇦🇷',
+      mexico: '🇲🇽',
+      spain: '🇪🇸',
+      italy: '🇮🇹',
+      poland: '🇵🇱',
+      romania: '🇷🇴',
+      sweden: '🇸🇪',
+      norway: '🇳🇴',
+      thailand: '🇹🇭',
+      southkorea: '🇰🇷',
+      japan: '🇯🇵'
+    };
 
     const EXTRA_OUTSIDE_COUNTRIES = [
       'canada',
@@ -1204,8 +1376,8 @@
 
     const DEFAULT_ADS_CONFIG = {
       topVisible: true,
-      topTitle: 'عروض HAYA STORY للشحن الفوري والموزعين!',
-      topDesc: 'شحن جميع الألعاب والبطاقات الرقمية وأرقام التفعيل بأسرع وقت — متاح أيضاً حجز هذه المساحة لإعلاناتكم التجارية.',
+      topTitle: 'عروض HAYA STORY لأرقام التفعيل والشحن الفوري!',
+      topDesc: 'أرقام تفعيل فورية للتطبيقات والمنصات، وقسم الألعاب والبطاقات قريباً — متاح أيضاً حجز هذه المساحة لإعلاناتكم التجارية.',
       topCtaText: 'احجز إعلانك الآن',
       topCtaUrl: `${WHATSAPP_URL}?text=${encodeURIComponent('مرحباً، أرغب بالاستفسار عن العروض أو حجز مساحة إعلانية')}`,
       midVisible: true,
@@ -1217,7 +1389,14 @@
 
     window.__hayaAdsConfig = { ...DEFAULT_ADS_CONFIG };
     let activeCountryPoolTab = 'clean';
+    let currentCountrySortMode = 'all';
+    let activeNumberServicePkg = null;
     let deferredPwaPrompt = null;
+
+    function getCountryFlag(code) {
+      const clean = String(code || '').trim().toLowerCase();
+      return COUNTRY_FLAGS[clean] || '🌐';
+    }
 
     function initPwaSupport() {
       try {
@@ -1334,7 +1513,7 @@
           .filter(c => !EXCLUDED_COUNTRIES.has(c))
           .map(c => {
             const addedMark = allowedSet.has(c) ? ' ✓' : '';
-            return `<option value="${c}">${formatCountryLabel(c)}${addedMark}</option>`;
+            return `<option value="${c}">${getCountryFlag(c)} ${formatCountryLabel(c)}${addedMark}</option>`;
           }).join('');
       }
 
@@ -1345,7 +1524,7 @@
         } else {
           chipsEl.innerHTML = activeArr.map(code => `
             <span class="country-chip-tag">
-              <span>${code}</span>
+              <span>${getCountryFlag(code)} ${code}</span>
               <button type="button" class="country-chip-remove" title="إزالة" onclick="adminRemoveCountry('${code.replace(/'/g, "\\'")}')">×</button>
             </span>
           `).join('');
@@ -1568,9 +1747,9 @@
     };
 
     const COUNTRY_NAMES_AR = {
+      indonesia: 'إندونيسيا (Indonesia)',
       usa: 'الولايات المتحدة (USA)',
       uk: 'بريطانيا (UK)',
-      indonesia: 'إندونيسيا (Indonesia)',
       india: 'الهند (India)',
       philippines: 'الفلبين (Philippines)',
       vietnam: 'فيتنام (Vietnam)',
@@ -1729,6 +1908,14 @@
       refreshAllAdminData();
     }
 
+    function lockAdminSession() {
+      window.__hayaAdminToken = '';
+      saveAdminSessionToStorage('');
+      document.getElementById('adminDashboardSection').style.display = 'none';
+      updateAdminSessionTimerUi();
+      showToast('تم قفل لوحة التحكم.');
+    }
+
     function readCachedProductCountries(code) {
       try {
         const raw = localStorage.getItem(`hayastory_5sim_${code}`);
@@ -1812,6 +1999,9 @@
       if (activeBrand && activeBrand.id === 'numbers') {
         renderPackagesGrid(activeBrand);
       }
+      if (activeNumberServicePkg) {
+        renderCountryCardsGrid();
+      }
       if (activePackage && activePackage.isNumberService) {
         populateCountryOptionsForPackage(activePackage);
       }
@@ -1820,6 +2010,7 @@
     function setCountryUnavailableAlert(isUnavailable, messageText = '') {
       const noticeEl = document.getElementById('mCountryUnavailableNotice');
       const buyBtn = document.getElementById('mBalanceBuyBtn');
+      const refreshShown = document.getElementById('mPriceRefreshAlert')?.style.display === 'block';
       if (noticeEl) {
         noticeEl.style.display = isUnavailable ? 'block' : 'none';
         if (isUnavailable && messageText) {
@@ -1829,7 +2020,26 @@
         }
       }
       if (buyBtn && activePackage && activePackage.isNumberService) {
-        buyBtn.disabled = Boolean(isUnavailable);
+        buyBtn.disabled = Boolean(isUnavailable) && !refreshShown;
+      }
+    }
+
+    function setPriceRefreshAlert(showMsg, customText = '') {
+      const alertEl = document.getElementById('mPriceRefreshAlert');
+      const buyBtn = document.getElementById('mBalanceBuyBtn');
+      if (alertEl) {
+        alertEl.style.display = showMsg ? 'block' : 'none';
+        if (showMsg) {
+          alertEl.innerText = customText || 'تم تحديث السعر، يرجى إعادة المحاولة لتأكيد السعر.';
+        }
+      }
+      if (buyBtn && activePackage && activePackage.isNumberService) {
+        if (showMsg) {
+          buyBtn.disabled = false;
+          buyBtn.innerText = 'إعادة المحاولة وتأكيد السعر';
+        } else {
+          buyBtn.innerText = 'شراء من الرصيد';
+        }
       }
     }
 
@@ -1892,9 +2102,9 @@
         if (nameEl) nameEl.innerText = 'مزوّد الأرقام الفورية';
         refreshActiveProviderBalance();
       } else {
-        if (nameEl) nameEl.innerText = 'مزوّد البطاقات';
-        if (balEl) balEl.innerText = 'غير مربوط بعد';
-        if (metaEl) metaEl.innerText = 'يتم ربطه لاحقاً';
+        if (nameEl) nameEl.innerText = 'مزوّد البطاقات والألعاب';
+        if (balEl) balEl.innerText = 'انتظرونا قريباً';
+        if (metaEl) metaEl.innerText = 'قيد الربط لاحقاً';
         if (alertEl) alertEl.innerHTML = '';
       }
     }
@@ -2168,230 +2378,9 @@
 
     const catalog = [
       {
-        id: 'pubg', slug: 'pubg', primaryImg: 'images/pubg.jpg', badge: 'PUBG', cat: 'game', name: 'ببجي موبايل', en: 'PUBG MOBILE',
-        gradient: 'linear-gradient(135deg, #78350f 0%, #d97706 100%)',
-        method: 'شحن مباشر بالـ ID', needId: true, idLabel: 'أدخل Player ID في ببجي:',
-        items: [
-          { title: '60 شدة (UC)', sub: 'شحن فوري مباشر', price: '1$' },
-          { title: '325 شدة (UC)', sub: '300 + 25 شدة مجانية', price: '5$' },
-          { title: '660 شدة (UC)', sub: '600 + 60 شدة مجانية', price: '10$' },
-          { title: '1800 شدة (UC)', sub: '1500 + 300 شدة مجانية', price: '25$' },
-          { title: '3850 شدة (UC)', sub: '3000 + 850 شدة مجانية', price: '50$' },
-          { title: '8100 شدة (UC)', sub: '6000 + 2100 شدة مجانية', price: '100$' },
-          { title: 'اشتراك Prime', sub: 'اشتراك شهري', price: '1.5$' },
-          { title: 'اشتراك Prime Plus', sub: 'اشتراك شهري بلس', price: '10$' }
-        ]
-      },
-      {
-        id: 'freefire', slug: 'freefire', primaryImg: 'images/freefire.jpg', badge: 'FREE FIRE', cat: 'game', name: 'فري فاير', en: 'FREE FIRE',
-        gradient: 'linear-gradient(135deg, #7f1d1d 0%, #dc2626 100%)',
-        method: 'شحن مباشر بالـ ID', needId: true, idLabel: 'أدخل Player ID في فري فاير:',
-        items: [
-          { title: '100 جوهرة', sub: 'شحن فوري بالـ ID', price: '1.2$' },
-          { title: '210 جوهرة', sub: 'شحن فوري بالـ ID', price: '2.3$' },
-          { title: '310 جوهرة', sub: 'شحن فوري بالـ ID', price: '3.4$' },
-          { title: '530 جوهرة', sub: 'شحن فوري بالـ ID', price: '5.5$' },
-          { title: '1080 جوهرة', sub: 'شحن فوري بالـ ID', price: '10.8$' },
-          { title: '2200 جوهرة', sub: 'شحن فوري بالـ ID', price: '21.5$' },
-          { title: 'عضوية أسبوعية', sub: 'Weekly Membership', price: '2.2$' },
-          { title: 'عضوية شهرية', sub: 'Monthly Membership', price: '10.5$' }
-        ]
-      },
-      {
-        id: 'jawaker', slug: 'jawaker', primaryImg: 'images/jawaker.jpg', badge: 'JAWAKER', cat: 'game', name: 'جواكر', en: 'JAWAKER',
-        gradient: 'linear-gradient(135deg, #7f1d1d 0%, #b91c1c 100%)',
-        method: 'شحن مباشر برقم اللاعب', needId: true, idLabel: 'أدخل رقم اللاعب في جواكر:',
-        items: [
-          { title: '10,000 توكنز', sub: 'Jawaker Tokens', price: '1.5$' },
-          { title: '25,000 توكنز', sub: 'Jawaker Tokens', price: '3.5$' },
-          { title: '60,000 توكنز', sub: 'Jawaker Tokens', price: '7.5$' },
-          { title: '150,000 توكنز', sub: 'Jawaker Tokens', price: '18$' },
-          { title: '400,000 توكنز', sub: 'Jawaker Tokens', price: '45$' },
-          { title: 'اشتراك باشا شهري', sub: 'عضوية الباشا', price: '8$' }
-        ]
-      },
-      {
-        id: 'coc', slug: 'coc', primaryImg: 'images/coc.jpg', badge: 'CLASH', cat: 'game', name: 'كلاش أوف كلانس', en: 'CLASH OF CLANS',
-        gradient: 'linear-gradient(135deg, #064e3b 0%, #10b981 100%)',
-        method: 'شحن عبر Supercell ID', needId: true, idLabel: 'أدخل إيميل Supercell ID أو تاغ القرية:',
-        items: [
-          { title: '80 جوهرة', sub: 'جواهر كلاش أوف كلانس', price: '1.2$' },
-          { title: '500 جوهرة', sub: 'جواهر كلاش أوف كلانس', price: '5.5$' },
-          { title: '1200 جوهرة', sub: 'جواهر كلاش أوف كلانس', price: '11$' },
-          { title: '2500 جوهرة', sub: 'جواهر كلاش أوف كلانس', price: '22$' },
-          { title: '6500 جوهرة', sub: 'جواهر كلاش أوف كلانس', price: '52$' },
-          { title: 'التذكرة الذهبية', sub: 'Gold Pass الموسمية', price: '7.5$' }
-        ]
-      },
-      {
-        id: 'lords', slug: 'lords', primaryImg: 'images/lords.jpg', badge: 'LORDS', cat: 'game', name: 'لوردس موبايل', en: 'LORDS MOBILE',
-        gradient: 'linear-gradient(135deg, #172554 0%, #2563eb 100%)',
-        method: 'شحن بالـ IGG ID', needId: true, idLabel: 'أدخل رقم IGG ID الخاص بحسابك:',
-        items: [
-          { title: '205 ألماسة', sub: 'Lords Diamonds', price: '2.2$' },
-          { title: '515 ألماسة', sub: 'Lords Diamonds', price: '5.3$' },
-          { title: '1030 ألماسة', sub: 'Lords Diamonds', price: '10.5$' },
-          { title: '2060 ألماسة', sub: 'Lords Diamonds', price: '21$' },
-          { title: '3090 ألماسة', sub: 'Lords Diamonds', price: '31$' },
-          { title: '5150 ألماسة', sub: 'Lords Diamonds', price: '51$' }
-        ]
-      },
-      {
-        id: 'roblox', slug: 'roblox', primaryImg: 'images/roblox.jpg', badge: 'ROBLOX', cat: 'game', name: 'روبلوكس', en: 'ROBLOX',
-        gradient: 'linear-gradient(135deg, #111827 0%, #374151 100%)',
-        method: 'كود قسيمة فوري', needId: false,
-        items: [
-          { title: '400 Robux', sub: 'بطاقة 5 دولار', price: '5.5$' },
-          { title: '800 Robux', sub: 'بطاقة 10 دولار', price: '10.8$' },
-          { title: '1700 Robux', sub: 'بطاقة 20 دولار', price: '21.5$' },
-          { title: '2000 Robux', sub: 'بطاقة 25 دولار', price: '26.5$' },
-          { title: '4500 Robux', sub: 'بطاقة 50 دولار', price: '52$' }
-        ]
-      },
-      {
-        id: 'mlbb', slug: 'mlbb', primaryImg: 'images/mlbb.jpg', badge: 'MLBB', cat: 'game', name: 'موبايل ليجندز', en: 'MOBILE LEGENDS',
-        gradient: 'linear-gradient(135deg, #1e1b4b 0%, #4f46e5 100%)',
-        method: 'شحن بالـ ID + Zone', needId: true, idLabel: 'أدخل User ID مع رقم السيرفر:',
-        items: [
-          { title: '86 ألماسة', sub: 'Diamonds', price: '1.8$' },
-          { title: '172 ألماسة', sub: 'Diamonds', price: '3.5$' },
-          { title: '257 ألماسة', sub: 'Diamonds', price: '5.2$' },
-          { title: '514 ألماسة', sub: 'Diamonds', price: '10.2$' },
-          { title: '1050 ألماسة', sub: 'Diamonds', price: '20$' },
-          { title: 'Starlight Pass', sub: 'تذكرة ستارلايت', price: '6.5$' }
-        ]
-      },
-      {
-        id: 'fcmobile', slug: 'fcmobile', primaryImg: 'images/fcmobile.jpg', badge: 'FC MOBILE', cat: 'game', name: 'فيفا موبايل', en: 'EA FC MOBILE',
-        gradient: 'linear-gradient(135deg, #022c22 0%, #059669 100%)',
-        method: 'شحن بالـ ID', needId: true, idLabel: 'أدخل رقم اللاعب في FC Mobile:',
-        items: [
-          { title: '100 FC Points', sub: 'نقاط فيفا', price: '1.2$' },
-          { title: '520 FC Points', sub: 'نقاط فيفا', price: '5.5$' },
-          { title: '1070 FC Points', sub: 'نقاط فيفا', price: '10.8$' },
-          { title: '2200 FC Points', sub: 'نقاط فيفا', price: '21.5$' },
-          { title: '5750 FC Points', sub: 'نقاط فيفا', price: '52$' },
-          { title: 'Star Pass', sub: 'تصريح النجم', price: '11$' }
-        ]
-      },
-      {
-        id: 'cod', slug: 'cod', primaryImg: 'images/cod.jpg', badge: 'COD CP', cat: 'game', name: 'كول أوف ديوتي', en: 'CALL OF DUTY',
-        gradient: 'linear-gradient(135deg, #18181b 0%, #52525b 100%)',
-        method: 'شحن بالـ ID', needId: true, idLabel: 'أدخل Player ID في كول أوف ديوتي:',
-        items: [
-          { title: '80 CP', sub: 'نقاط COD', price: '1.2$' },
-          { title: '420 CP', sub: 'نقاط COD', price: '5.5$' },
-          { title: '880 CP', sub: 'نقاط COD', price: '10.8$' },
-          { title: '2400 CP', sub: 'نقاط COD', price: '26.5$' },
-          { title: '5000 CP', sub: 'نقاط COD', price: '52$' }
-        ]
-      },
-      {
-        id: 'razer', slug: 'razer', primaryImg: 'images/razer.jpg', badge: 'RAZER', cat: 'card', name: 'ريزر جولد', en: 'RAZER GOLD',
-        gradient: 'linear-gradient(135deg, #052e16 0%, #15803d 100%)',
-        method: 'كود رقمي عالمي', needId: false,
-        items: [
-          { title: 'ريزر جولد 1$', sub: 'Razer Gold Global', price: '1.15$' },
-          { title: 'ريزر جولد 2$', sub: 'Razer Gold Global', price: '2.25$' },
-          { title: 'ريزر جولد 5$', sub: 'Razer Gold Global', price: '5.4$' },
-          { title: 'ريزر جولد 10$', sub: 'Razer Gold Global', price: '10.6$' },
-          { title: 'ريزر جولد 20$', sub: 'Razer Gold Global', price: '21$' },
-          { title: 'ريزر جولد 50$', sub: 'Razer Gold Global', price: '52$' },
-          { title: 'ريزر جولد 100$', sub: 'Razer Gold Global', price: '103$' }
-        ]
-      },
-      {
-        id: 'googleplay', slug: 'googleplay', primaryImg: 'images/googleplay.jpg', badge: 'GOOGLE PLAY', cat: 'card', name: 'جوجل بلاي', en: 'GOOGLE PLAY',
-        gradient: 'linear-gradient(135deg, #0c4a6e 0%, #0284c7 100%)',
-        method: 'كود رقمي فوري', needId: false,
-        items: [
-          { title: 'جوجل بلاي 5$', sub: 'متجر أمريكي US', price: '5.5$' },
-          { title: 'جوجل بلاي 10$', sub: 'متجر أمريكي US', price: '10.8$' },
-          { title: 'جوجل بلاي 15$', sub: 'متجر أمريكي US', price: '16$' },
-          { title: 'جوجل بلاي 25$', sub: 'متجر أمريكي US', price: '26.5$' },
-          { title: 'جوجل بلاي 50$', sub: 'متجر أمريكي US', price: '52$' },
-          { title: 'جوجل بلاي 100$', sub: 'متجر أمريكي US', price: '103$' }
-        ]
-      },
-      {
-        id: 'itunes', slug: 'itunes', primaryImg: 'images/itunes.jpg', badge: 'ITUNES', cat: 'card', name: 'آبل آيتونز', en: 'APPLE ITUNES',
-        gradient: 'linear-gradient(135deg, #0f172a 0%, #334155 100%)',
-        method: 'كود رقمي فوري', needId: false,
-        items: [
-          { title: 'آيتونز 5$', sub: 'App Store US', price: '5.5$' },
-          { title: 'آيتونز 10$', sub: 'App Store US', price: '10.8$' },
-          { title: 'آيتونز 20$', sub: 'App Store US', price: '21.2$' },
-          { title: 'آيتونز 25$', sub: 'App Store US', price: '26.5$' },
-          { title: 'آيتونز 50$', sub: 'App Store US', price: '52$' },
-          { title: 'آيتونز 100$', sub: 'App Store US', price: '103$' }
-        ]
-      },
-      {
-        id: 'psn', slug: 'psn', primaryImg: 'images/psn.jpg', badge: 'PSN', cat: 'card', name: 'بلايستيشن', en: 'PLAYSTATION',
-        gradient: 'linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%)',
-        method: 'كود رقمي فوري', needId: false,
-        items: [
-          { title: 'بلايستيشن 10$', sub: 'PSN Store US', price: '10.8$' },
-          { title: 'بلايستيشن 20$', sub: 'PSN Store US', price: '21.2$' },
-          { title: 'بلايستيشن 50$', sub: 'PSN Store US', price: '52$' },
-          { title: 'بلايستيشن 100$', sub: 'PSN Store US', price: '103$' },
-          { title: 'اشتراك بلس شهر', sub: 'PS Plus Essential', price: '11$' },
-          { title: 'اشتراك بلس سنة', sub: 'PS Plus Essential', price: '82$' }
-        ]
-      },
-      {
-        id: 'steam', slug: 'steam', primaryImg: 'images/steam.jpg', badge: 'STEAM', cat: 'card', name: 'ستيم', en: 'STEAM',
-        gradient: 'linear-gradient(135deg, #090d16 0%, #1e3a8a 100%)',
-        method: 'كود رقمي فوري', needId: false,
-        items: [
-          { title: 'ستيم 5$', sub: 'Steam Global', price: '5.5$' },
-          { title: 'ستيم 10$', sub: 'Steam Global', price: '10.8$' },
-          { title: 'ستيم 20$', sub: 'Steam Global', price: '21.2$' },
-          { title: 'ستيم 50$', sub: 'Steam Global', price: '52$' },
-          { title: 'ستيم 100$', sub: 'Steam Global', price: '103$' }
-        ]
-      },
-      {
-        id: 'tiktok', slug: 'tiktok', primaryImg: 'images/tiktok.jpg', badge: 'TIKTOK', cat: 'app', name: 'تيك توك', en: 'TIKTOK',
-        gradient: 'linear-gradient(135deg, #500724 0%, #be185d 100%)',
-        method: 'شحن مباشر باليوزر', needId: true, idLabel: 'أدخل اسم المستخدم (Username) في تيك توك:',
-        items: [
-          { title: '70 عملة تيك توك', sub: 'TikTok Coins', price: '1.1$' },
-          { title: '350 عملة تيك توك', sub: 'TikTok Coins', price: '5.2$' },
-          { title: '700 عملة تيك توك', sub: 'TikTok Coins', price: '10.3$' },
-          { title: '1400 عملة تيك توك', sub: 'TikTok Coins', price: '20.5$' },
-          { title: '3500 عملة تيك توك', sub: 'TikTok Coins', price: '51$' },
-          { title: '7000 عملة تيك توك', sub: 'TikTok Coins', price: '101$' }
-        ]
-      },
-      {
-        id: 'yallaludo', slug: 'yallaludo', primaryImg: 'images/yallaludo.jpg', badge: 'YALLA LUDO', cat: 'app', name: 'يلا لودو', en: 'YALLA LUDO',
-        gradient: 'linear-gradient(135deg, #78350f 0%, #d97706 100%)',
-        method: 'شحن بالـ ID', needId: true, idLabel: 'أدخل رقم ID في يلا لودو:',
-        items: [
-          { title: '830 ألماسة', sub: 'ألماس يلا لودو', price: '2.2$' },
-          { title: '2320 ألماسة', sub: 'ألماس يلا لودو', price: '5.4$' },
-          { title: '5150 ألماسة', sub: 'ألماس يلا لودو', price: '10.8$' },
-          { title: '13580 ألماسة', sub: 'ألماس يلا لودو', price: '26.5$' },
-          { title: 'شحن ذهب 1M', sub: 'ذهب يلا لودو', price: '2.5$' }
-        ]
-      },
-      {
-        id: 'streaming', slug: 'streaming', primaryImg: 'images/streaming.jpg', badge: 'STREAMING', cat: 'app', name: 'شاهد ونتفليكس', en: 'NETFLIX & SHAHID',
-        gradient: 'linear-gradient(135deg, #2e1065 0%, #6d28d9 100%)',
-        method: 'قسائم اشتراك رسمية', needId: false,
-        items: [
-          { title: 'شاهد VIP شهر', sub: 'قسيمة تفعيل رسمية', price: '4.5$' },
-          { title: 'شاهد VIP 3 أشهر', sub: 'قسيمة تفعيل رسمية', price: '12$' },
-          { title: 'شاهد رياضة شهر', sub: 'مباريات ودوريات', price: '9$' },
-          { title: 'نتفليكس 15$', sub: 'بطاقة شحن Netflix', price: '16$' },
-          { title: 'نتفليكس 30$', sub: 'بطاقة شحن Netflix', price: '31.5$' }
-        ]
-      },
-      {
-        id: 'numbers', slug: 'numbers', primaryImg: 'images/numbers.jpg', badge: 'SMS', cat: 'app', name: 'أرقام تفعيل الخدمات والتطبيقات', en: 'VIRTUAL NUMBERS',
+        id: 'numbers', slug: 'numbers', primaryImg: 'images/numbers.jpg', badge: 'SMS', cat: 'numbers', name: 'أرقام تفعيل الخدمات والتطبيقات', en: 'VIRTUAL NUMBERS',
         gradient: 'linear-gradient(135deg, #064e3b 0%, #0d9488 100%)',
-        method: 'تسليم فوري لكود التفعيل • اختر الدولة', needId: false, isNumberService: true,
+        method: 'تسليم فوري لكود التفعيل • اختر الخدمة ثم الدولة', needId: false, isNumberService: true, isComingSoon: false,
         items: [
           { title: 'رقم تفعيل واتساب', productCode: 'whatsapp', iconKey: 'whatsapp', sub: 'اختر الدولة لعرض السعر النهائي', fallbackBasePrice: 0.45 },
           { title: 'رقم تفعيل واتساب أعمال', productCode: 'whatsapp', iconKey: 'whatsapp_biz', sub: 'اختر الدولة لعرض السعر النهائي', fallbackBasePrice: 0.45 },
@@ -2416,15 +2405,236 @@
         ]
       },
       {
+        id: 'pubg', slug: 'pubg', primaryImg: 'images/pubg.jpg', badge: 'PUBG', cat: 'game', name: 'ببجي موبايل', en: 'PUBG MOBILE',
+        gradient: 'linear-gradient(135deg, #78350f 0%, #d97706 100%)',
+        method: 'انتظرونا قريباً', needId: true, idLabel: 'أدخل Player ID في ببجي:', isComingSoon: true,
+        items: [
+          { title: '60 شدة (UC)', sub: 'انتظرونا قريباً', price: '1$' },
+          { title: '325 شدة (UC)', sub: 'انتظرونا قريباً', price: '5$' },
+          { title: '660 شدة (UC)', sub: 'انتظرونا قريباً', price: '10$' },
+          { title: '1800 شدة (UC)', sub: 'انتظرونا قريباً', price: '25$' },
+          { title: '3850 شدة (UC)', sub: 'انتظرونا قريباً', price: '50$' },
+          { title: '8100 شدة (UC)', sub: 'انتظرونا قريباً', price: '100$' },
+          { title: 'اشتراك Prime', sub: 'انتظرونا قريباً', price: '1.5$' },
+          { title: 'اشتراك Prime Plus', sub: 'انتظرونا قريباً', price: '10$' }
+        ]
+      },
+      {
+        id: 'freefire', slug: 'freefire', primaryImg: 'images/freefire.jpg', badge: 'FREE FIRE', cat: 'game', name: 'فري فاير', en: 'FREE FIRE',
+        gradient: 'linear-gradient(135deg, #7f1d1d 0%, #dc2626 100%)',
+        method: 'انتظرونا قريباً', needId: true, idLabel: 'أدخل Player ID في فري فاير:', isComingSoon: true,
+        items: [
+          { title: '100 جوهرة', sub: 'انتظرونا قريباً', price: '1.2$' },
+          { title: '210 جوهرة', sub: 'انتظرونا قريباً', price: '2.3$' },
+          { title: '310 جوهرة', sub: 'انتظرونا قريباً', price: '3.4$' },
+          { title: '530 جوهرة', sub: 'انتظرونا قريباً', price: '5.5$' },
+          { title: '1080 جوهرة', sub: 'انتظرونا قريباً', price: '10.8$' },
+          { title: '2200 جوهرة', sub: 'انتظرونا قريباً', price: '21.5$' },
+          { title: 'عضوية أسبوعية', sub: 'انتظرونا قريباً', price: '2.2$' },
+          { title: 'عضوية شهرية', sub: 'انتظرونا قريباً', price: '10.5$' }
+        ]
+      },
+      {
+        id: 'jawaker', slug: 'jawaker', primaryImg: 'images/jawaker.jpg', badge: 'JAWAKER', cat: 'game', name: 'جواكر', en: 'JAWAKER',
+        gradient: 'linear-gradient(135deg, #7f1d1d 0%, #b91c1c 100%)',
+        method: 'انتظرونا قريباً', needId: true, idLabel: 'أدخل رقم اللاعب في جواكر:', isComingSoon: true,
+        items: [
+          { title: '10,000 توكنز', sub: 'انتظرونا قريباً', price: '1.5$' },
+          { title: '25,000 توكنز', sub: 'انتظرونا قريباً', price: '3.5$' },
+          { title: '60,000 توكنز', sub: 'انتظرونا قريباً', price: '7.5$' },
+          { title: '150,000 توكنز', sub: 'انتظرونا قريباً', price: '18$' },
+          { title: '400,000 توكنز', sub: 'انتظرونا قريباً', price: '45$' },
+          { title: 'اشتراك باشا شهري', sub: 'انتظرونا قريباً', price: '8$' }
+        ]
+      },
+      {
+        id: 'coc', slug: 'coc', primaryImg: 'images/coc.jpg', badge: 'CLASH', cat: 'game', name: 'كلاش أوف كلانس', en: 'CLASH OF CLANS',
+        gradient: 'linear-gradient(135deg, #064e3b 0%, #10b981 100%)',
+        method: 'انتظرونا قريباً', needId: true, idLabel: 'أدخل إيميل Supercell ID أو تاغ القرية:', isComingSoon: true,
+        items: [
+          { title: '80 جوهرة', sub: 'انتظرونا قريباً', price: '1.2$' },
+          { title: '500 جوهرة', sub: 'انتظرونا قريباً', price: '5.5$' },
+          { title: '1200 جوهرة', sub: 'انتظرونا قريباً', price: '11$' },
+          { title: '2500 جوهرة', sub: 'انتظرونا قريباً', price: '22$' },
+          { title: '6500 جوهرة', sub: 'انتظرونا قريباً', price: '52$' },
+          { title: 'التذكرة الذهبية', sub: 'انتظرونا قريباً', price: '7.5$' }
+        ]
+      },
+      {
+        id: 'lords', slug: 'lords', primaryImg: 'images/lords.jpg', badge: 'LORDS', cat: 'game', name: 'لوردس موبايل', en: 'LORDS MOBILE',
+        gradient: 'linear-gradient(135deg, #172554 0%, #2563eb 100%)',
+        method: 'انتظرونا قريباً', needId: true, idLabel: 'أدخل رقم IGG ID الخاص بحسابك:', isComingSoon: true,
+        items: [
+          { title: '205 ألماسة', sub: 'انتظرونا قريباً', price: '2.2$' },
+          { title: '515 ألماسة', sub: 'انتظرونا قريباً', price: '5.3$' },
+          { title: '1030 ألماسة', sub: 'انتظرونا قريباً', price: '10.5$' },
+          { title: '2060 ألماسة', sub: 'انتظرونا قريباً', price: '21$' },
+          { title: '3090 ألماسة', sub: 'انتظرونا قريباً', price: '31$' },
+          { title: '5150 ألماسة', sub: 'انتظرونا قريباً', price: '51$' }
+        ]
+      },
+      {
+        id: 'roblox', slug: 'roblox', primaryImg: 'images/roblox.jpg', badge: 'ROBLOX', cat: 'game', name: 'روبلوكس', en: 'ROBLOX',
+        gradient: 'linear-gradient(135deg, #111827 0%, #374151 100%)',
+        method: 'انتظرونا قريباً', needId: false, isComingSoon: true,
+        items: [
+          { title: '400 Robux', sub: 'انتظرونا قريباً', price: '5.5$' },
+          { title: '800 Robux', sub: 'انتظرونا قريباً', price: '10.8$' },
+          { title: '1700 Robux', sub: 'انتظرونا قريباً', price: '21.5$' },
+          { title: '2000 Robux', sub: 'انتظرونا قريباً', price: '26.5$' },
+          { title: '4500 Robux', sub: 'انتظرونا قريباً', price: '52$' }
+        ]
+      },
+      {
+        id: 'mlbb', slug: 'mlbb', primaryImg: 'images/mlbb.jpg', badge: 'MLBB', cat: 'game', name: 'موبايل ليجندز', en: 'MOBILE LEGENDS',
+        gradient: 'linear-gradient(135deg, #1e1b4b 0%, #4f46e5 100%)',
+        method: 'انتظرونا قريباً', needId: true, idLabel: 'أدخل User ID مع رقم السيرفر:', isComingSoon: true,
+        items: [
+          { title: '86 ألماسة', sub: 'انتظرونا قريباً', price: '1.8$' },
+          { title: '172 ألماسة', sub: 'انتظرونا قريباً', price: '3.5$' },
+          { title: '257 ألماسة', sub: 'انتظرونا قريباً', price: '5.2$' },
+          { title: '514 ألماسة', sub: 'انتظرونا قريباً', price: '10.2$' },
+          { title: '1050 ألماسة', sub: 'انتظرونا قريباً', price: '20$' },
+          { title: 'Starlight Pass', sub: 'انتظرونا قريباً', price: '6.5$' }
+        ]
+      },
+      {
+        id: 'fcmobile', slug: 'fcmobile', primaryImg: 'images/fcmobile.jpg', badge: 'FC MOBILE', cat: 'game', name: 'فيفا موبايل', en: 'EA FC MOBILE',
+        gradient: 'linear-gradient(135deg, #022c22 0%, #059669 100%)',
+        method: 'انتظرونا قريباً', needId: true, idLabel: 'أدخل رقم اللاعب في FC Mobile:', isComingSoon: true,
+        items: [
+          { title: '100 FC Points', sub: 'انتظرونا قريباً', price: '1.2$' },
+          { title: '520 FC Points', sub: 'انتظرونا قريباً', price: '5.5$' },
+          { title: '1070 FC Points', sub: 'انتظرونا قريباً', price: '10.8$' },
+          { title: '2200 FC Points', sub: 'انتظرونا قريباً', price: '21.5$' },
+          { title: '5750 FC Points', sub: 'انتظرونا قريباً', price: '52$' },
+          { title: 'Star Pass', sub: 'انتظرونا قريباً', price: '11$' }
+        ]
+      },
+      {
+        id: 'cod', slug: 'cod', primaryImg: 'images/cod.jpg', badge: 'COD CP', cat: 'game', name: 'كول أوف ديوتي', en: 'CALL OF DUTY',
+        gradient: 'linear-gradient(135deg, #18181b 0%, #52525b 100%)',
+        method: 'انتظرونا قريباً', needId: true, idLabel: 'أدخل Player ID في كول أوف ديوتي:', isComingSoon: true,
+        items: [
+          { title: '80 CP', sub: 'انتظرونا قريباً', price: '1.2$' },
+          { title: '420 CP', sub: 'انتظرونا قريباً', price: '5.5$' },
+          { title: '880 CP', sub: 'انتظرونا قريباً', price: '10.8$' },
+          { title: '2400 CP', sub: 'انتظرونا قريباً', price: '26.5$' },
+          { title: '5000 CP', sub: 'انتظرونا قريباً', price: '52$' }
+        ]
+      },
+      {
+        id: 'razer', slug: 'razer', primaryImg: 'images/razer.jpg', badge: 'RAZER', cat: 'card', name: 'ريزر جولد', en: 'RAZER GOLD',
+        gradient: 'linear-gradient(135deg, #052e16 0%, #15803d 100%)',
+        method: 'انتظرونا قريباً', needId: false, isComingSoon: true,
+        items: [
+          { title: 'ريزر جولد 1$', sub: 'انتظرونا قريباً', price: '1.15$' },
+          { title: 'ريزر جولد 2$', sub: 'انتظرونا قريباً', price: '2.25$' },
+          { title: 'ريزر جولد 5$', sub: 'انتظرونا قريباً', price: '5.4$' },
+          { title: 'ريزر جولد 10$', sub: 'انتظرونا قريباً', price: '10.6$' },
+          { title: 'ريزر جولد 20$', sub: 'انتظرونا قريباً', price: '21$' },
+          { title: 'ريزر جولد 50$', sub: 'انتظرونا قريباً', price: '52$' },
+          { title: 'ريزر جولد 100$', sub: 'انتظرونا قريباً', price: '103$' }
+        ]
+      },
+      {
+        id: 'googleplay', slug: 'googleplay', primaryImg: 'images/googleplay.jpg', badge: 'GOOGLE PLAY', cat: 'card', name: 'جوجل بلاي', en: 'GOOGLE PLAY',
+        gradient: 'linear-gradient(135deg, #0c4a6e 0%, #0284c7 100%)',
+        method: 'انتظرونا قريباً', needId: false, isComingSoon: true,
+        items: [
+          { title: 'جوجل بلاي 5$', sub: 'انتظرونا قريباً', price: '5.5$' },
+          { title: 'جوجل بلاي 10$', sub: 'انتظرونا قريباً', price: '10.8$' },
+          { title: 'جوجل بلاي 15$', sub: 'انتظرونا قريباً', price: '16$' },
+          { title: 'جوجل بلاي 25$', sub: 'انتظرونا قريباً', price: '26.5$' },
+          { title: 'جوجل بلاي 50$', sub: 'انتظرونا قريباً', price: '52$' },
+          { title: 'جوجل بلاي 100$', sub: 'انتظرونا قريباً', price: '103$' }
+        ]
+      },
+      {
+        id: 'itunes', slug: 'itunes', primaryImg: 'images/itunes.jpg', badge: 'ITUNES', cat: 'card', name: 'آبل آيتونز', en: 'APPLE ITUNES',
+        gradient: 'linear-gradient(135deg, #0f172a 0%, #334155 100%)',
+        method: 'انتظرونا قريباً', needId: false, isComingSoon: true,
+        items: [
+          { title: 'آيتونز 5$', sub: 'انتظرونا قريباً', price: '5.5$' },
+          { title: 'آيتونز 10$', sub: 'انتظرونا قريباً', price: '10.8$' },
+          { title: 'آيتونز 20$', sub: 'انتظرونا قريباً', price: '21.2$' },
+          { title: 'آيتونز 25$', sub: 'انتظرونا قريباً', price: '26.5$' },
+          { title: 'آيتونز 50$', sub: 'انتظرونا قريباً', price: '52$' },
+          { title: 'آيتونز 100$', sub: 'انتظرونا قريباً', price: '103$' }
+        ]
+      },
+      {
+        id: 'psn', slug: 'psn', primaryImg: 'images/psn.jpg', badge: 'PSN', cat: 'card', name: 'بلايستيشن', en: 'PLAYSTATION',
+        gradient: 'linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%)',
+        method: 'انتظرونا قريباً', needId: false, isComingSoon: true,
+        items: [
+          { title: 'بلايستيشن 10$', sub: 'انتظرونا قريباً', price: '10.8$' },
+          { title: 'بلايستيشن 20$', sub: 'انتظرونا قريباً', price: '21.2$' },
+          { title: 'بلايستيشن 50$', sub: 'انتظرونا قريباً', price: '52$' },
+          { title: 'بلايستيشن 100$', sub: 'انتظرونا قريباً', price: '103$' },
+          { title: 'اشتراك بلس شهر', sub: 'انتظرونا قريباً', price: '11$' },
+          { title: 'اشتراك بلس سنة', sub: 'انتظرونا قريباً', price: '82$' }
+        ]
+      },
+      {
+        id: 'steam', slug: 'steam', primaryImg: 'images/steam.jpg', badge: 'STEAM', cat: 'card', name: 'ستيم', en: 'STEAM',
+        gradient: 'linear-gradient(135deg, #090d16 0%, #1e3a8a 100%)',
+        method: 'انتظرونا قريباً', needId: false, isComingSoon: true,
+        items: [
+          { title: 'ستيم 5$', sub: 'انتظرونا قريباً', price: '5.5$' },
+          { title: 'ستيم 10$', sub: 'انتظرونا قريباً', price: '10.8$' },
+          { title: 'ستيم 20$', sub: 'انتظرونا قريباً', price: '21.2$' },
+          { title: 'ستيم 50$', sub: 'انتظرونا قريباً', price: '52$' },
+          { title: 'ستيم 100$', sub: 'انتظرونا قريباً', price: '103$' }
+        ]
+      },
+      {
+        id: 'tiktok', slug: 'tiktok', primaryImg: 'images/tiktok.jpg', badge: 'TIKTOK', cat: 'app', name: 'تيك توك', en: 'TIKTOK',
+        gradient: 'linear-gradient(135deg, #500724 0%, #be185d 100%)',
+        method: 'انتظرونا قريباً', needId: true, idLabel: 'أدخل اسم المستخدم (Username) في تيك توك:', isComingSoon: true,
+        items: [
+          { title: '70 عملة تيك توك', sub: 'انتظرونا قريباً', price: '1.1$' },
+          { title: '350 عملة تيك توك', sub: 'انتظرونا قريباً', price: '5.2$' },
+          { title: '700 عملة تيك توك', sub: 'انتظرونا قريباً', price: '10.3$' },
+          { title: '1400 عملة تيك توك', sub: 'انتظرونا قريباً', price: '20.5$' },
+          { title: '3500 عملة تيك توك', sub: 'انتظرونا قريباً', price: '51$' },
+          { title: '7000 عملة تيك توك', sub: 'انتظرونا قريباً', price: '101$' }
+        ]
+      },
+      {
+        id: 'yallaludo', slug: 'yallaludo', primaryImg: 'images/yallaludo.jpg', badge: 'YALLA LUDO', cat: 'app', name: 'يلا لودو', en: 'YALLA LUDO',
+        gradient: 'linear-gradient(135deg, #78350f 0%, #d97706 100%)',
+        method: 'انتظرونا قريباً', needId: true, idLabel: 'أدخل رقم ID في يلا لودو:', isComingSoon: true,
+        items: [
+          { title: '830 ألماسة', sub: 'انتظرونا قريباً', price: '2.2$' },
+          { title: '2320 ألماسة', sub: 'انتظرونا قريباً', price: '5.4$' },
+          { title: '5150 ألماسة', sub: 'انتظرونا قريباً', price: '10.8$' },
+          { title: '13580 ألماسة', sub: 'انتظرونا قريباً', price: '26.5$' },
+          { title: 'شحن ذهب 1M', sub: 'انتظرونا قريباً', price: '2.5$' }
+        ]
+      },
+      {
+        id: 'streaming', slug: 'streaming', primaryImg: 'images/streaming.jpg', badge: 'STREAMING', cat: 'app', name: 'شاهد ونتفليكس', en: 'NETFLIX & SHAHID',
+        gradient: 'linear-gradient(135deg, #2e1065 0%, #6d28d9 100%)',
+        method: 'انتظرونا قريباً', needId: false, isComingSoon: true,
+        items: [
+          { title: 'شاهد VIP شهر', sub: 'انتظرونا قريباً', price: '4.5$' },
+          { title: 'شاهد VIP 3 أشهر', sub: 'انتظرونا قريباً', price: '12$' },
+          { title: 'شاهد رياضة شهر', sub: 'انتظرونا قريباً', price: '9$' },
+          { title: 'نتفليكس 15$', sub: 'انتظرونا قريباً', price: '16$' },
+          { title: 'نتفليكس 30$', sub: 'انتظرونا قريباً', price: '31.5$' }
+        ]
+      },
+      {
         id: 'ai_apps', slug: 'ai_apps', primaryImg: 'images/ai_apps.jpg', badge: 'AI & PRO', cat: 'app', name: 'أدوات الذكاء الاصطناعي والتصميم', en: 'AI & DESIGN PRO',
         gradient: 'linear-gradient(135deg, #0369a1 0%, #312e81 100%)',
-        method: 'تفعيل اشتراكات رسمية', needId: false,
+        method: 'انتظرونا قريباً', needId: false, isComingSoon: true,
         items: [
-          { title: 'ChatGPT Plus (شهر)', sub: 'اشتراك الذكاء الاصطناعي', price: '22$' },
-          { title: 'Canva Pro (سنة كاملة)', sub: 'تفعيل على إيميلك الشخصي', price: '5$' },
-          { title: 'CapCut Pro (شهر)', sub: 'مونتاج احترافي بدون علامة', price: '8$' },
-          { title: 'Suno AI Pro (شهر)', sub: 'توليد الصوتيات والموسيقى', price: '12$' },
-          { title: 'مفتاح Windows / Office', sub: 'ترخيص أصلي مدى الحياة', price: '6$' }
+          { title: 'ChatGPT Plus (شهر)', sub: 'انتظرونا قريباً', price: '22$' },
+          { title: 'Canva Pro (سنة كاملة)', sub: 'انتظرونا قريباً', price: '5$' },
+          { title: 'CapCut Pro (شهر)', sub: 'انتظرونا قريباً', price: '8$' },
+          { title: 'Suno AI Pro (شهر)', sub: 'انتظرونا قريباً', price: '12$' },
+          { title: 'مفتاح Windows / Office', sub: 'انتظرونا قريباً', price: '6$' }
         ]
       }
     ];
@@ -2516,7 +2726,7 @@
       if (!pkg) return null;
       if (brand.isNumberService) {
         const selectEl = document.getElementById('mCountrySelect');
-        const selectedCountryCode = selectEl ? selectEl.value : '';
+        const selectedCountryCode = (activePackage && activePackage.selectedCountry) || (selectEl ? selectEl.value : '');
         const list = filterAndRankCleanCountries(providerCountriesCache[pkg.productCode] || []);
         const found = list.find(c => c.country === selectedCountryCode);
         const base = found
@@ -2700,8 +2910,12 @@
 
     function createCardHTML(brand, idx) {
       const loadingAttr = idx < 6 ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
+      const isSoon = Boolean(brand.isComingSoon);
+      const countText = isSoon ? 'انتظرونا قريباً' : `${brand.items.length} خدمات متوفرة`;
+      const soonBadgeHtml = isSoon ? `<div class="soon-pill">انتظرونا قريباً</div>` : '';
+
       return `
-        <div class="brand-card" onclick="openBrand('${brand.id}')">
+        <div class="brand-card ${isSoon ? 'is-soon' : ''}" onclick="openBrand('${brand.id}')">
           <div class="brand-cover" style="background: ${brand.gradient}">
             <div class="app-icon-wrap">
               <img src="${brand.primaryImg}" data-orig-src="${brand.primaryImg}" alt="${brand.name}" width="84" height="84" decoding="async" ${loadingAttr} onload="markLoaded(this)" onerror="handleImgFallback(this, '${brand.slug}', '${brand.badge}')" />
@@ -2709,7 +2923,8 @@
           </div>
           <div class="brand-info">
             <h4>${brand.name}</h4>
-            <span>${brand.items.length} فئات متوفرة</span>
+            <span>${countText}</span>
+            ${soonBadgeHtml}
           </div>
         </div>
       `;
@@ -2722,9 +2937,13 @@
     }
 
     function renderAllSections() {
-      document.getElementById('grid-game').innerHTML = catalog.filter(b => b.cat === 'game').map((b, i) => createCardHTML(b, i)).join('');
-      document.getElementById('grid-card').innerHTML = catalog.filter(b => b.cat === 'card').map((b, i) => createCardHTML(b, i + 9)).join('');
-      document.getElementById('grid-app').innerHTML = catalog.filter(b => b.cat === 'app').map((b, i) => createCardHTML(b, i + 14)).join('');
+      const numGrid = document.getElementById('grid-numbers-priority');
+      if (numGrid) {
+        numGrid.innerHTML = catalog.filter(b => b.cat === 'numbers').map((b, i) => createCardHTML(b, i)).join('');
+      }
+      document.getElementById('grid-game').innerHTML = catalog.filter(b => b.cat === 'game').map((b, i) => createCardHTML(b, i + 1)).join('');
+      document.getElementById('grid-card').innerHTML = catalog.filter(b => b.cat === 'card').map((b, i) => createCardHTML(b, i + 10)).join('');
+      document.getElementById('grid-app').innerHTML = catalog.filter(b => b.cat === 'app').map((b, i) => createCardHTML(b, i + 15)).join('');
       applyCachedImagesToDom();
     }
 
@@ -2734,6 +2953,7 @@
       document.getElementById('searchInput').value = '';
       document.getElementById('searchResultsSection').style.display = 'none';
 
+      const secNum = document.getElementById('sec-numbers-priority');
       const secGame = document.getElementById('sec-game');
       const secCard = document.getElementById('sec-card');
       const secApp = document.getElementById('sec-app');
@@ -2741,11 +2961,13 @@
       const midAllowed = Boolean((window.__hayaAdsConfig || DEFAULT_ADS_CONFIG).midVisible);
 
       if (cat === 'all') {
+        if (secNum) secNum.style.display = 'block';
         secGame.style.display = 'block';
         secCard.style.display = 'block';
         secApp.style.display = 'block';
         midAd.style.display = midAllowed ? 'flex' : 'none';
       } else {
+        if (secNum) secNum.style.display = 'none';
         secGame.style.display = (cat === 'game') ? 'block' : 'none';
         secCard.style.display = (cat === 'card') ? 'block' : 'none';
         secApp.style.display = (cat === 'app') ? 'block' : 'none';
@@ -2757,6 +2979,7 @@
     function handleSearch() {
       const q = document.getElementById('searchInput').value.toLowerCase().trim();
       const resSec = document.getElementById('searchResultsSection');
+      const secNum = document.getElementById('sec-numbers-priority');
       const secGame = document.getElementById('sec-game');
       const secCard = document.getElementById('sec-card');
       const secApp = document.getElementById('sec-app');
@@ -2764,6 +2987,7 @@
 
       if (!q) {
         resSec.style.display = 'none';
+        if (secNum) secNum.style.display = 'block';
         secGame.style.display = 'block';
         secCard.style.display = 'block';
         secApp.style.display = 'block';
@@ -2773,6 +2997,7 @@
 
       document.getElementById('homeView').style.display = 'block';
       document.getElementById('categoryView').style.display = 'none';
+      if (secNum) secNum.style.display = 'none';
       secGame.style.display = 'none';
       secCard.style.display = 'none';
       secApp.style.display = 'none';
@@ -2807,14 +3032,144 @@
         }
       }));
 
-      if (activeBrand && activeBrand.id === brand.id && document.getElementById('categoryView').style.display !== 'none') {
+      if (activeNumberServicePkg && targetCodes.includes(activeNumberServicePkg.productCode)) {
+        renderCountryCardsGrid();
+      } else if (activeBrand && activeBrand.id === brand.id && document.getElementById('categoryView').style.display !== 'none') {
         renderPackagesGrid(brand);
       }
     }
 
+    function setCountrySortMode(mode, btnEl) {
+      currentCountrySortMode = mode;
+      document.querySelectorAll('.sort-pill-btn').forEach(b => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      renderCountryCardsGrid();
+    }
+
+    async function openNumberServiceCountries(pkgTitle) {
+      if (!activeBrand || !activeBrand.isNumberService) return;
+      const pkg = activeBrand.items.find(i => i.title === pkgTitle);
+      if (!pkg) return;
+
+      activeNumberServicePkg = { ...pkg };
+      currentCountrySortMode = 'all';
+      document.querySelectorAll('.sort-pill-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('sortAllBtn')?.classList.add('active');
+
+      const searchInp = document.getElementById('gridCountrySearchInput');
+      if (searchInp) searchInp.value = '';
+
+      const iconSvg = NUMBER_SERVICE_ICONS[pkg.iconKey] || NUMBER_SERVICE_ICONS.other;
+      document.getElementById('catImgBox').innerHTML = iconSvg;
+      document.getElementById('catTitle').innerText = `${pkg.title} — اختر الدولة`;
+      document.getElementById('catSubtitle').innerText = `كل دولة مع علمها وسعرها النهائي وشارة الأرخص أو الأكثر طلباً`;
+      document.getElementById('countryToolbar').style.display = 'flex';
+
+      renderCountryCardsGrid();
+      await prefetchNumberPricesForBrand(activeBrand, [pkg.productCode]);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderCountryCardsGrid() {
+      const pkgGrid = document.getElementById('packagesGrid');
+      if (!activeNumberServicePkg || !pkgGrid) return;
+
+      const rawClean = filterAndRankCleanCountries(providerCountriesCache[activeNumberServicePkg.productCode] || []);
+      const queryText = String(document.getElementById('gridCountrySearchInput')?.value || '').trim().toLowerCase();
+
+      const minPrice = rawClean.length
+        ? Math.min(...rawClean.map(c => Number(c.basePrice || 0)).filter(n => n > 0))
+        : 0;
+
+      let list = rawClean.filter(c => {
+        if (!queryText) return true;
+        const labelAr = formatCountryLabel(c.country).toLowerCase();
+        const code = String(c.country || '').toLowerCase();
+        return labelAr.includes(queryText) || code.includes(queryText);
+      });
+
+      if (currentCountrySortMode === 'popular') {
+        list.sort((a, b) => {
+          const popA = POPULAR_COUNTRIES_RANK.has(a.country) ? 1 : 0;
+          const popB = POPULAR_COUNTRIES_RANK.has(b.country) ? 1 : 0;
+          if (popB !== popA) return popB - popA;
+          return Number(b.availableCount || 0) - Number(a.availableCount || 0);
+        });
+      } else {
+        list.sort((a, b) => {
+          const diff = Number(a.basePrice || 0) - Number(b.basePrice || 0);
+          if (Math.abs(diff) > 0.000001) return diff;
+          return Number(b.availableCount || 0) - Number(a.availableCount || 0);
+        });
+      }
+
+      if (!list.length) {
+        const isStillLoading = Boolean(providerLoadingSet[activeNumberServicePkg.productCode]);
+        pkgGrid.innerHTML = `
+          <div class="pkg-card" style="grid-column: 1 / -1;">
+            <div class="pkg-body">
+              <div>
+                <h4>${isStillLoading ? 'جارٍ تحميل الدول والأسعار...' : 'لا توجد دول متوفرة حالياً لهذا الاختيار'}</h4>
+                <div class="pkg-sub">${isStillLoading ? 'يرجى الانتظار لحظات' : 'جرّب اختيار "جميع الدول" أو ابحث عن دولة أخرى'}</div>
+              </div>
+              <button class="buy-btn" onclick="openBrand('numbers')">➜ العودة لقائمة الخدمات</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      pkgGrid.innerHTML = list.map((c, idx) => {
+        const finalPrice = applyNumberProfitMargin(c.basePrice);
+        const priceStr = `${finalPrice.toFixed(2)}$`;
+        const flagEmoji = getCountryFlag(c.country);
+        const countryAr = formatCountryLabel(c.country);
+        const isCheapest = Math.abs(Number(c.basePrice || 0) - minPrice) < 0.0001;
+        const isPopular = POPULAR_COUNTRIES_RANK.has(c.country);
+
+        let topTagHtml = '';
+        if (isCheapest) {
+          topTagHtml = `<span class="pkg-tag-top tag-cheapest">الأرخص</span>`;
+        } else if (isPopular) {
+          topTagHtml = `<span class="pkg-tag-top tag-popular">الأكثر طلباً</span>`;
+        }
+
+        const countNum = Number(c.availableCount || 0);
+        const subInfo = countNum > 0 ? `متوفر (${countNum.toLocaleString()} رقم)` : 'متوفر';
+
+        return `
+          <div class="pkg-card">
+            <div class="pkg-cover" style="background: ${activeBrand.gradient}">
+              <span class="pkg-badge">${activeNumberServicePkg.title}</span>
+              ${topTagHtml}
+              <div class="pkg-icon-box">
+                <div class="flag-badge-icon">${flagEmoji}</div>
+              </div>
+            </div>
+            <div class="pkg-body">
+              <div>
+                <h4>${flagEmoji} ${countryAr}</h4>
+                <div class="pkg-sub">${subInfo}</div>
+                <div class="pkg-price">السعر النهائي: ${priceStr}</div>
+              </div>
+              <button class="buy-btn" onclick="openOrderModalForCountry('${activeNumberServicePkg.title.replace(/'/g, "\\'")}', '${c.country}', '${priceStr}')">شراء الآن</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
     function renderPackagesGrid(brand) {
+      if (brand.isNumberService && activeNumberServicePkg) {
+        renderCountryCardsGrid();
+        return;
+      }
+
+      document.getElementById('countryToolbar').style.display = 'none';
       const imgSrc = objectUrlCache[brand.primaryImg] || brand.primaryImg;
       const pkgGrid = document.getElementById('packagesGrid');
+      const isSoonBrand = Boolean(brand.isComingSoon);
+
       pkgGrid.innerHTML = brand.items.map(item => {
         const isNum = Boolean(brand.isNumberService);
         const lowestBase = isNum
@@ -2823,8 +3178,14 @@
         const displayPrice = isNum
           ? formatNumberSellPrice(lowestBase)
           : item.price;
-        const subText = isNum ? 'اختر الدولة لعرض السعر النهائي' : item.sub;
-        const btnLabel = isNum ? 'اختيار الدولة والسعر النهائي' : 'شراء الآن';
+        const subText = isSoonBrand ? 'انتظرونا قريباً' : (isNum ? 'اختر الخدمة ثم الدولة' : item.sub);
+        const btnLabel = isSoonBrand ? 'انتظرونا قريباً' : (isNum ? 'عرض الدول والأعلام' : 'شراء الآن');
+        const btnClass = isSoonBrand ? 'soon-btn' : 'buy-btn';
+        const onClickAction = isSoonBrand
+          ? `showToast('انتظرونا قريباً — قسم ${brand.name} قيد التجهيز.')`
+          : (isNum
+              ? `openNumberServiceCountries('${item.title.replace(/'/g, "\\'")}')`
+              : `openOrderModal('${item.title.replace(/'/g, "\\'")}', '${displayPrice}')`);
         const priceLabel = isNum
           ? `السعر النهائي يبدأ من: ${displayPrice}`
           : `السعر النهائي: ${displayPrice}`;
@@ -2834,7 +3195,7 @@
           : `<img src="${imgSrc}" data-orig-src="${brand.primaryImg}" alt="${brand.name}" decoding="async" onerror="handleImgFallback(this, '${brand.slug}', '${brand.badge}')" />`;
 
         return `
-          <div class="pkg-card">
+          <div class="pkg-card ${isSoonBrand ? 'is-soon-card' : ''}">
             <div class="pkg-cover" style="background: ${brand.gradient}">
               <span class="pkg-badge">${brand.name}</span>
               <div class="pkg-icon-box">
@@ -2847,7 +3208,7 @@
                 <div class="pkg-sub">${subText}</div>
                 <div class="pkg-price">${priceLabel}</div>
               </div>
-              <button class="buy-btn" onclick="openOrderModal('${item.title.replace(/'/g, "\\'")}', '${displayPrice}')">${btnLabel}</button>
+              <button class="${btnClass}" onclick="${onClickAction}">${btnLabel}</button>
             </div>
           </div>
         `;
@@ -2859,14 +3220,20 @@
       activeBrand = catalog.find(b => b.id === brandId);
       if (!activeBrand) return;
 
+      if (activeBrand.isComingSoon) {
+        showToast(`انتظرونا قريباً — قسم ${activeBrand.name} قيد التجهيز.`);
+      }
+
+      activeNumberServicePkg = null;
       document.getElementById('homeView').style.display = 'none';
       document.getElementById('categoryView').style.display = 'block';
+      document.getElementById('countryToolbar').style.display = 'none';
 
       const imgSrc = objectUrlCache[activeBrand.primaryImg] || activeBrand.primaryImg;
 
       document.getElementById('catImgBox').innerHTML = `<img src="${imgSrc}" data-orig-src="${activeBrand.primaryImg}" alt="${activeBrand.name}" decoding="async" onerror="handleImgFallback(this, '${activeBrand.slug}', '${activeBrand.badge}')" />`;
       document.getElementById('catTitle').innerText = `قسم ${activeBrand.name}`;
-      document.getElementById('catSubtitle').innerText = `طريقة التسليم: ${activeBrand.method} — اختر الفئة المطلوبة أدناه`;
+      document.getElementById('catSubtitle').innerText = `طريقة التسليم: ${activeBrand.method}`;
 
       renderPackagesGrid(activeBrand);
       if (activeBrand.isNumberService) {
@@ -2876,10 +3243,13 @@
     }
 
     function goHome() {
+      activeNumberServicePkg = null;
       document.getElementById('categoryView').style.display = 'none';
       document.getElementById('homeView').style.display = 'block';
       document.getElementById('searchInput').value = '';
       document.getElementById('searchResultsSection').style.display = 'none';
+      const secNum = document.getElementById('sec-numbers-priority');
+      if (secNum) secNum.style.display = 'block';
       document.getElementById('sec-game').style.display = 'block';
       document.getElementById('sec-card').style.display = 'block';
       document.getElementById('sec-app').style.display = 'block';
@@ -2896,7 +3266,7 @@
       const res = await fetch(`${API_BASE_URL}/api/5sim/prices?product=${encodeURIComponent(code)}`);
       const json = await res.json().catch(() => ({}));
       if (!res.ok || !Array.isArray(json.countries)) {
-        throw new Error(json.error || 'تعذر جلب الدول من المزوّد');
+        throw new Error(json.error || 'تعذر جلب الدول');
       }
       const cleaned = filterAndRankCleanCountries(json.countries);
       providerCountriesCache[code] = cleaned;
@@ -2938,16 +3308,17 @@
         activePackage.price = `${fallbackFinal.toFixed(2)}$`;
         document.getElementById('mPkgName').innerText = `الخدمة: ${activePackage.title}`;
         renderCountrySummaryBox(activePackage.selectedCountryLabel, activePackage.price, 0);
-        setCountryUnavailableAlert(true, 'أرقام غير متوفرة حالياً — يرجى المحاولة لاحقاً أو اختيار خدمة أخرى.');
+        setCountryUnavailableAlert(true, 'أرقام غير متوفرة حالياً — يرجى اختيار دولة أخرى.');
         return;
       }
 
       const finalPrice = applyNumberProfitMargin(chosen.basePrice);
       const countNum = Number(chosen.availableCount || 0);
       const hasStock = countNum > 0;
+      const flagEmoji = getCountryFlag(chosen.country);
 
       activePackage.selectedCountry = chosen.country;
-      activePackage.selectedCountryLabel = formatCountryLabel(chosen.country);
+      activePackage.selectedCountryLabel = `${flagEmoji} ${formatCountryLabel(chosen.country)}`;
       activePackage.selectedOperator = chosen.recommendedOperator || '';
       activePackage.quotedFinalPrice = finalPrice;
       activePackage.price = `${finalPrice.toFixed(2)}$`;
@@ -2985,10 +3356,10 @@
         return;
       }
 
-      const prevSelected = selectEl.value;
+      const prevSelected = activePackage.selectedCountry || selectEl.value;
       selectEl.innerHTML = filtered.map(c => {
         const finalPrice = applyNumberProfitMargin(c.basePrice);
-        return `<option value="${c.country}">${formatCountryLabel(c.country)} — ${finalPrice.toFixed(2)}$</option>`;
+        return `<option value="${c.country}">${getCountryFlag(c.country)} ${formatCountryLabel(c.country)} — ${finalPrice.toFixed(2)}$</option>`;
       }).join('');
 
       if (filtered.some(c => c.country === prevSelected)) {
@@ -3010,15 +3381,22 @@
         return;
       }
 
-      const prevSelected = selectEl.value;
+      const targetCode = pkg.selectedCountry || selectEl.value || list[0].country;
       filterCountryOptions();
-      if (!selectEl.value && list[0]) {
-        selectEl.value = prevSelected && list.some(c => c.country === prevSelected) ? prevSelected : list[0].country;
-        handleCountrySelectionChange();
+      if (list.some(c => c.country === targetCode)) {
+        selectEl.value = targetCode;
+      } else {
+        selectEl.value = list[0].country;
       }
+      handleCountrySelectionChange();
     }
 
-    async function openOrderModal(pkgTitle, pkgPrice) {
+    async function openOrderModal(pkgTitle, pkgPrice, preselectedCountryCode = '') {
+      if (activeBrand && activeBrand.isComingSoon) {
+        showToast(`انتظرونا قريباً — قسم ${activeBrand.name} قيد التجهيز.`);
+        return;
+      }
+
       const brandPkg = activeBrand ? activeBrand.items.find(i => i.title === pkgTitle) : null;
       const isNum = Boolean(activeBrand && activeBrand.isNumberService);
 
@@ -3029,12 +3407,15 @@
         isNumberService: isNum,
         productCode: brandPkg?.productCode || 'whatsapp',
         fallbackBasePrice: Number(brandPkg?.fallbackBasePrice || 0.25),
-        selectedCountry: null,
-        selectedCountryLabel: '',
+        selectedCountry: preselectedCountryCode || null,
+        selectedCountryLabel: preselectedCountryCode ? `${getCountryFlag(preselectedCountryCode)} ${formatCountryLabel(preselectedCountryCode)}` : '',
         selectedOperator: ''
       };
 
-      document.getElementById('mTitle').innerText = `طلب شحن ${activeBrand.name}`;
+      setPriceRefreshAlert(false);
+      setCountryUnavailableAlert(false);
+
+      document.getElementById('mTitle').innerText = `تأكيد الطلب — ${activeBrand.name}`;
       document.getElementById('mPkgName').innerText = `الفئة: ${pkgTitle} — السعر النهائي: ${pkgPrice}`;
 
       const countryBox = document.getElementById('mCountryBox');
@@ -3043,7 +3424,6 @@
       const filterEl = document.getElementById('mCountryFilter');
       const buyBtn = document.getElementById('mBalanceBuyBtn');
       if (buyBtn) buyBtn.disabled = false;
-      setCountryUnavailableAlert(false);
 
       if (isNum) {
         countryBox.style.display = 'block';
@@ -3074,7 +3454,12 @@
       }
     }
 
+    function openOrderModalForCountry(pkgTitle, countryCode, pkgPrice) {
+      openOrderModal(pkgTitle, pkgPrice, countryCode);
+    }
+
     function closeModal() {
+      setPriceRefreshAlert(false);
       setCountryUnavailableAlert(false);
       document.getElementById('orderModal').style.display = 'none';
     }
@@ -3539,10 +3924,16 @@
 
     window.submitBalanceOrder = async function () {
       if (!activeBrand || !activePackage) return;
+      if (activeBrand.isComingSoon) {
+        showToast("انتظرونا قريباً — هذا القسم قيد التجهيز.");
+        return;
+      }
+
+      setPriceRefreshAlert(false);
       const pid = document.getElementById("mPlayerId").value.trim() || null;
       const verifiedPrice = getVerifiedCatalogPrice(activeBrand.id, activePackage.title);
       if (verifiedPrice === null || verifiedPrice <= 0) {
-        showToast("يرجى الانتظار حتى يكتمل جلب السعر النهائي.");
+        showToast("تم تحديث السعر، يرجى إعادة المحاولة لتأكيد السعر.");
         return;
       }
 
@@ -3563,7 +3954,7 @@
         if (activeBrand.isNumberService) {
           const cleanList = filterAndRankCleanCountries(providerCountriesCache[activePackage.productCode] || []);
           const countryCode = activePackage.selectedCountry || (cleanList[0]?.country) || '';
-          const countryLabel = activePackage.selectedCountryLabel || formatCountryLabel(countryCode);
+          const countryLabel = activePackage.selectedCountryLabel || `${getCountryFlag(countryCode)} ${formatCountryLabel(countryCode)}`;
           const productCode = activePackage.productCode || 'whatsapp';
           const chosenObj = cleanList.find(c => c.country === countryCode);
 
@@ -3593,15 +3984,19 @@
           ).trim();
 
           if (!buyRes.ok || !phoneNumber) {
-            setCountryUnavailableAlert(true, `أرقام غير متوفرة حالياً لدولة (${countryLabel}) — جرّب دولة أخرى.`);
-            throw new Error('أرقام غير متوفرة حالياً.');
+            activePackage.price = `${verifiedPrice.toFixed(2)}$`;
+            document.getElementById("mPkgName").innerText =
+              `الخدمة: ${activePackage.title} — الدولة: ${countryLabel} — السعر النهائي: ${activePackage.price}`;
+            renderCountrySummaryBox(countryLabel, activePackage.price, chosenObj.availableCount);
+            setPriceRefreshAlert(true, 'تم تحديث السعر، يرجى إعادة المحاولة لتأكيد السعر.');
+            throw new Error('تم تحديث السعر، يرجى إعادة المحاولة لتأكيد السعر.');
           }
 
           const providerFinalSellPrice = Number.isFinite(Number(buyJson?.price)) && Number(buyJson?.price) > 0
             ? applyNumberProfitMargin(Number(buyJson.price))
             : verifiedPrice;
 
-          if (providerFinalSellPrice > verifiedPrice + 0.005) {
+          if (Math.abs(providerFinalSellPrice - verifiedPrice) > 0.005) {
             if (activationId) {
               try {
                 await fetch(`${API_BASE_URL}/api/5sim/cancel/${encodeURIComponent(activationId)}`, {
@@ -3613,9 +4008,25 @@
                 });
               } catch (_) {}
             }
-            throw new Error(
-              `تم إيقاف الشراء فوراً ولم يُخصم أي رصيد لأن السعر الفعلي للمزوّد (${providerFinalSellPrice.toFixed(2)}$) أعلى من السعر النهائي المعروض (${verifiedPrice.toFixed(2)}$).`
-            );
+
+            if (providerCountriesCache[productCode]) {
+              const rawBase = Number(buyJson?.price);
+              if (Number.isFinite(rawBase) && rawBase > 0) {
+                providerCountriesCache[productCode] = providerCountriesCache[productCode].map(item =>
+                  item.country === countryCode ? { ...item, basePrice: rawBase } : item
+                );
+                saveCachedProductCountries(productCode, providerCountriesCache[productCode]);
+              }
+            }
+
+            activePackage.quotedFinalPrice = providerFinalSellPrice;
+            activePackage.price = `${providerFinalSellPrice.toFixed(2)}$`;
+            document.getElementById("mPkgName").innerText =
+              `الخدمة: ${activePackage.title} — الدولة: ${countryLabel} — السعر المحدّث: ${activePackage.price}`;
+            renderCountrySummaryBox(countryLabel, activePackage.price, chosenObj.availableCount);
+            if (activeNumberServicePkg) renderCountryCardsGrid();
+            setPriceRefreshAlert(true, `تم تحديث السعر إلى ${activePackage.price}، يرجى إعادة المحاولة لتأكيد السعر.`);
+            throw new Error('تم تحديث السعر، يرجى إعادة المحاولة لتأكيد السعر.');
           }
 
           if (Number.isFinite(Number(buyJson?.newBalance))) {
@@ -3675,7 +4086,7 @@
         showToast("تم خصم السعر النهائي وتسجيل طلبك بنجاح.");
         closeModal();
       } catch (err) {
-        showToast(err.message || "تعذر إتمام الشراء من الرصيد.");
+        showToast(err.message || "تم تحديث السعر، يرجى إعادة المحاولة لتأكيد السعر.");
       } finally {
         if (buyBtn && !(activeBrand && activeBrand.isNumberService && document.getElementById("mCountryUnavailableNotice")?.style.display === "block")) {
           buyBtn.disabled = false;
@@ -4083,45 +4494,42 @@
         unlockAdminDashboardUi(false);
       }
 
-      unsubUser = onSnapshot(doc(db, "users", user.uid), async (snap) => {
-        if (!snap.exists()) {
-          await setDoc(doc(db, "users", user.uid), {
-            name: user.displayName || user.email?.split("@")[0] || "مستخدم",
-            email: user.email || "",
-            balance: 0,
-            createdAt: serverTimestamp()
-          }, { merge: true });
-          return;
-        }
-        const bal = Number(snap.data()?.balance || 0);
+      unsubUser = onSnapshot(doc(db, "users", user.uid), (snap) => {
+        const bal = snap.exists() ? Number(snap.data()?.balance || 0) : 0;
         document.getElementById("navBalanceVal").innerText = bal.toFixed(2);
       });
 
-      const q = query(collection(db, "orders"), where("userId", "==", user.uid), limit(20));
-      unsubOrders = onSnapshot(q, (snap) => {
-        const list = document.getElementById("myOrdersList");
-        const items = [];
-        snap.forEach(d => items.push({ id: d.id, ...d.data() }));
-        items.sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
-        document.getElementById("myOrdersCount").innerText = `${items.length} طلب`;
-
-        if (!items.length) {
-          list.innerHTML = `<div class="order-row"><span>لا توجد طلبات مسجلة بعد.</span></div>`;
+      const qOrders = query(collection(db, "orders"), where("userId", "==", user.uid));
+      unsubOrders = onSnapshot(qOrders, (snap) => {
+        const rows = [];
+        snap.forEach(d => rows.push({ id: d.id, ...d.data() }));
+        rows.sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+        document.getElementById("myOrdersCount").innerText = `${rows.length} طلب`;
+        const box = document.getElementById("myOrdersList");
+        if (!rows.length) {
+          box.innerHTML = `<div style="color:#94a3b8; font-size:0.84rem;">لا توجد طلبات مسجلة بعد.</div>`;
           return;
         }
-        list.innerHTML = items.map(o => {
-          const hasSmsNumber = Boolean(o.phoneNumber);
-          const smsBadgeHtml = hasSmsNumber
-            ? `<div><span class="sms-delivery-chip">الرقم: ${o.phoneNumber}${o.smsCode ? ` | الكود: ${o.smsCode}` : " | بانتظار الكود"}</span> <button type="button" class="copy-mini-btn" style="margin-right:6px;" onclick="openExistingSmsOrder('${o.id}', '${String(o.phoneNumber || '').replace(/'/g, "\\'")}', '${String(o.smsCode || '').replace(/'/g, "\\'")}', '${String(o.packageTitle || '').replace(/'/g, "\\'")}', '${String(o.countryLabel || '').replace(/'/g, "\\'")}', '${Number(o.price || 0)}', ${Boolean(o.refunded)})">فتح نافذة الرقم والكود</button></div>`
-            : (o.deliveryData ? `<small style="color:#94a3b8;">(${o.deliveryData})</small>` : "");
+        box.innerHTML = rows.map(r => {
+          const isSmsOrder = Boolean(r.phoneNumber || r.activationId);
+          const deliveryLine = isSmsOrder
+            ? `<div class="sms-delivery-chip">الرقم: ${r.phoneNumber || "---"} | الكود: ${r.smsCode || "بانتظار الكود"}</div>`
+            : (r.deliveryData ? `<div style="color:#34d399; font-size:0.78rem;">${r.deliveryData}</div>` : "");
+          const openSmsBtn = isSmsOrder
+            ? `<button type="button" class="copy-mini-btn" onclick="openExistingSmsOrder('${String(r.activationId || r.id).replace(/'/g, "\\'")}', '${String(r.phoneNumber || "").replace(/'/g, "\\'")}', '${String(r.smsCode || "").replace(/'/g, "\\'")}', '${String(r.packageTitle || "").replace(/'/g, "\\'")}', '${String(r.countryLabel || "").replace(/'/g, "\\'")}', ${Number(r.price || 0)}, ${Boolean(r.refunded)})">فتح الرقم والكود</button>`
+            : "";
 
           return `
             <div class="order-row">
               <div>
-                <strong>${o.brandName || ""}</strong> — ${o.packageTitle || ""}${o.countryLabel ? ` (${o.countryLabel})` : ""}
-                ${smsBadgeHtml}
+                <strong>${r.brandName || ""}</strong> — ${r.packageTitle || ""}
+                ${r.countryLabel ? `<span style="color:#93c5fd;">(${r.countryLabel})</span>` : ""}
+                <div style="color:#94a3b8; font-size:0.76rem;">السعر: ${Number(r.price || 0).toFixed(2)}$ • الحالة: ${formatOrderStatusAr(r.status)}</div>
+                ${deliveryLine}
               </div>
-              <div><strong>${Number(o.price || 0).toFixed(2)}$</strong> — <span style="color:#34d399;">${formatOrderStatusAr(o.status)}</span></div>
+              <div style="display:flex; gap:0.4rem; align-items:center;">
+                ${openSmsBtn}
+              </div>
             </div>
           `;
         }).join("");
