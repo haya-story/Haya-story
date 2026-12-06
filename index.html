@@ -69,6 +69,11 @@
       color: #fff; text-decoration: none; padding: 0.48rem 0.85rem;
       border-radius: 10px; font-size: 0.82rem; font-weight: 700; white-space: nowrap;
     }
+    .nav-telegram {
+      background: linear-gradient(135deg, #0284c7 0%, #0ea5e9 100%);
+      color: #fff; text-decoration: none; padding: 0.48rem 0.85rem;
+      border-radius: 10px; font-size: 0.82rem; font-weight: 700; white-space: nowrap;
+    }
 
     .container { max-width: 1240px; margin: 0 auto; padding: 1.2rem 1rem 3rem; }
 
@@ -307,6 +312,30 @@
       color: #fbbf24;
     }
 
+    .unavailable-numbers-alert {
+      margin-top: 0.55rem;
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.55);
+      color: #fca5a5;
+      border-radius: 9px;
+      padding: 0.55rem 0.7rem;
+      font-size: 0.8rem;
+      font-weight: 800;
+      line-height: 1.5;
+    }
+
+    .ban-country-btn {
+      margin-top: 0.45rem;
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      border-radius: 7px;
+      padding: 0.28rem 0.6rem;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
     .admin-panel-box {
       background: var(--surface); border: 1px solid rgba(245, 158, 11, 0.45);
       border-radius: 16px; padding: 1.15rem 1.25rem; margin-bottom: 2rem;
@@ -321,6 +350,9 @@
     .admin-mini-input, .admin-mini-select {
       width: 100%; padding: 0.55rem 0.75rem; border-radius: 8px; border: 1px solid var(--border);
       background: var(--bg); color: #fff; font-size: 0.85rem; margin-bottom: 0.55rem; outline: none;
+    }
+    .admin-check-row {
+      display: flex; align-items: center; gap: 0.45rem; font-size: 0.8rem; color: #e2e8f0; margin-bottom: 0.65rem;
     }
     .provider-balance-box {
       background: #070b15;
@@ -585,6 +617,7 @@
     .modal-actions { display: flex; gap: 0.6rem; flex-wrap: wrap; }
     .btn-confirm { flex: 2; background: var(--accent); color: #fff; border: none; padding: 0.72rem; border-radius: 9px; font-weight: bold; cursor: pointer; }
     .btn-balance-buy { flex: 2; background: var(--primary); color: #fff; border: none; padding: 0.72rem; border-radius: 9px; font-weight: bold; cursor: pointer; }
+    .btn-balance-buy:disabled { background: #334155; color: #94a3b8; cursor: not-allowed; opacity: 0.75; }
     .btn-cancel { flex: 1; background: #334155; color: #fff; border: none; padding: 0.72rem; border-radius: 9px; cursor: pointer; }
 
     .toast-msg {
@@ -613,7 +646,8 @@
         <button type="button" class="nav-btn nav-btn-green" id="navTopupBtn" style="display:none;" onclick="openTopupModal()">شحن الرصيد</button>
         <button type="button" class="nav-btn" id="navAuthBtn" onclick="openAuthModal('login')">دخول / حساب</button>
         <button type="button" class="nav-btn nav-btn-red" id="navLogoutBtn" style="display:none;" onclick="logoutAccount()">خروج</button>
-        <a href="https://wa.me/963953445723" target="_blank" class="nav-contact">تواصل مباشر: 0953445723</a>
+        <a href="https://t.me/HAYASTORY1" target="_blank" class="nav-telegram" id="navTelegramLink">تيليغرام: @HAYASTORY1</a>
+        <a href="https://wa.me/16073712916" target="_blank" class="nav-contact" id="navWhatsappLink">واتساب: 16073712916</a>
       </div>
     </div>
   </nav>
@@ -622,10 +656,10 @@
     <div class="ad-banner-top" id="topAd">
       <span class="ad-tag">مساحة إعلانية</span>
       <div class="ad-content">
-        <h2>عروض <span>HAYA STORY</span> للشحن الفوري والموزعين!</h2>
-        <p>شحن جميع الألعاب والبطاقات الرقمية وأرقام التفعيل بأسرع وقت — متاح أيضاً حجز هذه المساحة لإعلاناتكم التجارية.</p>
+        <h2 id="topAdTitle">عروض <span>HAYA STORY</span> للشحن الفوري والموزعين!</h2>
+        <p id="topAdDesc">شحن جميع الألعاب والبطاقات الرقمية وأرقام التفعيل بأسرع وقت — متاح أيضاً حجز هذه المساحة لإعلاناتكم التجارية.</p>
       </div>
-      <a href="https://wa.me/963953445723?text=مرحباً،%20أرغب%20بالاستفسار%20عن%20العروض%20أو%20حجز%20مساحة%20إعلانية" target="_blank" class="ad-cta">احجز إعلانك الآن</a>
+      <a href="https://wa.me/16073712916?text=مرحباً،%20أرغب%20بالاستفسار%20عن%20العروض%20أو%20حجز%20مساحة%20إعلانية" target="_blank" class="ad-cta" id="topAdCta">احجز إعلانك الآن</a>
     </div>
 
     <div id="homeView">
@@ -667,6 +701,14 @@
               <label style="font-size:0.78rem; color:#fcd34d; display:block; margin-bottom:0.3rem; font-weight:700;">نص عروض الأرقام (يظهر للزبون عند اختيار الدولة):</label>
               <input type="text" id="adminNumbersPromoInput" class="admin-mini-input" placeholder="مثال: عرض خاص لفترة محدودة — أسعار مميزة!" />
               <button type="button" class="copy-mini-btn" style="width:100%; padding:0.48rem;" onclick="adminSaveNumbersPromo()">حفظ نص العرض</button>
+
+              <label style="font-size:0.78rem; color:#fca5a5; display:block; margin-top:0.7rem; margin-bottom:0.3rem; font-weight:700;">حظر دولة فاشلة نهائياً (مثال: colombia):</label>
+              <div style="display:flex; gap:0.45rem; align-items:center;">
+                <input type="text" id="adminBanCountryInput" class="admin-mini-input" style="margin-bottom:0;" placeholder="اكتب اسم الدولة بالإنجليزي مثال: colombia" />
+                <button type="button" class="wallet-del-btn" style="padding:0.55rem 0.75rem;" onclick="adminBanCountryByName()">حظر</button>
+              </div>
+              <div style="font-size:0.72rem; color:#94a3b8; margin-top:0.35rem;" id="adminBlockedCountriesPreview"></div>
+
               <div style="font-size:0.74rem; color:#94a3b8; margin-top:0.35rem;">الهامش المحفوظ حالياً: <strong style="color:#34d399;" id="adminCurrentMarginDisplay">0</strong>%</div>
             </div>
           </div>
@@ -696,12 +738,48 @@
           </div>
 
           <div class="admin-card-sub">
+            <h4>إدارة الإعلانات (العلوي والوسطي)</h4>
+            <label style="font-size:0.76rem; color:#fcd34d; display:block; margin-bottom:0.25rem;">الإعلان العلوي:</label>
+            <input type="text" id="adminTopAdTitleInput" class="admin-mini-input" placeholder="عنوان الإعلان العلوي" />
+            <input type="text" id="adminTopAdDescInput" class="admin-mini-input" placeholder="وصف الإعلان العلوي" />
+            <input type="text" id="adminTopAdCtaTextInput" class="admin-mini-input" placeholder="نص الزر العلوي" />
+            <input type="text" id="adminTopAdCtaUrlInput" class="admin-mini-input" placeholder="رابط الزر العلوي (https://...)" />
+            <label class="admin-check-row">
+              <input type="checkbox" id="adminTopAdVisibleInput" checked />
+              إظهار الإعلان العلوي في المتجر
+            </label>
+
+            <label style="font-size:0.76rem; color:#93c5fd; display:block; margin-bottom:0.25rem; padding-top:0.4rem; border-top:1px solid #1e293b;">الإعلان الوسطي:</label>
+            <input type="text" id="adminMidAdTitleInput" class="admin-mini-input" placeholder="عنوان الإعلان الوسطي" />
+            <input type="text" id="adminMidAdDescInput" class="admin-mini-input" placeholder="وصف الإعلان الوسطي" />
+            <input type="text" id="adminMidAdBtnTextInput" class="admin-mini-input" placeholder="نص الزر الوسطي" />
+            <input type="text" id="adminMidAdBtnUrlInput" class="admin-mini-input" placeholder="رابط الزر الوسطي (https://...)" />
+            <label class="admin-check-row">
+              <input type="checkbox" id="adminMidAdVisibleInput" checked />
+              إظهار الإعلان الوسطي في المتجر
+            </label>
+
+            <button type="button" class="buy-btn" onclick="adminSaveAdsSettings()">حفظ ونشر الإعلانات</button>
+          </div>
+
+          <div class="admin-card-sub">
             <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.5rem;">
               <h4 style="margin:0;">سجل إشعارات الشحن</h4>
               <button type="button" class="copy-mini-btn" onclick="exportTopupReceiptsCsv()">تصدير CSV</button>
             </div>
             <div id="adminReceiptsFeed" style="font-size:0.78rem; color:#cbd5e1; max-height:280px; overflow-y:auto;">جارٍ التحميل...</div>
           </div>
+        </div>
+
+        <div class="users-admin-box">
+          <div class="users-admin-head">
+            <h4>سجل مشتريات الزبائن (<span id="adminOrdersCount">0</span>)</h4>
+            <div class="users-admin-controls">
+              <input type="text" id="adminOrderSearchInput" class="users-search-input" oninput="renderAdminOrdersList()" placeholder="ابحث في المشتريات بالزبون، الباقة، الدولة، أو الرقم..." />
+              <button type="button" class="copy-mini-btn" onclick="loadAdminOrders()">تحديث المشتريات</button>
+            </div>
+          </div>
+          <div id="adminOrdersFeed" style="font-size:0.8rem; color:#cbd5e1; max-height:340px; overflow-y:auto;">جارٍ تحميل سجل المشتريات...</div>
         </div>
 
         <div class="users-admin-box">
@@ -742,10 +820,10 @@
 
       <div class="ad-banner-mid" id="midAd">
         <div class="ad-mid-text">
-          <h4>مساحة إعلانية مميزة — أعلن لمتجرك أو صفحتك هنا</h4>
-          <p>تظهر هذه المساحة لجميع زوار متجر HAYA STORY يومياً وبشكل مريح وجذاب.</p>
+          <h4 id="midAdTitle">مساحة إعلانية مميزة — أعلن لمتجرك أو صفحتك هنا</h4>
+          <p id="midAdDesc">تظهر هذه المساحة لجميع زوار متجر HAYA STORY يومياً وبشكل مريح وجذاب.</p>
         </div>
-        <a href="https://wa.me/963953445723?text=مرحباً،%20أرغب%20بحجز%20المساحة%20الإعلانية%20الوسطى" target="_blank" class="ad-mid-btn">تواصل للإعلان</a>
+        <a href="https://wa.me/16073712916?text=مرحباً،%20أرغب%20بحجز%20المساحة%20الإعلانية%20الوسطى" target="_blank" class="ad-mid-btn" id="midAdBtn">تواصل للإعلان</a>
       </div>
 
       <div id="sec-card" class="section-block">
@@ -800,8 +878,11 @@
         <label for="mCountrySelect">قائمة الدول والأسعار (من الأقل سعراً للأعلى):</label>
         <select id="mCountrySelect" onchange="handleCountrySelectionChange()"></select>
         <div class="country-summary-box" id="mCountrySummary">جارٍ جلب أسعار الدول...</div>
+        <div id="mCountryUnavailableNotice" class="unavailable-numbers-alert" style="display:none;">
+          أرقام غير متوفرة حالياً لهذه الدولة — يرجى اختيار دولة أخرى.
+        </div>
         <div class="sms-helper-notice">
-          💡 <strong>تنبيه مهم:</strong> قبول الرقم يعتمد على سياسة التطبيق نفسه والدولة المختارة؛ في حال رفض التطبيق التنشيط أو لم يصل الكود، يمكنك <strong>إلغاء الرقم واسترجاع رصيدك فوراً</strong> بضغطة زر وتجربة دولة أخرى.
+          💡 <strong>تنبيه مهم:</strong> السعر الظاهر أمامك هو السعر النهائي المعتمد؛ ولن يُخصم أي مبلغ أعلى منه. في حال رفض التطبيق التنشيط أو لم يصل الكود، يمكنك <strong>إلغاء الرقم واسترجاع رصيدك فوراً</strong> بضغطة زر وتجربة دولة أخرى.
         </div>
       </div>
 
@@ -936,23 +1017,188 @@
   <div class="toast-msg" id="toastBox"></div>
 
   <footer>
-    جميع الحقوق محفوظة © HAYA STORY 2026 | خدمة العملاء والطلبات والإعلانات: 0953445723
+    جميع الحقوق محفوظة © HAYA STORY 2026 | واتساب: 16073712916 | تيليغرام: @HAYASTORY1
   </footer>
 
   <script>
     const CACHE_NAME = 'hayastory-img-cache-v2';
     const API_BASE_URL = 'https://haya-story-api.onrender.com';
+    const WHATSAPP_NUMBER = '16073712916';
+    const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}`;
+    const TELEGRAM_HANDLE = '@HAYASTORY1'; //[cite: 7]
+    const TELEGRAM_URL = 'https://t.me/HAYASTORY1'; //[cite: 7]
+
     const LOW_BALANCE_THRESHOLD = 2.00;
     const PRICES_CACHE_TTL_MS = 10 * 60 * 1000;
     const ADMIN_SESSION_STORAGE_KEY = 'hayastory_admin_session_v1';
+    const BLOCKED_COUNTRIES_STORAGE_KEY = 'hayastory_blocked_countries_v1';
     const CANONICAL_USDT_TRC20_ADDRESS = 'TXQEeZHZXs14NjJPbKbLq6c7b6eNACQiXG';
 
+    const DEFAULT_ADS_CONFIG = {
+      topVisible: true,
+      topTitle: 'عروض HAYA STORY للشحن الفوري والموزعين!',
+      topDesc: 'شحن جميع الألعاب والبطاقات الرقمية وأرقام التفعيل بأسرع وقت — متاح أيضاً حجز هذه المساحة لإعلاناتكم التجارية.',
+      topCtaText: 'احجز إعلانك الآن',
+      topCtaUrl: `${WHATSAPP_URL}?text=${encodeURIComponent('مرحباً، أرغب بالاستفسار عن العروض أو حجز مساحة إعلانية')}`,
+      midVisible: true,
+      midTitle: 'مساحة إعلانية مميزة — أعلن لمتجرك أو صفحتك هنا',
+      midDesc: 'تظهر هذه المساحة لجميع زوار متجر HAYA STORY يومياً وبشكل مريح وجذاب.',
+      midBtnText: 'تواصل للإعلان',
+      midBtnUrl: `${WHATSAPP_URL}?text=${encodeURIComponent('مرحباً، أرغب بحجز المساحة الإعلانية الوسطى')}`
+    };
+
+    window.__hayaAdsConfig = { ...DEFAULT_ADS_CONFIG };
+
+    function renderAdsOnStorefront() {
+      const cfg = { ...DEFAULT_ADS_CONFIG, ...(window.__hayaAdsConfig || {}) };
+      const topEl = document.getElementById('topAd');
+      const topTitleEl = document.getElementById('topAdTitle');
+      const topDescEl = document.getElementById('topAdDesc');
+      const topCtaEl = document.getElementById('topAdCta');
+
+      if (topEl) topEl.style.display = cfg.topVisible ? 'flex' : 'none';
+      if (topTitleEl) {
+        const cleanTitle = String(cfg.topTitle || '').trim();
+        if (cleanTitle.includes('HAYA STORY')) {
+          topTitleEl.innerHTML = cleanTitle.replace('HAYA STORY', '<span>HAYA STORY</span>');
+        } else {
+          topTitleEl.innerText = cleanTitle;
+        }
+      }
+      if (topDescEl) topDescEl.innerText = String(cfg.topDesc || '');
+      if (topCtaEl) {
+        topCtaEl.innerText = String(cfg.topCtaText || 'احجز إعلانك الآن');
+        topCtaEl.href = String(cfg.topCtaUrl || WHATSAPP_URL);
+      }
+
+      const midEl = document.getElementById('midAd');
+      const midTitleEl = document.getElementById('midAdTitle');
+      const midDescEl = document.getElementById('midAdDesc');
+      const midBtnEl = document.getElementById('midAdBtn');
+
+      if (midEl && document.getElementById('searchResultsSection')?.style.display !== 'block') {
+        midEl.style.display = cfg.midVisible ? 'flex' : 'none';
+      }
+      if (midTitleEl) midTitleEl.innerText = String(cfg.midTitle || '');
+      if (midDescEl) midDescEl.innerText = String(cfg.midDesc || '');
+      if (midBtnEl) {
+        midBtnEl.innerText = String(cfg.midBtnText || 'تواصل للإعلان');
+        midBtnEl.href = String(cfg.midBtnUrl || WHATSAPP_URL);
+      }
+    }
+
+    function syncAdsAdminInputs() {
+      const cfg = { ...DEFAULT_ADS_CONFIG, ...(window.__hayaAdsConfig || {}) };
+      const setVal = (id, v) => {
+        const el = document.getElementById(id);
+        if (el && document.activeElement !== el) el.value = String(v ?? '');
+      };
+      setVal('adminTopAdTitleInput', cfg.topTitle);
+      setVal('adminTopAdDescInput', cfg.topDesc);
+      setVal('adminTopAdCtaTextInput', cfg.topCtaText);
+      setVal('adminTopAdCtaUrlInput', cfg.topCtaUrl);
+      const topChk = document.getElementById('adminTopAdVisibleInput');
+      if (topChk) topChk.checked = Boolean(cfg.topVisible);
+
+      setVal('adminMidAdTitleInput', cfg.midTitle);
+      setVal('adminMidAdDescInput', cfg.midDesc);
+      setVal('adminMidAdBtnTextInput', cfg.midBtnText);
+      setVal('adminMidAdBtnUrlInput', cfg.midBtnUrl);
+      const midChk = document.getElementById('adminMidAdVisibleInput');
+      if (midChk) midChk.checked = Boolean(cfg.midVisible);
+    }
+
+    async function adminSaveAdsSettings() {
+      const nextCfg = {
+        topVisible: Boolean(document.getElementById('adminTopAdVisibleInput')?.checked),
+        topTitle: String(document.getElementById('adminTopAdTitleInput')?.value || '').trim() || DEFAULT_ADS_CONFIG.topTitle,
+        topDesc: String(document.getElementById('adminTopAdDescInput')?.value || '').trim() || DEFAULT_ADS_CONFIG.topDesc,
+        topCtaText: String(document.getElementById('adminTopAdCtaTextInput')?.value || '').trim() || DEFAULT_ADS_CONFIG.topCtaText,
+        topCtaUrl: String(document.getElementById('adminTopAdCtaUrlInput')?.value || '').trim() || WHATSAPP_URL,
+        midVisible: Boolean(document.getElementById('adminMidAdVisibleInput')?.checked),
+        midTitle: String(document.getElementById('adminMidAdTitleInput')?.value || '').trim() || DEFAULT_ADS_CONFIG.midTitle,
+        midDesc: String(document.getElementById('adminMidAdDescInput')?.value || '').trim() || DEFAULT_ADS_CONFIG.midDesc,
+        midBtnText: String(document.getElementById('adminMidAdBtnTextInput')?.value || '').trim() || DEFAULT_ADS_CONFIG.midBtnText,
+        midBtnUrl: String(document.getElementById('adminMidAdBtnUrlInput')?.value || '').trim() || WHATSAPP_URL
+      };
+      window.__hayaAdsConfig = nextCfg;
+      renderAdsOnStorefront();
+      if (typeof window.__hayaPersistAdsToDb === 'function') {
+        await window.__hayaPersistAdsToDb(nextCfg);
+      } else {
+        showToast('تم تحديث الإعلانات بنجاح.');
+      }
+    }
+
     const AUTO_MIN_AVAILABLE = 30;
-    const AUTO_BAD_COUNTRIES = new Set(['syria', 'bhutane', 'liberia']);
+    const DEFAULT_BLOCKED_COUNTRIES = ['syria', 'bhutane', 'liberia', 'colombia'];
     const AUTO_BAD_OPERATORS = new Set([
       'virtual', 'virtual2', 'virtual4', 'virtual7', 'virtual8',
       'virtual12', 'virtual15', 'test', 'unknown'
     ]);
+
+    function getBlockedCountriesSet() {
+      const set = new Set(DEFAULT_BLOCKED_COUNTRIES);
+      try {
+        const raw = localStorage.getItem(BLOCKED_COUNTRIES_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            parsed.forEach(c => {
+              const clean = String(c || '').trim().toLowerCase();
+              if (clean) set.add(clean);
+            });
+          }
+        }
+      } catch (_) {}
+      return set;
+    }
+
+    function addBlockedCountryCode(code) {
+      const clean = String(code || '').trim().toLowerCase();
+      if (!clean) return false;
+      const set = getBlockedCountriesSet();
+      set.add(clean);
+      try {
+        localStorage.setItem(BLOCKED_COUNTRIES_STORAGE_KEY, JSON.stringify([...set]));
+      } catch (_) {}
+
+      Object.keys(providerCountriesCache).forEach(prodKey => {
+        providerCountriesCache[prodKey] = filterAndRankCleanCountries(providerCountriesCache[prodKey]);
+        saveCachedProductCountries(prodKey, providerCountriesCache[prodKey]);
+      });
+
+      renderBlockedCountriesPreview();
+      refreshOpenNumberViews();
+      return true;
+    }
+
+    function renderBlockedCountriesPreview() {
+      const el = document.getElementById('adminBlockedCountriesPreview');
+      if (!el) return;
+      const all = [...getBlockedCountriesSet()];
+      el.innerText = `الدول المحظورة حالياً (${all.length}): ${all.join(', ')}`;
+    }
+
+    function adminBanCountryByName() {
+      const inp = document.getElementById('adminBanCountryInput');
+      const val = String(inp ? inp.value : '').trim().toLowerCase();
+      if (!val) {
+        showToast('اكتب اسم الدولة بالإنجليزي مثال: colombia');
+        return;
+      }
+      addBlockedCountryCode(val);
+      if (inp) inp.value = '';
+      showToast(`تمت إزالة وحظر دولة (${val}) من الموقع بالكامل.`);
+    }
+
+    function banCurrentSelectedCountry() {
+      if (!activePackage || !activePackage.selectedCountry) return;
+      const code = activePackage.selectedCountry;
+      const label = activePackage.selectedCountryLabel || code;
+      addBlockedCountryCode(code);
+      showToast(`تم حظر وإزالة (${label}) من القائمة فوراً.`);
+    }
 
     const memoryUrlCache = {};
     const objectUrlCache = {};
@@ -961,11 +1207,12 @@
 
     function filterAndRankCleanCountries(rawList) {
       if (!Array.isArray(rawList)) return [];
+      const blockedSet = getBlockedCountriesSet();
       const cleanList = [];
 
       rawList.forEach(entry => {
         const countryCode = String(entry?.country || '').trim().toLowerCase();
-        if (!countryCode || AUTO_BAD_COUNTRIES.has(countryCode)) return;
+        if (!countryCode || blockedSet.has(countryCode)) return;
 
         let bestOp = '';
         let bestPrice = Infinity;
@@ -1080,6 +1327,7 @@
       uae: 'الإمارات (UAE)',
       iraq: 'العراق (Iraq)',
       syria: 'سوريا (Syria)',
+      colombia: 'كولومبيا (Colombia)',
       easttimor: 'تيمور الشرقية (East Timor)',
       salvador: 'السلفادور (El Salvador)',
       liberia: 'ليبيريا (Liberia)',
@@ -1173,7 +1421,7 @@
       try {
         localStorage.setItem(`hayastory_5sim_${code}`, JSON.stringify({
           savedAt: Date.now(),
-          list
+          list: filterAndRankCleanCountries(list)
         }));
       } catch (_) {}
     }
@@ -1207,6 +1455,7 @@
       if (promoInp && document.activeElement !== promoInp) {
         promoInp.value = String(window.__hayaNumbersPromoNote || '');
       }
+      renderBlockedCountriesPreview();
     }
 
     function applyNumberProfitMargin(basePrice) {
@@ -1240,6 +1489,22 @@
       }
       if (activePackage && activePackage.isNumberService) {
         populateCountryOptionsForPackage(activePackage);
+      }
+    }
+
+    function setCountryUnavailableAlert(isUnavailable, messageText = '') {
+      const noticeEl = document.getElementById('mCountryUnavailableNotice');
+      const buyBtn = document.getElementById('mBalanceBuyBtn');
+      if (noticeEl) {
+        noticeEl.style.display = isUnavailable ? 'block' : 'none';
+        if (isUnavailable && messageText) {
+          noticeEl.innerText = messageText;
+        } else if (isUnavailable) {
+          noticeEl.innerText = 'أرقام غير متوفرة حالياً لهذه الدولة — يرجى اختيار دولة أخرى.';
+        }
+      }
+      if (buyBtn && activePackage && activePackage.isNumberService) {
+        buyBtn.disabled = Boolean(isUnavailable);
       }
     }
 
@@ -1473,7 +1738,7 @@
       const noteText = WALLET_NOTES[method] || '';
 
       if (!wallet.address) {
-        box.innerHTML = `<div style="color:#fca5a5; font-size:0.83rem; font-weight:700;">هذه الوسيلة غير مفعّلة حالياً أو بانتظار تحديث العنوان. يرجى اختيار وسيلة أخرى أو التواصل عبر واتساب.</div>`;
+        box.innerHTML = `<div style="color:#fca5a5; font-size:0.83rem; font-weight:700;">هذه الوسيلة غير مفعّلة حالياً أو بانتظار تحديث العنوان. يرجى اختيار وسيلة أخرى أو التواصل عبر واتساب أو تيليغرام (${TELEGRAM_HANDLE}).</div>`;
         return;
       }
 
@@ -1803,26 +2068,26 @@
         gradient: 'linear-gradient(135deg, #064e3b 0%, #0d9488 100%)',
         method: 'تسليم فوري لكود التفعيل • اختر الدولة', needId: false, isNumberService: true,
         items: [
-          { title: 'رقم تفعيل واتساب', productCode: 'whatsapp', iconKey: 'whatsapp', sub: 'اختر الدولة لعرض السعر', fallbackBasePrice: 0.45 },
-          { title: 'رقم تفعيل واتساب أعمال', productCode: 'whatsapp', iconKey: 'whatsapp_biz', sub: 'اختر الدولة لعرض السعر', fallbackBasePrice: 0.45 },
-          { title: 'رقم تفعيل تيليجرام', productCode: 'telegram', iconKey: 'telegram', sub: 'اختر الدولة لعرض السعر', fallbackBasePrice: 0.35 },
-          { title: 'رقم تفعيل فايبر / لاين', productCode: 'viber', iconKey: 'viber', sub: 'اختر الدولة لعرض السعر', fallbackBasePrice: 0.15 },
-          { title: 'رقم تفعيل فيسبوك', productCode: 'facebook', iconKey: 'facebook', sub: 'اختر الدولة لعرض السعر', fallbackBasePrice: 0.12 },
-          { title: 'رقم تفعيل إنستغرام', productCode: 'instagram', iconKey: 'instagram', sub: 'اختر الدولة لعرض السعر', fallbackBasePrice: 0.12 },
-          { title: 'رقم تفعيل تيك توك', productCode: 'tiktok', iconKey: 'tiktok', sub: 'اختر الدولة لعرض السعر', fallbackBasePrice: 0.14 },
-          { title: 'رقم تفعيل سناب شات', productCode: 'snapchat', iconKey: 'snapchat', sub: 'اختر الدولة لعرض السعر', fallbackBasePrice: 0.20 },
-          { title: 'رقم تفعيل إكس (تويتر)', productCode: 'twitter', iconKey: 'twitter', sub: 'اختر الدولة لعرض السعر', fallbackBasePrice: 0.18 },
-          { title: 'رقم تفعيل جوجل / جيميل / يوتيوب', productCode: 'google', iconKey: 'google', sub: 'اختر الدولة لعرض السعر', fallbackBasePrice: 0.25 },
-          { title: 'رقم تفعيل مايكروسوفت / أوتلوك', productCode: 'microsoft', iconKey: 'microsoft', sub: 'اختر الدولة لعرض السعر', fallbackBasePrice: 0.20 },
-          { title: 'رقم تفعيل ياهو', productCode: 'yahoo', iconKey: 'yahoo', sub: 'اختر الدولة لعرض السعر', fallbackBasePrice: 0.18 },
-          { title: 'رقم تفعيل أمازون', productCode: 'amazon', iconKey: 'amazon', sub: 'اختر الدولة لعرض السعر', fallbackBasePrice: 0.20 },
-          { title: 'رقم تفعيل علي إكسبريس', productCode: 'aliexpress', iconKey: 'aliexpress', sub: 'اختر الدولة لعرض السعر', fallbackBasePrice: 0.12 },
-          { title: 'رقم تفعيل إيباي', productCode: 'ebay', iconKey: 'ebay', sub: 'اختر الدولة لعرض السعر', fallbackBasePrice: 0.25 },
-          { title: 'رقم تفعيل أوبر', productCode: 'uber', iconKey: 'uber', sub: 'اختر الدولة لعرض السعر', fallbackBasePrice: 0.22 },
-          { title: 'رقم تفعيل ستيم / إيبك جيمز', productCode: 'steam', iconKey: 'steam', sub: 'اختر الدولة لعرض السعر', fallbackBasePrice: 0.18 },
-          { title: 'رقم تفعيل ديسكورد', productCode: 'discord', iconKey: 'discord', sub: 'اختر الدولة لعرض السعر', fallbackBasePrice: 0.16 },
-          { title: 'رقم تفعيل روبلوكس / تويتش', productCode: 'roblox', iconKey: 'roblox', sub: 'اختر الدولة لعرض السعر', fallbackBasePrice: 0.15 },
-          { title: 'تفعيل عام (جميع المنصات الأخرى)', productCode: 'other', iconKey: 'other', sub: 'اختر الدولة لعرض السعر', fallbackBasePrice: 0.10 }
+          { title: 'رقم تفعيل واتساب', productCode: 'whatsapp', iconKey: 'whatsapp', sub: 'اختر الدولة لعرض السعر النهائي', fallbackBasePrice: 0.45 },
+          { title: 'رقم تفعيل واتساب أعمال', productCode: 'whatsapp', iconKey: 'whatsapp_biz', sub: 'اختر الدولة لعرض السعر النهائي', fallbackBasePrice: 0.45 },
+          { title: 'رقم تفعيل تيليجرام', productCode: 'telegram', iconKey: 'telegram', sub: 'اختر الدولة لعرض السعر النهائي', fallbackBasePrice: 0.35 },
+          { title: 'رقم تفعيل فايبر / لاين', productCode: 'viber', iconKey: 'viber', sub: 'اختر الدولة لعرض السعر النهائي', fallbackBasePrice: 0.15 },
+          { title: 'رقم تفعيل فيسبوك', productCode: 'facebook', iconKey: 'facebook', sub: 'اختر الدولة لعرض السعر النهائي', fallbackBasePrice: 0.12 },
+          { title: 'رقم تفعيل إنستغرام', productCode: 'instagram', iconKey: 'instagram', sub: 'اختر الدولة لعرض السعر النهائي', fallbackBasePrice: 0.12 },
+          { title: 'رقم تفعيل تيك توك', productCode: 'tiktok', iconKey: 'tiktok', sub: 'اختر الدولة لعرض السعر النهائي', fallbackBasePrice: 0.14 },
+          { title: 'رقم تفعيل سناب شات', productCode: 'snapchat', iconKey: 'snapchat', sub: 'اختر الدولة لعرض السعر النهائي', fallbackBasePrice: 0.20 },
+          { title: 'رقم تفعيل إكس (تويتر)', productCode: 'twitter', iconKey: 'twitter', sub: 'اختر الدولة لعرض السعر النهائي', fallbackBasePrice: 0.18 },
+          { title: 'رقم تفعيل جوجل / جيميل / يوتيوب', productCode: 'google', iconKey: 'google', sub: 'اختر الدولة لعرض السعر النهائي', fallbackBasePrice: 0.25 },
+          { title: 'رقم تفعيل مايكروسوفت / أوتلوك', productCode: 'microsoft', iconKey: 'microsoft', sub: 'اختر الدولة لعرض السعر النهائي', fallbackBasePrice: 0.20 },
+          { title: 'رقم تفعيل ياهو', productCode: 'yahoo', iconKey: 'yahoo', sub: 'اختر الدولة لعرض السعر النهائي', fallbackBasePrice: 0.18 },
+          { title: 'رقم تفعيل أمازون', productCode: 'amazon', iconKey: 'amazon', sub: 'اختر الدولة لعرض السعر النهائي', fallbackBasePrice: 0.20 },
+          { title: 'رقم تفعيل علي إكسبريس', productCode: 'aliexpress', iconKey: 'aliexpress', sub: 'اختر الدولة لعرض السعر النهائي', fallbackBasePrice: 0.12 },
+          { title: 'رقم تفعيل إيباي', productCode: 'ebay', iconKey: 'ebay', sub: 'اختر الدولة لعرض السعر النهائي', fallbackBasePrice: 0.25 },
+          { title: 'رقم تفعيل أوبر', productCode: 'uber', iconKey: 'uber', sub: 'اختر الدولة لعرض السعر النهائي', fallbackBasePrice: 0.22 },
+          { title: 'رقم تفعيل ستيم / إيبك جيمز', productCode: 'steam', iconKey: 'steam', sub: 'اختر الدولة لعرض السعر النهائي', fallbackBasePrice: 0.18 },
+          { title: 'رقم تفعيل ديسكورد', productCode: 'discord', iconKey: 'discord', sub: 'اختر الدولة لعرض السعر النهائي', fallbackBasePrice: 0.16 },
+          { title: 'رقم تفعيل روبلوكس / تويتش', productCode: 'roblox', iconKey: 'roblox', sub: 'اختر الدولة لعرض السعر النهائي', fallbackBasePrice: 0.15 },
+          { title: 'تفعيل عام (جميع المنصات الأخرى)', productCode: 'other', iconKey: 'other', sub: 'اختر الدولة لعرض السعر النهائي', fallbackBasePrice: 0.10 }
         ]
       },
       {
@@ -1850,7 +2115,7 @@
       box.innerText = msg;
       box.style.display = 'block';
       clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => { box.style.display = 'none'; }, 4500);
+      showToast._t = setTimeout(() => { box.style.display = 'none'; }, 4800);
     }
 
     function handleBrandLogoClick(e) {
@@ -1875,6 +2140,7 @@
       renderAdminWalletsList();
       syncExchangeRateUI();
       syncMarginUI();
+      syncAdsAdminInputs();
       if (showWelcomeMsg) {
         showToast('تم فتح لوحة التحكم.');
       }
@@ -1929,7 +2195,8 @@
         const base = found
           ? Number(found.basePrice)
           : (getLowestBasePriceForProduct(pkg.productCode) ?? Number(pkg.fallbackBasePrice || 0.25));
-        return applyNumberProfitMargin(base);
+        const finalVal = applyNumberProfitMargin(base);
+        return Number.isFinite(finalVal) && finalVal > 0 ? finalVal : 0.10;
       }
       return parsePriceNum(pkg.price);
     }
@@ -2144,12 +2411,13 @@
       const secCard = document.getElementById('sec-card');
       const secApp = document.getElementById('sec-app');
       const midAd = document.getElementById('midAd');
+      const midAllowed = Boolean((window.__hayaAdsConfig || DEFAULT_ADS_CONFIG).midVisible);
 
       if (cat === 'all') {
         secGame.style.display = 'block';
         secCard.style.display = 'block';
         secApp.style.display = 'block';
-        midAd.style.display = 'flex';
+        midAd.style.display = midAllowed ? 'flex' : 'none';
       } else {
         secGame.style.display = (cat === 'game') ? 'block' : 'none';
         secCard.style.display = (cat === 'card') ? 'block' : 'none';
@@ -2172,7 +2440,7 @@
         secGame.style.display = 'block';
         secCard.style.display = 'block';
         secApp.style.display = 'block';
-        midAd.style.display = 'flex';
+        midAd.style.display = (window.__hayaAdsConfig || DEFAULT_ADS_CONFIG).midVisible ? 'flex' : 'none';
         return;
       }
 
@@ -2228,11 +2496,11 @@
         const displayPrice = isNum
           ? formatNumberSellPrice(lowestBase)
           : item.price;
-        const subText = isNum ? 'اختر الدولة لعرض كافة الأسعار' : item.sub;
-        const btnLabel = isNum ? 'اختيار الدولة والأسعار' : 'شراء الآن';
+        const subText = isNum ? 'اختر الدولة لعرض السعر النهائي' : item.sub;
+        const btnLabel = isNum ? 'اختيار الدولة والسعر النهائي' : 'شراء الآن';
         const priceLabel = isNum
-          ? `يبدأ من: ${displayPrice}`
-          : `السعر: ${displayPrice}`;
+          ? `السعر النهائي يبدأ من: ${displayPrice}`
+          : `السعر النهائي: ${displayPrice}`;
         const customIconSvg = isNum ? (NUMBER_SERVICE_ICONS[item.iconKey] || NUMBER_SERVICE_ICONS.other) : '';
         const iconContentHtml = isNum
           ? customIconSvg
@@ -2288,13 +2556,14 @@
       document.getElementById('sec-game').style.display = 'block';
       document.getElementById('sec-card').style.display = 'block';
       document.getElementById('sec-app').style.display = 'block';
-      document.getElementById('midAd').style.display = 'flex';
+      renderAdsOnStorefront();
       applyCachedImagesToDom();
     }
 
     async function loadCountriesForProduct(productCode) {
       const code = String(productCode || 'whatsapp').toLowerCase();
       if (providerCountriesCache[code]) {
+        providerCountriesCache[code] = filterAndRankCleanCountries(providerCountriesCache[code]);
         return providerCountriesCache[code];
       }
       const res = await fetch(`${API_BASE_URL}/api/5sim/prices?product=${encodeURIComponent(code)}`);
@@ -2308,21 +2577,26 @@
       return cleaned;
     }
 
-    function renderCountrySummaryBox(labelText, priceText, availableCount) {
+    function renderCountrySummaryBox(labelText, priceText, availableCount, countryCode = '') {
       const summaryEl = document.getElementById('mCountrySummary');
       if (!summaryEl) return;
       const promo = String(window.__hayaNumbersPromoNote || '').trim();
       const promoHtml = promo
         ? `<div class="country-promo-line">✨ ${promo}</div>`
         : '';
-      const availHtml = (availableCount !== undefined && availableCount !== null && Number(availableCount) > 0)
-        ? `<div class="country-avail-tag">متوفر حالياً (${Number(availableCount).toLocaleString()} رقم)</div>`
+      const countNum = Number(availableCount);
+      const availHtml = Number.isFinite(countNum) && countNum > 0
+        ? `<div class="country-avail-tag">متوفر حالياً (${countNum.toLocaleString()} رقم)</div>`
+        : (countryCode ? `<div style="color:#fca5a5; font-size:0.76rem; margin-top:0.25rem;">أرقام غير متوفرة حالياً</div>` : '');
+      const banBtnHtml = countryCode
+        ? `<div><button type="button" class="ban-country-btn" onclick="banCurrentSelectedCountry()">حظر وإزالة هذه الدولة من الموقع</button></div>`
         : '';
 
       summaryEl.innerHTML =
-        `الدولة: <strong>${labelText}</strong> | السعر النهائي: <span class="country-price-tag">${priceText}</span>` +
+        `الدولة: <strong>${labelText}</strong> | السعر النهائي المعتمد: <span class="country-price-tag">${priceText}</span>` +
         availHtml +
-        promoHtml;
+        promoHtml +
+        banBtnHtml;
     }
 
     function handleCountrySelectionChange() {
@@ -2336,21 +2610,33 @@
         const fallbackFinal = applyNumberProfitMargin(lowestBase);
         activePackage.selectedCountry = null;
         activePackage.selectedCountryLabel = 'أقل سعر متاح';
+        activePackage.selectedOperator = '';
+        activePackage.quotedFinalPrice = fallbackFinal;
         activePackage.price = `${fallbackFinal.toFixed(2)}$`;
-        document.getElementById('mPkgName').innerText = `الخدمة: ${activePackage.title} — السعر: ${activePackage.price}`;
-        renderCountrySummaryBox(activePackage.selectedCountryLabel, activePackage.price, null);
+        document.getElementById('mPkgName').innerText = `الخدمة: ${activePackage.title} — السعر النهائي: ${activePackage.price}`;
+        renderCountrySummaryBox(activePackage.selectedCountryLabel, activePackage.price, null, '');
+        setCountryUnavailableAlert(!list.length, 'أرقام غير متوفرة حالياً — يرجى المحاولة لاحقاً أو اختيار خدمة أخرى.');
         return;
       }
 
       const finalPrice = applyNumberProfitMargin(chosen.basePrice);
+      const countNum = Number(chosen.availableCount || 0);
+      const hasStock = countNum > 0;
+
       activePackage.selectedCountry = chosen.country;
       activePackage.selectedCountryLabel = formatCountryLabel(chosen.country);
+      activePackage.selectedOperator = chosen.recommendedOperator || '';
+      activePackage.quotedFinalPrice = finalPrice;
       activePackage.price = `${finalPrice.toFixed(2)}$`;
 
       document.getElementById('mPkgName').innerText =
-        `الخدمة: ${activePackage.title} — الدولة: ${activePackage.selectedCountryLabel} — السعر: ${activePackage.price}`;
+        `الخدمة: ${activePackage.title} — الدولة: ${activePackage.selectedCountryLabel} — السعر النهائي: ${activePackage.price}`;
 
-      renderCountrySummaryBox(activePackage.selectedCountryLabel, activePackage.price, chosen.availableCount);
+      renderCountrySummaryBox(activePackage.selectedCountryLabel, activePackage.price, countNum, chosen.country);
+      setCountryUnavailableAlert(
+        !hasStock,
+        `أرقام غير متوفرة حالياً لدولة (${activePackage.selectedCountryLabel}) — يرجى اختيار دولة أخرى.`
+      );
     }
 
     function filterCountryOptions() {
@@ -2369,8 +2655,10 @@
         : list;
 
       if (!filtered.length) {
-        selectEl.innerHTML = `<option value="">لا توجد دولة مطابقة للبحث</option>`;
-        renderCountrySummaryBox('غير محدد', activePackage.price, null);
+        selectEl.innerHTML = `<option value="">لا توجد دولة متوفرة مطابقة للبحث</option>`;
+        activePackage.selectedCountry = null;
+        renderCountrySummaryBox('غير متوفر', activePackage.price, 0, '');
+        setCountryUnavailableAlert(true, 'أرقام غير متوفرة حالياً لهذا البحث — جرّب دولة أخرى من القائمة.');
         return;
       }
 
@@ -2394,7 +2682,7 @@
 
       const list = filterAndRankCleanCountries(providerCountriesCache[pkg.productCode] || []);
       if (!list.length) {
-        selectEl.innerHTML = `<option value="">جارٍ جلب الدول...</option>`;
+        selectEl.innerHTML = `<option value="">أرقام غير متوفرة حالياً</option>`;
         handleCountrySelectionChange();
         return;
       }
@@ -2414,33 +2702,38 @@
       activePackage = {
         title: pkgTitle,
         price: pkgPrice,
+        quotedFinalPrice: parsePriceNum(pkgPrice),
         isNumberService: isNum,
         productCode: brandPkg?.productCode || 'whatsapp',
         fallbackBasePrice: Number(brandPkg?.fallbackBasePrice || 0.25),
         selectedCountry: null,
-        selectedCountryLabel: ''
+        selectedCountryLabel: '',
+        selectedOperator: ''
       };
 
       document.getElementById('mTitle').innerText = `طلب شحن ${activeBrand.name}`;
-      document.getElementById('mPkgName').innerText = `الفئة: ${pkgTitle} — السعر: ${pkgPrice}`;
+      document.getElementById('mPkgName').innerText = `الفئة: ${pkgTitle} — السعر النهائي: ${pkgPrice}`;
 
       const countryBox = document.getElementById('mCountryBox');
       const summaryEl = document.getElementById('mCountrySummary');
       const selectEl = document.getElementById('mCountrySelect');
       const filterEl = document.getElementById('mCountryFilter');
+      const buyBtn = document.getElementById('mBalanceBuyBtn');
+      if (buyBtn) buyBtn.disabled = false;
+      setCountryUnavailableAlert(false);
 
       if (isNum) {
         countryBox.style.display = 'block';
         if (filterEl) filterEl.value = '';
         selectEl.innerHTML = `<option value="">جارٍ التحميل...</option>`;
-        summaryEl.innerHTML = 'جارٍ جلب الدول والأسعار...';
+        summaryEl.innerHTML = 'جارٍ جلب الدول والسعر النهائي...';
         document.getElementById('orderModal').style.display = 'flex';
 
         try {
           await loadCountriesForProduct(activePackage.productCode);
           populateCountryOptionsForPackage(activePackage);
         } catch (_) {
-          selectEl.innerHTML = `<option value="">تعذر جلب الدول حالياً</option>`;
+          selectEl.innerHTML = `<option value="">أرقام غير متوفرة حالياً</option>`;
           handleCountrySelectionChange();
         }
       } else {
@@ -2459,6 +2752,7 @@
     }
 
     function closeModal() {
+      setCountryUnavailableAlert(false);
       document.getElementById('orderModal').style.display = 'none';
     }
 
@@ -2470,13 +2764,13 @@
       if (activePackage.isNumberService && activePackage.selectedCountryLabel) {
         text += `• الدولة: ${activePackage.selectedCountryLabel}${activePackage.selectedCountry ? ` (${activePackage.selectedCountry})` : ''}\n`;
       }
-      text += `• السعر المعروض: ${activePackage.price}\n`;
+      text += `• السعر النهائي: ${activePackage.price}\n`;
       if (activeBrand.needId && pid) {
         text += `• الـ ID / الحساب: ${pid}\n`;
       }
       text += `يرجى تأكيد الطلب وتزويدي بطريقة الدفع.`;
 
-      window.open(`https://wa.me/963953445723?text=${encodeURIComponent(text)}`, '_blank');
+      window.open(`${WHATSAPP_URL}?text=${encodeURIComponent(text)}`, '_blank');
       closeModal();
     }
 
@@ -2515,9 +2809,11 @@
 
     hydrateLocalPricesCacheOnBoot();
     renderAllSections();
+    renderAdsOnStorefront();
     renderAdminWalletsList();
     syncExchangeRateUI();
     syncMarginUI();
+    syncAdsAdminInputs();
 
     const numbersBrandRef = catalog.find(b => b.id === 'numbers');
     if (numbersBrandRef) {
@@ -2572,6 +2868,7 @@
     let unsubOrders = null;
     let cachedAdminReceipts = [];
     let cachedAdminUsers = [];
+    let cachedAdminOrders = [];
 
     window.__hayaGetAuthHeaders = async function () {
       const user = auth.currentUser;
@@ -2628,6 +2925,28 @@
     }, () => {
       syncMarginUI();
     });
+
+    onSnapshot(doc(db, "settings", "ads"), (snap) => {
+      if (snap.exists()) {
+        window.__hayaAdsConfig = { ...DEFAULT_ADS_CONFIG, ...(snap.data() || {}) };
+      }
+      renderAdsOnStorefront();
+      syncAdsAdminInputs();
+    }, () => {
+      renderAdsOnStorefront();
+    });
+
+    window.__hayaPersistAdsToDb = async function (adsPayload) {
+      try {
+        await setDoc(doc(db, "settings", "ads"), {
+          ...adsPayload,
+          updatedAtIso: new Date().toISOString()
+        }, { merge: true });
+        showToast("تم حفظ ونشر الإعلانات في قاعدة البيانات بنجاح.");
+      } catch (err) {
+        showToast("تم التحديث في الصفحة، وتعذر الحفظ في القاعدة: " + (err.message || ""));
+      }
+    };
 
     window.__hayaPersistPricingToDb = async function (payload) {
       try {
@@ -2897,7 +3216,7 @@
       const pid = document.getElementById("mPlayerId").value.trim() || null;
       const verifiedPrice = getVerifiedCatalogPrice(activeBrand.id, activePackage.title);
       if (verifiedPrice === null || verifiedPrice <= 0) {
-        showToast("يرجى الانتظار حتى يكتمل جلب السعر الحقيقي.");
+        showToast("يرجى الانتظار حتى يكتمل جلب السعر النهائي.");
         return;
       }
 
@@ -2912,15 +3231,21 @@
         const userSnap = await getDoc(userRef);
         const currentBal = userSnap.exists() ? Number(userSnap.data()?.balance || 0) : 0;
         if (currentBal < verifiedPrice) {
-          throw new Error("رصيدك الحالي غير كافٍ لإتمام هذه الباقة.");
+          throw new Error(`رصيدك الحالي (${currentBal.toFixed(2)}$) أقل من السعر النهائي (${verifiedPrice.toFixed(2)}$).`);
         }
 
         if (activeBrand.isNumberService) {
           const cleanList = filterAndRankCleanCountries(providerCountriesCache[activePackage.productCode] || []);
-          const countryCode = activePackage.selectedCountry || (cleanList[0]?.country) || 'usa';
+          const countryCode = activePackage.selectedCountry || (cleanList[0]?.country) || '';
           const countryLabel = activePackage.selectedCountryLabel || formatCountryLabel(countryCode);
           const productCode = activePackage.productCode || 'whatsapp';
           const chosenObj = cleanList.find(c => c.country === countryCode);
+
+          if (!countryCode || !chosenObj || Number(chosenObj.availableCount || 0) <= 0) {
+            setCountryUnavailableAlert(true, 'أرقام غير متوفرة حالياً لهذه الدولة — يرجى اختيار دولة أخرى.');
+            throw new Error('أرقام غير متوفرة حالياً.');
+          }
+
           const operatorParam = chosenObj?.recommendedOperator
             ? `&operator=${encodeURIComponent(chosenObj.recommendedOperator)}`
             : '';
@@ -2942,17 +3267,41 @@
           ).trim();
 
           if (!buyRes.ok || !phoneNumber) {
-            throw new Error(buyJson?.error || buyJson?.message || "تعذر شراء الرقم من المزوّد حالياً.");
+            addBlockedCountryCode(countryCode);
+            setCountryUnavailableAlert(true, `أرقام غير متوفرة حالياً لدولة (${countryLabel}) — تم استبعادها تلقائياً.`);
+            throw new Error('أرقام غير متوفرة حالياً.');
+          }
+
+          const providerFinalSellPrice = Number.isFinite(Number(buyJson?.price)) && Number(buyJson?.price) > 0
+            ? applyNumberProfitMargin(Number(buyJson.price))
+            : verifiedPrice;
+
+          if (providerFinalSellPrice > verifiedPrice + 0.005) {
+            if (activationId) {
+              try {
+                await fetch(`${API_BASE_URL}/api/5sim/cancel/${encodeURIComponent(activationId)}`, {
+                  method: 'POST',
+                  headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: `Bearer ${idToken}`
+                  }
+                });
+              } catch (_) {}
+            }
+            throw new Error(
+              `تم إيقاف الشراء فوراً ولم يُخصم أي رصيد لأن السعر الفعلي للمزوّد (${providerFinalSellPrice.toFixed(2)}$) أعلى من السعر النهائي المعروض (${verifiedPrice.toFixed(2)}$).`
+            );
           }
 
           if (Number.isFinite(Number(buyJson?.newBalance))) {
             document.getElementById("navBalanceVal").innerText = Number(buyJson.newBalance).toFixed(2);
           }
 
-          const chargedPrice = Number(buyJson?.price || verifiedPrice);
+          const chargedPrice = verifiedPrice;
           const orderDocRef = await addDoc(collection(db, "orders"), {
             userId: user.uid,
             userEmail: user.email || "",
+            userName: user.displayName || "",
             brandId: activeBrand.id,
             brandName: activeBrand.name,
             packageTitle: activePackage.title,
@@ -2986,6 +3335,7 @@
         await addDoc(collection(db, "orders"), {
           userId: user.uid,
           userEmail: user.email || "",
+          userName: user.displayName || "",
           brandId: activeBrand.id,
           brandName: activeBrand.name,
           packageTitle: activePackage.title,
@@ -2993,15 +3343,18 @@
           countryLabel: activePackage.selectedCountryLabel || null,
           price: verifiedPrice,
           playerId: pid,
+          deliveryData: pid ? `ID/حساب: ${pid}` : "طلب من الرصيد",
           status: "pending",
           createdAt: new Date().toISOString()
         });
-        showToast("تم خصم المبلغ وتسجيل طلبك بنجاح.");
+        showToast("تم خصم السعر النهائي وتسجيل طلبك بنجاح.");
         closeModal();
       } catch (err) {
         showToast(err.message || "تعذر إتمام الشراء من الرصيد.");
       } finally {
-        if (buyBtn) buyBtn.disabled = false;
+        if (buyBtn && !(activeBrand && activeBrand.isNumberService && document.getElementById("mCountryUnavailableNotice")?.style.display === "block")) {
+          buyBtn.disabled = false;
+        }
       }
     };
 
@@ -3148,6 +3501,92 @@
       }
     }
 
+    async function loadAdminOrders() {
+      if (!window.__hayaAdminToken) return;
+      const feed = document.getElementById("adminOrdersFeed");
+      try {
+        const snap = await getDocs(query(collection(db, "orders"), limit(150)));
+        const list = [];
+        snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+        list.sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+        cachedAdminOrders = list;
+        renderAdminOrdersList();
+      } catch (err) {
+        if (feed) feed.innerText = "تعذر تحميل سجل المشتريات: " + (err.message || "");
+      }
+    }
+
+    window.renderAdminOrdersList = function () {
+      const feed = document.getElementById("adminOrdersFeed");
+      const countEl = document.getElementById("adminOrdersCount");
+      if (!feed) return;
+
+      const q = (document.getElementById("adminOrderSearchInput")?.value || "").trim().toLowerCase();
+      const filtered = cachedAdminOrders.filter(o => {
+        if (!q) return true;
+        return (
+          String(o.userEmail || "").toLowerCase().includes(q) ||
+          String(o.userId || "").toLowerCase().includes(q) ||
+          String(o.brandName || "").toLowerCase().includes(q) ||
+          String(o.packageTitle || "").toLowerCase().includes(q) ||
+          String(o.countryLabel || "").toLowerCase().includes(q) ||
+          String(o.phoneNumber || "").toLowerCase().includes(q) ||
+          String(o.smsCode || "").toLowerCase().includes(q) ||
+          String(o.playerId || "").toLowerCase().includes(q)
+        );
+      });
+
+      if (countEl) countEl.innerText = String(filtered.length);
+
+      if (!filtered.length) {
+        feed.innerHTML = `<div style="color:#94a3b8; padding:6px 0;">لا توجد مشتريات مسجلة أو مطابقة للبحث.</div>`;
+        return;
+      }
+
+      feed.innerHTML = filtered.map(o => {
+        const detailsParts = [];
+        if (o.countryLabel) detailsParts.push(`الدولة: ${o.countryLabel}`);
+        if (o.phoneNumber) detailsParts.push(`الرقم: ${o.phoneNumber}`);
+        if (o.smsCode) detailsParts.push(`الكود: ${o.smsCode}`);
+        if (o.playerId) detailsParts.push(`ID/حساب: ${o.playerId}`);
+        if (!detailsParts.length && o.deliveryData) detailsParts.push(o.deliveryData);
+        const dtStr = o.createdAt ? String(o.createdAt).replace('T', ' ').slice(0, 16) : '';
+
+        return `
+          <div class="user-account-row">
+            <div>
+              <div>
+                <strong style="color:#fff;">${o.userEmail || o.userId || "مستخدم"}</strong>
+                — <span style="color:#93c5fd;">${o.brandName || ""}</span> / <strong style="color:#fde68a;">${o.packageTitle || ""}</strong>
+              </div>
+              <div style="color:#cbd5e1; font-size:0.75rem; margin-top:0.15rem;">
+                ${detailsParts.length ? detailsParts.join(' • ') : 'بدون تفاصيل إضافية'}
+                ${dtStr ? `<span style="color:#64748b;"> • ${dtStr}</span>` : ''}
+              </div>
+              <div style="color:#64748b; font-size:0.7rem;">UID: <span style="user-select:all;">${o.userId || ""}</span></div>
+            </div>
+            <div class="user-bal-edit-group">
+              <span style="color:#fbbf24; font-weight:800;">${Number(o.price || 0).toFixed(2)}$</span>
+              <span style="color:#34d399; font-weight:700;">${formatOrderStatusAr(o.status)}</span>
+              <button type="button" class="btn-approve-mini" onclick="adminSetOrderStatus('${o.id}', 'completed')">مكتمل</button>
+              <button type="button" class="btn-reject-mini" onclick="adminSetOrderStatus('${o.id}', 'cancelled')">ملغي</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    };
+
+    window.adminSetOrderStatus = async function (orderId, nextStatus) {
+      if (!orderId) return;
+      try {
+        await updateDoc(doc(db, "orders", orderId), { status: nextStatus });
+        showToast("تم تحديث حالة الطلب.");
+        await loadAdminOrders();
+      } catch (err) {
+        showToast(err.message || "تعذر تحديث حالة الطلب.");
+      }
+    };
+
     async function loadAdminUsers() {
       if (!window.__hayaAdminToken) return;
       const feed = document.getElementById("adminUsersFeed");
@@ -3164,6 +3603,7 @@
 
     window.__hayaRefreshAdminTables = async function () {
       await loadAdminFeed();
+      await loadAdminOrders();
       await loadAdminUsers();
     };
 
