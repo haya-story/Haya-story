@@ -1193,7 +1193,7 @@
             <div class="admin-card-sub">
               <h4>هوامش الربح الخاصة بأقسام الفوكس (%)</h4>
               <p style="font-size:0.75rem; color:#94a3b8; margin-bottom:0.65rem;">يُضاف الهامش تلقائياً على سعر المزوّد ويظهر للزبون السعر النهائي فقط، مع فحص السعر لحظياً قبل كل عملية شراء.</p>
-              <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:0.5rem; margin-bottom:0.65rem;">
+              <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(125px, 1fr)); gap:0.5rem; margin-bottom:0.65rem;">
                 <div>
                   <label style="font-size:0.73rem; color:#cbd5e1; display:block; margin-bottom:0.25rem;">الألعاب (%):</label>
                   <input type="number" id="marginGameInput" class="admin-mini-input" style="margin-bottom:0;" step="1" min="0" max="500" value="15" />
@@ -1205,6 +1205,14 @@
                 <div>
                   <label style="font-size:0.73rem; color:#cbd5e1; display:block; margin-bottom:0.25rem;">البطاقات (%):</label>
                   <input type="number" id="marginCardInput" class="admin-mini-input" style="margin-bottom:0;" step="1" min="0" max="500" value="15" />
+                </div>
+                <div>
+                  <label style="font-size:0.73rem; color:#cbd5e1; display:block; margin-bottom:0.25rem;">رشق المواقع (%):</label>
+                  <input type="number" id="marginSocialBoostInput" class="admin-mini-input" style="margin-bottom:0;" step="1" min="0" max="500" value="15" />
+                </div>
+                <div>
+                  <label style="font-size:0.73rem; color:#cbd5e1; display:block; margin-bottom:0.25rem;">الاشتراكات الرقمية (%):</label>
+                  <input type="number" id="marginSubscriptionsInput" class="admin-mini-input" style="margin-bottom:0;" step="1" min="0" max="500" value="15" />
                 </div>
               </div>
               <button type="button" class="btn-balance-buy" style="width:100%; padding:0.52rem;" onclick="adminSaveSectionMargins()">حفظ هوامش الأقسام وتحديث الأسعار</button>
@@ -3335,13 +3343,15 @@
         const countLabel = subBrands.length > 0
           ? `${subBrands.length} فئة • ${pkgCount} باقة`
           : 'اضغط لعرض الفئات المتوفرة';
+        const firstBrandWithImg = subBrands.find(b => b.externalImg && b.externalImg.trim());
+        const subImgSrc = firstBrandWithImg ? firstBrandWithImg.externalImg : sub.primaryImg;
 
         return `
           <div class="brand-card" onclick="openSubcategory('${sec.id}', '${sub.id}')">
             <div class="brand-cover" style="background: ${sub.gradient}">
               <span class="pkg-badge">${sub.badge}</span>
               <div class="app-icon-wrap">
-                <img src="${sub.primaryImg}" data-orig-src="${sub.primaryImg}" alt="${sub.name}" width="84" height="84" decoding="async" ${idx < 6 ? 'loading="eager"' : 'loading="lazy"'} onload="markLoaded(this)" onerror="handleImgFallback(this, '${sub.slug}', '${sub.badge}')" />
+                <img src="${subImgSrc}" data-orig-src="${sub.primaryImg}" alt="${sub.name}" width="84" height="84" decoding="async" ${idx < 6 ? 'loading="eager"' : 'loading="lazy"'} onload="markLoaded(this)" onerror="handleImgFallback(this, '${sub.slug}', '${sub.badge}')" />
               </div>
             </div>
             <div class="brand-info">
@@ -3372,7 +3382,10 @@
       document.getElementById('categoryView').style.display = 'block';
       document.getElementById('countryToolbar').style.display = 'none';
 
-      document.getElementById('catImgBox').innerHTML = `<img src="${sub.primaryImg}" data-orig-src="${sub.primaryImg}" alt="${sub.name}" decoding="async" onerror="handleImgFallback(this, '${sub.slug}', '${sub.badge}')" />`;
+      const subBrandsForHeader = getBrandsForSubcategory(mainSecId, subId);
+      const headerBrandWithImg = subBrandsForHeader.find(b => b.externalImg && b.externalImg.trim());
+      const headerImgSrc = headerBrandWithImg ? headerBrandWithImg.externalImg : sub.primaryImg;
+      document.getElementById('catImgBox').innerHTML = `<img src="${headerImgSrc}" data-orig-src="${sub.primaryImg}" alt="${sub.name}" decoding="async" onerror="handleImgFallback(this, '${sub.slug}', '${sub.badge}')" />`;
       document.getElementById('catTitle').innerText = sub.name;
       document.getElementById('catSubtitle').innerText = `ضمن قسم ${sec.name} • اختر المنتج أو الباقة`;
       const backBtn = document.getElementById('catBackBtn');
@@ -4013,7 +4026,7 @@
     // ========================================================================
     // Admin Tabs, FoxReload Live Catalog & Real-Time Pricing Engine
     // ========================================================================
-    window.__hayaSectionMargins = { game: 15, card: 15, app: 15 };
+    window.__hayaSectionMargins = { game: 15, card: 15, app: 15, social_boost: 15, subscriptions: 15 };
 
     function switchAdminTab(tabId, btn) {
       document.querySelectorAll('.admin-sec-tab-btn').forEach(b => b.classList.remove('active'));
@@ -4024,20 +4037,22 @@
     }
 
     function syncSectionMarginsUi() {
-      const m = window.__hayaSectionMargins || { game: 15, card: 15, app: 15 };
+      const m = window.__hayaSectionMargins || { game: 15, card: 15, app: 15, social_boost: 15, subscriptions: 15 };
       const setV = (id, v) => {
         const el = document.getElementById(id);
-        if (el && document.activeElement !== el) el.value = String(Number(v) || 0);
+        if (el && document.activeElement !== el) el.value = String(Number(v) ?? 0);
       };
-      setV('marginGameInput', m.game);
-      setV('marginCardInput', m.card);
-      setV('marginAppInput', m.app);
+      setV('marginGameInput', m.game ?? 15);
+      setV('marginCardInput', m.card ?? 15);
+      setV('marginAppInput', m.app ?? 15);
+      setV('marginSocialBoostInput', m.social_boost ?? m.app ?? 15);
+      setV('marginSubscriptionsInput', m.subscriptions ?? m.app ?? 15);
     }
 
     function applySectionProfitMargin(basePrice, cat) {
       const num = parseFloat(String(basePrice || '0').replace(/[^0-9.]/g, ''));
       if (!Number.isFinite(num) || num <= 0) return 0;
-      const margins = window.__hayaSectionMargins || { game: 15, card: 15, app: 15 };
+      const margins = window.__hayaSectionMargins || { game: 15, card: 15, app: 15, social_boost: 15, subscriptions: 15 };
       const pct = Number(margins[cat] ?? 15);
       return Number((num * (1 + (Number.isFinite(pct) && pct >= 0 ? pct : 0) / 100)).toFixed(2));
     }
@@ -4061,10 +4076,14 @@
       const g = Number(document.getElementById('marginGameInput')?.value ?? 15);
       const c = Number(document.getElementById('marginCardInput')?.value ?? 15);
       const a = Number(document.getElementById('marginAppInput')?.value ?? 15);
+      const sb = Number(document.getElementById('marginSocialBoostInput')?.value ?? 15);
+      const sub = Number(document.getElementById('marginSubscriptionsInput')?.value ?? 15);
       window.__hayaSectionMargins = {
         game: Number.isFinite(g) && g >= 0 ? g : 0,
         card: Number.isFinite(c) && c >= 0 ? c : 0,
-        app: Number.isFinite(a) && a >= 0 ? a : 0
+        app: Number.isFinite(a) && a >= 0 ? a : 0,
+        social_boost: Number.isFinite(sb) && sb >= 0 ? sb : 0,
+        subscriptions: Number.isFinite(sub) && sub >= 0 ? sub : 0
       };
       syncSectionMarginsUi();
       refreshAllFoxPricesInUi();
@@ -4089,25 +4108,259 @@
           throw new Error(json?.error || 'تعذر جلب رصيد الفوكس');
         }
         const root = json.data?.data || json.data || {};
-        const balRaw = json.balance ?? root.balance ?? root.usd_balance ?? root.amount ?? root.wallet?.balance;
+        let balRaw = json.balance ?? root.balance ?? root.usd_balance ?? root.available ?? root.availableBalance ?? root.amount ?? root.credit ?? root.wallet?.balance;
+        if ((balRaw === undefined || balRaw === null) && Array.isArray(root) && root.length > 0) {
+          const usdRow = root.find(b => String(b.currency || b.code || '').toUpperCase() === 'USD') || root[0];
+          balRaw = usdRow?.balance ?? usdRow?.available ?? usdRow?.amount;
+        }
+        if ((balRaw === undefined || balRaw === null) && typeof root === 'object') {
+          for (const v of Object.values(root)) {
+            if (typeof v === 'number' && Number.isFinite(v)) { balRaw = v; break; }
+            if (typeof v === 'string' && v.trim() !== '' && Number.isFinite(Number(v))) { balRaw = Number(v); break; }
+          }
+        }
         if (balRaw !== undefined && balRaw !== null && Number.isFinite(Number(balRaw))) {
           const balNum = Number(balRaw);
           if (valEl) valEl.innerText = `${balNum.toFixed(2)}$`;
-          if (metaEl) metaEl.innerText = `العملة: ${json.currency || 'USD'} • محدّث الآن`;
+          if (metaEl) metaEl.innerText = `متصل بحساب FoxReload • العملة: ${json.currency || 'USD'}`;
           if (alertEl) {
             alertEl.innerHTML = balNum <= LOW_BALANCE_THRESHOLD
               ? `<div class="provider-alert-low">⚠️ رصيد الفوكس منخفض (${balNum.toFixed(2)}$).</div>`
-              : `<div class="provider-alert-ok">✅ رصيد الفوكس جاهز لتنفيذ الطلبات.</div>`;
+              : `<div class="provider-alert-ok">✅ متصل — رصيد الفوكس جاهز لتنفيذ الطلبات.</div>`;
           }
         } else {
-          if (valEl) valEl.innerText = 'متصل';
-          if (metaEl) metaEl.innerText = 'تم الاتصال بحساب FoxReload';
+          if (valEl) valEl.innerText = '0.00$';
+          if (metaEl) metaEl.innerText = 'متصل بحساب FoxReload';
         }
       } catch (err) {
         if (valEl) valEl.innerText = 'غير متاح';
         if (metaEl) metaEl.innerText = 'تأكد من ضبط RELOADFOX_API_KEY على Render';
         if (alertEl) alertEl.innerHTML = `<div class="provider-alert-low">❌ ${err.message}</div>`;
       }
+    }
+
+
+    // ========================================================================
+    // Arabic Localization for FoxReload Titles & Package Names + Image Resolver
+    // ========================================================================
+    const FOX_BRAND_AR_MAP = [
+      { re: /\bpubg\s*mobile\b|\bpubg\b/i, ar: 'ببجي موبايل' },
+      { re: /\bfree\s*fire\b/i, ar: 'فري فاير' },
+      { re: /\broblox\b/i, ar: 'روبلوكس' },
+      { re: /\bmobile\s*legends\b|\bmlbb\b/i, ar: 'موبايل ليجند' },
+      { re: /\bbigo\s*live\b|\bbigo\b/i, ar: 'بيجو لايف' },
+      { re: /\btiktok\b/i, ar: 'تيك توك' },
+      { re: /\byalla\s*ludo\b/i, ar: 'يلا لودو' },
+      { re: /\byalla\s*live\b/i, ar: 'يلا لايف' },
+      { re: /\btango\b/i, ar: 'تانجو' },
+      { re: /\bpoppo\s*live\b|\bpoppo\b/i, ar: 'بوبو لايف' },
+      { re: /\blikee\b/i, ar: 'لايكي' },
+      { re: /\bsoulchill\b/i, ar: 'سول شيل' },
+      { re: /\bazar\b/i, ar: 'أزار' },
+      { re: /\bhago\b/i, ar: 'هاجو' },
+      { re: /\bimo\b/i, ar: 'إيمو' },
+      { re: /\bjawaker\b/i, ar: 'جواكر' },
+      { re: /\bclash\s*of\s*clans\b/i, ar: 'كلاش أوف كلانس' },
+      { re: /\bclash\s*royale\b/i, ar: 'كلاش رويال' },
+      { re: /\bbrawl\s*stars\b/i, ar: 'براول ستارز' },
+      { re: /\blords\s*mobile\b/i, ar: 'لوردس موبايل' },
+      { re: /\bcall\s*of\s*duty\b|\bcod\b/i, ar: 'كول أوف ديوتي' },
+      { re: /\bfc\s*mobile\b|\bfifa\b/i, ar: 'فيفا FC موبايل' },
+      { re: /\befootball\b/i, ar: 'إي فوتبول' },
+      { re: /\bvalorant\b/i, ar: 'فالورانت' },
+      { re: /\bgenshin\s*impact\b|\bgenshin\b/i, ar: 'قنشن إمباكت' },
+      { re: /\bfortnite\b/i, ar: 'فورتنايت' },
+      { re: /\bminecraft\b/i, ar: 'ماين كرافت' },
+      { re: /\bgoogle\s*play\b/i, ar: 'جوجل بلاي' },
+      { re: /\bitunes\b/i, ar: 'آيتونز' },
+      { re: /\bapple\b/i, ar: 'أبل' },
+      { re: /\bplaystation\b|\bpsn\b/i, ar: 'بلايستيشن' },
+      { re: /\bxbox\b/i, ar: 'إكسبوكس' },
+      { re: /\bnintendo\b/i, ar: 'نينتندو' },
+      { re: /\bsteam\b/i, ar: 'ستيم' },
+      { re: /\brazer\s*gold\b|\brazer\b/i, ar: 'ريزر جولد' },
+      { re: /\bamazon\b/i, ar: 'أمازون' },
+      { re: /\bmastercard\b/i, ar: 'ماستركارد' },
+      { re: /\bvisa\b/i, ar: 'فيزا' },
+      { re: /\bnetflix\b/i, ar: 'نتفليكس' },
+      { re: /\bshahid\b/i, ar: 'شاهد VIP' },
+      { re: /\bspotify\b/i, ar: 'سبوتيفاي' },
+      { re: /\byoutube\b/i, ar: 'يوتيوب' },
+      { re: /\bchatgpt\b/i, ar: 'شات جي بي تي' },
+      { re: /\bcanva\b/i, ar: 'كانفا' },
+      { re: /\bosn\b/i, ar: 'OSN' },
+      { re: /\bdisney\+?\b/i, ar: 'ديزني بلس' },
+      { re: /\banghami\b/i, ar: 'أنغامي' },
+      { re: /\binstagram\b/i, ar: 'إنستغرام' },
+      { re: /\btelegram\b/i, ar: 'تيليجرام' },
+      { re: /\bfacebook\b/i, ar: 'فيسبوك' },
+      { re: /\bsnapchat\b/i, ar: 'سناب شات' },
+      { re: /\btwitter\b/i, ar: 'إكس (تويتر)' },
+      { re: /\bdiscord\b/i, ar: 'ديسكورد' }
+    ];
+
+    const FOX_REGION_AR_MAP = {
+      'global': 'عالمي',
+      'worldwide': 'عالمي',
+      'usa': 'أمريكي',
+      'us': 'أمريكي',
+      'united states': 'أمريكي',
+      'uk': 'بريطاني',
+      'uae': 'إماراتي',
+      'saudi': 'سعودي',
+      'saudi arabia': 'سعودي',
+      'ksa': 'سعودي',
+      'turkey': 'تركي',
+      'tr': 'تركي',
+      'taiwan': 'حساب تايواني',
+      'tw': 'حساب تايواني',
+      'europe': 'أوروبي',
+      'eu': 'أوروبي',
+      'mena': 'الشرق الأوسط',
+      'middle east': 'الشرق الأوسط',
+      'brazil': 'برازيلي',
+      'br': 'برازيلي',
+      'india': 'هندي',
+      'indonesia': 'إندونيسي',
+      'malaysia': 'ماليزي',
+      'philippines': 'فلبيني',
+      'egypt': 'مصري',
+      'kuwait': 'كويتي',
+      'qatar': 'قطري',
+      'bahrain': 'بحريني',
+      'oman': 'عُماني',
+      'jordan': 'أردني',
+      'iraq': 'عراقي',
+      'lebanon': 'لبناني',
+      'direct': 'شحن مباشر',
+      'topup': 'شحن مباشر',
+      'top-up': 'شحن مباشر',
+      'pin': 'كود رقمي',
+      'voucher': 'قسيمة رقمية',
+      'gift card': 'بطاقة هدايا'
+    };
+
+    function formatArabicNumber(numStr) {
+      const clean = String(numStr || '').replace(/,/g, '');
+      const n = Number(clean);
+      return Number.isFinite(n) ? n.toLocaleString('en-US') : numStr;
+    }
+
+    function translateFoxBrandTitleAr(rawTitle) {
+      let s = String(rawTitle || '').trim();
+      if (!s) return s;
+      // Extract parenthetical region if present
+      let regionAr = '';
+      s = s.replace(/\(([^)]+)\)/g, (_, inner) => {
+        const key = inner.trim().toLowerCase();
+        if (FOX_REGION_AR_MAP[key]) {
+          regionAr = FOX_REGION_AR_MAP[key];
+          return '';
+        }
+        return `(${inner})`;
+      }).trim();
+
+      for (const entry of FOX_BRAND_AR_MAP) {
+        if (entry.re.test(s)) {
+          s = s.replace(entry.re, entry.ar);
+          break;
+        }
+      }
+      s = s
+        .replace(/\btop[-\s]?up\b/gi, 'شحن')
+        .replace(/\bdirect\b/gi, 'مباشر')
+        .replace(/\bgift\s*cards?\b/gi, 'بطاقات')
+        .replace(/\bcards?\b/gi, 'بطاقات')
+        .replace(/\bcoins?\b/gi, 'عملات')
+        .replace(/\bdiamonds?\b/gi, 'ألماس')
+        .replace(/\bsubscription\b/gi, 'اشتراك')
+        .replace(/\s{2,}/g, ' ')
+        .trim();
+
+      return regionAr ? `${s} (${regionAr})` : s;
+    }
+
+    function translateFoxPackageNameAr(rawPkgTitle, parentBrandAr = '') {
+      let s = String(rawPkgTitle || '').trim();
+      if (!s) return s;
+
+      // Extract parenthetical region/tag
+      let regionTags = [];
+      s = s.replace(/\(([^)]+)\)/g, (_, inner) => {
+        const key = inner.trim().toLowerCase();
+        if (FOX_REGION_AR_MAP[key]) {
+          regionTags.push(FOX_REGION_AR_MAP[key]);
+        } else {
+          regionTags.push(inner.trim());
+        }
+        return '';
+      }).trim();
+
+      // Identify brand name in package string
+      let brandNameAr = '';
+      for (const entry of FOX_BRAND_AR_MAP) {
+        if (entry.re.test(s)) {
+          brandNameAr = entry.ar;
+          s = s.replace(entry.re, '').trim();
+          break;
+        }
+      }
+      if (!brandNameAr && parentBrandAr) {
+        brandNameAr = parentBrandAr;
+      }
+
+      // Extract amount + currency/unit
+      let unitPhrase = '';
+      const unitPatterns = [
+        { re: /([0-9][0-9,.]*)\s*\+\s*([0-9][0-9,.]*)\s*diamonds?/i, fn: (m) => `${formatArabicNumber(m[1])} + ${formatArabicNumber(m[2])} ألماسة` },
+        { re: /([0-9][0-9,.]*)\s*diamonds?/i, fn: (m) => `${formatArabicNumber(m[1])} ألماسة` },
+        { re: /([0-9][0-9,.]*)\s*robux/i, fn: (m) => `${formatArabicNumber(m[1])} روبوكس` },
+        { re: /([0-9][0-9,.]*)\s*\+\s*([0-9][0-9,.]*)\s*uc/i, fn: (m) => `${formatArabicNumber(m[1])} + ${formatArabicNumber(m[2])} شدة UC` },
+        { re: /([0-9][0-9,.]*)\s*uc/i, fn: (m) => `${formatArabicNumber(m[1])} شدة UC` },
+        { re: /([0-9][0-9,.]*)\s*coins?/i, fn: (m) => `${formatArabicNumber(m[1])} عملة` },
+        { re: /([0-9][0-9,.]*)\s*tokens?/i, fn: (m) => `${formatArabicNumber(m[1])} توكنز` },
+        { re: /([0-9][0-9,.]*)\s*gems?/i, fn: (m) => `${formatArabicNumber(m[1])} جوهرة` },
+        { re: /([0-9][0-9,.]*)\s*cp/i, fn: (m) => `${formatArabicNumber(m[1])} نقطة CP` },
+        { re: /([0-9][0-9,.]*)\s*vp/i, fn: (m) => `${formatArabicNumber(m[1])} نقطة VP` },
+        { re: /([0-9][0-9,.]*)\s*followers?/i, fn: (m) => `${formatArabicNumber(m[1])} متابع` },
+        { re: /([0-9][0-9,.]*)\s*views?/i, fn: (m) => `${formatArabicNumber(m[1])} مشاهدة` },
+        { re: /([0-9][0-9,.]*)\s*likes?/i, fn: (m) => `${formatArabicNumber(m[1])} إعجاب` },
+        { re: /([0-9][0-9,.]*)\s*members?/i, fn: (m) => `${formatArabicNumber(m[1])} عضو` },
+        { re: /\$\s*([0-9][0-9,.]*)|([0-9][0-9,.]*)\s*(?:usd|\$)/i, fn: (m) => `بطاقة بقيمة ${formatArabicNumber(m[1] || m[2])} دولار` },
+        { re: /([0-9]+)\s*months?/i, fn: (m) => Number(m[1]) === 1 ? 'اشتراك شهر واحد' : `اشتراك ${m[1]} أشهر` },
+        { re: /([0-9]+)\s*days?/i, fn: (m) => `اشتراك ${m[1]} يوم` },
+        { re: /([0-9]+)\s*years?/i, fn: (m) => Number(m[1]) === 1 ? 'اشتراك سنة كاملة' : `اشتراك ${m[1]} سنوات` }
+      ];
+
+      for (const up of unitPatterns) {
+        const match = s.match(up.re);
+        if (match) {
+          unitPhrase = up.fn(match);
+          s = s.replace(up.re, '').trim();
+          break;
+        }
+      }
+
+      // Clean remaining English filler words
+      s = s
+        .replace(/^[-–—:|/]+|[-–—:|/]+$/g, '')
+        .replace(/\btop[-\s]?up\b/gi, '')
+        .replace(/\bdirect\b/gi, '')
+        .replace(/\bglobal\b/gi, () => { if (!regionTags.includes('عالمي')) regionTags.push('عالمي'); return ''; })
+        .replace(/\s{2,}/g, ' ')
+        .trim();
+
+      const regionSuffix = regionTags.length > 0 ? ` (${regionTags.join(' - ')})` : '';
+      if (brandNameAr && unitPhrase) {
+        return `شحن ${brandNameAr} — ${unitPhrase}${regionSuffix}`;
+      }
+      if (unitPhrase) {
+        return `${unitPhrase}${s ? ' — ' + s : ''}${regionSuffix}`;
+      }
+      if (brandNameAr) {
+        return `${brandNameAr}${s ? ' — ' + s : ''}${regionSuffix}`;
+      }
+      return `${rawPkgTitle}${regionSuffix}`;
     }
 
     function classifyFoxProductToHierarchy(titleText, catText) {
@@ -4117,14 +4370,14 @@
       if (/followers|views|likes|subscribers|boost|رشق|متابعين|مشاهدات|لايكات|تفاعل/.test(hay)) {
         const sec = MAIN_STORE_SECTIONS.find(s => s.id === 'social_boost');
         const matchedSub = sec.subcategories.find(sc => sc.keywords.some(k => hay.includes(k))) || sec.subcategories[sec.subcategories.length - 1];
-        return { marginCat: 'app', mainSec: 'social_boost', subCatId: matchedSub.id };
+        return { marginCat: 'social_boost', mainSec: 'social_boost', subCatId: matchedSub.id };
       }
 
       // 2. Subscriptions & VIP (الاشتراكات الرقمية)
       if (/netflix|shahid|chatgpt|canva|spotify|osn|disney|iptv|anghami|openai|midjourney|نتفليكس|شاهد|كانفا|سبوتيفاي/.test(hay)) {
         const sec = MAIN_STORE_SECTIONS.find(s => s.id === 'subscriptions');
         const matchedSub = sec.subcategories.find(sc => sc.keywords.some(k => hay.includes(k))) || sec.subcategories[sec.subcategories.length - 1];
-        return { marginCat: 'app', mainSec: 'subscriptions', subCatId: matchedSub.id };
+        return { marginCat: 'subscriptions', mainSec: 'subscriptions', subCatId: matchedSub.id };
       }
 
       // 3. Live & Chat Apps (تطبيقات اللايف)
@@ -4138,7 +4391,7 @@
       if (/instagram|youtube|telegram|facebook|snapchat|twitter|discord/.test(hay)) {
         const sec = MAIN_STORE_SECTIONS.find(s => s.id === 'social_boost');
         const matchedSub = sec.subcategories.find(sc => sc.keywords.some(k => hay.includes(k))) || sec.subcategories[sec.subcategories.length - 1];
-        return { marginCat: 'app', mainSec: 'social_boost', subCatId: matchedSub.id };
+        return { marginCat: 'social_boost', mainSec: 'social_boost', subCatId: matchedSub.id };
       }
 
       // 5. Digital Gift Cards (البطاقات الرقمية)
@@ -4210,8 +4463,10 @@
             const baseCost = Number(sub.price ?? sub.cost ?? sub.amount ?? sub.unitPrice ?? 0);
             if (pkgTitle && Number.isFinite(baseCost) && baseCost > 0) {
               const sell = applySectionProfitMargin(baseCost, brand.cat);
+              const pkgTitleAr = translateFoxPackageNameAr(pkgTitle, brand.name);
               updatedItems.push({
-                title: pkgTitle,
+                title: pkgTitleAr,
+                rawTitle: pkgTitle,
                 sub: 'تسليم تلقائي فوري',
                 basePrice: baseCost,
                 price: `${sell.toFixed(2)}$`,
@@ -4258,13 +4513,16 @@
           const hierarchy = classifyFoxProductToHierarchy(prod.title, prod.category);
           const secCat = hierarchy.marginCat;
           const vis = resolveFoxBrandVisuals(prod.title, secCat);
+          const brandNameAr = translateFoxBrandTitleAr(prod.title);
 
           const mappedItems = prod.packages.map(pkg => {
             const baseCost = Number(pkg.basePrice || 0);
             const sellPrice = applySectionProfitMargin(baseCost, secCat);
+            const pkgTitleAr = translateFoxPackageNameAr(pkg.title, brandNameAr);
             totalPackages += 1;
             return {
-              title: pkg.title,
+              title: pkgTitleAr,
+              rawTitle: pkg.title,
               sub: 'تسليم تلقائي فوري',
               basePrice: baseCost,
               price: `${sellPrice.toFixed(2)}$`,
@@ -4284,8 +4542,9 @@
             cat: secCat,
             mainSec: hierarchy.mainSec,
             subCatId: hierarchy.subCatId,
-            name: prod.title,
-            en: prod.title.toUpperCase(),
+            name: brandNameAr,
+            rawName: prod.title,
+            en: `${prod.title} ${brandNameAr}`.toUpperCase(),
             gradient: vis.gradient,
             method: 'تسليم تلقائي فوري عبر المزوّد',
             needId: vis.needId,
@@ -4453,7 +4712,9 @@
           window.__hayaSectionMargins = {
             game: Number(data.sectionMargins.game ?? 15) || 0,
             card: Number(data.sectionMargins.card ?? 15) || 0,
-            app: Number(data.sectionMargins.app ?? 15) || 0
+            app: Number(data.sectionMargins.app ?? 15) || 0,
+            social_boost: Number(data.sectionMargins.social_boost ?? data.sectionMargins.app ?? 15) || 0,
+            subscriptions: Number(data.sectionMargins.subscriptions ?? data.sectionMargins.app ?? 15) || 0
           };
           syncSectionMarginsUi();
           refreshAllFoxPricesInUi();

@@ -1088,7 +1088,11 @@ function normalizeFoxProductItem(raw, fallbackCategory = '') {
   ).trim();
 
   const imageUrl = String(
-    raw.image || raw.imageUrl || raw.image_url || raw.icon || raw.logo || raw.thumbnail || ''
+    raw.image || raw.imageUrl || raw.image_url || raw.icon || raw.iconUrl || raw.icon_url ||
+    raw.logo || raw.logoUrl || raw.logo_url || raw.thumbnail || raw.thumb ||
+    raw.cover || raw.coverUrl || raw.picture || raw.avatar ||
+    (Array.isArray(raw.images) && raw.images[0] ? (typeof raw.images[0] === 'string' ? raw.images[0] : (raw.images[0].url || raw.images[0].src || '')) : '') ||
+    raw.category?.image || raw.category?.imageUrl || raw.category?.icon || ''
   ).trim();
 
   const subItemsRaw = Array.isArray(raw.items) ? raw.items : (Array.isArray(raw.packages) ? raw.packages : (Array.isArray(raw.denominations) ? raw.denominations : []));
@@ -1257,13 +1261,19 @@ app.get('/api/foxreload/balance', requireAdminAuth, async (req, res) => {
     let currency = 'USD';
 
     if (Array.isArray(root) && root.length > 0) {
-      const usdRow = root.find(b => String(b.currency || b.code || '').toUpperCase() === 'USD') || root[0];
-      balance = Number(usdRow?.balance ?? usdRow?.available ?? usdRow?.amount ?? 0);
-      currency = String(usdRow?.currency || usdRow?.code || 'USD').toUpperCase();
+      const usdRow = root.find(b => String(b.currency || b.code || b.currencyCode || '').toUpperCase() === 'USD') || root[0];
+      const rawArrBal = usdRow?.balance ?? usdRow?.available ?? usdRow?.availableBalance ?? usdRow?.amount ?? usdRow?.credit ?? usdRow?.value;
+      if (rawArrBal !== undefined && rawArrBal !== null) balance = Number(rawArrBal);
+      currency = String(usdRow?.currency || usdRow?.code || usdRow?.currencyCode || 'USD').toUpperCase();
     } else if (typeof root === 'object') {
-      const rawBal = root.balance ?? root.usd_balance ?? root.available ?? root.amount ?? root.wallet?.balance;
+      const rawBal = root.balance ?? root.usd_balance ?? root.available ?? root.availableBalance ?? root.amount ?? root.credit ?? root.wallet?.balance ?? root.balances?.USD ?? root.balances?.usd;
       if (rawBal !== undefined && rawBal !== null) {
         balance = Number(rawBal);
+      } else if (Array.isArray(root.balances) && root.balances.length > 0) {
+        const usdRow = root.balances.find(b => String(b.currency || b.code || '').toUpperCase() === 'USD') || root.balances[0];
+        const bVal = usdRow?.balance ?? usdRow?.available ?? usdRow?.amount;
+        if (bVal !== undefined && bVal !== null) balance = Number(bVal);
+        currency = String(usdRow?.currency || usdRow?.code || 'USD').toUpperCase();
       }
       if (root.currency) currency = String(root.currency).toUpperCase();
     }
