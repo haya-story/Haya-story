@@ -1011,6 +1011,180 @@ app.post('/api/5sim/cancel/:id', handleCancelFiveSimOrder);
 
 app.get('/5sim/balance', requireAdminAuth, handleFiveSimBalance);
 
+
+// ============================================================================
+// FoxReload Provider Integration (Uses RELOADFOX_API_KEY; keeps 5sim intact)
+// ============================================================================
+const FOXRELOAD_API_KEY = (process.env.RELOADFOX_API_KEY || '').trim();
+const FOXRELOAD_BASE_URL = 'https://public-api.foxreload.com/api';
+
+function buildFoxReloadHeaders(extra = {}) {
+  return {
+    'X-API-Key': FOXRELOAD_API_KEY,
+    'X-Language': 'en',
+    'X-Currency': 'usd',
+    'Accept': 'application/json',
+    ...extra
+  };
+}
+
+async function callFoxReloadApi(pathStr, options = {}) {
+  if (!FOXRELOAD_API_KEY) {
+    const err = new Error('مفتاح RELOADFOX_API_KEY غير مضبوط في متغيرات البيئة على Render');
+    err.statusCode = 500;
+    throw err;
+  }
+  const cleanPath = pathStr.startsWith('/') ? pathStr : `/${pathStr}`;
+  const res = await fetch(`${FOXRELOAD_BASE_URL}${cleanPath}`, {
+    method: options.method || 'GET',
+    headers: buildFoxReloadHeaders(options.headers || {}),
+    body: options.body ? JSON.stringify(options.body) : undefined
+  });
+  const text = await res.text();
+  let data = {};
+  try { data = JSON.parse(text); } catch (_) { data = { raw: text }; }
+  if (!res.ok) {
+    const err = new Error(data?.message || data?.error || `فشل طلب FoxReload (${res.status})`);
+    err.statusCode = res.status || 502;
+    err.raw = data;
+    throw err;
+  }
+  return data;
+}
+
+app.get('/api/foxreload/balance', requireAdminAuth, async (req, res) => {
+  try {
+    const data = await callFoxReloadApi('/access/me/balances/');
+    return res.json({ ok: true, data });
+  } catch (err) {
+    console.error('Error in /api/foxreload/balance:', err);
+    return res.status(err.statusCode || 500).json({ ok: false, error: err.message });
+  }
+});
+
+app.get('/api/foxreload/categories', async (req, res) => {
+  try {
+    const limitVal = Math.min(100, Math.max(1, Number(req.query?.limit || 20) || 20));
+    const data = await callFoxReloadApi(`/categories/?limit=${limitVal}`);
+    return res.json({ ok: true, data });
+  } catch (err) {
+    console.error('Error in /api/foxreload/categories:', err);
+    return res.status(err.statusCode || 500).json({ ok: false, error: err.message });
+  }
+});
+
+app.get('/api/foxreload/search', async (req, res) => {
+  try {
+    const q = String(req.query?.query || '').trim();
+    const limitVal = Math.min(50, Math.max(1, Number(req.query?.limit || 10) || 10));
+    if (q.length < 2) {
+      return res.status(400).json({ ok: false, error: 'أدخل حرفين على الأقل للبحث في منتجات FoxReload.' });
+    }
+    const data = await callFoxReloadApi(`/products/search?query=${encodeURIComponent(q)}&limit=${limitVal}/`);
+    return res.json({ ok: true, data });
+  } catch (err) {
+    console.error('Error in /api/foxreload/search:', err);
+    return res.status(err.statusCode || 500).json({ ok: false, error: err.message });
+  }
+});
+
+app.get('/api/foxreload/products/:productId', async (req, res) => {
+  try {
+    const productId = String(req.params.productId || '').trim();
+    if (!productId || productId.length > 100) {
+      return res.status(400).json({ ok: false, error: 'معرّف المنتج غير صالح.' });
+    }
+    const data = await callFoxReloadApi(`/products/${encodeURIComponent(productId)}`);
+    return res.json({ ok: true, data });
+  } catch (err) {
+    console.error('Error in /api/foxreload/products/:productId:', err);
+    return res.status(err.statusCode || 500).json({ ok: false, error: err.message });
+  }
+});
+
+app.post('/api/foxreload/order', async (req, res) => {
+  let authUser = null;
+  try {
+    authUser = await verifyFirebaseUserToken(req);
+    if (userLocks.has(authUser.uid)) {
+      return res.status(409).json({ ok: false, error: 'يوجد طلب قيد التنفيذ لحسابك حالياً.' });
+    }
+    userLocks.add(authUser.uid);
+
+    const itemId = String(req.body?.itemId || req.body?.productId || '').trim();
+    const quantity = Math.max(1, Math.min(50, parseInt(req.body?.quantity || 1, 10) || 1));
+    const expectedPrice = Number(req.body?.expectedPrice || 0);
+
+    if (!itemId) {
+      return res.status(400).json({ ok: false, error: 'معرّف العنصر (itemId) مطلوب.' });
+    }
+
+    const userDoc = await getFirestoreDoc('users', authUser.uid, authUser.idToken);
+    const currentBalance = userDoc ? Number(userDoc.balance ?? 0) : 0;
+    if (!Number.isFinite(currentBalance) || currentBalance <= 0) {
+      return res.status(402).json({ ok: false, error: 'رصيدك الحالي غير كافٍ لإتمام الطلب.' });
+    }
+
+    const createdOrder = await callFoxReloadApi('/orders', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: {
+        items: [{ itemId, quantity }]
+      }
+    });
+
+    const orderId = String(
+      createdOrder?.id || createdOrder?.data?.id || createdOrder?.orderId || ''
+    ).trim();
+
+    const chargedAmount = Number.isFinite(expectedPrice) && expectedPrice > 0
+      ? Number(expectedPrice.toFixed(2))
+      : Number((createdOrder?.totalPrice || createdOrder?.price || 0).toFixed(2));
+
+    if (!Number.isFinite(chargedAmount) || chargedAmount <= 0 || currentBalance < chargedAmount) {
+      return res.status(402).json({
+        ok: false,
+        error: 'الرصيد غير كافٍ أو السعر غير محدد.'
+      });
+    }
+
+    let payResult = null;
+    if (orderId) {
+      payResult = await callFoxReloadApi(`/orders/${encodeURIComponent(orderId)}/pay`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: { paymentProvider: null }
+      });
+    }
+
+    const newBalance = Number((currentBalance - chargedAmount).toFixed(2));
+    await upsertFirestoreDoc('users', authUser.uid, {
+      uid: authUser.uid,
+      email: userDoc?.email || authUser.email || '',
+      name: userDoc?.name || (authUser.email ? authUser.email.split('@')[0] : 'مستخدم'),
+      balance: newBalance
+    }, ['uid', 'email', 'name', 'balance'], authUser.idToken, true);
+
+    const orderDetails = orderId
+      ? await callFoxReloadApi(`/orders/${encodeURIComponent(orderId)}/`).catch(() => payResult)
+      : payResult;
+
+    return res.json({
+      ok: true,
+      orderId,
+      chargedAmount,
+      newBalance,
+      order: orderDetails,
+      raw: { createdOrder, payResult }
+    });
+  } catch (err) {
+    console.error('Error in /api/foxreload/order:', err);
+    return res.status(err.statusCode || 500).json({ ok: false, error: err.message });
+  } finally {
+    if (authUser?.uid) userLocks.delete(authUser.uid);
+  }
+});
+
 app.listen(PORT, () => {
   console.log(`HAYA STORY API listening on port ${PORT}`);
 });

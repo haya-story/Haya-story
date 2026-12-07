@@ -963,6 +963,17 @@
               <div id="activeProviderAlert"></div>
             </div>
 
+            <div class="provider-balance-box" id="foxReloadBalanceBox" style="margin-top:0.75rem; border-color:rgba(245,158,11,0.45);">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:0.4rem;">
+                <div>مزوّد الفوكس (<strong style="color:#fbbf24;">FoxReload</strong>)</div>
+                <button type="button" class="copy-mini-btn" onclick="refreshFoxReloadBalance()">تحديث رصيد الفوكس</button>
+              </div>
+              <div class="provider-balance-main" id="foxReloadBalanceVal">--</div>
+              <div style="font-size:0.74rem; color:#94a3b8;" id="foxReloadBalanceMeta">GET /api/access/me/balances/</div>
+              <div id="foxReloadBalanceAlert"></div>
+            </div>
+
+
             <div style="margin-top:0.75rem; padding-top:0.65rem; border-top:1px solid #1e293b;">
               <label style="font-size:0.78rem; color:#fbbf24; display:block; margin-bottom:0.3rem; font-weight:700;">هامش الربح (%):</label>
               <div style="display:flex; gap:0.45rem; align-items:center; margin-bottom:0.65rem;">
@@ -987,7 +998,32 @@
                 <div class="active-countries-chips" id="adminActiveCountriesChips"></div>
               </div>
 
-              <div style="font-size:0.74rem; color:#94a3b8; margin-top:0.45rem;">الهامش المحفوظ حالياً: <strong style="color:#34d399;" id="adminCurrentMarginDisplay">0</strong>%</div>
+              
+              <div style="margin-top:0.75rem; padding-top:0.65rem; border-top:1px solid #1e293b;">
+                <label style="font-size:0.78rem; color:#38bdf8; display:block; margin-bottom:0.35rem; font-weight:700;">هامش ربح خاص بكل قسم (%):</label>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.45rem; margin-bottom:0.5rem;">
+                  <div>
+                    <span style="font-size:0.7rem; color:#94a3b8;">الألعاب (game):</span>
+                    <input type="number" id="marginGameInput" class="admin-mini-input" style="margin-bottom:0;" step="1" min="0" max="500" value="15" />
+                  </div>
+                  <div>
+                    <span style="font-size:0.7rem; color:#94a3b8;">البطاقات (card):</span>
+                    <input type="number" id="marginCardInput" class="admin-mini-input" style="margin-bottom:0;" step="1" min="0" max="500" value="15" />
+                  </div>
+                  <div>
+                    <span style="font-size:0.7rem; color:#94a3b8;">التطبيقات واللايف (app):</span>
+                    <input type="number" id="marginAppInput" class="admin-mini-input" style="margin-bottom:0;" step="1" min="0" max="500" value="15" />
+                  </div>
+                  <div>
+                    <span style="font-size:0.7rem; color:#94a3b8;">جلب منتجات الفوكس:</span>
+                    <button type="button" class="copy-mini-btn" style="width:100%; padding:0.52rem;" onclick="fetchFoxReloadPopularCatalog()">جلب من الفوكس</button>
+                  </div>
+                </div>
+                <button type="button" class="btn-balance-buy" style="width:100%; padding:0.48rem;" onclick="adminSaveSectionMargins()">حفظ هوامش الأقسام</button>
+                <div id="foxCatalogFetchStatus" style="font-size:0.73rem; color:#93c5fd; margin-top:0.4rem;"></div>
+              </div>
+
+<div style="font-size:0.74rem; color:#94a3b8; margin-top:0.45rem;">الهامش المحفوظ حالياً: <strong style="color:#34d399;" id="adminCurrentMarginDisplay">0</strong>%</div>
             </div>
           </div>
 
@@ -3688,6 +3724,176 @@
       document.getElementById('topupModal').style.display = 'none';
     }
 
+
+    // ========================================================================
+    // FoxReload Balance, Per-Section Profit Margins & Popular Catalog Fetcher
+    // ========================================================================
+    window.__hayaSectionMargins = { game: 15, card: 15, app: 15 };
+    const foxLiveItemsBySection = { game: [], card: [], app: [] };
+
+    function syncSectionMarginsUi() {
+      const m = window.__hayaSectionMargins || { game: 15, card: 15, app: 15 };
+      const setV = (id, v) => {
+        const el = document.getElementById(id);
+        if (el && document.activeElement !== el) el.value = String(Number(v) || 0);
+      };
+      setV('marginGameInput', m.game);
+      setV('marginCardInput', m.card);
+      setV('marginAppInput', m.app);
+    }
+
+    function applySectionProfitMargin(basePrice, cat) {
+      const num = parseFloat(String(basePrice || '0').replace(/[^0-9.]/g, ''));
+      if (!Number.isFinite(num) || num <= 0) return 0;
+      const margins = window.__hayaSectionMargins || { game: 15, card: 15, app: 15 };
+      const pct = Number(margins[cat] ?? 15);
+      return Number((num * (1 + (Number.isFinite(pct) && pct >= 0 ? pct : 0) / 100)).toFixed(2));
+    }
+
+    async function adminSaveSectionMargins() {
+      const g = Number(document.getElementById('marginGameInput')?.value ?? 15);
+      const c = Number(document.getElementById('marginCardInput')?.value ?? 15);
+      const a = Number(document.getElementById('marginAppInput')?.value ?? 15);
+      window.__hayaSectionMargins = {
+        game: Number.isFinite(g) && g >= 0 ? g : 0,
+        card: Number.isFinite(c) && c >= 0 ? c : 0,
+        app: Number.isFinite(a) && a >= 0 ? a : 0
+      };
+      syncSectionMarginsUi();
+      if (activeBrand && !activeBrand.isNumberService) {
+        renderPackagesGrid(activeBrand);
+      }
+      if (typeof window.__hayaPersistSectionMarginsToDb === 'function') {
+        await window.__hayaPersistSectionMarginsToDb(window.__hayaSectionMargins);
+      } else {
+        showToast('تم حفظ هوامش الربح للأقسام.');
+      }
+    }
+
+    async function refreshFoxReloadBalance() {
+      const valEl = document.getElementById('foxReloadBalanceVal');
+      const metaEl = document.getElementById('foxReloadBalanceMeta');
+      const alertEl = document.getElementById('foxReloadBalanceAlert');
+      if (valEl) valEl.innerText = 'جارٍ الجلب...';
+      try {
+        const headers = {};
+        if (window.__hayaAdminToken) headers['X-Admin-Token'] = window.__hayaAdminToken;
+        const res = await fetch(`${API_BASE_URL}/api/foxreload/balance`, { headers });
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok || !json.ok) {
+          throw new Error(json?.error || 'تعذر جلب رصيد الفوكس');
+        }
+        const root = json.data?.data || json.data || {};
+        const balRaw = root.balance ?? root.usd_balance ?? root.amount ?? root.wallet?.balance;
+        if (balRaw !== undefined && balRaw !== null) {
+          const balNum = Number(balRaw);
+          if (valEl) valEl.innerText = Number.isFinite(balNum) ? `${balNum.toFixed(2)}$` : String(balRaw);
+          if (metaEl) metaEl.innerText = 'تم التحديث من FoxReload';
+          if (alertEl) {
+            alertEl.innerHTML = Number.isFinite(balNum) && balNum <= LOW_BALANCE_THRESHOLD
+              ? `<div class="provider-alert-low">⚠️ رصيد الفوكس منخفض (${balNum.toFixed(2)}$).</div>`
+              : `<div class="provider-alert-ok">✅ رصيد الفوكس جاهز.</div>`;
+          }
+        } else {
+          if (valEl) valEl.innerText = 'تم الاتصال';
+          if (metaEl) metaEl.innerText = JSON.stringify(root).slice(0, 90);
+        }
+      } catch (err) {
+        if (valEl) valEl.innerText = 'غير متاح';
+        if (metaEl) metaEl.innerText = 'تأكد من ضبط RELOADFOX_API_KEY ونشر السيرفر';
+        if (alertEl) alertEl.innerHTML = `<div class="provider-alert-low">❌ ${err.message}</div>`;
+      }
+    }
+
+    function extractFoxList(payload) {
+      if (Array.isArray(payload)) return payload;
+      if (Array.isArray(payload?.data)) return payload.data;
+      if (Array.isArray(payload?.items)) return payload.items;
+      if (Array.isArray(payload?.products)) return payload.products;
+      if (Array.isArray(payload?.categories)) return payload.categories;
+      if (Array.isArray(payload?.data?.items)) return payload.data.items;
+      if (Array.isArray(payload?.data?.products)) return payload.data.products;
+      return [];
+    }
+
+    function classifyFoxProductToSection(titleText, catText) {
+      const hay = `${titleText} ${catText}`.toLowerCase();
+      if (/tiktok|bigo|tango|poppo|likee|yalla|ludo|live|stream|instagram|followers|views|youtube|telegram|facebook|snapchat|social/.test(hay)) {
+        if (/tiktok|bigo|tango|poppo|likee|live|stream|yalla/.test(hay)) return 'app';
+        if (/followers|views|likes|instagram|youtube|telegram|facebook|snapchat|social/.test(hay)) return 'app';
+      }
+      if (/google play|itunes|apple|playstation|psn|xbox|steam|razer|amazon|netflix|spotify|card|gift/.test(hay)) {
+        return 'card';
+      }
+      return 'game';
+    }
+
+    async function fetchFoxReloadPopularCatalog() {
+      const statusEl = document.getElementById('foxCatalogFetchStatus');
+      if (statusEl) statusEl.innerText = '⏳ جارٍ جلب الفئات والمنتجات الأكثر طلباً من FoxReload...';
+      const popularQueries = ['pubg', 'free fire', 'roblox', 'tiktok', 'bigo', 'instagram'];
+      let totalFetched = 0;
+
+      try {
+        await fetch(`${API_BASE_URL}/api/foxreload/categories?limit=20`).catch(() => null);
+        foxLiveItemsBySection.game = [];
+        foxLiveItemsBySection.card = [];
+        foxLiveItemsBySection.app = [];
+
+        for (const q of popularQueries) {
+          const r = await fetch(`${API_BASE_URL}/api/foxreload/search?query=${encodeURIComponent(q)}&limit=10`);
+          const j = await r.json().catch(() => ({}));
+          if (!r.ok || !j.ok) continue;
+          const rows = extractFoxList(j.data);
+          rows.forEach(item => {
+            const title = String(item?.name || item?.title || item?.product_name || '').trim();
+            const itemId = String(item?.id || item?.product_id || item?.itemId || '').trim();
+            const rawCost = Number(item?.price ?? item?.cost ?? item?.amount ?? 0);
+            if (!title || !itemId) return;
+            const sec = classifyFoxProductToSection(title, q);
+            const sellPrice = rawCost > 0 ? `${applySectionProfitMargin(rawCost, sec).toFixed(2)}$` : 'حسب الباقة';
+            foxLiveItemsBySection[sec].push({
+              title,
+              sub: `FoxReload • ID: ${itemId}`,
+              price: sellPrice,
+              foxItemId: itemId
+            });
+            totalFetched += 1;
+          });
+        }
+
+        ['game', 'card', 'app'].forEach(secKey => {
+          const brand = catalog.find(b => b.cat === secKey);
+          if (brand && foxLiveItemsBySection[secKey].length > 0) {
+            brand.isComingSoon = false;
+            brand.method = 'تسليم تلقائي عبر المزوّد';
+            brand.items = foxLiveItemsBySection[secKey].slice(0, 12);
+          }
+        });
+
+        renderAllSections();
+        if (activeBrand && !activeBrand.isNumberService) {
+          renderPackagesGrid(activeBrand);
+        }
+        if (statusEl) {
+          statusEl.innerText = totalFetched > 0
+            ? `✅ تم جلب ${totalFetched} منتجاً وتحديث الأقسام.`
+            : '⚠️ تم الاتصال بالمزوّد ولم تُرجع منتجات مطابقة أو اختلف شكل الاستجابة.';
+        }
+        showToast(totalFetched > 0 ? `تم جلب ${totalFetched} منتجاً من الفوكس.` : 'تحقق من استجابة منتجات الفوكس.');
+      } catch (err) {
+        if (statusEl) statusEl.innerText = `❌ ${err.message || 'تعذر الجلب من الفوكس'}`;
+        showToast(err.message || 'تعذر الجلب من الفوكس');
+      }
+    }
+
+    const _origRefreshAllAdminData = refreshAllAdminData;
+    refreshAllAdminData = async function () {
+      await _origRefreshAllAdminData();
+      refreshFoxReloadBalance();
+    };
+
+    syncSectionMarginsUi();
     initPwaSupport();
     hydrateLocalPricesCacheOnBoot();
     renderAllSections();
