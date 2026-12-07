@@ -1,309 +1,296 @@
 const express = require('express');
 const cors = require('cors');
+const crypto = require('crypto');
 
 const app = express();
-const PORT = process.env.PORT || 3000;
-
-const FOXRELOAD_BASE_URL = 'https://public-api.foxreload.com';
-const FOXRELOAD_API_KEY = process.env.RELOADFOX_API_KEY || '';
+const PORT = process.env.PORT || 10000;
 
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: '64kb' }));
 
-function buildFoxHeaders(extra = {}) {
-  return {
-    'X-API-Key': FOXRELOAD_API_KEY,
-    'X-Language': 'en',
-    'X-Currency': 'usd',
-    'Accept': 'application/json',
-    ...extra
-  };
-}
+// متغيرات البيئة من Render
+const RESEND_API_KEY = (process.env.RESEND_API_KEY || '').trim();
+const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
+const RESEND_FROM = (process.env.RESEND_FROM || 'HAYA STORY <onboarding@resend.dev>').trim();
+const FIVESIM_API_KEY = (process.env.FIVESIM_API_KEY || process.env.SIM5_API_KEY || '').trim();
+const RELOADFOX_API_KEY = (process.env.RELOADFOX_API_KEY || '').trim();
+const RELOADFOX_BASE_URL = 'https://foxreload.com';
+const TOKEN_SECRET = (process.env.TOKEN_SECRET || crypto.randomBytes(32).toString('hex')).trim();
 
-function getMarginMultiplier() {
-  const rawMargin = Number(process.env.PROFIT_MARGIN_PERCENT ?? 0);
-  const safeMargin = Number.isFinite(rawMargin) && rawMargin >= 0 ? rawMargin : 0;
-  return 1 + safeMargin / 100;
-}
+// إعدادات التحقق المباشر من إيداعات USDT (TRC20) على شبكة TRON
+const USDT_TRC20_WALLET = (process.env.USDT_TRC20_WALLET || '').trim();
+const USDT_TRC20_CONTRACT = (process.env.USDT_TRC20_CONTRACT || 'TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t').trim();
+const TRONGRID_API_KEY = (process.env.TRONGRID_API_KEY || '').trim();
+const FIREBASE_PROJECT_ID = (process.env.FIREBASE_PROJECT_ID || 'haya-story-store').trim();
+const FIREBASE_WEB_API_KEY = (process.env.FIREBASE_WEB_API_KEY || '').trim();
 
-function computeFinalPrice(basePrice) {
-  const num = Number(basePrice);
-  if (!Number.isFinite(num) || num < 0) return 0;
-  return Number((num * getMarginMultiplier()).toFixed(2));
-}
+// تخزين مؤقت للرموز والجلسات والأسعار والمعاملات والأقفال
+const otpStore = new Map();
+const adminSessions = new Map();
+const usedTxIds = new Set();
+const txLocks = new Set();
+const userLocks = new Set();
+const rateLimitStore = new Map();
 
-function extractImage(obj) {
-  if (!obj || typeof obj !== 'object') return '';
-  return (
-    obj.image ||
-    obj.imageUrl ||
-    obj.image_url ||
-    obj.thumbnail ||
-    obj.icon ||
-    obj.logo ||
-    obj.cover ||
-    ''
-  );
-}
+let pricesCache = {
+  data: null,
+  expiresAt: 0
+};
 
-function extractQuantity(obj) {
-  if (!obj || typeof obj !== 'object') return 0;
-  const raw =
-    obj.quantity ??
-    obj.stock ??
-    obj.available ??
-    obj.availableCount ??
-    obj.count ??
-    obj.qty ??
-    0;
-  const num = Number(raw);
-  return Number.isFinite(num) && num >= 0 ? num : 0;
-}
+let reloadFoxCatalogCache = {
+  data: null,
+  expiresAt: 0
+};
 
-function normalizeProduct(item) {
-  const basePrice = Number(
-    item?.price ?? item?.amount ?? item?.cost ?? item?.retailPrice ?? item?.unitPrice ?? 0
-  );
-  return {
-    id: String(item?.id ?? item?.productId ?? item?.sku ?? item?.code ?? ''),
-    name: String(item?.name ?? item?.title ?? ''),
-    categoryId: String(item?.categoryId ?? item?.category_id ?? item?.category ?? ''),
-    image: extractImage(item),
-    quantity: extractQuantity(item),
-    basePrice,
-    finalPrice: computeFinalPrice(basePrice)
-  };
-}
+const OTP_TTL_MS = 10 * 60 * 1000;
+const SESSION_TTL_MS = 12 * 60 * 60 * 1000;
+const PRICES_CACHE_TTL_MS = 5 * 60 * 1000;
+const RELOADFOX_CACHE_TTL_MS = 3 * 60 * 1000;
 
-async function foxRequest(path, options = {}) {
-  if (!FOXRELOAD_API_KEY) {
-    const err = new Error('RELOADFOX_API_KEY غير مضبوط في متغيرات البيئة');
-    err.status = 500;
-    throw err;
+setInterval(() => {
+  const now = Date.now();
+  for (const [k, v] of otpStore.entries()) {
+    if (v.expiresAt <= now) otpStore.delete(k);
   }
-
-  const url = `${FOXRELOAD_BASE_URL}${path}`;
-  const response = await fetch(url, {
-    method: options.method || 'GET',
-    headers: buildFoxHeaders(options.headers || {}),
-    body: options.body ? JSON.stringify(options.body) : undefined
-  });
-
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    const err = new Error(data?.message || data?.error || `فشل طلب المزوّد (${response.status})`);
-    err.status = response.status;
-    err.details = data;
-    throw err;
+  for (const [k, v] of adminSessions.entries()) {
+    if (v.expiresAt <= now) adminSessions.delete(k);
   }
-  return data;
+  for (const [k, v] of rateLimitStore.entries()) {
+    if (v.resetAt <= now) rateLimitStore.delete(k);
+  }
+}, 5 * 60 * 1000);
+
+function getClientIp(req) {
+  const fwd = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
+  return fwd || req.ip || 'unknown';
 }
 
-app.get('/health', (_req, res) => {
-  res.json({ ok: true, service: 'haya-story-foxreload-server' });
-});
+function createRateLimiter({ windowMs, maxRequests, keyPrefix, message }) {
+  return (req, res, next) => {
+    const now = Date.now();
+    const ip = getClientIp(req);
+    const key = `${keyPrefix}:${ip}`;
+    let entry = rateLimitStore.get(key);
 
-// 1) الأقسام
-app.get('/api/categories', async (req, res) => {
-  try {
-    const limit = Number(req.query.limit || 20);
-    const data = await foxRequest(`/api/categories/?limit=${encodeURIComponent(limit)}`);
-    const rawList = Array.isArray(data)
-      ? data
-      : Array.isArray(data?.data)
-        ? data.data
-        : Array.isArray(data?.categories)
-          ? data.categories
-          : Array.isArray(data?.items)
-            ? data.items
-            : [];
-
-    const categories = rawList.map((cat) => ({
-      id: String(cat?.id ?? cat?.slug ?? cat?.code ?? ''),
-      name: String(cat?.name ?? cat?.title ?? ''),
-      image: extractImage(cat),
-      quantity: extractQuantity(cat)
-    }));
-
-    res.json({ ok: true, categories });
-  } catch (err) {
-    res.status(err.status || 500).json({ ok: false, error: err.message });
-  }
-});
-
-// 2) البحث عن المنتجات
-app.get('/api/products/search', async (req, res) => {
-  try {
-    const queryStr = String(req.query.query || '').trim();
-    const limit = Number(req.query.limit || 10);
-    const qs = new URLSearchParams({
-      query: queryStr,
-      limit: String(limit)
-    });
-
-    const data = await foxRequest(`/api/products/search?${qs.toString()}`);
-    const rawList = Array.isArray(data)
-      ? data
-      : Array.isArray(data?.data)
-        ? data.data
-        : Array.isArray(data?.products)
-          ? data.products
-          : Array.isArray(data?.items)
-            ? data.items
-            : [];
-
-    const products = rawList.map(normalizeProduct);
-    res.json({ ok: true, products });
-  } catch (err) {
-    res.status(err.status || 500).json({ ok: false, error: err.message });
-  }
-});
-
-// 3) تفاصيل منتج مع فحص السعر اللحظي والكمية
-app.get('/api/products/:productId', async (req, res) => {
-  try {
-    const productId = encodeURIComponent(String(req.params.productId || '').trim());
-    const data = await foxRequest(`/api/products/${productId}`);
-    const rawItem = data?.data && typeof data.data === 'object' && !Array.isArray(data.data)
-      ? data.data
-      : data?.product && typeof data.product === 'object'
-        ? data.product
-        : data;
-
-    const product = normalizeProduct(rawItem);
-    res.json({ ok: true, product });
-  } catch (err) {
-    res.status(err.status || 500).json({ ok: false, error: err.message });
-  }
-});
-
-// 4) إنشاء طلب بعد التحقق من السعر اللحظي والكمية
-app.post('/api/orders', async (req, res) => {
-  try {
-    const items = Array.isArray(req.body?.items) ? req.body.items : [];
-    if (!items.length) {
-      return res.status(400).json({ ok: false, error: 'قائمة العناصر مطلوبة لإنشاء الطلب' });
+    if (!entry || entry.resetAt <= now) {
+      entry = { count: 1, resetAt: now + windowMs };
+      rateLimitStore.set(key, entry);
+      return next();
     }
 
-    const verifiedItems = [];
-    let totalFinalPrice = 0;
-
-    for (const entry of items) {
-      const itemId = String(entry?.itemId || entry?.productId || '').trim();
-      const quantity = Math.max(1, Number(entry?.quantity || 1));
-      if (!itemId) {
-        return res.status(400).json({ ok: false, error: 'معرّف المنتج مطلوب' });
-      }
-
-      const prodData = await foxRequest(`/api/products/${encodeURIComponent(itemId)}`);
-      const rawItem = prodData?.data && typeof prodData.data === 'object' ? prodData.data : prodData;
-      const product = normalizeProduct(rawItem);
-
-      if (product.quantity > 0 && quantity > product.quantity) {
-        return res.status(400).json({
-          ok: false,
-          error: 'الكمية المطلوبة غير متوفرة حالياً',
-          availableQuantity: product.quantity
-        });
-      }
-
-      const lineFinalPrice = Number((product.finalPrice * quantity).toFixed(2));
-      totalFinalPrice = Number((totalFinalPrice + lineFinalPrice).toFixed(2));
-
-      verifiedItems.push({
-        itemId,
-        quantity,
-        name: product.name,
-        image: product.image,
-        availableQuantity: product.quantity,
-        unitFinalPrice: product.finalPrice,
-        lineFinalPrice
+    entry.count += 1;
+    if (entry.count > maxRequests) {
+      const retryAfterSec = Math.max(1, Math.ceil((entry.resetAt - now) / 1000));
+      res.set('Retry-After', String(retryAfterSec));
+      return res.status(429).json({
+        ok: false,
+        error: message || 'تم تجاوز الحد المسموح من الطلبات، يرجى المحاولة لاحقاً.'
       });
     }
 
-    const orderPayload = {
-      items: verifiedItems.map((i) => ({
-        itemId: i.itemId,
-        quantity: i.quantity
-      }))
-    };
+    return next();
+  };
+}
 
-    const created = await foxRequest('/api/orders/', {
+function generateOtpCode() {
+  return String(crypto.randomInt(100000, 1000000));
+}
+
+function createSessionToken(email) {
+  const raw = `${email}:${Date.now()}:${crypto.randomBytes(16).toString('hex')}`;
+  const sig = crypto.createHmac('sha256', TOKEN_SECRET).update(raw).digest('hex');
+  return Buffer.from(`${raw}:${sig}`).toString('base64url');
+}
+
+function requireAdminAuth(req, res, next) {
+  const token = String(
+    req.headers['x-admin-token'] ||
+    req.headers['authorization']?.replace(/^Bearer\s+/i, '') ||
+    ''
+  ).trim();
+
+  if (!token) {
+    return res.status(401).json({ ok: false, error: 'مطلوب رمز جلسة الأدمن (X-Admin-Token)' });
+  }
+
+  const session = adminSessions.get(token);
+  if (!session || session.expiresAt < Date.now()) {
+    adminSessions.delete(token);
+    return res.status(401).json({ ok: false, error: 'انتهت صلاحية جلسة الأدمن، أعد تسجيل الدخول' });
+  }
+
+  req.adminEmail = session.email;
+  next();
+}
+
+async function verifyFirebaseUserToken(req) {
+  const authHeader = String(req.headers['authorization'] || '').trim();
+  const match = authHeader.match(/^Bearer\s+(.+)$/i);
+  const idToken = match ? match[1].trim() : '';
+  if (!idToken || idToken.length > 4096) {
+    const err = new Error('يرجى تسجيل الدخول أولاً.');
+    err.statusCode = 401;
+    throw err;
+  }
+
+  if (!FIREBASE_WEB_API_KEY) {
+    const err = new Error('إعداد التحقق من المستخدم (FIREBASE_WEB_API_KEY) غير مضبوط على السيرفر.');
+    err.statusCode = 500;
+    throw err;
+  }
+
+  const lookupRes = await fetch(
+    `https://googleapis.com{encodeURIComponent(FIREBASE_WEB_API_KEY)}`,
+    {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: orderPayload
-    });
-
-    const orderObj = created?.data && typeof created.data === 'object' ? created.data : created;
-
-    res.json({
-      ok: true,
-      orderId: String(orderObj?.id ?? orderObj?.orderId ?? ''),
-      finalPrice: totalFinalPrice,
-      items: verifiedItems,
-      order: orderObj
-    });
-  } catch (err) {
-    res.status(err.status || 500).json({ ok: false, error: err.message });
+      body: JSON.stringify({ idToken })
+    }
+  );
+  const lookupJson = await lookupRes.json().catch(() => ({}));
+  const u = Array.isArray(lookupJson?.users) ? lookupJson.users[0] : null;
+  if (!lookupRes.ok || !u || !u.localId || u.disabled) {
+    const err = new Error('انتهت صلاحية جلسة المستخدم أو الرمز غير صالح.');
+    err.statusCode = 401;
+    throw err;
   }
-});
 
-// 5) دفع طلب
-app.post('/api/orders/:orderId/pay', async (req, res) => {
-  try {
-    const orderId = encodeURIComponent(String(req.params.orderId || '').trim());
-    const paymentProvider = req.body?.paymentProvider ?? null;
+  return {
+    uid: String(u.localId),
+    email: String(u.email || '').trim().toLowerCase(),
+    idToken
+  };
+}
 
-    const paid = await foxRequest(`/api/orders/${orderId}/pay`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: { paymentProvider }
-    });
+function normalizeTxId(raw) {
+  const str = String(raw || '').trim();
+  const match = str.match(/^[a-fA-F0-9]{64}$/);
+  return match ? match[0].toLowerCase() : '';
+}
 
-    const payObj = paid?.data && typeof paid.data === 'object' ? paid.data : paid;
-    res.json({
-      ok: true,
-      orderId: String(req.params.orderId || ''),
-      status: String(payObj?.status ?? 'paid'),
-      payment: payObj
-    });
-  } catch (err) {
-    res.status(err.status || 500).json({ ok: false, error: err.message });
+function buildTronHeaders() {
+  const h = { Accept: 'application/json' };
+  if (TRONGRID_API_KEY) {
+    h['TRON-PRO-API-KEY'] = TRONGRID_API_KEY;
   }
-});
+  return h;
+}
 
-// 6) حالة أو تفاصيل طلب
-app.get('/api/orders/:orderId', async (req, res) => {
-  try {
-    const orderId = encodeURIComponent(String(req.params.orderId || '').trim());
-    const data = await foxRequest(`/api/orders/${orderId}`);
-    const orderObj = data?.data && typeof data.data === 'object' ? data.data : data;
-
-    res.json({
-      ok: true,
-      orderId: String(req.params.orderId || ''),
-      status: String(orderObj?.status ?? ''),
-      order: orderObj
-    });
-  } catch (err) {
-    res.status(err.status || 500).json({ ok: false, error: err.message });
+async function inspectTronUsdtTransaction(txId) {
+  if (!USDT_TRC20_WALLET) {
+    const err = new Error('عنوان محفظة USDT_TRC20_WALLET غير مضبوط في متغيرات البيئة على Render.');
+    err.statusCode = 500;
+    throw err;
   }
-});
 
-// 7) رصيد الحساب لدى المزوّد
-app.get('/api/access/me/balances', async (_req, res) => {
-  try {
-    const data = await foxRequest('/api/access/me/balances/');
-    const balObj = data?.data && typeof data.data === 'object' ? data.data : data;
-    res.json({
-      ok: true,
-      balances: balObj
-    });
-  } catch (err) {
-    res.status(err.status || 500).json({ ok: false, error: err.message });
+  const headers = buildTronHeaders();
+  const infoRes = await fetch(`https://trongrid.io{encodeURIComponent(txId)}`, { headers });
+  const infoJson = await infoRes.json().catch(() => ({}));
+  const txObj = Array.isArray(infoJson?.data) ? infoJson.data[0] : null;
+
+  if (!infoRes.ok || !txObj) {
+    const err = new Error('لم يتم العثور على المعاملة على شبكة TRON أو أنها لم تُفهرس بعد.');
+    err.statusCode = 404;
+    throw err;
   }
-});
 
-app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
-});
+  const contractRet = txObj?.ret?.[0]?.contractRet;
+  if (contractRet && contractRet !== 'SUCCESS') {
+    const err = new Error(`المعاملة على شبكة TRON غير ناجحة (${contractRet}).`);
+    err.statusCode = 400;
+    throw err;
+  }
+
+  const eventsRes = await fetch(`https://trongrid.io{encodeURIComponent(txId)}/events`, { headers });
+  const eventsJson = await eventsRes.json().catch(() => ({}));
+  const events = Array.isArray(eventsJson?.data) ? eventsJson.data : [];
+
+  const transferEvent = events.find((ev) => {
+    const evName = String(ev?.event_name || '').toLowerCase();
+    const contractAddr = String(ev?.contract_address || '').trim();
+    const toAddr = String(ev?.result?.to || ev?.result?._to || '').trim();
+    return (
+      evName === 'transfer' &&
+      contractAddr === USDT_TRC20_CONTRACT &&
+      toAddr === USDT_TRC20_WALLET
+    );
+  });
+
+  if (!transferEvent) {
+    const err = new Error('المعاملة ليست تحويل USDT (TRC20) إلى عنوان المحفظة المعتمد.');
+    err.statusCode = 400;
+    throw err;
+  }
+
+  const rawValue = transferEvent?.result?.value ?? transferEvent?.result?._value ?? '0';
+  const decimals = Number(transferEvent?.token_info?.decimals ?? 6);
+  const actualAmount = Number((Number(rawValue) / Math.pow(10, decimals)).toFixed(6));
+
+  if (!Number.isFinite(actualAmount) || actualAmount <= 0) {
+    const err = new Error('قيمة المبلغ المحول في المعاملة غير صالحة.');
+    err.statusCode = 400;
+    throw err;
+  }
+
+  return {
+    txId,
+    toAddress: USDT_TRC20_WALLET,
+    fromAddress: String(transferEvent?.result?.from || transferEvent?.result?._from || '').trim(),
+    contractAddress: USDT_TRC20_CONTRACT,
+    actualAmount
+  };
+}
+
+function toFirestoreValue(val) {
+  if (val === null || val === undefined) return { nullValue: null };
+  if (typeof val === 'boolean') return { booleanValue: val };
+  if (typeof val === 'number') return { doubleValue: val };
+  if (typeof val === 'string') return { stringValue: val };
+  if (Array.isArray(val)) {
+    return { arrayValue: { values: val.map(toFirestoreValue) } };
+  }
+  if (typeof val === 'object') {
+    const fields = {};
+    for (const [k, v] of Object.entries(val)) {
+      if (v !== undefined) fields[k] = toFirestoreValue(v);
+    }
+    return { mapValue: { fields } };
+  }
+  return { stringValue: String(val) };
+}
+
+function fromFirestoreValue(fv) {
+  if (!fv || typeof fv !== 'object') return null;
+  if ('stringValue' in fv) return fv.stringValue;
+  if ('doubleValue' in fv) return Number(fv.doubleValue);
+  if ('integerValue' in fv) return Number(fv.integerValue);
+  if ('booleanValue' in fv) return Boolean(fv.booleanValue);
+  if ('nullValue' in fv) return null;
+  if ('arrayValue' in fv) return (fv.arrayValue?.values || []).map(fromFirestoreValue);
+  if ('mapValue' in fv) {
+    const out = {};
+    for (const [k, v] of Object.entries(fv.mapValue?.fields || {})) {
+      out[k] = fromFirestoreValue(v);
+    }
+    return out;
+  }
+  return null;
+}
+
+function parseFirestoreDocFields(docJson) {
+  const out = {};
+  for (const [k, v] of Object.entries(docJson?.fields || {})) {
+    out[k] = fromFirestoreValue(v);
+  }
+  return out;
+}
+
+function buildFirestoreAuthHeaders(idToken = '') {
+  const h = { 'Content-Type': 'application/json' };
+  if (idToken) {
+    h['Authorization'] = `Bearer ${idToken}`;
+  }
+  return h;
+}
+
+async function getFirestoreDoc(collectionName, docId, idToken = '') {
