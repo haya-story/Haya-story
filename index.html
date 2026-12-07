@@ -825,6 +825,55 @@
       width: 100%; padding: 0.68rem; border-radius: 9px; border: 1px solid var(--border);
       background: var(--bg); color: #fff; margin-bottom: 0.9rem; font-size: 0.9rem; outline: none;
     }
+    .auth-forgot-row {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: -0.45rem;
+      margin-bottom: 0.85rem;
+    }
+    .auth-forgot-link {
+      background: none;
+      border: none;
+      color: #60a5fa;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: underline;
+      padding: 0;
+    }
+    .auth-forgot-link:hover { color: #93c5fd; }
+    .auth-divider {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin: 0.95rem 0;
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+    .auth-divider::before, .auth-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+    .btn-google-auth {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.55rem;
+      background: #ffffff;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+      padding: 0.68rem;
+      border-radius: 9px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: background 0.18s ease;
+    }
+    .btn-google-auth:hover { background: #f1f5f9; }
+    .btn-google-auth:disabled { opacity: 0.7; cursor: not-allowed; }
     .modal-actions { display: flex; gap: 0.6rem; flex-wrap: wrap; }
     .btn-confirm { flex: 2; background: var(--accent); color: #fff; border: none; padding: 0.72rem; border-radius: 9px; font-weight: bold; cursor: pointer; }
     .btn-balance-buy { flex: 2; background: var(--primary); color: #fff; border: none; padding: 0.72rem; border-radius: 9px; font-weight: bold; cursor: pointer; }
@@ -1207,12 +1256,27 @@
       </div>
       <label>البريد الإلكتروني</label>
       <input type="email" id="authEmailInput" placeholder="example@mail.com" />
-      <label>كلمة المرور</label>
-      <input type="password" id="authPassInput" placeholder="6 أحرف على الأقل" />
+      <div id="authPassWrap">
+        <label>كلمة المرور</label>
+        <input type="password" id="authPassInput" placeholder="6 أحرف على الأقل" />
+        <div class="auth-forgot-row" id="authForgotRow">
+          <button type="button" class="auth-forgot-link" onclick="switchAuthTab('reset')">نسيت كلمة المرور؟</button>
+        </div>
+      </div>
       <div class="modal-actions">
         <button type="button" class="btn-confirm" id="authSubmitBtn" onclick="submitAuth()">دخول</button>
         <button type="button" class="btn-cancel" onclick="closeAuthModal()">إلغاء</button>
       </div>
+      <div class="auth-divider">أو المتابعة السريعة</div>
+      <button type="button" class="btn-google-auth" id="authGoogleBtn" onclick="submitGoogleAuth()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+          <path d="M21.8 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.5c-.2 1.3-1 2.4-2.1 3.1v2.6h3.4c2-1.8 3-4.5 3-7.5z" fill="#4285F4"/>
+          <path d="M12 22c2.7 0 5-.9 6.7-2.4l-3.4-2.6c-.9.6-2.1 1-3.3 1-2.6 0-4.8-1.7-5.6-4.1H2.9v2.7C4.6 19.9 8.1 22 12 22z" fill="#34A853"/>
+          <path d="M6.4 13.9c-.2-.6-.3-1.3-.3-1.9s.1-1.3.3-1.9V7.4H2.9C2.3 8.8 2 10.4 2 12s.3 3.2.9 4.6l3.5-2.7z" fill="#FBBC05"/>
+          <path d="M12 6c1.5 0 2.8.5 3.8 1.5l2.8-2.8C17 3.1 14.7 2 12 2 8.1 2 4.6 4.1 2.9 7.4l3.5 2.7C7.2 7.7 9.4 6 12 6z" fill="#EA4335"/>
+        </svg>
+        <span>الدخول باستخدام حساب جوجل</span>
+      </button>
     </div>
   </div>
 
@@ -3587,11 +3651,27 @@
     function switchAuthTab(mode) {
       authMode = mode;
       const isReg = mode === 'register';
-      document.getElementById('authTabLogin').classList.toggle('active', !isReg);
+      const isReset = mode === 'reset';
+      document.getElementById('authTabLogin').classList.toggle('active', mode === 'login');
       document.getElementById('authTabRegister').classList.toggle('active', isReg);
       document.getElementById('authNameWrap').style.display = isReg ? 'block' : 'none';
-      document.getElementById('authTitle').innerText = isReg ? 'إنشاء حساب جديد' : 'تسجيل الدخول';
-      document.getElementById('authSubmitBtn').innerText = isReg ? 'إنشاء الحساب' : 'دخول';
+      document.getElementById('authPassWrap').style.display = isReset ? 'none' : 'block';
+      const forgotRow = document.getElementById('authForgotRow');
+      if (forgotRow) forgotRow.style.display = mode === 'login' ? 'flex' : 'none';
+
+      if (isReset) {
+        document.getElementById('authTitle').innerText = 'استعادة كلمة المرور';
+        document.getElementById('authSubtitle').innerText = 'أدخل بريدك الإلكتروني المسجّل لإرسال رابط إعادة تعيين كلمة المرور';
+        document.getElementById('authSubmitBtn').innerText = 'إرسال رابط الاستعادة';
+      } else if (isReg) {
+        document.getElementById('authTitle').innerText = 'إنشاء حساب جديد';
+        document.getElementById('authSubtitle').innerText = 'أنشئ حسابك لمتابعة رصيدك وطلباتك';
+        document.getElementById('authSubmitBtn').innerText = 'إنشاء الحساب';
+      } else {
+        document.getElementById('authTitle').innerText = 'تسجيل الدخول';
+        document.getElementById('authSubtitle').innerText = 'سجّل دخولك لمتابعة رصيدك وطلباتك';
+        document.getElementById('authSubmitBtn').innerText = 'دخول';
+      }
     }
 
     function openTopupModal() {
@@ -3631,6 +3711,12 @@
       onAuthStateChanged,
       signInWithEmailAndPassword,
       createUserWithEmailAndPassword,
+      sendPasswordResetEmail,
+      GoogleAuthProvider,
+      signInWithPopup,
+      fetchSignInMethodsForEmail,
+      EmailAuthProvider,
+      linkWithCredential,
       updateProfile,
       signOut
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
@@ -3853,33 +3939,132 @@
       return data;
     }
 
+    function mapAuthErrorAr(err) {
+      const code = String(err?.code || "");
+      if (code === "auth/user-not-found") return "لا يوجد حساب مسجل بهذا البريد الإلكتروني.";
+      if (code === "auth/wrong-password" || code === "auth/invalid-credential") return "البريد الإلكتروني أو كلمة المرور غير صحيحة.";
+      if (code === "auth/email-already-in-use") return "هذا البريد الإلكتروني مسجل مسبقاً. يمكنك تسجيل الدخول أو استعادة كلمة المرور.";
+      if (code === "auth/weak-password") return "كلمة المرور ضعيفة، يجب أن تكون 6 أحرف على الأقل.";
+      if (code === "auth/invalid-email") return "صيغة البريد الإلكتروني غير صحيحة.";
+      if (code === "auth/too-many-requests") return "تم حظر المحاولات مؤقتاً لكثرتها. يرجى الانتظار قليلاً والمحاولة لاحقاً.";
+      if (code === "auth/popup-closed-by-user") return "تم إغلاق نافذة تسجيل الدخول بحساب جوجل قبل إتمام العملية.";
+      if (code === "auth/popup-blocked") return "المتصفح حظر النافذة المنبثقة. يرجى السماح بالنوافذ المنبثقة والمحاولة مرة أخرى.";
+      return err?.message || "تعذر إتمام العملية.";
+    }
+
+    async function ensureUserProfileDoc(user, fallbackName = "") {
+      if (!user) return;
+      const userRef = doc(db, "users", user.uid);
+      const snap = await getDoc(userRef);
+      if (!snap.exists()) {
+        await setDoc(userRef, {
+          name: fallbackName || user.displayName || (user.email ? user.email.split("@")[0] : "مستخدم"),
+          email: user.email || "",
+          balance: 0,
+          createdAt: serverTimestamp()
+        }, { merge: true });
+      } else {
+        const existingData = snap.data() || {};
+        const patch = {};
+        if (!existingData.email && user.email) patch.email = user.email;
+        if (!existingData.name && (fallbackName || user.displayName)) {
+          patch.name = fallbackName || user.displayName;
+        }
+        if (Object.keys(patch).length > 0) {
+          await setDoc(userRef, patch, { merge: true });
+        }
+      }
+    }
+
     window.submitAuth = async function () {
       const email = document.getElementById("authEmailInput").value.trim();
       const pass = document.getElementById("authPassInput").value;
       const name = document.getElementById("authNameInput").value.trim();
       const btn = document.getElementById("authSubmitBtn");
+
+      if (!email) {
+        showToast("يرجى إدخال البريد الإلكتروني.");
+        return;
+      }
+
       btn.disabled = true;
 
       try {
+        if (authMode === "reset") {
+          auth.languageCode = "ar";
+          await sendPasswordResetEmail(auth, email);
+          showToast("تم إرسال رابط إعادة تعيين كلمة المرور إلى بريدك الإلكتروني (تحقق من البريد الوارد أو الرسائل غير المرغوب فيها).");
+          switchAuthTab("login");
+          return;
+        }
+
+        if (!pass) {
+          showToast("يرجى إدخال كلمة المرور.");
+          return;
+        }
+
         if (authMode === "register") {
           const cred = await createUserWithEmailAndPassword(auth, email, pass);
           if (name) await updateProfile(cred.user, { displayName: name });
-          await setDoc(doc(db, "users", cred.user.uid), {
-            name: name || email.split("@")[0],
-            email,
-            balance: 0,
-            createdAt: serverTimestamp()
-          }, { merge: true });
+          await ensureUserProfileDoc(cred.user, name);
           showToast("تم إنشاء الحساب بنجاح.");
         } else {
-          await signInWithEmailAndPassword(auth, email, pass);
+          const cred = await signInWithEmailAndPassword(auth, email, pass);
+          await ensureUserProfileDoc(cred.user);
           showToast("تم تسجيل الدخول بنجاح.");
         }
         closeAuthModal();
       } catch (err) {
-        showToast(err.message || "تعذر إتمام عملية الدخول.");
+        showToast(mapAuthErrorAr(err));
       } finally {
         btn.disabled = false;
+      }
+    };
+
+    window.submitGoogleAuth = async function () {
+      const btn = document.getElementById("authGoogleBtn");
+      if (btn) btn.disabled = true;
+
+      try {
+        const provider = new GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: "select_account" });
+        const result = await signInWithPopup(auth, provider);
+        const user = result.user;
+
+        await ensureUserProfileDoc(user);
+        showToast("تم تسجيل الدخول بحساب جوجل وربط حسابك بنجاح.");
+        closeAuthModal();
+      } catch (err) {
+        if (err && err.code === "auth/account-exists-with-different-credential") {
+          const pendingCred = GoogleAuthProvider.credentialFromError(err);
+          const conflictEmail = err.customData?.email || document.getElementById("authEmailInput").value.trim();
+          if (conflictEmail && pendingCred) {
+            try {
+              const methods = await fetchSignInMethodsForEmail(auth, conflictEmail);
+              if (methods.includes("password")) {
+                const typedPass = document.getElementById("authPassInput").value;
+                if (typedPass) {
+                  const emailCred = await signInWithEmailAndPassword(auth, conflictEmail, typedPass);
+                  await linkWithCredential(emailCred.user, pendingCred);
+                  await ensureUserProfileDoc(emailCred.user);
+                  showToast("تم تسجيل الدخول وربط حساب جوجل بحسابك المسجل مسبقاً بنجاح.");
+                  closeAuthModal();
+                  return;
+                }
+                document.getElementById("authEmailInput").value = conflictEmail;
+                switchAuthTab("login");
+                showToast("هذا البريد مسجل بكلمة مرور. أدخل كلمة المرور ثم اضغط دخول لربط حساب جوجل تلقائياً.");
+                return;
+              }
+            } catch (linkErr) {
+              showToast(mapAuthErrorAr(linkErr));
+              return;
+            }
+          }
+        }
+        showToast(mapAuthErrorAr(err));
+      } finally {
+        if (btn) btn.disabled = false;
       }
     };
 
