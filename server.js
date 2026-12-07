@@ -14,7 +14,6 @@ const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
 const RESEND_FROM = (process.env.RESEND_FROM || 'HAYA STORY <onboarding@resend.dev>').trim();
 const FIVESIM_API_KEY = (process.env.FIVESIM_API_KEY || process.env.SIM5_API_KEY || '').trim();
 const RELOADFOX_API_KEY = (process.env.RELOADFOX_API_KEY || '').trim();
-const RELOADFOX_BASE_URL = 'https://foxreload.com';
 const TOKEN_SECRET = (process.env.TOKEN_SECRET || crypto.randomBytes(32).toString('hex')).trim();
 
 // إعدادات التحقق المباشر من إيداعات USDT (TRC20) على شبكة TRON
@@ -23,6 +22,9 @@ const USDT_TRC20_CONTRACT = (process.env.USDT_TRC20_CONTRACT || 'TR7NHqjeKQxGTCi
 const TRONGRID_API_KEY = (process.env.TRONGRID_API_KEY || '').trim();
 const FIREBASE_PROJECT_ID = (process.env.FIREBASE_PROJECT_ID || 'haya-story-store').trim();
 const FIREBASE_WEB_API_KEY = (process.env.FIREBASE_WEB_API_KEY || '').trim();
+
+// مزوّد البطاقات والألعاب (FoxReload)
+const FOXRELOAD_BASE_URL = 'https://public-api.foxreload.com';
 
 // تخزين مؤقت للرموز والجلسات والأسعار والمعاملات والأقفال
 const otpStore = new Map();
@@ -37,7 +39,7 @@ let pricesCache = {
   expiresAt: 0
 };
 
-let reloadFoxCatalogCache = {
+let foxCategoriesCache = {
   data: null,
   expiresAt: 0
 };
@@ -45,7 +47,6 @@ let reloadFoxCatalogCache = {
 const OTP_TTL_MS = 10 * 60 * 1000;
 const SESSION_TTL_MS = 12 * 60 * 60 * 1000;
 const PRICES_CACHE_TTL_MS = 5 * 60 * 1000;
-const RELOADFOX_CACHE_TTL_MS = 3 * 60 * 1000;
 
 setInterval(() => {
   const now = Date.now();
@@ -140,7 +141,7 @@ async function verifyFirebaseUserToken(req) {
   }
 
   const lookupRes = await fetch(
-    `https://googleapis.com{encodeURIComponent(FIREBASE_WEB_API_KEY)}`,
+    `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(FIREBASE_WEB_API_KEY)}`,
     {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -184,7 +185,7 @@ async function inspectTronUsdtTransaction(txId) {
   }
 
   const headers = buildTronHeaders();
-  const infoRes = await fetch(`https://trongrid.io{encodeURIComponent(txId)}`, { headers });
+  const infoRes = await fetch(`https://api.trongrid.io/v1/transactions/${encodeURIComponent(txId)}`, { headers });
   const infoJson = await infoRes.json().catch(() => ({}));
   const txObj = Array.isArray(infoJson?.data) ? infoJson.data[0] : null;
 
@@ -201,7 +202,7 @@ async function inspectTronUsdtTransaction(txId) {
     throw err;
   }
 
-  const eventsRes = await fetch(`https://trongrid.io{encodeURIComponent(txId)}/events`, { headers });
+  const eventsRes = await fetch(`https://api.trongrid.io/v1/transactions/${encodeURIComponent(txId)}/events`, { headers });
   const eventsJson = await eventsRes.json().catch(() => ({}));
   const events = Array.isArray(eventsJson?.data) ? eventsJson.data : [];
 
@@ -294,3 +295,1144 @@ function buildFirestoreAuthHeaders(idToken = '') {
 }
 
 async function getFirestoreDoc(collectionName, docId, idToken = '') {
+  const url = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(FIREBASE_PROJECT_ID)}/databases/(default)/documents/${encodeURIComponent(collectionName)}/${encodeURIComponent(docId)}`;
+  const res = await fetch(url, { headers: buildFirestoreAuthHeaders(idToken) });
+  if (res.status === 404) return null;
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    console.warn(`[Firestore GET ${collectionName}/${docId}] status=${res.status}`, json?.error?.message || '');
+    return null;
+  }
+  return parseFirestoreDocFields(json);
+}
+
+async function upsertFirestoreDoc(collectionName, docId, fieldsObj, maskKeys = null, idToken = '', softFailOnPermission = false) {
+  const keys = maskKeys || Object.keys(fieldsObj);
+  const updateMaskParams = keys.map((k) => `updateMask.fieldPaths=${encodeURIComponent(k)}`).join('&');
+  const baseUrl = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(FIREBASE_PROJECT_ID)}/databases/(default)/documents/${encodeURIComponent(collectionName)}/${encodeURIComponent(docId)}`;
+  const url = updateMaskParams ? `${baseUrl}?${updateMaskParams}` : baseUrl;
+
+  const res = await fetch(url, {
+    method: 'PATCH',
+    headers: buildFirestoreAuthHeaders(idToken),
+    body: JSON.stringify({
+      fields: Object.fromEntries(
+        keys.filter((k) => fieldsObj[k] !== undefined).map((k) => [k, toFirestoreValue(fieldsObj[k])])
+      )
+    })
+  });
+
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const msg = json?.error?.message || 'تعذر تحديث البيانات في قاعدة البيانات.';
+    if (softFailOnPermission && (res.status === 403 || msg.includes('Missing or insufficient permissions'))) {
+      console.warn(`[Firestore PATCH soft-skip ${collectionName}/${docId}]`, msg);
+      return null;
+    }
+    const err = new Error(msg);
+    err.statusCode = 502;
+    throw err;
+  }
+  return parseFirestoreDocFields(json);
+}
+
+async function createFirestoreDoc(collectionName, fieldsObj, idToken = '') {
+  const url = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(FIREBASE_PROJECT_ID)}/databases/(default)/documents/${encodeURIComponent(collectionName)}`;
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: buildFirestoreAuthHeaders(idToken),
+    body: JSON.stringify({
+      fields: Object.fromEntries(
+        Object.entries(fieldsObj).filter(([, v]) => v !== undefined).map(([k, v]) => [k, toFirestoreValue(v)])
+      )
+    })
+  });
+  return res.json().catch(() => ({}));
+}
+
+async function sendOtpEmailViaResend(toEmail, code) {
+  if (!RESEND_API_KEY) {
+    throw new Error('مفتاح RESEND_API_KEY غير مضبوط في متغيرات البيئة على Render');
+  }
+
+  const response = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${RESEND_API_KEY}`,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      from: RESEND_FROM,
+      to: [toEmail],
+      subject: 'رمز التحقق للدخول إلى لوحة تحكم HAYA STORY',
+      html: `
+        <div dir="rtl" style="font-family: Arial, sans-serif; line-height: 1.7; color: #111;">
+          <h2>رمز التحقق - HAYA STORY</h2>
+          <p>استخدم رمز التحقق التالي لإتمام الدخول إلى لوحة التحكم:</p>
+          <div style="font-size: 28px; font-weight: bold; letter-spacing: 6px; padding: 12px 18px; background: #f3f4f6; display: inline-block; border-radius: 8px;">
+            ${code}
+          </div>
+          <p style="color: #555; font-size: 13px;">الرمز صالح لمدة 10 دقائق فقط. إذا لم تطلب هذا الرمز فتجاهل الرسالة.</p>
+        </div>
+      `
+    })
+  });
+
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(data.message || data.error || `فشل إرسال البريد عبر Resend (${response.status})`);
+  }
+
+  return data;
+}
+
+// ==================== دوال مزوّد البطاقات والألعاب (FoxReload) ====================
+function buildFoxReloadHeaders(withContentType = false) {
+  if (!RELOADFOX_API_KEY) {
+    const err = new Error('مفتاح RELOADFOX_API_KEY غير مضبوط في متغيرات البيئة.');
+    err.statusCode = 500;
+    throw err;
+  }
+  const headers = {
+    'X-API-Key': RELOADFOX_API_KEY,
+    'X-Language': 'en',
+    'X-Currency': 'usd',
+    'Accept': 'application/json'
+  };
+  if (withContentType) {
+    headers['Content-Type'] = 'application/json';
+  }
+  return headers;
+}
+
+async function callFoxReloadApi(pathWithQuery, { method = 'GET', body = undefined } = {}) {
+  const headers = buildFoxReloadHeaders(body !== undefined);
+  const url = `${FOXRELOAD_BASE_URL}${pathWithQuery.startsWith('/') ? '' : '/'}${pathWithQuery}`;
+  const res = await fetch(url, {
+    method,
+    headers,
+    body: body !== undefined ? JSON.stringify(body) : undefined
+  });
+
+  const rawText = await res.text();
+  let parsed = {};
+  try {
+    parsed = rawText ? JSON.parse(rawText) : {};
+  } catch (_) {
+    parsed = { raw: rawText };
+  }
+
+  if (!res.ok) {
+    const errMsg =
+      (typeof parsed === 'object' && parsed !== null && (parsed.message || parsed.error || parsed.detail)) ||
+      rawText ||
+      `فشل طلب المزوّد (${res.status})`;
+    const err = new Error(String(errMsg));
+    err.statusCode = res.status || 502;
+    throw err;
+  }
+
+  return parsed;
+}
+
+async function fetchFiveSimProfile() {
+  if (!FIVESIM_API_KEY) {
+    const err = new Error('مفتاح FIVESIM_API_KEY غير مضبوط في Render');
+    err.statusCode = 500;
+    throw err;
+  }
+
+  const response = await fetch('https://5sim.net/v1/user/profile', {
+    headers: {
+      Authorization: `Bearer ${FIVESIM_API_KEY}`,
+      Accept: 'application/json'
+    }
+  });
+
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const err = new Error(data.message || data.error || 'فشل جلب بيانات حساب 5sim');
+    err.statusCode = response.status || 502;
+    throw err;
+  }
+
+  return data;
+}
+
+async function fetchFiveSimGuestPrices(product = '', country = '') {
+  const queryParams = new URLSearchParams();
+  if (product) queryParams.set('product', String(product).trim().toLowerCase());
+  if (country) queryParams.set('country', String(country).trim().toLowerCase());
+
+  const qs = queryParams.toString();
+  const url = `https://5sim.net/v1/guest/prices${qs ? `?${qs}` : ''}`;
+
+  if (!qs && pricesCache.data && pricesCache.expiresAt > Date.now()) {
+    return pricesCache.data;
+  }
+
+  const response = await fetch(url, {
+    headers: { Accept: 'application/json' }
+  });
+
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const err = new Error(data.message || data.error || 'فشل جلب أسعار الخدمات والدول من المزوّد');
+    err.statusCode = response.status || 502;
+    throw err;
+  }
+
+  if (!qs) {
+    pricesCache = {
+      data,
+      expiresAt: Date.now() + PRICES_CACHE_TTL_MS
+    };
+  }
+
+  return data;
+}
+
+function buildCountriesListForProduct(rawPrices, product) {
+  const prodKey = String(product || '').trim().toLowerCase();
+  const countries = [];
+
+  if (!rawPrices || typeof rawPrices !== 'object') {
+    return countries;
+  }
+
+  if (prodKey && rawPrices[prodKey] && typeof rawPrices[prodKey] === 'object') {
+    const byCountry = rawPrices[prodKey];
+    for (const [countryCode, operators] of Object.entries(byCountry)) {
+      const entry = summarizeCountryOperators(countryCode, operators);
+      if (entry) countries.push(entry);
+    }
+  } else {
+    for (const [countryCode, productsMap] of Object.entries(rawPrices)) {
+      if (!productsMap || typeof productsMap !== 'object') continue;
+      const operators = prodKey ? productsMap[prodKey] : null;
+      if (!operators || typeof operators !== 'object') continue;
+      const entry = summarizeCountryOperators(countryCode, operators);
+      if (entry) countries.push(entry);
+    }
+  }
+
+  countries.sort((a, b) => a.basePrice - b.basePrice);
+  return countries;
+}
+
+function summarizeCountryOperators(countryCode, operators) {
+  if (!operators || typeof operators !== 'object') return null;
+  let minCost = Infinity;
+  let totalCount = 0;
+
+  for (const [, info] of Object.entries(operators)) {
+    if (!info || typeof info !== 'object') continue;
+    const cost = Number(info.cost);
+    const count = Number(info.count || 0);
+    if (Number.isFinite(cost) && cost > 0 && count > 0) {
+      if (cost < minCost) minCost = cost;
+      totalCount += count;
+    }
+  }
+
+  if (!Number.isFinite(minCost) || minCost === Infinity) {
+    return null;
+  }
+
+  return {
+    country: String(countryCode).toLowerCase(),
+    basePrice: Number(minCost.toFixed(4)),
+    availableCount: totalCount
+  };
+}
+
+async function handleFiveSimBalance(req, res) {
+  try {
+    const data = await fetchFiveSimProfile();
+    return res.json({
+      ok: true,
+      balance: data.balance,
+      rating: data.rating,
+      email: data.email,
+      profile: data
+    });
+  } catch (err) {
+    console.error('Error in 5sim handler:', err);
+    return res.status(err.statusCode || 500).json({
+      ok: false,
+      error: err.message || 'تعذر الاتصال بخدمة 5sim'
+    });
+  }
+}
+
+function sanitizeSlug(val, fallback, maxLen = 32) {
+  const clean = String(val || '')
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9_-]/g, '')
+    .slice(0, maxLen);
+  return clean || fallback;
+}
+
+async function handleBuyFiveSimNumber(req, res) {
+  let authUser = null;
+  try {
+    if (!FIVESIM_API_KEY) {
+      return res.status(500).json({ ok: false, error: 'مفتاح FIVESIM_API_KEY غير مضبوط في Render' });
+    }
+
+    authUser = await verifyFirebaseUserToken(req);
+
+    if (userLocks.has(authUser.uid)) {
+      return res.status(409).json({ ok: false, error: 'يوجد طلب قيد التنفيذ لحسابك حالياً، انتظر لحظة.' });
+    }
+    userLocks.add(authUser.uid);
+
+    const source = req.method === 'POST' ? { ...req.query, ...req.body } : req.query;
+    const country = sanitizeSlug(source.country, 'usa');
+    const product = sanitizeSlug(source.product, 'whatsapp');
+    const operator = sanitizeSlug(source.operator, 'any');
+
+    const userDoc = await getFirestoreDoc('users', authUser.uid, authUser.idToken);
+    const currentBalance = userDoc ? Number(userDoc.balance ?? 0) : 0;
+
+    console.log(`[BUY START] uid=${authUser.uid} email=${authUser.email} country=${country} product=${product} currentBalance=${currentBalance}`);
+
+    if (!Number.isFinite(currentBalance) || currentBalance <= 0) {
+      console.log(`[BUY REJECTED - ZERO BALANCE] uid=${authUser.uid} currentBalance=${currentBalance}`);
+      return res.status(402).json({
+        ok: false,
+        error: `رصيدك الحالي (${currentBalance}) غير كافٍ لإتمام شراء هذا الرقم.`
+      });
+    }
+
+    const buyUrl = `https://5sim.net/v1/user/buy/activation/${encodeURIComponent(country)}/${encodeURIComponent(operator)}/${encodeURIComponent(product)}`;
+    const r = await fetch(buyUrl, {
+      headers: {
+        Authorization: `Bearer ${FIVESIM_API_KEY}`,
+        Accept: 'application/json'
+      }
+    });
+
+    const text = await r.text();
+    let data = {};
+    try { data = JSON.parse(text); } catch (_) { data = { raw: text }; }
+
+    if (!r.ok) {
+      console.log(`[BUY 5SIM ERROR] uid=${authUser.uid} status=${r.status} body=${text}`);
+      const rawErrText = typeof data === 'string'
+        ? data
+        : (data.message || data.error || text || 'تعذر شراء الرقم من المزوّد');
+      const friendlyErr = String(rawErrText).toLowerCase().includes('not enough user balance')
+        ? 'يرجى الانتظار ريثما يتم إتمام التحديثات الحالية على الخدمة، والمحاولة بعد قليل.'
+        : rawErrText;
+
+      return res.status(r.status === 400 ? 400 : (r.status || 502)).json({
+        ok: false,
+        error: friendlyErr
+      });
+    }
+
+    const price = Number(data.price || 0);
+    console.log(`[BUY 5SIM OK] uid=${authUser.uid} id=${data.id} phone=${data.phone} price=${price} currentBalance=${currentBalance}`);
+
+    if (!Number.isFinite(price) || price <= 0 || currentBalance < price) {
+      if (data.id) {
+        await fetch(`https://5sim.net/v1/user/cancel/${encodeURIComponent(String(data.id))}`, {
+          headers: { Authorization: `Bearer ${FIVESIM_API_KEY}`, Accept: 'application/json' }
+        }).catch(() => {});
+      }
+      return res.status(402).json({
+        ok: false,
+        error: `رصيدك (${currentBalance}) أقل من سعر الرقم (${price}).`
+      });
+    }
+
+    const newBalance = Number((currentBalance - price).toFixed(4));
+    await upsertFirestoreDoc('users', authUser.uid, {
+      uid: authUser.uid,
+      email: userDoc?.email || authUser.email || '',
+      name: userDoc?.name || (authUser.email ? authUser.email.split('@')[0] : 'مستخدم'),
+      balance: newBalance
+    }, ['uid', 'email', 'name', 'balance'], authUser.idToken, true);
+
+    const orderDocId = `${authUser.uid}_${String(data.id)}`;
+    await upsertFirestoreDoc('number_orders', orderDocId, {
+      orderId: String(data.id),
+      userId: authUser.uid,
+      userEmail: authUser.email || '',
+      phone: String(data.phone || ''),
+      country: data.country || country,
+      product: data.product || product,
+      price,
+      status: data.status || 'PENDING',
+      createdAtIso: new Date().toISOString()
+    }, null, authUser.idToken, true);
+
+    console.log(`[BUY SUCCESS] uid=${authUser.uid} newBalance=${newBalance}`);
+
+    return res.json({
+      ok: true,
+      id: data.id,
+      phone: data.phone,
+      status: data.status,
+      price,
+      newBalance,
+      country: data.country || country,
+      product: data.product || product,
+      sms: Array.isArray(data.sms) ? data.sms : []
+    });
+  } catch (err) {
+    console.error('Error in /api/5sim/buy:', err);
+    return res.status(err.statusCode || 500).json({ ok: false, error: err.message || 'خطأ أثناء شراء الرقم' });
+  } finally {
+    if (authUser?.uid) userLocks.delete(authUser.uid);
+  }
+}
+
+async function handleCheckFiveSimOrder(req, res) {
+  try {
+    if (!FIVESIM_API_KEY) {
+      return res.status(500).json({ ok: false, error: 'مفتاح FIVESIM_API_KEY غير مضبوط في Render' });
+    }
+
+    await verifyFirebaseUserToken(req);
+
+    const id = String(req.params.id || '').trim();
+    if (!/^[a-zA-Z0-9_-]{1,64}$/.test(id)) {
+      return res.status(400).json({ ok: false, error: 'رقم الطلب غير صالح' });
+    }
+
+    const r = await fetch(`https://5sim.net/v1/user/check/${encodeURIComponent(id)}`, {
+      headers: {
+        Authorization: `Bearer ${FIVESIM_API_KEY}`,
+        Accept: 'application/json'
+      }
+    });
+
+    const text = await r.text();
+    let data = {};
+    try { data = JSON.parse(text); } catch (_) { data = {}; }
+
+    if (!r.ok) {
+      return res.status(r.status || 502).json({
+        ok: false,
+        error: data.message || data.error || text || 'تعذر فحص حالة الرقم'
+      });
+    }
+
+    const smsList = Array.isArray(data.sms) ? data.sms : [];
+    const lastSms = smsList.length > 0 ? smsList[smsList.length - 1] : null;
+    const code = lastSms ? String(lastSms.code || lastSms.text || '').trim() : '';
+
+    return res.json({
+      ok: true,
+      id: data.id,
+      phone: data.phone,
+      status: data.status,
+      code,
+      sms: smsList
+    });
+  } catch (err) {
+    console.error('Error in /api/5sim/check:', err);
+    return res.status(err.statusCode || 500).json({ ok: false, error: err.message || 'خطأ أثناء فحص كود التفعيل' });
+  }
+}
+
+async function handleCancelFiveSimOrder(req, res) {
+  let authUser = null;
+  try {
+    if (!FIVESIM_API_KEY) {
+      return res.status(500).json({ ok: false, error: 'مفتاح FIVESIM_API_KEY غير مضبوط في Render' });
+    }
+
+    authUser = await verifyFirebaseUserToken(req);
+    if (userLocks.has(authUser.uid)) {
+      return res.status(409).json({ ok: false, error: 'يوجد طلب قيد التنفيذ لحسابك حالياً.' });
+    }
+    userLocks.add(authUser.uid);
+
+    const id = String(req.params.id || '').trim();
+    if (!/^[a-zA-Z0-9_-]{1,64}$/.test(id)) {
+      return res.status(400).json({ ok: false, error: 'رقم الطلب غير صالح' });
+    }
+
+    const orderDocId = `${authUser.uid}_${id}`;
+    const orderDoc = await getFirestoreDoc('number_orders', orderDocId, authUser.idToken);
+    if (orderDoc && orderDoc.userId && orderDoc.userId !== authUser.uid) {
+      return res.status(403).json({ ok: false, error: 'لا تملك صلاحية إلغاء هذا الطلب.' });
+    }
+
+    const r = await fetch(`https://5sim.net/v1/user/cancel/${encodeURIComponent(id)}`, {
+      headers: {
+        Authorization: `Bearer ${FIVESIM_API_KEY}`,
+        Accept: 'application/json'
+      }
+    });
+
+    const text = await r.text();
+    let data = {};
+    try { data = JSON.parse(text); } catch (_) { data = { raw: text }; }
+
+    if (!r.ok) {
+      return res.status(r.status || 502).json({
+        ok: false,
+        error: typeof data === 'string' ? data : (data.message || data.error || text || 'تعذر إلغاء الرقم من المزوّد')
+      });
+    }
+
+    const refundDocId = `${authUser.uid}_${id}`;
+    const refundDoc = await getFirestoreDoc('refunded_orders', refundDocId, authUser.idToken);
+    const refundAmount = Number(orderDoc?.price || data?.price || 0);
+    let newBalance = null;
+
+    if (!refundDoc && Number.isFinite(refundAmount) && refundAmount > 0) {
+      const userDoc = await getFirestoreDoc('users', authUser.uid, authUser.idToken);
+      const currentBal = userDoc ? Number(userDoc.balance || 0) : 0;
+      newBalance = Number((currentBal + refundAmount).toFixed(4));
+
+      await upsertFirestoreDoc('users', authUser.uid, {
+        uid: authUser.uid,
+        email: userDoc?.email || authUser.email || '',
+        name: userDoc?.name || (authUser.email ? authUser.email.split('@')[0] : 'مستخدم'),
+        balance: newBalance
+      }, ['uid', 'email', 'name', 'balance'], authUser.idToken, true);
+
+      await upsertFirestoreDoc('refunded_orders', refundDocId, {
+        orderId: id,
+        userId: authUser.uid,
+        amount: refundAmount,
+        refundedAtIso: new Date().toISOString()
+      }, null, authUser.idToken, true);
+    }
+
+    return res.json({ ok: true, newBalance, data });
+  } catch (err) {
+    console.error('Error in /api/5sim/cancel:', err);
+    return res.status(err.statusCode || 500).json({ ok: false, error: err.message || 'خطأ أثناء إلغاء الرقم' });
+  } finally {
+    if (authUser?.uid) userLocks.delete(authUser.uid);
+  }
+}
+
+app.get('/', (req, res) => {
+  res.json({ ok: true, service: 'haya-story-api', status: 'running' });
+});
+
+app.get('/health', (req, res) => {
+  res.json({ ok: true, status: 'healthy' });
+});
+
+// ==================== مسارات FoxReload (البطاقات والألعاب) ====================
+// 1. قائمة الفئات: GET /api/categories/?limit=20
+app.get('/api/categories/', async (req, res) => {
+  try {
+    const rawLimit = Number(req.query?.limit || 20);
+    const safeLimit = Number.isFinite(rawLimit) && rawLimit > 0 ? Math.min(100, Math.floor(rawLimit)) : 20;
+
+    if (safeLimit === 20 && foxCategoriesCache.data && foxCategoriesCache.expiresAt > Date.now()) {
+      return res.json({ ok: true, cached: true, data: foxCategoriesCache.data });
+    }
+
+    const data = await callFoxReloadApi(`/api/categories/?limit=${safeLimit}`);
+    if (safeLimit === 20) {
+      foxCategoriesCache = {
+        data,
+        expiresAt: Date.now() + PRICES_CACHE_TTL_MS
+      };
+    }
+    return res.json({ ok: true, data });
+  } catch (err) {
+    console.error('Error in GET /api/categories/:', err);
+    return res.status(err.statusCode || 500).json({
+      ok: false,
+      error: err.message || 'تعذر جلب فئات المنتجات من المزوّد.'
+    });
+  }
+});
+
+// 2. البحث عن منتج: GET /api/products/search?query=roblox&limit=10
+app.get('/api/products/search', async (req, res) => {
+  try {
+    const q = String(req.query?.query || '').trim();
+    const rawLimit = Number(req.query?.limit || 10);
+    const safeLimit = Number.isFinite(rawLimit) && rawLimit > 0 ? Math.min(50, Math.floor(rawLimit)) : 10;
+
+    if (!q) {
+      return res.status(400).json({ ok: false, error: 'يرجى إدخال كلمة البحث (query).' });
+    }
+
+    const qs = new URLSearchParams({
+      query: q,
+      limit: String(safeLimit)
+    }).toString();
+
+    const data = await callFoxReloadApi(`/api/products/search?${qs}`);
+    return res.json({ ok: true, data });
+  } catch (err) {
+    console.error('Error in GET /api/products/search:', err);
+    return res.status(err.statusCode || 500).json({
+      ok: false,
+      error: err.message || 'تعذر البحث عن المنتج في المزوّد.'
+    });
+  }
+});
+
+// 3. تفاصيل المنتج: GET /api/products/<product_id>
+app.get('/api/products/:productId', async (req, res) => {
+  try {
+    const productId = String(req.params.productId || '').trim();
+    if (!/^[a-zA-Z0-9_-]{1,80}$/.test(productId)) {
+      return res.status(400).json({ ok: false, error: 'معرّف المنتج غير صالح.' });
+    }
+
+    const data = await callFoxReloadApi(`/api/products/${encodeURIComponent(productId)}`);
+    return res.json({ ok: true, data });
+  } catch (err) {
+    console.error('Error in GET /api/products/:productId:', err);
+    return res.status(err.statusCode || 500).json({
+      ok: false,
+      error: err.message || 'تعذر جلب تفاصيل المنتج من المزوّد.'
+    });
+  }
+});
+
+// 4. إنشاء طلب: POST /api/orders
+app.post(
+  '/api/orders',
+  createRateLimiter({
+    windowMs: 5 * 60 * 1000,
+    maxRequests: 30,
+    keyPrefix: 'fox_create_order',
+    message: 'تم تجاوز حد إنشاء الطلبات مؤقتاً، يرجى الانتظار قليلاً.'
+  }),
+  async (req, res) => {
+    try {
+      await verifyFirebaseUserToken(req);
+
+      const rawItems = Array.isArray(req.body?.items) ? req.body.items : [];
+      if (!rawItems.length) {
+        return res.status(400).json({ ok: false, error: 'يرجى تحديد عنصر واحد على الأقل في الطلب (items).' });
+      }
+
+      const items = rawItems.slice(0, 20).map((it) => {
+        const itemId = String(it?.itemId || it?.product_id || it?.id || '').trim();
+        const qtyNum = Number(it?.quantity ?? 1);
+        const quantity = Number.isFinite(qtyNum) && qtyNum > 0 ? Math.min(100, Math.floor(qtyNum)) : 1;
+        return { itemId, quantity };
+      });
+
+      if (items.some((it) => !it.itemId)) {
+        return res.status(400).json({ ok: false, error: 'كل عنصر في الطلب يجب أن يحتوي على itemId صحيح.' });
+      }
+
+      const data = await callFoxReloadApi('/api/orders', {
+        method: 'POST',
+        body: { items }
+      });
+
+      return res.json({ ok: true, data });
+    } catch (err) {
+      console.error('Error in POST /api/orders:', err);
+      return res.status(err.statusCode || 500).json({
+        ok: false,
+        error: err.message || 'تعذر إنشاء الطلب لدى المزوّد.'
+      });
+    }
+  }
+);
+
+// 5. دفع الطلب: POST /api/orders/<order_id>/pay
+app.post(
+  '/api/orders/:orderId/pay',
+  createRateLimiter({
+    windowMs: 5 * 60 * 1000,
+    maxRequests: 30,
+    keyPrefix: 'fox_pay_order',
+    message: 'تم تجاوز حد طلبات الدفع مؤقتاً، يرجى الانتظار قليلاً.'
+  }),
+  async (req, res) => {
+    try {
+      await verifyFirebaseUserToken(req);
+
+      const orderId = String(req.params.orderId || '').trim();
+      if (!/^[a-zA-Z0-9_-]{1,80}$/.test(orderId)) {
+        return res.status(400).json({ ok: false, error: 'رقم الطلب غير صالح.' });
+      }
+
+      const paymentProvider = req.body && 'paymentProvider' in req.body ? req.body.paymentProvider : null;
+
+      const data = await callFoxReloadApi(`/api/orders/${encodeURIComponent(orderId)}/pay`, {
+        method: 'POST',
+        body: { paymentProvider }
+      });
+
+      return res.json({ ok: true, data });
+    } catch (err) {
+      console.error('Error in POST /api/orders/:orderId/pay:', err);
+      return res.status(err.statusCode || 500).json({
+        ok: false,
+        error: err.message || 'تعذر تنفيذ دفع الطلب لدى المزوّد.'
+      });
+    }
+  }
+);
+
+// 6. جلب الطلب: GET /api/orders/<order_id>/
+app.get('/api/orders/:orderId/', async (req, res) => {
+  try {
+    await verifyFirebaseUserToken(req);
+
+    const orderId = String(req.params.orderId || '').trim();
+    if (!/^[a-zA-Z0-9_-]{1,80}$/.test(orderId)) {
+      return res.status(400).json({ ok: false, error: 'رقم الطلب غير صالح.' });
+    }
+
+    const data = await callFoxReloadApi(`/api/orders/${encodeURIComponent(orderId)}/`);
+    return res.json({ ok: true, data });
+  } catch (err) {
+    console.error('Error in GET /api/orders/:orderId/:', err);
+    return res.status(err.statusCode || 500).json({
+      ok: false,
+      error: err.message || 'تعذر جلب بيانات الطلب من المزوّد.'
+    });
+  }
+});
+
+// 7. الرصيد الحالي للأدمن: GET /api/access/me/balances/
+app.get('/api/access/me/balances/', requireAdminAuth, async (req, res) => {
+  try {
+    const data = await callFoxReloadApi('/api/access/me/balances/');
+    return res.json({ ok: true, data });
+  } catch (err) {
+    console.error('Error in GET /api/access/me/balances/:', err);
+    return res.status(err.statusCode || 500).json({
+      ok: false,
+      error: err.message || 'تعذر جلب رصيد مزوّد البطاقات والألعاب.'
+    });
+  }
+});
+
+app.post(
+  '/api/usdt/verify-deposit',
+  createRateLimiter({
+    windowMs: 10 * 60 * 1000,
+    maxRequests: 20,
+    keyPrefix: 'usdt_verify',
+    message: 'تم إرسال محاولات تحقق كثيرة، يرجى الانتظار قليلاً ثم المحاولة.'
+  }),
+  async (req, res) => {
+    const txId = normalizeTxId(req.body?.txId || req.body?.refCode);
+    const requestedAmount = Number(req.body?.amount);
+
+    if (!txId) {
+      return res.status(400).json({ ok: false, error: 'يرجى إدخال معرف معاملة (TxID) صحيح (64 حرفاً).' });
+    }
+    if (!Number.isFinite(requestedAmount) || requestedAmount <= 0 || requestedAmount > 100000) {
+      return res.status(400).json({ ok: false, error: 'يرجى إدخال مبلغ صحيح ضمن الحدود المسموحة.' });
+    }
+    if (usedTxIds.has(txId) || txLocks.has(txId)) {
+      return res.status(409).json({ ok: false, error: 'معرف المعاملة (TxID) مستخدم مسبقاً أو قيد المعالجة.' });
+    }
+
+    txLocks.add(txId);
+    let lockedUserId = null;
+    try {
+      const authUser = await verifyFirebaseUserToken(req);
+      if (userLocks.has(authUser.uid)) {
+        return res.status(409).json({ ok: false, error: 'يوجد عملية شحن قيد المعالجة لحسابك حالياً.' });
+      }
+      userLocks.add(authUser.uid);
+      lockedUserId = authUser.uid;
+
+      const existingLedger = await getFirestoreDoc('used_usdt_txids', txId, authUser.idToken);
+      if (existingLedger) {
+        usedTxIds.add(txId);
+        return res.status(409).json({ ok: false, error: 'معرف المعاملة (TxID) مسجل مسبقاً ولا يمكن استخدامه مرة أخرى.' });
+      }
+
+      const txInfo = await inspectTronUsdtTransaction(txId);
+      const diff = Math.abs(txInfo.actualAmount - requestedAmount);
+      if (diff > 0.01) {
+        return res.status(400).json({
+          ok: false,
+          error: `المبلغ المدخل (${requestedAmount}) لا يطابق المبلغ الفعلي للمعاملة على الشبكة (${txInfo.actualAmount}).`
+        });
+      }
+
+      const creditedAmount = Number(txInfo.actualAmount.toFixed(2));
+      const currentUserDoc = await getFirestoreDoc('users', authUser.uid, authUser.idToken);
+      const currentBal = currentUserDoc ? Number(currentUserDoc.balance || 0) : 0;
+      const newBalance = Number((currentBal + creditedAmount).toFixed(2));
+
+      await upsertFirestoreDoc('users', authUser.uid, {
+        uid: authUser.uid,
+        email: currentUserDoc?.email || authUser.email || '',
+        name: currentUserDoc?.name || (authUser.email ? authUser.email.split('@')[0] : 'مستخدم'),
+        balance: newBalance
+      }, ['uid', 'email', 'name', 'balance'], authUser.idToken);
+
+      await upsertFirestoreDoc('used_usdt_txids', txId, {
+        txId,
+        userId: authUser.uid,
+        userEmail: authUser.email || '',
+        toAddress: txInfo.toAddress,
+        fromAddress: txInfo.fromAddress,
+        amount: creditedAmount,
+        verifiedAtIso: new Date().toISOString()
+      }, null, authUser.idToken);
+
+      await createFirestoreDoc('topup_receipts', {
+        userId: authUser.uid,
+        userEmail: authUser.email || '',
+        method: 'usdt',
+        currency: 'USD',
+        exchangeRateUsed: 1,
+        estimatedUsd: creditedAmount,
+        walletAddress: txInfo.toAddress,
+        refCode: txId,
+        txId,
+        amount: creditedAmount,
+        status: 'auto_verified',
+        createdAtIso: new Date().toISOString()
+      }, authUser.idToken);
+
+      usedTxIds.add(txId);
+
+      return res.json({
+        ok: true,
+        txId,
+        creditedAmount,
+        newBalance,
+        message: 'تم التحقق من المعاملة على شبكة TRON وإضافة الرصيد تلقائياً.'
+      });
+    } catch (err) {
+      console.error('Error in /api/usdt/verify-deposit:', err);
+      return res.status(err.statusCode || 500).json({
+        ok: false,
+        error: err.message || 'تعذر التحقق من معاملة USDT على الشبكة.'
+      });
+    } finally {
+      if (lockedUserId) userLocks.delete(lockedUserId);
+      txLocks.delete(txId);
+    }
+  }
+);
+
+app.post(
+  '/request-otp',
+  createRateLimiter({
+    windowMs: 15 * 60 * 1000,
+    maxRequests: 6,
+    keyPrefix: 'req_otp',
+    message: 'تم إرسال عدة طلبات رمز تحقق، يرجى الانتظار قليلاً قبل إعادة المحاولة.'
+  }),
+  async (req, res) => {
+    try {
+      const email = String(req.body?.email || '').trim().toLowerCase();
+      if (!email) {
+        return res.status(400).json({ ok: false, error: 'يرجى إدخال البريد الإلكتروني' });
+      }
+
+      if (!ADMIN_EMAIL) {
+        return res.status(500).json({ ok: false, error: 'متغير ADMIN_EMAIL غير مضبوط على Render' });
+      }
+
+      if (email !== ADMIN_EMAIL) {
+        return res.status(403).json({ ok: false, error: 'هذا البريد غير مصرح له بالدخول إلى لوحة التحكم' });
+      }
+
+      const code = generateOtpCode();
+      otpStore.set(email, {
+        code,
+        attempts: 0,
+        expiresAt: Date.now() + OTP_TTL_MS
+      });
+
+      await sendOtpEmailViaResend(email, code);
+
+      return res.json({
+        ok: true,
+        message: 'تم إرسال رمز التحقق إلى بريدك الإلكتروني'
+      });
+    } catch (err) {
+      console.error('Error in /request-otp:', err);
+      return res.status(500).json({
+        ok: false,
+        error: err.message || 'حدث خطأ أثناء إرسال رمز التحقق'
+      });
+    }
+  }
+);
+
+app.post(
+  '/verify-otp',
+  createRateLimiter({
+    windowMs: 15 * 60 * 1000,
+    maxRequests: 10,
+    keyPrefix: 'verify_otp',
+    message: 'محاولات تحقق كثيرة، يرجى الانتظار قليلاً.'
+  }),
+  (req, res) => {
+    const email = String(req.body?.email || '').trim().toLowerCase();
+    const code = String(req.body?.code || '').trim();
+
+    if (!email || !code) {
+      return res.status(400).json({ ok: false, error: 'يرجى إدخال البريد الإلكتروني ورمز التحقق' });
+    }
+
+    const record = otpStore.get(email);
+    if (!record) {
+      return res.status(400).json({ ok: false, error: 'لم يتم طلب رمز تحقق لهذا البريد أو انتهت صلاحيته' });
+    }
+
+    if (record.expiresAt < Date.now()) {
+      otpStore.delete(email);
+      return res.status(400).json({ ok: false, error: 'انتهت صلاحية رمز التحقق، اطلب رمزاً جديداً' });
+    }
+
+    record.attempts = (record.attempts || 0) + 1;
+    if (record.attempts > 5) {
+      otpStore.delete(email);
+      return res.status(429).json({ ok: false, error: 'تم تجاوز عدد محاولات إدخال الرمز، اطلب رمزاً جديداً' });
+    }
+
+    if (record.code !== code) {
+      return res.status(400).json({ ok: false, error: 'رمز التحقق غير صحيح' });
+    }
+
+    otpStore.delete(email);
+
+    const token = createSessionToken(email);
+    adminSessions.set(token, {
+      email,
+      expiresAt: Date.now() + SESSION_TTL_MS
+    });
+
+    return res.json({
+      ok: true,
+      token,
+      message: 'تم التحقق بنجاح وتفعيل جلسة الأدمن'
+    });
+  }
+);
+
+app.get('/verify-session', requireAdminAuth, (req, res) => {
+  res.json({ ok: true, email: req.adminEmail });
+});
+
+app.get('/api/5sim/prices', async (req, res) => {
+  try {
+    const product = String(req.query?.product || '').trim().toLowerCase();
+    const country = String(req.query?.country || '').trim().toLowerCase();
+
+    const raw = await fetchFiveSimGuestPrices(product, country);
+    const countries = product ? buildCountriesListForProduct(raw, product) : [];
+
+    return res.json({
+      ok: true,
+      product: product || null,
+      countries,
+      raw
+    });
+  } catch (err) {
+    console.error('Error in /api/5sim/prices:', err);
+    return res.status(err.statusCode || 500).json({
+      ok: false,
+      error: err.message || 'تعذر جلب أسعار الدول من المزوّد'
+    });
+  }
+});
+
+const buyLimiter = createRateLimiter({
+  windowMs: 5 * 60 * 1000,
+  maxRequests: 25,
+  keyPrefix: '5sim_buy',
+  message: 'تم تجاوز حد طلبات الشراء المؤقت، يرجى الانتظار قليلاً.'
+});
+
+app.get('/api/5sim/buy', buyLimiter, handleBuyFiveSimNumber);
+app.post('/api/5sim/buy', buyLimiter, handleBuyFiveSimNumber);
+app.get('/api/5sim/check/:id', handleCheckFiveSimOrder);
+app.get('/api/5sim/cancel/:id', handleCancelFiveSimOrder);
+app.post('/api/5sim/cancel/:id', handleCancelFiveSimOrder);
+
+app.get('/5sim/balance', requireAdminAuth, handleFiveSimBalance);
+
+// ==================== مسار الشراء الآمن الموحّد للمزوّد الجديد ====================
+function extractFoxUnitCostUsd(prodJson) {
+  const d = prodJson?.data || prodJson || {};
+  const candidates = [
+    d.price,
+    d.cost,
+    d.unitPrice,
+    d.unit_price,
+    d.amount,
+    d.item?.price,
+    d.item?.cost,
+    d.product?.price,
+    d.product?.cost
+  ];
+  for (const val of candidates) {
+    const n = Number(val);
+    if (Number.isFinite(n) && n > 0) return n;
+  }
+  return null;
+}
+
+app.post(
+  '/api/foxreload/purchase',
+  createRateLimiter({
+    windowMs: 5 * 60 * 1000,
+    maxRequests: 30,
+    keyPrefix: 'fox_secure_purchase',
+    message: 'تم تجاوز حد طلبات الشراء المؤقت، يرجى الانتظار قليلاً.'
+  }),
+  async (req, res) => {
+    let authUser = null;
+    try {
+      const authUserVerified = await verifyFirebaseUserToken(req);
+      authUser = authUserVerified;
+
+      if (userLocks.has(authUser.uid)) {
+        return res.status(409).json({ ok: false, error: 'يوجد طلب قيد التنفيذ لحسابك حالياً، انتظر لحظة.' });
+      }
+      userLocks.add(authUser.uid);
+
+      const itemId = String(req.body?.itemId || req.body?.productId || req.body?.id || '').trim();
+      const qtyRaw = Number(req.body?.quantity ?? 1);
+      const quantity = Number.isFinite(qtyRaw) && qtyRaw > 0 ? Math.min(50, Math.floor(qtyRaw)) : 1;
+      const clientExpectedPrice = Number(req.body?.expectedTotalPrice ?? req.body?.clientPrice ?? NaN);
+      const customerNote = String(req.body?.customerNote || req.body?.playerId || '').trim().slice(0, 160);
+
+      if (!itemId || !/^[a-zA-Z0-9_-]{1,80}$/.test(itemId)) {
+        return res.status(400).json({ ok: false, error: 'معرّف المنتج غير صالح.' });
+      }
+
+      // جلب إعدادات هامش الربح للمزوّد الجديد من قاعدة البيانات إن وجدت
+      const storeSettings = await getFirestoreDoc('store_settings', 'global', authUser.idToken);
+      const profitMarginPctRaw = Number(
+        storeSettings?.foxreloadProfitMargin ??
+        storeSettings?.reloadfoxMargin ??
+        storeSettings?.profitMargin ??
+        req.body?.profitMargin ??
+        0
+      );
+      const profitMarginPct = Number.isFinite(profitMarginPctRaw) && profitMarginPctRaw >= 0 && profitMarginPctRaw <= 500
+        ? profitMarginPctRaw
+        : 0;
+
+      // جلب السعر اللحظي المباشر من المزوّد
+      const prodDetails = await callFoxReloadApi(`/api/products/${encodeURIComponent(itemId)}`);
+      const unitBaseCost = extractFoxUnitCostUsd(prodDetails);
+      if (!unitBaseCost || unitBaseCost <= 0) {
+        return res.status(400).json({ ok: false, error: 'تعذر التحقق من السعر اللحظي للمنتج حالياً.' });
+      }
+
+      const unitFinalPrice = Number((unitBaseCost * (1 + profitMarginPct / 100)).toFixed(4));
+      const totalFinalPrice = Number((unitFinalPrice * quantity).toFixed(2));
+
+      // تنبيه الزبون في حال تغيّر السعر لحظياً قبل الشراء
+      if (Number.isFinite(clientExpectedPrice) && clientExpectedPrice > 0) {
+        const diff = Math.abs(totalFinalPrice - clientExpectedPrice);
+        if (diff > 0.02) {
+          return res.status(409).json({
+            ok: false,
+            priceChanged: true,
+            newPrice: totalFinalPrice,
+            error: `تم تحديث السعر لحظياً ليصبح $${totalFinalPrice.toFixed(2)}. يرجى تأكيد الشراء على السعر الجديد.`
+          });
+        }
+      }
+
+      const userDoc = await getFirestoreDoc('users', authUser.uid, authUser.idToken);
+      const currentBalance = userDoc ? Number(userDoc.balance ?? 0) : 0;
+
+      if (!Number.isFinite(currentBalance) || currentBalance < totalFinalPrice) {
+        return res.status(402).json({
+          ok: false,
+          error: `رصيدك الحالي ($${Number(currentBalance || 0).toFixed(2)}) غير كافٍ لإتمام الطلب ($${totalFinalPrice.toFixed(2)}).`
+        });
+      }
+
+      // إنشاء الطلب لدى المزوّد
+      const createdOrderRes = await callFoxReloadApi('/api/orders', {
+        method: 'POST',
+        body: { items: [{ itemId, quantity }] }
+      });
+
+      const createdOrderObj = createdOrderRes?.data || createdOrderRes || {};
+      const providerOrderId = String(
+        createdOrderObj.id ||
+        createdOrderObj.orderId ||
+        createdOrderObj.order_id ||
+        createdOrderObj.data?.id ||
+        ''
+      ).trim();
+
+      if (!providerOrderId) {
+        return res.status(502).json({
+          ok: false,
+          error: 'تم استلام رد غير مكتمل أثناء إنشاء الطلب، يرجى المحاولة مرة أخرى.'
+        });
+      }
+
+      // دفع الطلب لدى المزوّد
+      await callFoxReloadApi(`/api/orders/${encodeURIComponent(providerOrderId)}/pay`, {
+        method: 'POST',
+        body: { paymentProvider: null }
+      });
+
+      // جلب تفاصيل الطلب النهائية (الكود / الحالة)
+      const finalOrderRes = await callFoxReloadApi(`/api/orders/${encodeURIComponent(providerOrderId)}/`);
+      const finalOrderData = finalOrderRes?.data || finalOrderRes || createdOrderObj;
+
+      const newBalance = Number((currentBalance - totalFinalPrice).toFixed(2));
+
+      await upsertFirestoreDoc('users', authUser.uid, {
+        uid: authUser.uid,
+        email: userDoc?.email || authUser.email || '',
+        name: userDoc?.name || (authUser.email ? authUser.email.split('@')[0] : 'مستخدم'),
+        balance: newBalance
+      }, ['uid', 'email', 'name', 'balance'], authUser.idToken, true);
+
+      const safeOrderRecord = {
+        orderId: providerOrderId,
+        userId: authUser.uid,
+        userEmail: authUser.email || '',
+        itemId,
+        quantity,
+        unitPrice: unitFinalPrice,
+        totalPrice: totalFinalPrice,
+        profitMarginPct,
+        customerNote,
+        status: String(finalOrderData?.status || finalOrderData?.state || 'COMPLETED'),
+        deliveryData: finalOrderData?.vouchers || finalOrderData?.codes || finalOrderData?.items || finalOrderData?.serial || null,
+        createdAtIso: new Date().toISOString()
+      };
+
+      await upsertFirestoreDoc('digital_orders', `${authUser.uid}_${providerOrderId}`, safeOrderRecord, null, authUser.idToken, true);
+
+      return res.json({
+        ok: true,
+        orderId: providerOrderId,
+        totalPrice: totalFinalPrice,
+        newBalance,
+        status: safeOrderRecord.status,
+        deliveryData: safeOrderRecord.deliveryData
+      });
+    } catch (err) {
+      console.error('Error in POST /api/foxreload/purchase:', err);
+      return res.status(err.statusCode || 500).json({
+        ok: false,
+        error: err.message || 'تعذر إتمام عملية الشراء حالياً.'
+      });
+    } finally {
+      if (authUser?.uid) userLocks.delete(authUser.uid);
+    }
+  }
+);
+
+app.listen(PORT, () => {
+  console.log(`HAYA STORY API listening on port ${PORT}`);
+});
