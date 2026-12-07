@@ -1501,6 +1501,22 @@ app.post('/api/foxreload/order', async (req, res) => {
   }
 });
 
+
+app.get('/api/foxreload/order-status/:orderId', async (req, res) => {
+  try {
+    await verifyFirebaseUserToken(req);
+    const orderId = String(req.params.orderId || '').trim();
+    if (!orderId || orderId.length > 100) {
+      return res.status(400).json({ ok: false, error: 'رقم الطلب غير صالح.' });
+    }
+    const data = await callFoxReloadApi(`/orders/${encodeURIComponent(orderId)}/`);
+    return res.json({ ok: true, orderId, data });
+  } catch (err) {
+    console.error('Error in /api/foxreload/order-status/:orderId:', err);
+    return res.status(err.statusCode || 500).json({ ok: false, error: err.message });
+  }
+});
+
 app.listen(PORT, () => {
   console.log(`HAYA STORY API listening on port ${PORT}`);
 });

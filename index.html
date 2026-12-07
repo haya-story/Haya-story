@@ -5720,6 +5720,39 @@
       }
     };
 
+    
+    window.checkFoxOrderStatus = async function (providerOrderId, orderDocId) {
+      if (!providerOrderId) return;
+      try {
+        showToast("⏳ جارٍ فحص حالة الطلب من المزوّد...");
+        const headers = {};
+        if (typeof window.__hayaGetAuthHeaders === 'function') {
+          Object.assign(headers, await window.__hayaGetAuthHeaders());
+        }
+        const res = await fetch(`${API_BASE_URL}/api/foxreload/order-status/${encodeURIComponent(providerOrderId)}`, { headers });
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok || !json.ok) {
+          throw new Error(json.error || "تعذر فحص حالة الطلب الآن.");
+        }
+        const root = json.data?.data || json.data || {};
+        const st = String(root.status || root.state || "مكتمل").trim();
+        const codeOrPin = String(root.code || root.pin || root.voucher || root.serial || root.items?.[0]?.code || root.items?.[0]?.pin || "").trim();
+        if (codeOrPin) {
+          showToast(`الكود / البطاقة: ${codeOrPin}`);
+          if (orderDocId && typeof window.__hayaUpdateSmsOrderRecord === 'function') {
+            await window.__hayaUpdateSmsOrderRecord(orderDocId, {
+              deliveryData: `الكود / البطاقة: ${codeOrPin} (رقم الطلب: ${providerOrderId})`,
+              status: "completed"
+            });
+          }
+        } else {
+          showToast(`حالة الطلب (${providerOrderId}): ${st}`);
+        }
+      } catch (err) {
+        showToast(err.message || "تعذر فحص حالة الطلب.");
+      }
+    };
+
     function renderMyOrders(docs) {
       const sec = document.getElementById("myOrdersSection");
       const listEl = document.getElementById("myOrdersList");
@@ -5747,7 +5780,7 @@
               <div style="font-size:0.78rem; color:#94a3b8;">${o.deliveryData || ""}</div>
             </div>
             <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
-              ${isSmsOrder ? `<button type="button" class="copy-mini-btn" onclick="openExistingSmsOrder('${o.activationId || o.id}', '${safePhone}', '${safeCode}', '${safeTitle}', '${safeCountry}', ${Number(o.price || 0)}, ${isRefunded})">فتح الرقم والكود</button>` : ""}
+              ${isSmsOrder ? `<button type="button" class="copy-mini-btn" onclick="openExistingSmsOrder('${o.activationId || o.id}', '${safePhone}', '${safeCode}', '${safeTitle}', '${safeCountry}', ${Number(o.price || 0)}, ${isRefunded})">فتح الرقم والكود</button>` : (o.providerOrderId ? `<button type="button" class="copy-mini-btn" onclick="checkFoxOrderStatus('${String(o.providerOrderId).replace(/'/g, "\\'")}', '${o.id}')">فحص / عرض الكود</button>` : "")}
               ${formatOrderStatusText(o.status || "pending")}
             </div>
           </div>
