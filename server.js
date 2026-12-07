@@ -13,6 +13,8 @@ const RESEND_API_KEY = (process.env.RESEND_API_KEY || '').trim();
 const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
 const RESEND_FROM = (process.env.RESEND_FROM || 'HAYA STORY <onboarding@resend.dev>').trim();
 const FIVESIM_API_KEY = (process.env.FIVESIM_API_KEY || process.env.SIM5_API_KEY || '').trim();
+const RELOADFOX_API_KEY = (process.env.RELOADFOX_API_KEY || '').trim();
+const RELOADFOX_BASE_URL = (process.env.RELOADFOX_BASE_URL || 'https://api.foxreload.com').trim().replace(/\/+$/, '');
 const TOKEN_SECRET = (process.env.TOKEN_SECRET || crypto.randomBytes(32).toString('hex')).trim();
 
 // إعدادات التحقق المباشر من إيداعات USDT (TRC20) على شبكة TRON
@@ -35,9 +37,15 @@ let pricesCache = {
   expiresAt: 0
 };
 
+let reloadFoxCatalogCache = {
+  data: null,
+  expiresAt: 0
+};
+
 const OTP_TTL_MS = 10 * 60 * 1000;
 const SESSION_TTL_MS = 12 * 60 * 60 * 1000;
 const PRICES_CACHE_TTL_MS = 5 * 60 * 1000;
+const RELOADFOX_CACHE_TTL_MS = 2 * 60 * 1000;
 
 setInterval(() => {
   const now = Date.now();
@@ -377,6 +385,9 @@ async function sendOtpEmailViaResend(toEmail, code) {
   return data;
 }
 
+// ==========================================
+// دوال مزود الأرقام الفورية (5SIM)
+// ==========================================
 async function fetchFiveSimProfile() {
   if (!FIVESIM_API_KEY) {
     const err = new Error('مفتاح FIVESIM_API_KEY غير مضبوط في Render');
@@ -538,10 +549,7 @@ async function handleBuyFiveSimNumber(req, res) {
     const userDoc = await getFirestoreDoc('users', authUser.uid, authUser.idToken);
     const currentBalance = userDoc ? Number(userDoc.balance ?? 0) : 0;
 
-    console.log(`[BUY START] uid=${authUser.uid} email=${authUser.email} country=${country} product=${product} currentBalance=${currentBalance}`);
-
     if (!Number.isFinite(currentBalance) || currentBalance <= 0) {
-      console.log(`[BUY REJECTED - ZERO BALANCE] uid=${authUser.uid} currentBalance=${currentBalance}`);
       return res.status(402).json({
         ok: false,
         error: `رصيدك الحالي (${currentBalance}) غير كافٍ لإتمام شراء هذا الرقم.`
@@ -561,7 +569,6 @@ async function handleBuyFiveSimNumber(req, res) {
     try { data = JSON.parse(text); } catch (_) { data = { raw: text }; }
 
     if (!r.ok) {
-      console.log(`[BUY 5SIM ERROR] uid=${authUser.uid} status=${r.status} body=${text}`);
       const rawErrText = typeof data === 'string'
         ? data
         : (data.message || data.error || text || 'تعذر شراء الرقم من المزوّد');
@@ -576,7 +583,6 @@ async function handleBuyFiveSimNumber(req, res) {
     }
 
     const price = Number(data.price || 0);
-    console.log(`[BUY 5SIM OK] uid=${authUser.uid} id=${data.id} phone=${data.phone} price=${price} currentBalance=${currentBalance}`);
 
     if (!Number.isFinite(price) || price <= 0 || currentBalance < price) {
       if (data.id) {
@@ -610,8 +616,6 @@ async function handleBuyFiveSimNumber(req, res) {
       status: data.status || 'PENDING',
       createdAtIso: new Date().toISOString()
     }, null, authUser.idToken, true);
-
-    console.log(`[BUY SUCCESS] uid=${authUser.uid} newBalance=${newBalance}`);
 
     return res.json({
       ok: true,
@@ -757,6 +761,326 @@ async function handleCancelFiveSimOrder(req, res) {
   }
 }
 
+// ==========================================
+// دوال مزود الألعاب والبطاقات والخدمات (ReloadFox)
+// ==========================================
+function buildReloadFoxHeaders() {
+  if (!RELOADFOX_API_KEY) {
+    const err = new Error('مفتاح RELOADFOX_API_KEY غير مضبوط في متغيرات البيئة على Render');
+    err.statusCode = 500;
+    throw err;
+  }
+  return {
+    Authorization: `Bearer ${RELOADFOX_API_KEY}`,
+    'X-API-Key': RELOADFOX_API_KEY,
+    Accept: 'application/json',
+    'Content-Type': 'application/json'
+  };
+}
+
+async function reloadFoxRequest(endpointPath, options = {}) {
+  const headers = buildReloadFoxHeaders();
+  const cleanPath = endpointPath.startsWith('/') ? endpointPath : `/${endpointPath}`;
+  const candidateBases = [...new Set([
+    RELOADFOX_BASE_URL,
+    'https://api.foxreload.com',
+    'https://foxreload.com'
+  ])];
+
+  let lastErr = null;
+  for (const base of candidateBases) {
+    try {
+      const url = `${base}${cleanPath}`;
+      const res = await fetch(url, {
+        method: options.method || 'GET',
+        headers,
+        body: options.body ? JSON.stringify(options.body) : undefined
+      });
+      const text = await res.text();
+      let json = {};
+      try { json = JSON.parse(text); } catch (_) { json = { raw: text }; }
+
+      if (res.ok) {
+        return json;
+      }
+
+      const msg = json?.message || json?.error || json?.detail || `HTTP ${res.status}`;
+      lastErr = new Error(msg);
+      lastErr.statusCode = res.status;
+      if (res.status === 401 || res.status === 403) {
+        throw lastErr;
+      }
+    } catch (err) {
+      lastErr = err;
+      if (err.statusCode === 401 || err.statusCode === 403) {
+        throw err;
+      }
+    }
+  }
+
+  throw lastErr || new Error('تعذر الاتصال بمنصة ReloadFox');
+}
+
+function extractArrayFromPayload(payload) {
+  if (Array.isArray(payload)) return payload;
+  if (Array.isArray(payload?.results)) return payload.results;
+  if (Array.isArray(payload?.data)) return payload.data;
+  if (Array.isArray(payload?.items)) return payload.items;
+  if (Array.isArray(payload?.categories)) return payload.categories;
+  if (Array.isArray(payload?.products)) return payload.products;
+  return [];
+}
+
+async function fetchReloadFoxLiveCatalog(forceRefresh = false) {
+  if (!forceRefresh && reloadFoxCatalogCache.data && reloadFoxCatalogCache.expiresAt > Date.now()) {
+    return reloadFoxCatalogCache.data;
+  }
+
+  const [catPayload, prodPayload] = await Promise.all([
+    reloadFoxRequest('/api/categories/?limit=200').catch(() => ({})),
+    reloadFoxRequest('/api/products/?limit=500').catch(() =>
+      reloadFoxRequest('/api/services/?limit=500').catch(() => ({}))
+    )
+  ]);
+
+  const rawCategories = extractArrayFromPayload(catPayload);
+  const rawProducts = extractArrayFromPayload(prodPayload);
+
+  const normalizedProducts = rawProducts.map((p) => {
+    const id = String(p.id ?? p.product_id ?? p.sku ?? p.code ?? '').trim();
+    const title = String(p.name ?? p.title ?? p.product_name ?? 'منتج رقمي').trim();
+    const basePrice = Number(p.price ?? p.cost ?? p.usd_price ?? p.amount ?? 0);
+    const categoryId = String(p.category_id ?? p.category?.id ?? p.category ?? '').trim();
+    const categoryName = String(p.category_name ?? p.category?.name ?? p.group ?? '').trim();
+    const image = String(p.image ?? p.icon ?? p.logo ?? p.thumbnail ?? '').trim();
+    const requiresId = Boolean(
+      p.requires_id ?? p.need_id ?? p.player_id_required ??
+      /id|player|uid|account|حساب|معرف|ايدي/i.test(String(p.input_label || p.description || categoryName || title))
+    );
+    const inputLabel = String(p.input_label ?? p.field_label ?? (requiresId ? 'أدخل معرّف اللاعب / الحساب (ID):' : '')).trim();
+    const available = p.in_stock !== false && p.available !== false && p.active !== false;
+
+    return {
+      id,
+      title,
+      basePrice: Number.isFinite(basePrice) && basePrice > 0 ? Number(basePrice.toFixed(4)) : 0,
+      categoryId,
+      categoryName,
+      image,
+      requiresId,
+      inputLabel,
+      available
+    };
+  }).filter((p) => p.id && p.basePrice > 0 && p.available);
+
+  const normalizedCategories = rawCategories.map((c) => ({
+    id: String(c.id ?? c.slug ?? '').trim(),
+    name: String(c.name ?? c.title ?? '').trim(),
+    slug: String(c.slug ?? c.code ?? '').trim().toLowerCase(),
+    image: String(c.image ?? c.icon ?? c.logo ?? '').trim()
+  })).filter((c) => c.id || c.name);
+
+  const result = {
+    categories: normalizedCategories,
+    products: normalizedProducts,
+    fetchedAtIso: new Date().toISOString()
+  };
+
+  reloadFoxCatalogCache = {
+    data: result,
+    expiresAt: Date.now() + RELOADFOX_CACHE_TTL_MS
+  };
+
+  return result;
+}
+
+app.get('/api/reloadfox/balance', requireAdminAuth, async (req, res) => {
+  try {
+    const candidateEndpoints = ['/api/user/balance/', '/api/balance/', '/api/profile/', '/api/user/'];
+    let balanceData = null;
+    let lastError = null;
+
+    for (const ep of candidateEndpoints) {
+      try {
+        const resp = await reloadFoxRequest(ep);
+        const obj = resp?.data || resp;
+        const rawBal = obj?.balance ?? obj?.usdt_balance ?? obj?.wallet_balance ?? obj?.credit;
+        if (rawBal !== undefined && rawBal !== null) {
+          balanceData = {
+            balance: Number(rawBal),
+            currency: String(obj?.currency || 'USDT').toUpperCase(),
+            raw: obj
+          };
+          break;
+        }
+      } catch (e) {
+        lastError = e;
+      }
+    }
+
+    if (!balanceData) {
+      throw lastError || new Error('تعذر قراءة الرصيد من ReloadFox');
+    }
+
+    return res.json({
+      ok: true,
+      balance: Number.isFinite(balanceData.balance) ? balanceData.balance : 0,
+      currency: balanceData.currency,
+      profile: balanceData.raw
+    });
+  } catch (err) {
+    console.error('Error in /api/reloadfox/balance:', err);
+    return res.status(err.statusCode || 500).json({
+      ok: false,
+      error: err.message || 'تعذر جلب رصيد ReloadFox'
+    });
+  }
+});
+
+app.get('/api/reloadfox/catalog', async (req, res) => {
+  try {
+    const force = req.query?.refresh === '1';
+    const catalogData = await fetchReloadFoxLiveCatalog(force);
+    return res.json({
+      ok: true,
+      ...catalogData
+    });
+  } catch (err) {
+    console.error('Error in /api/reloadfox/catalog:', err);
+    return res.status(err.statusCode || 500).json({
+      ok: false,
+      error: err.message || 'تعذر جلب قائمة المنتجات والأسعار الحية من ReloadFox'
+    });
+  }
+});
+
+const reloadFoxOrderLimiter = createRateLimiter({
+  windowMs: 5 * 60 * 1000,
+  maxRequests: 25,
+  keyPrefix: 'rf_order',
+  message: 'تم تجاوز حد طلبات الشحن المؤقت، يرجى الانتظار قليلاً.'
+});
+
+app.post('/api/reloadfox/order', reloadFoxOrderLimiter, async (req, res) => {
+  let authUser = null;
+  try {
+    authUser = await verifyFirebaseUserToken(req);
+    if (userLocks.has(authUser.uid)) {
+      return res.status(409).json({ ok: false, error: 'يوجد طلب قيد التنفيذ لحسابك حالياً، انتظر لحظة.' });
+    }
+    userLocks.add(authUser.uid);
+
+    const productId = String(req.body?.productId || '').trim();
+    const playerId = String(req.body?.playerId || req.body?.accountId || '').trim();
+    const quotedSellPrice = Number(req.body?.quotedSellPrice || 0);
+
+    if (!productId) {
+      return res.status(400).json({ ok: false, error: 'معرف المنتج غير صالح.' });
+    }
+
+    // 1. جلب السعر اللحظي المحدث من ReloadFox مباشرة قبل الخصم لحماية رصيدك
+    const liveCatalog = await fetchReloadFoxLiveCatalog(true);
+    const liveProduct = liveCatalog.products.find((p) => p.id === productId);
+    if (!liveProduct || !liveProduct.available) {
+      return res.status(404).json({ ok: false, error: 'هذا المنتج غير متوفر حالياً لدى المزوّد.' });
+    }
+
+    // قراءة هامش ربح ReloadFox المستقل من قاعدة البيانات
+    const pricingDoc = await getFirestoreDoc('settings', 'pricing', authUser.idToken);
+    const rfMarginPercent = Number(pricingDoc?.reloadfoxMarginPercent ?? 0);
+    const safeMargin = Number.isFinite(rfMarginPercent) && rfMarginPercent >= 0 ? rfMarginPercent : 0;
+    const liveSellPrice = Number((liveProduct.basePrice * (1 + safeMargin / 100)).toFixed(2));
+
+    if (quotedSellPrice > 0 && Math.abs(liveSellPrice - quotedSellPrice) > 0.009) {
+      return res.status(409).json({
+        ok: false,
+        priceUpdated: true,
+        newSellPrice: liveSellPrice,
+        error: `تم تحديث السعر اللحظي إلى ${liveSellPrice.toFixed(2)}$، يرجى إعادة المحاولة لتأكيد السعر.`
+      });
+    }
+
+    // 2. التحقق من رصيد الزبون
+    const userDoc = await getFirestoreDoc('users', authUser.uid, authUser.idToken);
+    const currentBalance = userDoc ? Number(userDoc.balance ?? 0) : 0;
+    if (!Number.isFinite(currentBalance) || currentBalance < liveSellPrice) {
+      return res.status(402).json({
+        ok: false,
+        error: `رصيدك الحالي (${currentBalance.toFixed(2)}$) أقل من السعر النهائي (${liveSellPrice.toFixed(2)}$).`
+      });
+    }
+
+    // 3. تنفيذ الطلب لدى ReloadFox
+    const orderPayload = {
+      product_id: productId,
+      product: productId,
+      quantity: 1
+    };
+    if (playerId) {
+      orderPayload.player_id = playerId;
+      orderPayload.account_id = playerId;
+      orderPayload.user_id = playerId;
+      orderPayload.target = playerId;
+    }
+
+    const orderEndpoints = ['/api/orders/', '/api/order/', '/api/orders/create/'];
+    let rfOrderResp = null;
+    let rfLastErr = null;
+
+    for (const ep of orderEndpoints) {
+      try {
+        rfOrderResp = await reloadFoxRequest(ep, { method: 'POST', body: orderPayload });
+        break;
+      } catch (e) {
+        rfLastErr = e;
+        if (e.statusCode === 400 || e.statusCode === 401 || e.statusCode === 402 || e.statusCode === 403) {
+          throw e;
+        }
+      }
+    }
+
+    if (!rfOrderResp) {
+      throw rfLastErr || new Error('تعذر تنفيذ الطلب لدى ReloadFox');
+    }
+
+    const orderObj = rfOrderResp?.data || rfOrderResp;
+    const providerOrderId = String(orderObj?.id ?? orderObj?.order_id ?? orderObj?.reference ?? '').trim();
+    const voucherCode = String(orderObj?.code ?? orderObj?.voucher ?? orderObj?.pin ?? orderObj?.serial ?? '').trim();
+    const orderStatus = String(orderObj?.status || 'completed').toLowerCase();
+
+    // 4. خصم السعر النهائي من رصيد الزبون بعد نجاح الطلب
+    const newBalance = Number((currentBalance - liveSellPrice).toFixed(2));
+    await upsertFirestoreDoc('users', authUser.uid, {
+      uid: authUser.uid,
+      email: userDoc?.email || authUser.email || '',
+      name: userDoc?.name || (authUser.email ? authUser.email.split('@')[0] : 'مستخدم'),
+      balance: newBalance
+    }, ['uid', 'email', 'name', 'balance'], authUser.idToken, true);
+
+    return res.json({
+      ok: true,
+      providerOrderId,
+      voucherCode,
+      status: orderStatus,
+      chargedPrice: liveSellPrice,
+      baseCost: liveProduct.basePrice,
+      newBalance,
+      productTitle: liveProduct.title
+    });
+  } catch (err) {
+    console.error('Error in /api/reloadfox/order:', err);
+    return res.status(err.statusCode || 500).json({
+      ok: false,
+      error: err.message || 'حدث خطأ أثناء تنفيذ طلب الشحن'
+    });
+  } finally {
+    if (authUser?.uid) userLocks.delete(authUser.uid);
+  }
+});
+
+// ==========================================
+// المسارات الأساسية والقديمة (5SIM + USDT + OTP)
+// ==========================================
 app.get('/', (req, res) => {
   res.json({ ok: true, service: 'haya-story-api', status: 'running' });
 });
