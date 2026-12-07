@@ -138,18 +138,6 @@
     .section-head h3 { font-size: 1.15rem; color: #fff; }
     .section-head span { font-size: 0.8rem; color: var(--muted); }
 
-    .soon-pill {
-      display: inline-block;
-      background: rgba(245, 158, 11, 0.16);
-      border: 1px solid rgba(245, 158, 11, 0.5);
-      color: #fbbf24;
-      font-size: 0.72rem;
-      font-weight: 800;
-      padding: 0.15rem 0.6rem;
-      border-radius: 999px;
-      margin-top: 0.35rem;
-    }
-
     .brands-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
@@ -163,7 +151,6 @@
       contain-intrinsic-size: 210px;
     }
     .brand-card:hover { transform: translateY(-4px); border-color: var(--gold); }
-    .brand-card.is-soon { opacity: 0.88; }
     .brand-cover {
       height: 118px; display: flex; align-items: center; justify-content: center;
       position: relative; padding: 0.6rem;
@@ -187,8 +174,10 @@
       0% { background-position: 200% 0; }
       100% { background-position: -200% 0; }
     }
-    .app-icon-wrap img {
+    .app-icon-wrap img, .app-icon-wrap svg {
       width: 100%; height: 100%; object-fit: cover; display: block;
+    }
+    .app-icon-wrap img {
       opacity: 0; transition: opacity 0.16s ease-out;
     }
     .app-icon-wrap img.ready { opacity: 1; }
@@ -207,7 +196,7 @@
       border: 2px solid rgba(255,255,255,0.2); background: #0f172a;
       display: flex; align-items: center; justify-content: center; font-weight: 900; color: #fff;
     }
-    .sub-icon-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .sub-icon-box img, .sub-icon-box svg { width: 100%; height: 100%; object-fit: cover; display: block; }
     .sub-title-box h2 { font-size: 1.3rem; color: #fff; }
     .sub-title-box p { font-size: 0.84rem; color: var(--muted); }
     .back-btn {
@@ -259,7 +248,6 @@
       overflow: hidden; display: flex; flex-direction: column; transition: transform 0.2s ease, border-color 0.2s ease;
     }
     .pkg-card:hover { transform: translateY(-3px); border-color: var(--accent); }
-    .pkg-card.is-soon-card { border-color: rgba(245, 158, 11, 0.35); }
     .pkg-cover {
       height: 92px; display: flex; align-items: center; justify-content: center;
       position: relative; padding: 0.5rem;
@@ -268,6 +256,7 @@
       position: absolute; top: 8px; right: 8px;
       background: rgba(0,0,0,0.58); color: #fff; font-size: 0.7rem; font-weight: 700;
       padding: 0.14rem 0.5rem; border-radius: 999px;
+      max-width: 145px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
     .pkg-tag-top {
       position: absolute; top: 8px; left: 8px;
@@ -290,8 +279,7 @@
       background: #0f172a; display: flex; align-items: center; justify-content: center;
       font-weight: 900; font-size: 0.72rem; color: #fff;
     }
-    .pkg-icon-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .pkg-icon-box svg { width: 42px; height: 42px; display: block; }
+    .pkg-icon-box img, .pkg-icon-box svg { width: 100%; height: 100%; object-fit: cover; display: block; }
     .flag-art-box {
       width: 100%;
       height: 100%;
@@ -326,8 +314,8 @@
       padding: 0.85rem 0.75rem; text-align: center; display: flex; flex-direction: column;
       gap: 0.55rem; flex: 1; justify-content: space-between; background: var(--surface);
     }
-    .pkg-body h4 {
-      font-size: 0.96rem;
+    .pkg-body h4, .pkg-title {
+      font-size: 0.94rem;
       color: #fff;
       font-weight: 800;
       display: flex;
@@ -335,6 +323,7 @@
       justify-content: center;
       gap: 0.35rem;
       flex-wrap: wrap;
+      line-height: 1.45;
     }
     .pkg-body .pkg-sub { font-size: 0.76rem; color: var(--muted); }
     .pkg-price {
@@ -352,17 +341,6 @@
       width: 100%; background: linear-gradient(135deg, #059669 0%, #10b981 100%);
       color: #fff; border: none; padding: 0.58rem; border-radius: 9px;
       font-weight: 700; font-size: 0.85rem; cursor: pointer;
-    }
-    .soon-btn {
-      width: 100%;
-      background: rgba(245, 158, 11, 0.14);
-      border: 1px solid rgba(245, 158, 11, 0.45);
-      color: #fbbf24;
-      padding: 0.58rem;
-      border-radius: 9px;
-      font-weight: 800;
-      font-size: 0.84rem;
-      cursor: pointer;
     }
 
     .orders-box {
@@ -484,18 +462,6 @@
     }
     .admin-tab-pane.active {
       display: block;
-    }
-    .fox-live-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.35rem;
-      background: rgba(16, 185, 129, 0.14);
-      border: 1px solid rgba(16, 185, 129, 0.4);
-      color: #6ee7b7;
-      border-radius: 999px;
-      padding: 0.2rem 0.62rem;
-      font-size: 0.72rem;
-      font-weight: 700;
     }
     .admin-reopen-bar {
       background: rgba(245, 158, 11, 0.12);
@@ -933,8 +899,7 @@
       text-align: center; padding: 1.3rem 1rem; border-top: 1px solid var(--border);
       color: var(--muted); font-size: 0.82rem; background: var(--surface);
     }
-  
-    /* --- Hierarchical Store & Anti-Overlap Layout Polish --- */
+
     .quick-tabs {
       display: flex;
       align-items: center;
@@ -1059,7 +1024,6 @@
       z-index: 1;
       line-height: 1.35;
     }
-
   </style>
 </head>
 <body>
@@ -1179,7 +1143,10 @@
                 <button type="button" class="copy-mini-btn" onclick="refreshFoxReloadBalance()">تحديث رصيد الفوكس</button>
               </div>
               <div class="provider-balance-box" id="foxReloadBalanceBox" style="border-color:rgba(245,158,11,0.45);">
-                <div>الحالة: <strong style="color:#fbbf24;">FoxReload API</strong></div>
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem; flex-wrap:wrap;">
+                  <span>الحالة: <strong style="color:#34d399;" id="foxReloadStatusLabel">متصل - تم الاتصال بحساب FoxReload</strong></span>
+                  <span style="color:#fbbf24; font-weight:900; font-size:0.95rem;">الرصيد: <span id="foxReloadBalanceInline">--</span></span>
+                </div>
                 <div class="provider-balance-main" id="foxReloadBalanceVal">جارٍ الفحص...</div>
                 <div style="font-size:0.75rem; color:#94a3b8;" id="foxReloadBalanceMeta">رصيدك المتاح لتنفيذ الطلبات التلقائية</div>
                 <div id="foxReloadBalanceAlert"></div>
@@ -1192,8 +1159,8 @@
 
             <div class="admin-card-sub">
               <h4>هوامش الربح الخاصة بأقسام الفوكس (%)</h4>
-              <p style="font-size:0.75rem; color:#94a3b8; margin-bottom:0.65rem;">يُضاف الهامش تلقائياً على سعر المزوّد ويظهر للزبون السعر النهائي فقط، مع فحص السعر لحظياً قبل كل عملية شراء.</p>
-              <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:0.5rem; margin-bottom:0.65rem;">
+              <p style="font-size:0.75rem; color:#94a3b8; margin-bottom:0.65rem;">يُضاف الهامش تلقائياً على سعر المزوّد ويظهر للزبون السعر النهائي فقط، مع فحص السعر لحظياً قبل كل عملية شراء (وقسم أرقام التفعيل منفصل كما هو).</p>
+              <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(125px, 1fr)); gap:0.5rem; margin-bottom:0.65rem;">
                 <div>
                   <label style="font-size:0.73rem; color:#cbd5e1; display:block; margin-bottom:0.25rem;">الألعاب (%):</label>
                   <input type="number" id="marginGameInput" class="admin-mini-input" style="margin-bottom:0;" step="1" min="0" max="500" value="15" />
@@ -1205,6 +1172,14 @@
                 <div>
                   <label style="font-size:0.73rem; color:#cbd5e1; display:block; margin-bottom:0.25rem;">البطاقات (%):</label>
                   <input type="number" id="marginCardInput" class="admin-mini-input" style="margin-bottom:0;" step="1" min="0" max="500" value="15" />
+                </div>
+                <div>
+                  <label style="font-size:0.73rem; color:#cbd5e1; display:block; margin-bottom:0.25rem;">رشق المواقع (%):</label>
+                  <input type="number" id="marginBoostInput" class="admin-mini-input" style="margin-bottom:0;" step="1" min="0" max="500" value="15" />
+                </div>
+                <div>
+                  <label style="font-size:0.73rem; color:#cbd5e1; display:block; margin-bottom:0.25rem;">الاشتراكات الرقمية (%):</label>
+                  <input type="number" id="marginSubscriptionInput" class="admin-mini-input" style="margin-bottom:0;" step="1" min="0" max="500" value="15" />
                 </div>
               </div>
               <button type="button" class="btn-balance-buy" style="width:100%; padding:0.52rem;" onclick="adminSaveSectionMargins()">حفظ هوامش الأقسام وتحديث الأسعار</button>
@@ -1569,7 +1544,6 @@
     const WHATSAPP_NUMBER = '16073712916';
     const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}`;
     const TELEGRAM_HANDLE = '@HAYASTORY1';
-    const TELEGRAM_URL = 'https://t.me/HAYASTORY1';
 
     const LOW_BALANCE_THRESHOLD = 2.00;
     const PRICES_CACHE_TTL_MS = 10 * 60 * 1000;
@@ -1579,56 +1553,20 @@
     const CANONICAL_USDT_TRC20_ADDRESS = 'TXQEeZHZXs14NjJPbKbLq6c7b6eNACQiXG';
 
     const DEFAULT_CLEAN_COUNTRIES = [
-      'indonesia',
-      'usa',
-      'uk',
-      'india',
-      'philippines',
-      'vietnam',
-      'malaysia',
-      'russia',
-      'egypt',
-      'turkey',
-      'netherlands',
-      'germany',
-      'france'
+      'indonesia', 'usa', 'uk', 'india', 'philippines', 'vietnam',
+      'malaysia', 'russia', 'egypt', 'turkey', 'netherlands', 'germany', 'france'
     ];
 
     const POPULAR_COUNTRIES_RANK = new Set([
-      'indonesia',
-      'usa',
-      'uk',
-      'egypt',
-      'turkey',
-      'india',
-      'philippines',
-      'vietnam',
-      'malaysia',
-      'germany'
+      'indonesia', 'usa', 'uk', 'egypt', 'turkey', 'india',
+      'philippines', 'vietnam', 'malaysia', 'germany'
     ]);
 
     const EXTRA_OUTSIDE_COUNTRIES = [
-      'canada',
-      'australia',
-      'uae',
-      'saudiarabia',
-      'jordan',
-      'iraq',
-      'morocco',
-      'tunisia',
-      'algeria',
-      'brazil',
-      'argentina',
-      'mexico',
-      'spain',
-      'italy',
-      'poland',
-      'romania',
-      'sweden',
-      'norway',
-      'thailand',
-      'southkorea',
-      'japan'
+      'canada', 'australia', 'uae', 'saudiarabia', 'jordan', 'iraq',
+      'morocco', 'tunisia', 'algeria', 'brazil', 'argentina', 'mexico',
+      'spain', 'italy', 'poland', 'romania', 'sweden', 'norway',
+      'thailand', 'southkorea', 'japan'
     ];
 
     const EXCLUDED_COUNTRIES = new Set(['syria']);
@@ -1688,11 +1626,7 @@
 
       if (navigator.share) {
         try {
-          await navigator.share({
-            title: shareTitle,
-            text: shareText,
-            url: shareUrl
-          });
+          await navigator.share({ title: shareTitle, text: shareText, url: shareUrl });
           return;
         } catch (err) {
           if (err && err.name === 'AbortError') return;
@@ -1737,7 +1671,7 @@
         case 'vietnam':
           return `<svg viewBox="0 0 36 24"><rect width="36" height="24" fill="#dc2626"/><polygon points="18,5.5 19.9,10.2 25,10.5 21,13.7 22.3,18.6 18,15.8 13.7,18.6 15,13.7 11,10.5 16.1,10.2" fill="#facc15"/></svg>`;
         case 'malaysia':
-          return `<svg viewBox="0 0 36 24"><rect width="36" height="24" fill="#ffffff"/><rect y="0" width="36" height="3.4" fill="#dc2626"/><rect y="6.8" width="36" height="3.4" fill="#dc2626"/><rect y="13.6" width="36" height="3.4" fill="#dc2626"/><rect y="20.4" width="36" height="3.6" fill="#dc2626"/><rect width="18" height="13.6" fill="#1e3a8a"/><circle cx="8.5" cy="6.8" r="4" fill="#facc15"/><circle cx="10" cy="6.8" r="3.2" fill="#1e3a8a"/><polygon points="13,5 13.7,6.5 15.3,6.7 14.1,7.8 14.4,9.4 13,8.6 11.6,9.4 11.9,7.8 10.7,6.7 12.3,6.5" fill="#facc15"/></svg>`;
+          return `<svg viewBox="0 0 36 24"><rect width="36" height="24" fill="#ffffff"/><rect y="0" width="36" height="3.4" fill="#dc2626"/><rect y="6.8" width="36" height="3.4" fill="#dc2626"/><rect y="13.6" width="36" height="3.4" fill="#dc2626"/><rect y="20.4" width="36" height="3.6" fill="#dc2626"/><rect width="18" height="13.6" fill="#1e3a8a"/><circle cx="8.5" cy="6.8" r="4" fill="#facc15"/><circle cx="10" cy="6.8" r="3.2" fill="#1e3a8a"/></svg>`;
         case 'russia':
           return `<svg viewBox="0 0 36 24"><rect width="36" height="8" fill="#ffffff"/><rect y="8" width="36" height="8" fill="#2563eb"/><rect y="16" width="36" height="8" fill="#dc2626"/></svg>`;
         case 'egypt':
@@ -1750,22 +1684,6 @@
           return `<svg viewBox="0 0 36 24"><rect width="36" height="8" fill="#111827"/><rect y="8" width="36" height="8" fill="#dc2626"/><rect y="16" width="36" height="8" fill="#facc15"/></svg>`;
         case 'france':
           return `<svg viewBox="0 0 36 24"><rect width="12" height="24" fill="#1d4ed8"/><rect x="12" width="12" height="24" fill="#ffffff"/><rect x="24" width="12" height="24" fill="#dc2626"/></svg>`;
-        case 'canada':
-          return `<svg viewBox="0 0 36 24"><rect width="9" height="24" fill="#dc2626"/><rect x="9" width="18" height="24" fill="#ffffff"/><rect x="27" width="9" height="24" fill="#dc2626"/><polygon points="18,6 20.5,11 23.5,10.5 21.5,13.5 23,15.5 18.8,15.5 18.8,19 17.2,19 17.2,15.5 13,15.5 14.5,13.5 12.5,10.5 15.5,11" fill="#dc2626"/></svg>`;
-        case 'uae':
-          return `<svg viewBox="0 0 36 24"><rect x="9" width="27" height="8" fill="#16a34a"/><rect x="9" y="8" width="27" height="8" fill="#ffffff"/><rect x="9" y="16" width="27" height="8" fill="#111827"/><rect width="9" height="24" fill="#dc2626"/></svg>`;
-        case 'saudiarabia':
-          return `<svg viewBox="0 0 36 24"><rect width="36" height="24" fill="#15803d"/><rect x="9" y="15.5" width="18" height="1.6" rx="0.8" fill="#ffffff"/><circle cx="18" cy="10.5" r="2.2" fill="#ffffff"/></svg>`;
-        case 'jordan':
-          return `<svg viewBox="0 0 36 24"><rect width="36" height="8" fill="#111827"/><rect y="8" width="36" height="8" fill="#ffffff"/><rect y="16" width="36" height="8" fill="#16a34a"/><polygon points="0,0 15,12 0,24" fill="#dc2626"/><circle cx="5.2" cy="12" r="1.6" fill="#ffffff"/></svg>`;
-        case 'iraq':
-          return `<svg viewBox="0 0 36 24"><rect width="36" height="8" fill="#dc2626"/><rect y="8" width="36" height="8" fill="#ffffff"/><rect y="16" width="36" height="8" fill="#111827"/><text x="18" y="13.8" text-anchor="middle" fill="#15803d" font-size="4.6" font-weight="900">الله أكبر</text></svg>`;
-        case 'morocco':
-          return `<svg viewBox="0 0 36 24"><rect width="36" height="24" fill="#dc2626"/><polygon points="18,7 19.4,11.5 23.5,11.5 20.2,14.2 21.5,18.5 18,15.8 14.5,18.5 15.8,14.2 12.5,11.5 16.6,11.5" fill="none" stroke="#16a34a" stroke-width="1.4"/></svg>`;
-        case 'tunisia':
-          return `<svg viewBox="0 0 36 24"><rect width="36" height="24" fill="#dc2626"/><circle cx="18" cy="12" r="6.8" fill="#ffffff"/><circle cx="17.2" cy="12" r="4.2" fill="#dc2626"/><circle cx="18.5" cy="12" r="3.4" fill="#ffffff"/><polygon points="20.3,10.3 20.8,11.5 22,11.6 21,12.4 21.3,13.6 20.3,12.9 19.3,13.6 19.6,12.4 18.6,11.6 19.8,11.5" fill="#dc2626"/></svg>`;
-        case 'algeria':
-          return `<svg viewBox="0 0 36 24"><rect width="18" height="24" fill="#16a34a"/><rect x="18" width="18" height="24" fill="#ffffff"/><circle cx="18.8" cy="12" r="5" fill="#dc2626"/><circle cx="20.2" cy="12" r="3.8" fill="#ffffff"/><polygon points="21.5,10.5 22,11.6 23.2,11.7 22.3,12.5 22.6,13.7 21.5,13 20.4,13.7 20.7,12.5 19.8,11.7 21,11.6" fill="#dc2626"/></svg>`;
         default:
           return `<svg viewBox="0 0 36 24"><rect width="36" height="24" fill="#1e293b"/><circle cx="18" cy="12" r="7.5" fill="none" stroke="#38bdf8" stroke-width="1.6"/><ellipse cx="18" cy="12" rx="3.5" ry="7.5" fill="none" stroke="#38bdf8" stroke-width="1.3"/><line x1="10.5" y1="12" x2="25.5" y2="12" stroke="#38bdf8" stroke-width="1.3"/></svg>`;
       }
@@ -1819,18 +1737,6 @@
         if (btn) btn.style.display = 'inline-block';
         if (banner) banner.style.display = 'flex';
       });
-
-      const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent || '');
-      if (isIos) {
-        const titleEl = document.getElementById('pwaInstallTitle');
-        const hint = document.getElementById('pwaInstallHint');
-        const btn = document.getElementById('pwaInstallBtn');
-        const banner = document.getElementById('pwaInstallBanner');
-        if (titleEl) titleEl.innerText = 'هل تريد تثبيت تطبيق HAYA STORY على شاشتك؟';
-        if (hint) hint.innerText = 'في Safari اضغط زر المشاركة ثم اختر "إضافة إلى الشاشة الرئيسية" ليضل محفوظاً.';
-        if (btn) btn.style.display = 'none';
-        if (banner) banner.style.display = 'flex';
-      }
     }
 
     async function triggerPwaInstall() {
@@ -2131,39 +2037,17 @@
     };
 
     const COUNTRY_NAMES_AR = {
-      indonesia: 'إندونيسيا (Indonesia)',
-      usa: 'الولايات المتحدة (USA)',
-      uk: 'بريطانيا (UK)',
-      india: 'الهند (India)',
-      philippines: 'الفلبين (Philippines)',
-      vietnam: 'فيتنام (Vietnam)',
-      malaysia: 'ماليزيا (Malaysia)',
-      russia: 'روسيا (Russia)',
-      egypt: 'مصر (Egypt)',
-      turkey: 'تركيا (Turkey)',
-      netherlands: 'هولندا (Netherlands)',
-      germany: 'ألمانيا (Germany)',
-      france: 'فرنسا (France)',
-      canada: 'كندا (Canada)',
-      australia: 'أستراليا (Australia)',
-      uae: 'الإمارات (UAE)',
-      saudiarabia: 'السعودية (Saudi Arabia)',
-      jordan: 'الأردن (Jordan)',
-      iraq: 'العراق (Iraq)',
-      morocco: 'المغرب (Morocco)',
-      tunisia: 'تونس (Tunisia)',
-      algeria: 'الجزائر (Algeria)',
-      brazil: 'البرازيل (Brazil)',
-      argentina: 'الأرجنتين (Argentina)',
-      mexico: 'المكسيك (Mexico)',
-      spain: 'إسبانيا (Spain)',
-      italy: 'إيطاليا (Italy)',
-      poland: 'بولندا (Poland)',
-      romania: 'رومانيا (Romania)',
-      sweden: 'السويد (Sweden)',
-      norway: 'النرويج (Norway)',
-      thailand: 'تايلاند (Thailand)',
-      southkorea: 'كوريا الجنوبية (South Korea)',
+      indonesia: 'إندونيسيا (Indonesia)', usa: 'الولايات المتحدة (USA)', uk: 'بريطانيا (UK)',
+      india: 'الهند (India)', philippines: 'الفلبين (Philippines)', vietnam: 'فيتنام (Vietnam)',
+      malaysia: 'ماليزيا (Malaysia)', russia: 'روسيا (Russia)', egypt: 'مصر (Egypt)',
+      turkey: 'تركيا (Turkey)', netherlands: 'هولندا (Netherlands)', germany: 'ألمانيا (Germany)',
+      france: 'فرنسا (France)', canada: 'كندا (Canada)', australia: 'أستراليا (Australia)',
+      uae: 'الإمارات (UAE)', saudiarabia: 'السعودية (Saudi Arabia)', jordan: 'الأردن (Jordan)',
+      iraq: 'العراق (Iraq)', morocco: 'المغرب (Morocco)', tunisia: 'تونس (Tunisia)',
+      algeria: 'الجزائر (Algeria)', brazil: 'البرازيل (Brazil)', argentina: 'الأرجنتين (Argentina)',
+      mexico: 'المكسيك (Mexico)', spain: 'إسبانيا (Spain)', italy: 'إيطاليا (Italy)',
+      poland: 'بولندا (Poland)', romania: 'رومانيا (Romania)', sweden: 'السويد (Sweden)',
+      norway: 'النرويج (Norway)', thailand: 'تايلاند (Thailand)', southkorea: 'كوريا الجنوبية (South Korea)',
       japan: 'اليابان (Japan)'
     };
 
@@ -2185,14 +2069,8 @@
     };
 
     const DEFAULT_WALLETS = {
-      sham_cash: {
-        address: '64bd9a06e7cff0d80416fe59118d5417',
-        qrUrl: ''
-      },
-      usdt: {
-        address: CANONICAL_USDT_TRC20_ADDRESS,
-        qrUrl: ''
-      },
+      sham_cash: { address: '64bd9a06e7cff0d80416fe59118d5417', qrUrl: '' },
+      usdt: { address: CANONICAL_USDT_TRC20_ADDRESS, qrUrl: '' },
       other: { address: '', qrUrl: '' }
     };
 
@@ -2342,15 +2220,9 @@
       const inp = document.getElementById('adminNumbersMarginInput');
       const disp = document.getElementById('adminCurrentMarginDisplay');
       const promoInp = document.getElementById('adminNumbersPromoInput');
-      if (inp && document.activeElement !== inp) {
-        inp.value = String(safeMargin);
-      }
-      if (disp) {
-        disp.innerText = String(safeMargin);
-      }
-      if (promoInp && document.activeElement !== promoInp) {
-        promoInp.value = String(window.__hayaNumbersPromoNote || '');
-      }
+      if (inp && document.activeElement !== inp) inp.value = String(safeMargin);
+      if (disp) disp.innerText = String(safeMargin);
+      if (promoInp && document.activeElement !== promoInp) promoInp.value = String(window.__hayaNumbersPromoNote || '');
       renderAdminCountryControls();
     }
 
@@ -2369,26 +2241,16 @@
     function getLowestBasePriceForProduct(productCode) {
       const list = filterAndRankCleanCountries(providerCountriesCache[productCode] || []);
       if (Array.isArray(list) && list.length > 0) {
-        const prices = list
-          .map(c => Number(c.basePrice))
-          .filter(n => Number.isFinite(n) && n > 0);
-        if (prices.length > 0) {
-          return Math.min(...prices);
-        }
+        const prices = list.map(c => Number(c.basePrice)).filter(n => Number.isFinite(n) && n > 0);
+        if (prices.length > 0) return Math.min(...prices);
       }
       return null;
     }
 
     function refreshOpenNumberViews() {
-      if (activeBrand && activeBrand.id === 'numbers') {
-        renderPackagesGrid(activeBrand);
-      }
-      if (activeNumberServicePkg) {
-        renderCountryCardsGrid();
-      }
-      if (activePackage && activePackage.isNumberService) {
-        populateCountryOptionsForPackage(activePackage);
-      }
+      if (activeBrand && activeBrand.id === 'numbers') renderPackagesGrid(activeBrand);
+      if (activeNumberServicePkg) renderCountryCardsGrid();
+      if (activePackage && activePackage.isNumberService) populateCountryOptionsForPackage(activePackage);
     }
 
     function setCountryUnavailableAlert(isUnavailable, messageText = '') {
@@ -2397,11 +2259,9 @@
       const refreshShown = document.getElementById('mPriceRefreshAlert')?.style.display === 'block';
       if (noticeEl) {
         noticeEl.style.display = isUnavailable ? 'block' : 'none';
-        if (isUnavailable && messageText) {
-          noticeEl.innerText = messageText;
-        } else if (isUnavailable) {
-          noticeEl.innerText = 'أرقام غير متوفرة حالياً لهذه الدولة — يرجى اختيار دولة أخرى.';
-        }
+        noticeEl.innerText = isUnavailable
+          ? (messageText || 'أرقام غير متوفرة حالياً لهذه الدولة — يرجى اختيار دولة أخرى.')
+          : '';
       }
       if (buyBtn && activePackage && activePackage.isNumberService) {
         buyBtn.disabled = Boolean(isUnavailable) && !refreshShown;
@@ -2413,9 +2273,7 @@
       const buyBtn = document.getElementById('mBalanceBuyBtn');
       if (alertEl) {
         alertEl.style.display = showMsg ? 'block' : 'none';
-        if (showMsg) {
-          alertEl.innerText = customText || 'تم تحديث السعر، يرجى إعادة المحاولة لتأكيد السعر.';
-        }
+        if (showMsg) alertEl.innerText = customText || 'تم تحديث السعر، يرجى إعادة المحاولة لتأكيد السعر.';
       }
       if (buyBtn && activePackage && activePackage.isNumberService) {
         if (showMsg) {
@@ -2469,27 +2327,15 @@
       const disp = document.getElementById('adminCurrentRateDisplay');
       const inp = document.getElementById('adminExchangeRateInput');
       if (disp) disp.innerText = String(rate);
-      if (inp && document.activeElement !== inp && !inp.value) {
-        inp.value = String(rate);
-      }
+      if (inp && document.activeElement !== inp && !inp.value) inp.value = String(rate);
       updateTopupAmountHint();
     }
 
     function handleConnectedSiteChange() {
       const site = document.getElementById('adminConnectedSiteSelect')?.value || '5sim';
-      const nameEl = document.getElementById('activeProviderName');
-      const balEl = document.getElementById('activeProviderBalance');
-      const metaEl = document.getElementById('activeProviderMeta');
-      const alertEl = document.getElementById('activeProviderAlert');
-
       if (site === '5sim') {
-        if (nameEl) nameEl.innerText = 'مزوّد الأرقام الفورية';
+        document.getElementById('activeProviderName').innerText = 'مزوّد الأرقام الفورية';
         refreshActiveProviderBalance();
-      } else {
-        if (nameEl) nameEl.innerText = 'مزوّد البطاقات والألعاب';
-        if (balEl) balEl.innerText = 'انتظرونا قريباً';
-        if (metaEl) metaEl.innerText = 'قيد الربط لاحقاً';
-        if (alertEl) alertEl.innerHTML = '';
       }
     }
 
@@ -2500,44 +2346,30 @@
       const balEl = document.getElementById('activeProviderBalance');
       const metaEl = document.getElementById('activeProviderMeta');
       const alertEl = document.getElementById('activeProviderAlert');
-
       if (balEl) balEl.innerText = 'جارٍ جلب الرصيد...';
 
       try {
         const headers = {};
-        if (window.__hayaAdminToken) {
-          headers['X-Admin-Token'] = window.__hayaAdminToken;
-        }
-
+        if (window.__hayaAdminToken) headers['X-Admin-Token'] = window.__hayaAdminToken;
         const res = await fetch(`${API_BASE_URL}/5sim/balance`, { headers });
         const json = await res.json().catch(() => ({}));
         const profile = json?.data || json?.profile || json;
-
         if (!res.ok || !profile || profile.balance === undefined) {
           throw new Error(json?.error || json?.message || 'تعذر قراءة الرصيد');
         }
-
         const balanceNum = Number(profile.balance || 0);
         const frozenNum = Number(profile.frozen_balance || 0);
-
         if (balEl) balEl.innerText = `${balanceNum.toFixed(2)}`;
-        if (metaEl) {
-          metaEl.innerText = `الرصيد المجمّد: ${frozenNum.toFixed(2)}`;
-        }
-
+        if (metaEl) metaEl.innerText = `الرصيد المجمّد: ${frozenNum.toFixed(2)}`;
         if (alertEl) {
-          if (balanceNum <= LOW_BALANCE_THRESHOLD) {
-            alertEl.innerHTML = `<div class="provider-alert-low">⚠️ تنبيه: الرصيد منخفض (${balanceNum.toFixed(2)}) ويحتاج إلى شحن.</div>`;
-          } else {
-            alertEl.innerHTML = `<div class="provider-alert-ok">✅ الرصيد كافٍ ومستقر.</div>`;
-          }
+          alertEl.innerHTML = balanceNum <= LOW_BALANCE_THRESHOLD
+            ? `<div class="provider-alert-low">⚠️ تنبيه: الرصيد منخفض (${balanceNum.toFixed(2)}) ويحتاج إلى شحن.</div>`
+            : `<div class="provider-alert-ok">✅ الرصيد كافٍ ومستقر.</div>`;
         }
       } catch (err) {
         if (balEl) balEl.innerText = 'تعذر الجلب';
         if (metaEl) metaEl.innerText = 'تحقق من اتصال السيرفر أو الجلسة';
-        if (alertEl) {
-          alertEl.innerHTML = `<div class="provider-alert-low">❌ ${err.message || 'تعذر جلب الرصيد'}</div>`;
-        }
+        if (alertEl) alertEl.innerHTML = `<div class="provider-alert-low">❌ ${err.message || 'تعذر جلب الرصيد'}</div>`;
       }
     }
 
@@ -2553,7 +2385,6 @@
       const descEl = document.getElementById('topupModalDesc');
 
       const isUsdt = Boolean(methodEl && methodEl.value === 'usdt');
-
       if (methodEl && currEl && selectWrap && fixedWrap) {
         if (isUsdt) {
           currEl.value = 'USD';
@@ -2564,27 +2395,15 @@
           fixedWrap.style.display = 'none';
         }
       }
-
       if (fileWrap) fileWrap.style.display = isUsdt ? 'none' : 'block';
-      if (refLabel) {
-        refLabel.innerText = isUsdt
-          ? 'معرّف المعاملة / Hash (TxID) على شبكة TRC20'
-          : 'رقم العملية / رقم الإشعار';
-      }
-      if (refInput) {
-        refInput.placeholder = isUsdt
-          ? 'مثال: 7a8b9c... (64 حرفاً أو رابط المعاملة)'
-          : 'أدخل رقم العملية';
-      }
-      if (submitBtn) {
-        submitBtn.innerText = isUsdt ? 'تحقق وشحن الرصيد تلقائياً' : 'إرسال الإشعار';
-      }
+      if (refLabel) refLabel.innerText = isUsdt ? 'معرّف المعاملة / Hash (TxID) على شبكة TRC20' : 'رقم العملية / رقم الإشعار';
+      if (refInput) refInput.placeholder = isUsdt ? 'مثال: 7a8b9c... (64 حرفاً أو رابط المعاملة)' : 'أدخل رقم العملية';
+      if (submitBtn) submitBtn.innerText = isUsdt ? 'تحقق وشحن الرصيد تلقائياً' : 'إرسال الإشعار';
       if (descEl) {
         descEl.innerText = isUsdt
           ? 'حوّل المبلغ (USDT - TRC20) إلى العنوان المعتمد ثم أدخل معرف المعاملة (TxID) والمبلغ للتحقق التلقائي.'
           : 'حوّل المبلغ إلى المحفظة الظاهرة أدناه ثم أرسل الإشعار';
       }
-
       renderActiveWalletPreview();
       updateTopupAmountHint();
     }
@@ -2635,11 +2454,7 @@
     function copyWalletAddress(addr) {
       if (!addr) return;
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(addr).then(() => {
-          showToast('تم نسخ عنوان المحفظة بنجاح.');
-        }).catch(() => {
-          showToast('تم تحديد العنوان، انسخه يدوياً.');
-        });
+        navigator.clipboard.writeText(addr).then(() => showToast('تم نسخ عنوان المحفظة بنجاح.')).catch(() => showToast('انسخ العنوان يدوياً.'));
       } else {
         showToast('عنوان المحفظة: ' + addr);
       }
@@ -2704,10 +2519,7 @@
       memoryUrlCache[url] = true;
       try {
         const cache = await caches.open(CACHE_NAME);
-        const existing = await cache.match(url);
-        if (!existing) {
-          await cache.add(url);
-        }
+        if (!(await cache.match(url))) await cache.add(url);
       } catch (_) {}
     }
 
@@ -2731,21 +2543,14 @@
 
     function markLoaded(imgEl) {
       imgEl.classList.add('ready');
-      if (imgEl.parentElement) {
-        imgEl.parentElement.classList.add('loaded');
-      }
+      if (imgEl.parentElement) imgEl.parentElement.classList.add('loaded');
       const originalSrc = imgEl.dataset.origSrc;
-      if (originalSrc && !originalSrc.startsWith('blob:')) {
-        cacheImageUrl(originalSrc);
-      }
+      if (originalSrc && !originalSrc.startsWith('blob:')) cacheImageUrl(originalSrc);
     }
 
     function handleImgFallback(imgEl, slug, badgeText) {
       const step = Number(imgEl.dataset.fbStep || '0');
-      const candidates = [
-        `images/${slug}.jpg`,
-        `images/${slug}.jpg.jfif`
-      ];
+      const candidates = [`images/${slug}.jpg`, `images/${slug}.jpg.jfif`];
       if (step < candidates.length) {
         imgEl.dataset.fbStep = String(step + 1);
         const nextSrc = candidates[step];
@@ -2756,7 +2561,7 @@
       imgEl.onerror = null;
       if (imgEl.parentElement) {
         imgEl.parentElement.classList.add('loaded');
-        imgEl.parentElement.innerText = badgeText;
+        imgEl.parentElement.innerHTML = getDistinctBrandEmblemSvg(slug + ' ' + badgeText, badgeText);
       }
     }
 
@@ -2814,9 +2619,7 @@
         return;
       }
       logoClickTimer = setTimeout(() => {
-        if (logoClickCount === 1) {
-          goHome();
-        }
+        if (logoClickCount === 1) goHome();
         logoClickCount = 0;
       }, 450);
     }
@@ -2826,16 +2629,16 @@
       renderAdminWalletsList();
       syncExchangeRateUI();
       syncMarginUI();
+      syncSectionMarginsUi();
       syncAdsAdminInputs();
       startAdminSessionWatcher();
-      if (showWelcomeMsg) {
-        showToast('تم فتح لوحة التحكم (الجلسة صالحة 20 دقيقة).');
-      }
+      if (showWelcomeMsg) showToast('تم فتح لوحة التحكم (الجلسة صالحة 20 دقيقة).');
       await refreshAllAdminData();
     }
 
     async function refreshAllAdminData() {
       refreshActiveProviderBalance();
+      refreshFoxReloadBalance();
       if (typeof window.__hayaRefreshAdminTables === 'function') {
         await window.__hayaRefreshAdminTables();
       }
@@ -2865,7 +2668,7 @@
     function getVerifiedCatalogPrice(brandId, packageTitle) {
       const brand = catalog.find(b => b.id === brandId);
       if (!brand) return null;
-      const pkg = brand.items.find(i => i.title === packageTitle);
+      const pkg = brand.items.find(i => i.title === packageTitle || formatArabicPackageTitle(i.title, brand.name) === packageTitle);
       if (!pkg) return null;
       if (brand.isNumberService) {
         const selectEl = document.getElementById('mCountrySelect');
@@ -2979,9 +2782,7 @@
             codeEl.innerText = code;
             codeEl.classList.add('sms-code-ready');
           }
-          if (statusEl) {
-            statusEl.innerText = '✅ تم وصول كود التفعيل بنجاح.';
-          }
+          if (statusEl) statusEl.innerText = '✅ تم وصول كود التفعيل بنجاح.';
           if (cancelBtn) cancelBtn.disabled = true;
           stopSmsPolling();
 
@@ -3001,15 +2802,11 @@
       }
     }
 
-    function manualCheckSmsCode() {
-      checkActiveSmsCode(false);
-    }
+    function manualCheckSmsCode() { checkActiveSmsCode(false); }
 
     function startSmsPolling() {
       stopSmsPolling();
-      smsPollTimer = setInterval(() => {
-        checkActiveSmsCode(true);
-      }, 5000);
+      smsPollTimer = setInterval(() => { checkActiveSmsCode(true); }, 5000);
     }
 
     async function cancelActiveSmsOrder() {
@@ -3024,34 +2821,155 @@
         if (typeof window.__hayaGetAuthHeaders === 'function') {
           Object.assign(headers, await window.__hayaGetAuthHeaders());
         }
-
         const cancelRes = await fetch(`${API_BASE_URL}/api/5sim/cancel/${encodeURIComponent(activeSmsSession.activationId)}`, {
           method: 'POST',
           headers
         });
         const cancelJson = await cancelRes.json().catch(() => ({}));
-        if (!cancelRes.ok) {
-          throw new Error(cancelJson?.error || cancelJson?.message || 'تعذر إلغاء الرقم الآن.');
-        }
+        if (!cancelRes.ok) throw new Error(cancelJson?.error || cancelJson?.message || 'تعذر إلغاء الرقم الآن.');
 
         if (Number.isFinite(Number(cancelJson?.newBalance))) {
           const balEl = document.getElementById('navBalanceVal');
           if (balEl) balEl.innerText = Number(cancelJson.newBalance).toFixed(2);
         }
-
         if (typeof window.__hayaMarkOrderCancelled === 'function') {
           await window.__hayaMarkOrderCancelled(activeSmsSession.orderId);
         }
-
         activeSmsSession.refunded = true;
         stopSmsPolling();
-        if (statusEl) statusEl.innerText = 'تم إلغاء الرقم وإرجاع المبلغ إلى رصيدك.';
         showToast('تم إلغاء الرقم وإرجاع الرصيد بنجاح.');
         closeSmsModal();
       } catch (err) {
         if (btn) btn.disabled = false;
         showToast(err.message || 'تعذر إلغاء الرقم الآن.');
       }
+    }
+
+    // Distinct SVG emblems & Arabic title formatting
+    const SPECIFIC_BRAND_SVG = {
+      bigo: `<svg viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="16" fill="#0284c7"/><path d="M32 12L46 32L32 52L18 32L32 12Z" fill="#38bdf8" stroke="#fff" stroke-width="2.5"/><path d="M32 20L40 32L32 44L24 32L32 20Z" fill="#e0f2fe"/></svg>`,
+      roblox: `<svg viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="16" fill="#111827"/><rect x="17" y="17" width="30" height="30" rx="5" transform="rotate(-10 32 32)" stroke="#ffffff" stroke-width="4.5"/><rect x="28" y="28" width="8" height="8" rx="1.5" transform="rotate(-10 32 32)" fill="#f59e0b"/></svg>`,
+      tiktok: `<svg viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="16" fill="#090d16"/><path d="M40 16c1.2 2.4 3.2 4 5.8 4.5v5.8c-2.4-.1-4.6-.9-6.5-2.2v12.8c0 5.8-4.7 10.5-10.5 10.5-5.8 0-10.5-4.7-10.5-10.5 0-5.5 4.3-10.1 9.8-10.5v5.9c-2.3.3-4 2.2-4 4.6 0 2.6 2.1 4.7 4.7 4.7 2.7 0 4.8-2.1 4.8-4.8V16h6.4z" fill="#25f4ee"/><path d="M38.2 16c1.2 2.4 3.2 4 5.8 4.5v3.2c-2.4-.1-4.6-.9-6.5-2.2v14.2c0 5.5-4.3 10.1-9.8 10.5 1.4.8 3 1.2 4.7 1.2 5.8 0 10.5-4.7 10.5-10.5V24.5c1.9 1.3 4.1 2.1 6.5 2.2v-5.8c-2.6-.5-4.6-2.1-5.8-4.5h-5.4z" fill="#fe2c55"/></svg>`,
+      pubg: `<svg viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="16" fill="#78350f"/><circle cx="32" cy="32" r="18" stroke="#fbbf24" stroke-width="3.5"/><text x="32" y="37" text-anchor="middle" fill="#fff" font-size="14" font-weight="900">UC</text></svg>`,
+      freefire: `<svg viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="16" fill="#7f1d1d"/><path d="M32 12C22 23 18 30 18 38a14 14 0 0 0 28 0c0-8-4-15-14-26z" fill="#f97316"/><path d="M32 23c-5 6-7 10-7 15a7 7 0 0 0 14 0c0-5-2-9-7-15z" fill="#fde047"/></svg>`,
+      instagram: `<svg viewBox="0 0 64 64" fill="none"><defs><linearGradient id="igSvg" x1="8" y1="56" x2="56" y2="8" gradientUnits="userSpaceOnUse"><stop stop-color="#f58529"/><stop offset="0.5" stop-color="#dd2a7b"/><stop offset="1" stop-color="#8134af"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#igSvg)"/><rect x="16" y="16" width="32" height="32" rx="9" stroke="#fff" stroke-width="3.5"/><circle cx="32" cy="32" r="7.5" stroke="#fff" stroke-width="3.5"/><circle cx="42.5" cy="21.5" r="2.5" fill="#fff"/></svg>`,
+      youtube: `<svg viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="16" fill="#991b1b"/><rect x="13" y="19" width="38" height="26" rx="7" fill="#ef4444"/><polygon points="28,26 39,32 28,38" fill="#fff"/></svg>`,
+      telegram: `<svg viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="16" fill="#0369a1"/><path d="M46 18L16 29.5c-1.8.7-1.8 1.8-.3 2.3l7.6 2.4 17.6-11.1c.8-.5 1.6-.2 1 .4L27.9 36.2l-.5 7.8c.7 0 1-.3 1.4-.7l3.6-3.5 7.5 5.5c1.4.8 2.4.4 2.7-1.3l4.9-23.1c.5-1.9-.7-2.7-2-2.2z" fill="#fff"/></svg>`,
+      netflix: `<svg viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="16" fill="#111827"/><path d="M22 46V18h5.5l8.5 17.5V18H42v28h-5.5L28 28.5V46H22z" fill="#ef4444"/></svg>`,
+      googleplay: `<svg viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="16" fill="#0f172a"/><polygon points="20,16 46,32 20,48" fill="#22c55e"/><polygon points="20,16 34,32 20,32" fill="#38bdf8"/><polygon points="20,48 34,32 20,32" fill="#facc15"/></svg>`
+    };
+
+    function getDistinctBrandEmblemSvg(keyOrTitle, fallbackBadge) {
+      const k = String(keyOrTitle || '').toLowerCase();
+      for (const [key, svg] of Object.entries(SPECIFIC_BRAND_SVG)) {
+        if (k.includes(key)) return svg;
+      }
+      if (k.includes('بيجو')) return SPECIFIC_BRAND_SVG.bigo;
+      if (k.includes('روبلوكس')) return SPECIFIC_BRAND_SVG.roblox;
+      if (k.includes('تيك توك')) return SPECIFIC_BRAND_SVG.tiktok;
+      if (k.includes('ببجي')) return SPECIFIC_BRAND_SVG.pubg;
+      if (k.includes('فري فاير')) return SPECIFIC_BRAND_SVG.freefire;
+      if (k.includes('إنستغرام') || k.includes('انستغرام')) return SPECIFIC_BRAND_SVG.instagram;
+      if (k.includes('يوتيوب')) return SPECIFIC_BRAND_SVG.youtube;
+      if (k.includes('تيليجرام') || k.includes('تلغرام')) return SPECIFIC_BRAND_SVG.telegram;
+      if (k.includes('نتفليكس')) return SPECIFIC_BRAND_SVG.netflix;
+      if (k.includes('جوجل بلاي')) return SPECIFIC_BRAND_SVG.googleplay;
+
+      const palette = ['#2563eb', '#059669', '#d97706', '#7c3aed', '#db2777', '#0891b2'];
+      let hash = 0;
+      for (let i = 0; i < k.length; i++) hash = (hash * 31 + k.charCodeAt(i)) % palette.length;
+      const bg = palette[Math.abs(hash) % palette.length];
+      const shortLabel = String(fallbackBadge || k || 'HS').replace(/[^a-zA-Z0-9\u0600-\u06FF]/g, '').slice(0, 4).toUpperCase() || 'HS';
+      return `<svg viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="16" fill="${bg}"/><circle cx="32" cy="32" r="21" fill="rgba(255,255,255,0.14)" stroke="rgba(255,255,255,0.4)" stroke-width="2"/><text x="32" y="37" text-anchor="middle" fill="#fff" font-size="13" font-weight="900">${shortLabel}</text></svg>`;
+    }
+
+    function formatArabicPackageTitle(rawTitle, brandTitle = '') {
+      const s = String(rawTitle || '').trim();
+      if (!s) return '';
+      if (/[\u0600-\u06FF]/.test(s) && !/[a-zA-Z]{4,}/.test(s)) return s;
+
+      const regionPatterns = [
+        { re: /\b(global|worldwide|intl)\b/i, ar: 'عالمي' },
+        { re: /\b(taiwan|tw)\b/i, ar: 'حساب تايواني' },
+        { re: /\b(mena|middle east)\b/i, ar: 'الشرق الأوسط' },
+        { re: /\b(usa|us|america)\b/i, ar: 'أمريكي' },
+        { re: /\b(saudi|ksa)\b/i, ar: 'سعودي' },
+        { re: /\b(uae|emirates)\b/i, ar: 'إماراتي' },
+        { re: /\b(egypt)\b/i, ar: 'مصري' },
+        { re: /\b(turkey|tr)\b/i, ar: 'تركي' },
+        { re: /\b(indonesia|id)\b/i, ar: 'إندونيسي' },
+        { re: /\b(brazil|br)\b/i, ar: 'برازيلي' }
+      ];
+
+      let regionAr = '';
+      const combined = `${s} ${brandTitle}`;
+      for (const rp of regionPatterns) {
+        if (rp.re.test(combined)) {
+          regionAr = rp.ar;
+          break;
+        }
+      }
+      if (!regionAr) {
+        const pMatch = s.match(/\(([^)]+)\)/);
+        if (pMatch && pMatch[1]) regionAr = pMatch[1].trim();
+      }
+
+      let brandAr = '';
+      if (/bigo/i.test(combined)) brandAr = 'بيجو لايف';
+      else if (/roblox/i.test(combined)) brandAr = 'روبلوكس';
+      else if (/pubg/i.test(combined)) brandAr = 'ببجي موبايل';
+      else if (/free\s*fire/i.test(combined)) brandAr = 'فري فاير';
+      else if (/tiktok/i.test(combined)) brandAr = 'تيك توك';
+      else if (/jawaker/i.test(combined)) brandAr = 'جواكر';
+      else if (/yalla/i.test(combined)) brandAr = 'يلا لودو';
+      else if (/mobile\s*legends|mlbb/i.test(combined)) brandAr = 'موبايل ليجند';
+      else if (/google\s*play/i.test(combined)) brandAr = 'جوجل بلاي';
+      else if (/itunes|apple/i.test(combined)) brandAr = 'آيتونز وأبل';
+      else if (/playstation|psn/i.test(combined)) brandAr = 'بلايستيشن';
+      else if (/steam/i.test(combined)) brandAr = 'ستيم';
+      else if (/razer/i.test(combined)) brandAr = 'ريزر جولد';
+      else if (/netflix/i.test(combined)) brandAr = 'نتفليكس';
+      else if (/shahid/i.test(combined)) brandAr = 'شاهد';
+      else if (/spotify/i.test(combined)) brandAr = 'سبوتيفاي';
+      else if (/canva/i.test(combined)) brandAr = 'كانفا';
+      else if (/chatgpt/i.test(combined)) brandAr = 'شات جي بي تي';
+      else if (/instagram/i.test(combined)) brandAr = 'إنستغرام';
+      else if (/youtube/i.test(combined)) brandAr = 'يوتيوب';
+      else if (/telegram/i.test(combined)) brandAr = 'تيليجرام';
+
+      const qtyMatch = s.match(/(\d[\d,.]*)\s*(diamonds?|robux|uc|coins?|gems?|tokens?|followers?|views?|likes?|months?|days?)/i);
+      if (brandAr && qtyMatch) {
+        const num = Number(String(qtyMatch[1]).replace(/,/g, ''));
+        const numStr = Number.isFinite(num) ? num.toLocaleString('en-US') : qtyMatch[1];
+        const u = String(qtyMatch[2] || '').toLowerCase();
+        let unitAr = 'وحدة';
+        if (u.startsWith('diamond')) unitAr = 'ألماسة';
+        else if (u.startsWith('robux')) unitAr = 'روبوكس';
+        else if (u === 'uc') unitAr = 'شدة (UC)';
+        else if (u.startsWith('coin')) unitAr = 'عملة';
+        else if (u.startsWith('gem')) unitAr = 'جوهرة';
+        else if (u.startsWith('token')) unitAr = 'توكن';
+        else if (u.startsWith('follower')) unitAr = 'متابع';
+        else if (u.startsWith('view')) unitAr = 'مشاهدة';
+        else if (u.startsWith('like')) unitAr = 'إعجاب';
+        else if (u.startsWith('month')) unitAr = 'شهر';
+        else if (u.startsWith('day')) unitAr = 'يوم';
+
+        const lead = unitAr === 'روبوكس' ? 'شحن ' : (unitAr === 'ألماسة' ? 'ألماس ' : '');
+        const core = `${lead}${brandAr} — ${numStr} ${unitAr}`.trim();
+        return regionAr ? `${core} (${regionAr})` : core;
+      }
+
+      if (brandAr) {
+        const cleanRest = s
+          .replace(/\([^)]*\)/g, '')
+          .replace(/\b(global|worldwide|taiwan|tw|mena|usa|us|top\s*up|topup|diamonds?|robux|uc|coins?)\b/gi, '')
+          .trim();
+        const core = cleanRest ? `${brandAr} — ${cleanRest}` : brandAr;
+        return regionAr && !core.includes(regionAr) ? `${core} (${regionAr})` : core;
+      }
+
+      return regionAr ? `${s.replace(/\([^)]*\)/g, '').trim()} (${regionAr})` : s;
     }
 
     function createCardHTML(brand, idx) {
@@ -3063,7 +2981,7 @@
         <div class="brand-card" onclick="openBrand('${brand.id}')">
           <div class="brand-cover" style="background: ${brand.gradient}">
             <div class="app-icon-wrap">
-              <img src="${imgSrc}" data-orig-src="${brand.primaryImg}" alt="${brand.name}" width="84" height="84" decoding="async" ${loadingAttr} onload="markLoaded(this)" onerror="handleImgFallback(this, '${brand.slug}', '${brand.badge}')" />
+              <img src="${imgSrc}" data-orig-src="${brand.primaryImg}" alt="${brand.name}" width="84" height="84" decoding="async" ${loadingAttr} onload="markLoaded(this)" onerror="this.parentElement.classList.add('loaded'); this.parentElement.innerHTML = getDistinctBrandEmblemSvg('${brand.name.replace(/'/g, "\\'")}', '${brand.badge}');" />
             </div>
           </div>
           <div class="brand-info">
@@ -3083,11 +3001,7 @@
 
     const MAIN_STORE_SECTIONS = [
       {
-        id: 'cards',
-        name: 'البطاقات الرقمية والمتاجر',
-        en: 'DIGITAL GIFT CARDS',
-        icon: '💳',
-        badge: 'CARDS',
+        id: 'cards', name: 'البطاقات الرقمية والمتاجر', en: 'DIGITAL GIFT CARDS', icon: '💳', badge: 'CARDS',
         gradient: 'linear-gradient(135deg, #0c4a6e 0%, #0284c7 100%)',
         desc: 'جوجل بلاي، آيتونز أبل، أمازون، بلايستيشن، ستيم، ريزر جولد والمزيد',
         marginCat: 'card',
@@ -3101,11 +3015,7 @@
         ]
       },
       {
-        id: 'games',
-        name: 'شحن الألعاب المباشر',
-        en: 'DIRECT GAME TOP-UP',
-        icon: '🎮',
-        badge: 'GAMES',
+        id: 'games', name: 'شحن الألعاب المباشر', en: 'DIRECT GAME TOP-UP', icon: '🎮', badge: 'GAMES',
         gradient: 'linear-gradient(135deg, #78350f 0%, #d97706 100%)',
         desc: 'ببجي، فري فاير، روبلوكس، موبايل ليجند، جواكر، كلاش، كول أوف ديوتي',
         marginCat: 'game',
@@ -3121,11 +3031,7 @@
         ]
       },
       {
-        id: 'live_apps',
-        name: 'تطبيقات اللايف والدردشة',
-        en: 'LIVE & CHAT APPS',
-        icon: '🎙️',
-        badge: 'LIVE APPS',
+        id: 'live_apps', name: 'تطبيقات اللايف والدردشة', en: 'LIVE & CHAT APPS', icon: '🎙️', badge: 'LIVE APPS',
         gradient: 'linear-gradient(135deg, #500724 0%, #be185d 100%)',
         desc: 'عملات تيك توك، بيجو لايف، تانجو، بوبو لايف، يلا لودو، لايكي، سول شيل',
         marginCat: 'app',
@@ -3138,14 +3044,10 @@
         ]
       },
       {
-        id: 'social_boost',
-        name: 'رشق المواقع والسوشيال ميديا',
-        en: 'SOCIAL MEDIA BOOST',
-        icon: '🚀',
-        badge: 'BOOST',
+        id: 'social_boost', name: 'رشق المواقع والسوشيال ميديا', en: 'SOCIAL MEDIA BOOST', icon: '🚀', badge: 'BOOST',
         gradient: 'linear-gradient(135deg, #064e3b 0%, #0d9488 100%)',
         desc: 'متابعين، مشاهدات، لايكات وتفاعل إنستغرام، تيك توك، يوتيوب، تيليجرام، فيسبوك',
-        marginCat: 'app',
+        marginCat: 'boost',
         subcategories: [
           { id: 'boost_instagram', name: 'خدمات إنستغرام (Instagram)', badge: 'INSTAGRAM', gradient: 'linear-gradient(135deg, #831843 0%, #db2777 100%)', primaryImg: 'images/ai_apps.jpg', slug: 'instagram', keywords: ['instagram', 'انستغرام', 'إنستغرام'] },
           { id: 'boost_tiktok', name: 'رشق ومشاهدات تيك توك (TikTok)', badge: 'TIKTOK BOOST', gradient: 'linear-gradient(135deg, #111827 0%, #be185d 100%)', primaryImg: 'images/tiktok.jpg', slug: 'tiktok_boost', keywords: ['tiktok', 'تيك توك'] },
@@ -3155,14 +3057,10 @@
         ]
       },
       {
-        id: 'subscriptions',
-        name: 'الاشتراكات والخدمات الرقمية',
-        en: 'PREMIUM SUBSCRIPTIONS',
-        icon: '🎬',
-        badge: 'VIP',
+        id: 'subscriptions', name: 'الاشتراكات والخدمات الرقمية', en: 'PREMIUM SUBSCRIPTIONS', icon: '🎬', badge: 'VIP',
         gradient: 'linear-gradient(135deg, #2e1065 0%, #6d28d9 100%)',
         desc: 'نتفليكس، شاهد VIP، شات جي بي تي بلس، كانفا برو، سبوتيفاي، يوتيوب بريميوم',
-        marginCat: 'app',
+        marginCat: 'subscription',
         subcategories: [
           { id: 'sub_streaming', name: 'نتفليكس وشاهد VIP (Netflix / Shahid)', badge: 'STREAMING', gradient: 'linear-gradient(135deg, #7f1d1d 0%, #991b1b 100%)', primaryImg: 'images/streaming.jpg', slug: 'streaming', keywords: ['netflix', 'shahid', 'osn', 'disney', 'iptv', 'نتفليكس', 'شاهد'] },
           { id: 'sub_ai_design', name: 'شات جي بي تي وكانفا (AI & Design)', badge: 'AI / PRO', gradient: 'linear-gradient(135deg, #064e3b 0%, #059669 100%)', primaryImg: 'images/ai_apps.jpg', slug: 'ai_apps', keywords: ['chatgpt', 'canva', 'openai', 'midjourney', 'كانفا', 'شات'] },
@@ -3189,11 +3087,7 @@
       if (!sec) return [];
       const allSecBrands = getBrandsForMainSection(mainSecId);
       const fallbackSub = sec.subcategories[sec.subcategories.length - 1];
-
-      return allSecBrands.filter(b => {
-        if (b.subCatId) return b.subCatId === subId;
-        return fallbackSub && fallbackSub.id === subId;
-      });
+      return allSecBrands.filter(b => b.subCatId ? b.subCatId === subId : (fallbackSub && fallbackSub.id === subId));
     }
 
     function renderMainCategoriesGrid() {
@@ -3228,9 +3122,7 @@
 
     function renderAllSections() {
       const numGrid = document.getElementById('grid-numbers-priority');
-      if (numGrid) {
-        numGrid.innerHTML = catalog.filter(b => b.cat === 'numbers').map((b, i) => createCardHTML(b, i)).join('');
-      }
+      if (numGrid) numGrid.innerHTML = catalog.filter(b => b.cat === 'numbers').map((b, i) => createCardHTML(b, i)).join('');
       renderMainCategoriesGrid();
       applyCachedImagesToDom();
     }
@@ -3239,10 +3131,7 @@
       const bar = document.getElementById('categoryBreadcrumb');
       if (!bar) return;
 
-      const parts = [
-        `<button type="button" class="breadcrumb-link" onclick="goHome()">القسم الرئيسي</button>`
-      ];
-
+      const parts = [`<button type="button" class="breadcrumb-link" onclick="goHome()">القسم الرئيسي</button>`];
       if (activeBrand && activeBrand.isNumberService) {
         parts.push(`<span>/</span>`);
         if (activeNumberServicePkg) {
@@ -3278,31 +3167,17 @@
       } else if (activeBrand) {
         parts.push(`<span>/</span><strong style="color:#fff;">${activeBrand.name}</strong>`);
       }
-
       bar.innerHTML = parts.join(' ');
     }
 
     function handleCategoryBack() {
       if (activeBrand && activeBrand.isNumberService) {
-        if (activeNumberServicePkg) {
-          openBrand('numbers');
-          return;
-        }
-        goHome();
-        return;
+        if (activeNumberServicePkg) { openBrand('numbers'); return; }
+        goHome(); return;
       }
-      if (activeBrand && activeSubcategoryId && activeMainSectionId) {
-        openSubcategory(activeMainSectionId, activeSubcategoryId);
-        return;
-      }
-      if (activeBrand && activeMainSectionId) {
-        openMainSection(activeMainSectionId);
-        return;
-      }
-      if (activeSubcategoryId && activeMainSectionId) {
-        openMainSection(activeMainSectionId);
-        return;
-      }
+      if (activeBrand && activeSubcategoryId && activeMainSectionId) { openSubcategory(activeMainSectionId, activeSubcategoryId); return; }
+      if (activeBrand && activeMainSectionId) { openMainSection(activeMainSectionId); return; }
+      if (activeSubcategoryId && activeMainSectionId) { openMainSection(activeMainSectionId); return; }
       goHome();
     }
 
@@ -3332,16 +3207,15 @@
       pkgGrid.innerHTML = sec.subcategories.map((sub, idx) => {
         const subBrands = getBrandsForSubcategory(sec.id, sub.id);
         const pkgCount = subBrands.reduce((acc, b) => acc + (Array.isArray(b.items) ? b.items.length : 0), 0);
-        const countLabel = subBrands.length > 0
-          ? `${subBrands.length} فئة • ${pkgCount} باقة`
-          : 'اضغط لعرض الفئات المتوفرة';
+        const countLabel = subBrands.length > 0 ? `${subBrands.length} فئة • ${pkgCount} باقة` : 'اضغط لعرض الفئات المتوفرة';
+        const subSvg = getDistinctBrandEmblemSvg(sub.slug + ' ' + sub.name, sub.badge);
 
         return `
           <div class="brand-card" onclick="openSubcategory('${sec.id}', '${sub.id}')">
             <div class="brand-cover" style="background: ${sub.gradient}">
               <span class="pkg-badge">${sub.badge}</span>
-              <div class="app-icon-wrap">
-                <img src="${sub.primaryImg}" data-orig-src="${sub.primaryImg}" alt="${sub.name}" width="84" height="84" decoding="async" ${idx < 6 ? 'loading="eager"' : 'loading="lazy"'} onload="markLoaded(this)" onerror="handleImgFallback(this, '${sub.slug}', '${sub.badge}')" />
+              <div class="app-icon-wrap loaded">
+                ${subSvg}
               </div>
             </div>
             <div class="brand-info">
@@ -3352,7 +3226,6 @@
         `;
       }).join('');
 
-      applyCachedImagesToDom();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -3372,7 +3245,7 @@
       document.getElementById('categoryView').style.display = 'block';
       document.getElementById('countryToolbar').style.display = 'none';
 
-      document.getElementById('catImgBox').innerHTML = `<img src="${sub.primaryImg}" data-orig-src="${sub.primaryImg}" alt="${sub.name}" decoding="async" onerror="handleImgFallback(this, '${sub.slug}', '${sub.badge}')" />`;
+      document.getElementById('catImgBox').innerHTML = getDistinctBrandEmblemSvg(sub.slug + ' ' + sub.name, sub.badge);
       document.getElementById('catTitle').innerText = sub.name;
       document.getElementById('catSubtitle').innerText = `ضمن قسم ${sec.name} • اختر المنتج أو الباقة`;
       const backBtn = document.getElementById('catBackBtn');
@@ -3443,12 +3316,8 @@
 
       missing.forEach(c => { providerLoadingSet[c] = true; });
       await Promise.all(missing.map(async (code) => {
-        try {
-          await loadCountriesForProduct(code);
-        } catch (_) {}
-        finally {
-          delete providerLoadingSet[code];
-        }
+        try { await loadCountriesForProduct(code); } catch (_) {}
+        finally { delete providerLoadingSet[code]; }
       }));
 
       if (activeNumberServicePkg && targetCodes.includes(activeNumberServicePkg.productCode)) {
@@ -3498,16 +3367,11 @@
 
       const rawClean = filterAndRankCleanCountries(providerCountriesCache[activeNumberServicePkg.productCode] || []);
       const queryText = String(document.getElementById('gridCountrySearchInput')?.value || '').trim().toLowerCase();
-
-      const minPrice = rawClean.length
-        ? Math.min(...rawClean.map(c => Number(c.basePrice || 0)).filter(n => n > 0))
-        : 0;
+      const minPrice = rawClean.length ? Math.min(...rawClean.map(c => Number(c.basePrice || 0)).filter(n => n > 0)) : 0;
 
       let list = rawClean.filter(c => {
         if (!queryText) return true;
-        const labelAr = formatCountryLabel(c.country).toLowerCase();
-        const code = String(c.country || '').toLowerCase();
-        return labelAr.includes(queryText) || code.includes(queryText);
+        return formatCountryLabel(c.country).toLowerCase().includes(queryText) || String(c.country || '').toLowerCase().includes(queryText);
       });
 
       if (currentCountrySortMode === 'popular') {
@@ -3551,11 +3415,8 @@
         const isPopular = POPULAR_COUNTRIES_RANK.has(c.country);
 
         let topTagHtml = '';
-        if (isCheapest) {
-          topTagHtml = `<span class="pkg-tag-top tag-cheapest">الأرخص</span>`;
-        } else if (isPopular) {
-          topTagHtml = `<span class="pkg-tag-top tag-popular">الأكثر طلباً</span>`;
-        }
+        if (isCheapest) topTagHtml = `<span class="pkg-tag-top tag-cheapest">الأرخص</span>`;
+        else if (isPopular) topTagHtml = `<span class="pkg-tag-top tag-popular">الأكثر طلباً</span>`;
 
         const countNum = Number(c.availableCount || 0);
         const subInfo = countNum > 0 ? `متوفر (${countNum.toLocaleString()} رقم)` : 'متوفر';
@@ -3565,9 +3426,7 @@
             <div class="pkg-cover" style="background: ${activeBrand.gradient}">
               <span class="pkg-badge">${activeNumberServicePkg.title}</span>
               ${topTagHtml}
-              <div class="pkg-icon-box">
-                ${flagCardHtml}
-              </div>
+              <div class="pkg-icon-box">${flagCardHtml}</div>
             </div>
             <div class="pkg-body">
               <div>
@@ -3589,11 +3448,11 @@
       }
 
       document.getElementById('countryToolbar').style.display = 'none';
-      const imgSrc = brand.externalImg || objectUrlCache[brand.primaryImg] || brand.primaryImg;
       const pkgGrid = document.getElementById('packagesGrid');
 
-      pkgGrid.innerHTML = brand.items.map(item => {
+      pkgGrid.innerHTML = brand.items.map((item, idx) => {
         const isNum = Boolean(brand.isNumberService);
+        const localizedTitle = isNum ? item.title : formatArabicPackageTitle(item.title, brand.name);
         const lowestBase = isNum
           ? (getLowestBasePriceForProduct(item.productCode) ?? Number(item.fallbackBasePrice || 0.25))
           : null;
@@ -3605,28 +3464,25 @@
           : (dynamicFoxSell !== null ? `${dynamicFoxSell.toFixed(2)}$` : item.price);
         const subText = isNum ? 'اختر الخدمة ثم الدولة' : (item.sub || 'تسليم تلقائي فوري');
         const btnLabel = isNum ? 'عرض الدول' : 'شراء الآن';
-        const safeTitle = item.title.replace(/'/g, "\'");
+        const safeTitle = localizedTitle.replace(/'/g, "\\'");
         const onClickAction = isNum
           ? `openNumberServiceCountries('${safeTitle}')`
           : `openOrderModal('${safeTitle}', '${displayPrice}')`;
         const priceLabel = isNum
           ? `السعر النهائي يبدأ من: ${displayPrice}`
           : `السعر النهائي: ${displayPrice}`;
-        const customIconSvg = isNum ? (NUMBER_SERVICE_ICONS[item.iconKey] || NUMBER_SERVICE_ICONS.other) : '';
         const iconContentHtml = isNum
-          ? customIconSvg
-          : `<img src="${imgSrc}" data-orig-src="${brand.primaryImg}" alt="${brand.name}" decoding="async" onerror="handleImgFallback(this, '${brand.slug}', '${brand.badge}')" />`;
+          ? (NUMBER_SERVICE_ICONS[item.iconKey] || NUMBER_SERVICE_ICONS.other)
+          : getDistinctBrandEmblemSvg(`${brand.name} ${localizedTitle} ${idx}`, item.title || brand.badge);
 
         return `
           <div class="pkg-card">
             <div class="pkg-cover" style="background: ${brand.gradient}">
               <span class="pkg-badge">${brand.name}</span>
-              <div class="pkg-icon-box">
-                ${iconContentHtml}
-              </div>
+              <div class="pkg-icon-box">${iconContentHtml}</div>
             </div>
             <div class="pkg-body">
-              <div class="pkg-title">${item.title}</div>
+              <div class="pkg-title">${localizedTitle}</div>
               <div class="pkg-sub">${subText}</div>
               <div class="pkg-price">${priceLabel}</div>
               <button class="buy-btn" onclick="${onClickAction}">${btnLabel}</button>
@@ -3634,7 +3490,6 @@
           </div>
         `;
       }).join('');
-      applyCachedImagesToDom();
     }
 
     function openBrand(brandId) {
@@ -3657,16 +3512,16 @@
       document.getElementById('countryToolbar').style.display = 'none';
 
       const imgSrc = activeBrand.externalImg || objectUrlCache[activeBrand.primaryImg] || activeBrand.primaryImg;
-
-      document.getElementById('catImgBox').innerHTML = `<img src="${imgSrc}" data-orig-src="${activeBrand.primaryImg}" alt="${activeBrand.name}" decoding="async" onerror="handleImgFallback(this, '${activeBrand.slug}', '${activeBrand.badge}')" />`;
+      document.getElementById('catImgBox').innerHTML = activeBrand.isNumberService
+        ? `<img src="${imgSrc}" data-orig-src="${activeBrand.primaryImg}" alt="${activeBrand.name}" decoding="async" onerror="handleImgFallback(this, '${activeBrand.slug}', '${activeBrand.badge}')" />`
+        : getDistinctBrandEmblemSvg(activeBrand.name + ' ' + activeBrand.slug, activeBrand.badge);
       document.getElementById('catTitle').innerText = `قسم ${activeBrand.name}`;
       document.getElementById('catSubtitle').innerText = `طريقة التسليم: ${activeBrand.method}`;
 
       const backBtn = document.getElementById('catBackBtn');
       if (backBtn) {
-        if (activeBrand.isNumberService) {
-          backBtn.innerText = '➜ رجوع للقسم الرئيسي';
-        } else if (activeSubcategoryId && activeMainSectionId) {
+        if (activeBrand.isNumberService) backBtn.innerText = '➜ رجوع للقسم الرئيسي';
+        else if (activeSubcategoryId && activeMainSectionId) {
           const mSec = MAIN_STORE_SECTIONS.find(s => s.id === activeMainSectionId);
           const sObj = mSec?.subcategories.find(sc => sc.id === activeSubcategoryId);
           backBtn.innerText = sObj ? `➜ رجوع إلى ${sObj.name}` : '➜ رجوع';
@@ -3680,11 +3535,8 @@
 
       updateCategoryBreadcrumb();
       renderPackagesGrid(activeBrand);
-      if (activeBrand.isNumberService) {
-        prefetchNumberPricesForBrand(activeBrand);
-      } else if (activeBrand.isFoxReload && activeBrand.foxProductId) {
-        refreshSingleFoxBrandPrices(activeBrand);
-      }
+      if (activeBrand.isNumberService) prefetchNumberPricesForBrand(activeBrand);
+      else if (activeBrand.isFoxReload && activeBrand.foxProductId) refreshSingleFoxBrandPrices(activeBrand);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -3714,9 +3566,7 @@
       }
       const res = await fetch(`${API_BASE_URL}/api/5sim/prices?product=${encodeURIComponent(code)}`);
       const json = await res.json().catch(() => ({}));
-      if (!res.ok || !Array.isArray(json.countries)) {
-        throw new Error(json.error || 'تعذر جلب الدول');
-      }
+      if (!res.ok || !Array.isArray(json.countries)) throw new Error(json.error || 'تعذر جلب الدول');
       const cleaned = filterAndRankCleanCountries(json.countries);
       providerCountriesCache[code] = cleaned;
       saveCachedProductCountries(code, cleaned);
@@ -3727,9 +3577,7 @@
       const summaryEl = document.getElementById('mCountrySummary');
       if (!summaryEl) return;
       const promo = String(window.__hayaNumbersPromoNote || '').trim();
-      const promoHtml = promo
-        ? `<div class="country-promo-line">✨ ${promo}</div>`
-        : '';
+      const promoHtml = promo ? `<div class="country-promo-line">✨ ${promo}</div>` : '';
       const countNum = Number(availableCount);
       const availHtml = Number.isFinite(countNum) && countNum > 0
         ? `<div class="country-avail-tag">متوفر حالياً (${countNum.toLocaleString()} رقم)</div>`
@@ -3737,8 +3585,7 @@
 
       summaryEl.innerHTML =
         `الدولة: <strong>${labelText}</strong> | السعر النهائي المعتمد: <span class="country-price-tag">${priceText}</span>` +
-        availHtml +
-        promoHtml;
+        availHtml + promoHtml;
     }
 
     function handleCountrySelectionChange() {
@@ -3763,23 +3610,16 @@
 
       const finalPrice = applyNumberProfitMargin(chosen.basePrice);
       const countNum = Number(chosen.availableCount || 0);
-      const hasStock = countNum > 0;
-      const countryPlainLabel = formatCountryLabel(chosen.country);
-
       activePackage.selectedCountry = chosen.country;
-      activePackage.selectedCountryLabel = countryPlainLabel;
+      activePackage.selectedCountryLabel = formatCountryLabel(chosen.country);
       activePackage.selectedOperator = chosen.recommendedOperator || '';
       activePackage.quotedFinalPrice = finalPrice;
       activePackage.price = `${finalPrice.toFixed(2)}$`;
 
       document.getElementById('mPkgName').innerText =
         `الخدمة: ${activePackage.title} — الدولة: ${activePackage.selectedCountryLabel} — السعر النهائي: ${activePackage.price}`;
-
       renderCountrySummaryBox(activePackage.selectedCountryLabel, activePackage.price, countNum);
-      setCountryUnavailableAlert(
-        !hasStock,
-        `أرقام غير متوفرة حالياً لدولة (${activePackage.selectedCountryLabel}) — يرجى اختيار دولة أخرى.`
-      );
+      setCountryUnavailableAlert(countNum <= 0, `أرقام غير متوفرة حالياً لدولة (${activePackage.selectedCountryLabel}) — يرجى اختيار دولة أخرى.`);
     }
 
     function filterCountryOptions() {
@@ -3790,11 +3630,7 @@
 
       const list = filterAndRankCleanCountries(providerCountriesCache[activePackage.productCode] || []);
       const filtered = queryText
-        ? list.filter(c => {
-            const label = formatCountryLabel(c.country).toLowerCase();
-            const code = String(c.country || '').toLowerCase();
-            return label.includes(queryText) || code.includes(queryText);
-          })
+        ? list.filter(c => formatCountryLabel(c.country).toLowerCase().includes(queryText) || String(c.country || '').toLowerCase().includes(queryText))
         : list;
 
       if (!filtered.length) {
@@ -3806,44 +3642,31 @@
       }
 
       const prevSelected = activePackage.selectedCountry || selectEl.value;
-      selectEl.innerHTML = filtered.map(c => {
-        const finalPrice = applyNumberProfitMargin(c.basePrice);
-        return `<option value="${c.country}">${formatCountryLabel(c.country)} — ${finalPrice.toFixed(2)}$</option>`;
-      }).join('');
-
-      if (filtered.some(c => c.country === prevSelected)) {
-        selectEl.value = prevSelected;
-      } else {
-        selectEl.value = filtered[0].country;
-      }
+      selectEl.innerHTML = filtered.map(c => `<option value="${c.country}">${formatCountryLabel(c.country)} — ${applyNumberProfitMargin(c.basePrice).toFixed(2)}$</option>`).join('');
+      selectEl.value = filtered.some(c => c.country === prevSelected) ? prevSelected : filtered[0].country;
       handleCountrySelectionChange();
     }
 
     function populateCountryOptionsForPackage(pkg) {
       const selectEl = document.getElementById('mCountrySelect');
       if (!selectEl) return;
-
       const list = filterAndRankCleanCountries(providerCountriesCache[pkg.productCode] || []);
       if (!list.length) {
         selectEl.innerHTML = `<option value="">أرقام غير متوفرة حالياً</option>`;
         handleCountrySelectionChange();
         return;
       }
-
       const targetCode = pkg.selectedCountry || selectEl.value || list[0].country;
       filterCountryOptions();
-      if (list.some(c => c.country === targetCode)) {
-        selectEl.value = targetCode;
-      } else {
-        selectEl.value = list[0].country;
-      }
+      selectEl.value = list.some(c => c.country === targetCode) ? targetCode : list[0].country;
       handleCountrySelectionChange();
     }
 
     async function openOrderModal(pkgTitle, pkgPrice, preselectedCountryCode = '') {
-      const brandPkg = activeBrand ? activeBrand.items.find(i => i.title === pkgTitle) : null;
+      const brandPkg = activeBrand ? activeBrand.items.find(i => i.title === pkgTitle || formatArabicPackageTitle(i.title, activeBrand.name) === pkgTitle) : null;
       const isNum = Boolean(activeBrand && activeBrand.isNumberService);
       const isFox = Boolean(activeBrand && activeBrand.isFoxReload);
+      const displayTitle = isNum ? pkgTitle : formatArabicPackageTitle(pkgTitle, activeBrand ? activeBrand.name : '');
 
       const initialVerified = (!isNum && brandPkg && Number.isFinite(Number(brandPkg.basePrice)) && Number(brandPkg.basePrice) > 0)
         ? applySectionProfitMargin(Number(brandPkg.basePrice), activeBrand.cat)
@@ -3851,7 +3674,7 @@
       const initialPriceStr = (!isNum && initialVerified > 0) ? `${initialVerified.toFixed(2)}$` : pkgPrice;
 
       activePackage = {
-        title: pkgTitle,
+        title: displayTitle,
         price: initialPriceStr,
         quotedFinalPrice: initialVerified,
         isNumberService: isNum,
@@ -3870,7 +3693,7 @@
       setCountryUnavailableAlert(false);
 
       document.getElementById('mTitle').innerText = `تأكيد الطلب — ${activeBrand.name}`;
-      document.getElementById('mPkgName').innerText = `الفئة: ${pkgTitle} — السعر النهائي: ${initialPriceStr}`;
+      document.getElementById('mPkgName').innerText = `الفئة: ${displayTitle} — السعر النهائي: ${initialPriceStr}`;
 
       const countryBox = document.getElementById('mCountryBox');
       const summaryEl = document.getElementById('mCountrySummary');
@@ -3895,7 +3718,6 @@
         selectEl.innerHTML = `<option value="">جارٍ التحميل...</option>`;
         summaryEl.innerHTML = 'جارٍ جلب الدول والسعر النهائي...';
         document.getElementById('orderModal').style.display = 'flex';
-
         try {
           await loadCountriesForProduct(activePackage.productCode);
           populateCountryOptionsForPackage(activePackage);
@@ -3906,27 +3728,25 @@
       } else {
         countryBox.style.display = 'none';
         document.getElementById('orderModal').style.display = 'flex';
-
-        // Live real-time price refresh for FoxReload item right as customer opens confirmation
         if (isFox && activePackage.foxProductId) {
-          document.getElementById('mPkgName').innerText = `الفئة: ${pkgTitle} — السعر النهائي: ${initialPriceStr} (جارٍ تأكيد السعر اللحظي...)`;
+          document.getElementById('mPkgName').innerText = `الفئة: ${displayTitle} — السعر النهائي: ${initialPriceStr} (جارٍ تأكيد السعر اللحظي...)`;
           try {
             await refreshSingleFoxBrandPrices(activeBrand);
-            const updatedPkg = activeBrand.items.find(i => i.foxItemId === activePackage.foxItemId || i.title === pkgTitle);
+            const updatedPkg = activeBrand.items.find(i => i.foxItemId === activePackage.foxItemId || formatArabicPackageTitle(i.title, activeBrand.name) === displayTitle);
             if (updatedPkg && Number.isFinite(Number(updatedPkg.basePrice)) && Number(updatedPkg.basePrice) > 0) {
               const liveFinal = applySectionProfitMargin(Number(updatedPkg.basePrice), activeBrand.cat);
               activePackage.basePrice = Number(updatedPkg.basePrice);
               activePackage.quotedFinalPrice = liveFinal;
               activePackage.price = `${liveFinal.toFixed(2)}$`;
-              document.getElementById('mPkgName').innerText = `الفئة: ${pkgTitle} — السعر النهائي المعتمد: ${activePackage.price}`;
+              document.getElementById('mPkgName').innerText = `الفئة: ${displayTitle} — السعر النهائي المعتمد: ${activePackage.price}`;
               if (Math.abs(liveFinal - initialVerified) > 0.009) {
                 setPriceRefreshAlert(true, `تم تحديث السعر لحظياً إلى ${activePackage.price} وفق سعر المزوّد الحالي.`);
               }
             } else {
-              document.getElementById('mPkgName').innerText = `الفئة: ${pkgTitle} — السعر النهائي المعتمد: ${initialPriceStr}`;
+              document.getElementById('mPkgName').innerText = `الفئة: ${displayTitle} — السعر النهائي المعتمد: ${initialPriceStr}`;
             }
           } catch (_) {
-            document.getElementById('mPkgName').innerText = `الفئة: ${pkgTitle} — السعر النهائي المعتمد: ${initialPriceStr}`;
+            document.getElementById('mPkgName').innerText = `الفئة: ${displayTitle} — السعر النهائي المعتمد: ${initialPriceStr}`;
           }
         }
       }
@@ -3951,9 +3771,7 @@
         text += `• الدولة: ${activePackage.selectedCountryLabel}${activePackage.selectedCountry ? ` (${activePackage.selectedCountry})` : ''}\n`;
       }
       text += `• السعر النهائي: ${activePackage.price}\n`;
-      if (activeBrand.needId && pid) {
-        text += `• الـ ID / الحساب: ${pid}\n`;
-      }
+      if (activeBrand.needId && pid) text += `• الـ ID / الحساب: ${pid}\n`;
       text += `يرجى تأكيد الطلب وتزويدي بطريقة الدفع.`;
 
       window.open(`${WHATSAPP_URL}?text=${encodeURIComponent(text)}`, '_blank');
@@ -4009,11 +3827,10 @@
       document.getElementById('topupModal').style.display = 'none';
     }
 
-
     // ========================================================================
     // Admin Tabs, FoxReload Live Catalog & Real-Time Pricing Engine
     // ========================================================================
-    window.__hayaSectionMargins = { game: 15, card: 15, app: 15 };
+    window.__hayaSectionMargins = { game: 15, card: 15, app: 15, boost: 15, subscription: 15 };
 
     function switchAdminTab(tabId, btn) {
       document.querySelectorAll('.admin-sec-tab-btn').forEach(b => b.classList.remove('active'));
@@ -4024,7 +3841,7 @@
     }
 
     function syncSectionMarginsUi() {
-      const m = window.__hayaSectionMargins || { game: 15, card: 15, app: 15 };
+      const m = window.__hayaSectionMargins || { game: 15, card: 15, app: 15, boost: 15, subscription: 15 };
       const setV = (id, v) => {
         const el = document.getElementById(id);
         if (el && document.activeElement !== el) el.value = String(Number(v) || 0);
@@ -4032,13 +3849,16 @@
       setV('marginGameInput', m.game);
       setV('marginCardInput', m.card);
       setV('marginAppInput', m.app);
+      setV('marginBoostInput', m.boost ?? m.app ?? 15);
+      setV('marginSubscriptionInput', m.subscription ?? m.app ?? 15);
     }
 
     function applySectionProfitMargin(basePrice, cat) {
       const num = parseFloat(String(basePrice || '0').replace(/[^0-9.]/g, ''));
       if (!Number.isFinite(num) || num <= 0) return 0;
-      const margins = window.__hayaSectionMargins || { game: 15, card: 15, app: 15 };
-      const pct = Number(margins[cat] ?? 15);
+      const margins = window.__hayaSectionMargins || { game: 15, card: 15, app: 15, boost: 15, subscription: 15 };
+      const fallback = (cat === 'boost' || cat === 'subscription') ? (margins.app ?? 15) : 15;
+      const pct = Number(margins[cat] ?? fallback);
       return Number((num * (1 + (Number.isFinite(pct) && pct >= 0 ? pct : 0) / 100)).toFixed(2));
     }
 
@@ -4052,19 +3872,21 @@
           }
         });
       });
-      if (activeBrand && activeBrand.isFoxReload) {
-        renderPackagesGrid(activeBrand);
-      }
+      if (activeBrand && activeBrand.isFoxReload) renderPackagesGrid(activeBrand);
     }
 
     async function adminSaveSectionMargins() {
       const g = Number(document.getElementById('marginGameInput')?.value ?? 15);
       const c = Number(document.getElementById('marginCardInput')?.value ?? 15);
       const a = Number(document.getElementById('marginAppInput')?.value ?? 15);
+      const b = Number(document.getElementById('marginBoostInput')?.value ?? 15);
+      const s = Number(document.getElementById('marginSubscriptionInput')?.value ?? 15);
       window.__hayaSectionMargins = {
         game: Number.isFinite(g) && g >= 0 ? g : 0,
         card: Number.isFinite(c) && c >= 0 ? c : 0,
-        app: Number.isFinite(a) && a >= 0 ? a : 0
+        app: Number.isFinite(a) && a >= 0 ? a : 0,
+        boost: Number.isFinite(b) && b >= 0 ? b : 0,
+        subscription: Number.isFinite(s) && s >= 0 ? s : 0
       };
       syncSectionMarginsUi();
       refreshAllFoxPricesInUi();
@@ -4077,1483 +3899,1198 @@
 
     async function refreshFoxReloadBalance() {
       const valEl = document.getElementById('foxReloadBalanceVal');
+      const inlineEl = document.getElementById('foxReloadBalanceInline');
+      const statusEl = document.getElementById('foxReloadStatusLabel');
       const metaEl = document.getElementById('foxReloadBalanceMeta');
       const alertEl = document.getElementById('foxReloadBalanceAlert');
       if (valEl) valEl.innerText = 'جارٍ الجلب...';
+      if (inlineEl) inlineEl.innerText = 'جارٍ الجلب...';
       try {
         const headers = {};
         if (window.__hayaAdminToken) headers['X-Admin-Token'] = window.__hayaAdminToken;
         const res = await fetch(`${API_BASE_URL}/api/foxreload/balance`, { headers });
         const json = await res.json().catch(() => ({}));
-        if (!res.ok || !json.ok) {
-          throw new Error(json?.error || 'تعذر جلب رصيد الفوكس');
-        }
+        if (!res.ok || !json.ok) throw new Error(json?.error || 'تعذر جلب رصيد الفوكس');
         const root = json.data?.data || json.data || {};
-        const balRaw = json.balance ?? root.balance ?? root.usd_balance ?? root.amount ?? root.wallet?.balance;
+        const balRaw = json.balance ?? root.balance ?? root.usd_balance ?? root.amount ?? root.credit;
         if (balRaw !== undefined && balRaw !== null && Number.isFinite(Number(balRaw))) {
           const balNum = Number(balRaw);
+          if (statusEl) statusEl.innerText = 'متصل - تم الاتصال بحساب FoxReload';
+          if (inlineEl) inlineEl.innerText = `${balNum.toFixed(2)}$`;
           if (valEl) valEl.innerText = `${balNum.toFixed(2)}$`;
           if (metaEl) metaEl.innerText = `العملة: ${json.currency || 'USD'} • محدّث الآن`;
           if (alertEl) {
-            alertEl.innerHTML = balNum <= LOW_BALANCE_THRESHOLD
-              ? `<div class="provider-alert-low">⚠️ رصيد الفوكس منخفض (${balNum.toFixed(2)}$).</div>`
-              : `<div class="provider-alert-ok">✅ رصيد الفوكس جاهز لتنفيذ الطلبات.</div>`;
+            alertEl.innerHTML = balNum <= 5
+              ? `<div class="provider-alert-low">⚠️ رصيد الفوكس منخفض (${balNum.toFixed(2)}$) — يُنصح بشحنه لتفادي فشل الطلبات.</div>`
+              : `<div class="provider-alert-ok">✅ متصل بحساب FoxReload والرصيد متاح.</div>`;
           }
         } else {
-          if (valEl) valEl.innerText = 'متصل';
-          if (metaEl) metaEl.innerText = 'تم الاتصال بحساب FoxReload';
+          if (statusEl) statusEl.innerText = 'متصل - تم الاتصال بحساب FoxReload';
+          if (inlineEl) inlineEl.innerText = 'متاح';
+          if (valEl) valEl.innerText = 'متصل (تم التحقق)';
+          if (metaEl) metaEl.innerText = 'الحساب نشط وجاهز لاستقبال الطلبات';
+          if (alertEl) alertEl.innerHTML = `<div class="provider-alert-ok">✅ تم الاتصال بنجاح بحساب FoxReload.</div>`;
         }
       } catch (err) {
-        if (valEl) valEl.innerText = 'غير متاح';
-        if (metaEl) metaEl.innerText = 'تأكد من ضبط RELOADFOX_API_KEY على Render';
-        if (alertEl) alertEl.innerHTML = `<div class="provider-alert-low">❌ ${err.message}</div>`;
+        if (inlineEl) inlineEl.innerText = 'غير متاح';
+        if (valEl) valEl.innerText = 'تعذر الجلب';
+        if (metaEl) metaEl.innerText = 'تحقق من إعدادات FoxReload في السيرفر';
+        if (alertEl) alertEl.innerHTML = `<div class="provider-alert-low">❌ ${err.message || 'خطأ في الاتصال'}</div>`;
       }
     }
 
-    function classifyFoxProductToHierarchy(titleText, catText) {
-      const hay = `${titleText} ${catText}`.toLowerCase();
-
-      // 1. Social Media Boost (رشق المواقع)
-      if (/followers|views|likes|subscribers|boost|رشق|متابعين|مشاهدات|لايكات|تفاعل/.test(hay)) {
-        const sec = MAIN_STORE_SECTIONS.find(s => s.id === 'social_boost');
-        const matchedSub = sec.subcategories.find(sc => sc.keywords.some(k => hay.includes(k))) || sec.subcategories[sec.subcategories.length - 1];
-        return { marginCat: 'app', mainSec: 'social_boost', subCatId: matchedSub.id };
+    function classifyFoxProductToHierarchy(prodTitle, rawCat) {
+      const text = `${prodTitle || ''} ${rawCat || ''}`.toLowerCase();
+      for (const sec of MAIN_STORE_SECTIONS) {
+        for (const sub of sec.subcategories) {
+          if (Array.isArray(sub.keywords) && sub.keywords.some(kw => text.includes(String(kw).toLowerCase()))) {
+            return { marginCat: sec.marginCat, mainSec: sec.id, subCatId: sub.id };
+          }
+        }
       }
-
-      // 2. Subscriptions & VIP (الاشتراكات الرقمية)
-      if (/netflix|shahid|chatgpt|canva|spotify|osn|disney|iptv|anghami|openai|midjourney|نتفليكس|شاهد|كانفا|سبوتيفاي/.test(hay)) {
-        const sec = MAIN_STORE_SECTIONS.find(s => s.id === 'subscriptions');
-        const matchedSub = sec.subcategories.find(sc => sc.keywords.some(k => hay.includes(k))) || sec.subcategories[sec.subcategories.length - 1];
-        return { marginCat: 'app', mainSec: 'subscriptions', subCatId: matchedSub.id };
+      if (/gift|card|voucher|code|play|itunes|steam|razer|amazon|psn|xbox/i.test(text)) {
+        return { marginCat: 'card', mainSec: 'cards', subCatId: 'cards_other' };
       }
-
-      // 3. Live & Chat Apps (تطبيقات اللايف)
-      if (/tiktok|bigo|tango|poppo|likee|yalla|ludo|live|soulchill|azar|hago|imo|تيك توك|بيجو|تانجو|بوبو|لايكي|يلا/.test(hay)) {
-        const sec = MAIN_STORE_SECTIONS.find(s => s.id === 'live_apps');
-        const matchedSub = sec.subcategories.find(sc => sc.keywords.some(k => hay.includes(k))) || sec.subcategories[sec.subcategories.length - 1];
-        return { marginCat: 'app', mainSec: 'live_apps', subCatId: matchedSub.id };
+      if (/follow|follower|view|views|like|likes|subscriber|boost|smm|engagement|رشق|متابع|مشاهد/i.test(text)) {
+        return { marginCat: 'boost', mainSec: 'social_boost', subCatId: 'boost_facebook_other' };
       }
-
-      // 4. Social platforms without explicit "live" keyword
-      if (/instagram|youtube|telegram|facebook|snapchat|twitter|discord/.test(hay)) {
-        const sec = MAIN_STORE_SECTIONS.find(s => s.id === 'social_boost');
-        const matchedSub = sec.subcategories.find(sc => sc.keywords.some(k => hay.includes(k))) || sec.subcategories[sec.subcategories.length - 1];
-        return { marginCat: 'app', mainSec: 'social_boost', subCatId: matchedSub.id };
+      if (/netflix|shahid|spotify|canva|chatgpt|vip|subscription|premium|account|اشتراك/i.test(text)) {
+        return { marginCat: 'subscription', mainSec: 'subscriptions', subCatId: 'sub_music_other' };
       }
-
-      // 5. Digital Gift Cards (البطاقات الرقمية)
-      if (/google play|itunes|apple|playstation|psn|xbox|steam|razer|amazon|nintendo|mastercard|visa|noon|shein|talabat|card|gift|voucher|code|بطاق/.test(hay)) {
-        const sec = MAIN_STORE_SECTIONS.find(s => s.id === 'cards');
-        const matchedSub = sec.subcategories.find(sc => sc.keywords.some(k => hay.includes(k))) || sec.subcategories[sec.subcategories.length - 1];
-        return { marginCat: 'card', mainSec: 'cards', subCatId: matchedSub.id };
+      if (/bigo|tiktok|live|tango|poppo|likee|yalla|ludo|لايف|تيك توك|بيجو/i.test(text)) {
+        return { marginCat: 'app', mainSec: 'live_apps', subCatId: 'live_other' };
       }
-
-      // 6. Games (شحن الألعاب)
-      const sec = MAIN_STORE_SECTIONS.find(s => s.id === 'games');
-      const matchedSub = sec.subcategories.find(sc => sc.keywords.some(k => hay.includes(k))) || sec.subcategories[sec.subcategories.length - 1];
-      return { marginCat: 'game', mainSec: 'games', subCatId: matchedSub.id };
+      return { marginCat: 'game', mainSec: 'games', subCatId: 'games_other' };
     }
 
-    function classifyFoxProductToSection(titleText, catText) {
-      return classifyFoxProductToHierarchy(titleText, catText).marginCat;
+    function integrateFoxProductsIntoCatalog(productsList) {
+      if (!Array.isArray(productsList) || !productsList.length) return;
+      for (let i = catalog.length - 1; i >= 0; i--) {
+        if (catalog[i].isFoxReload) catalog.splice(i, 1);
+      }
+
+      productsList.forEach((prod, idx) => {
+        const rawTitle = prod.title || prod.name || `منتج ${idx + 1}`;
+        const localizedBrandName = formatArabicPackageTitle(rawTitle, '');
+        const prodId = String(prod.id ?? prod.product_id ?? `fox_${idx}`);
+        const cls = classifyFoxProductToHierarchy(rawTitle, prod.category || '');
+        const matchedSec = MAIN_STORE_SECTIONS.find(s => s.id === cls.mainSec);
+        const matchedSub = matchedSec?.subcategories.find(sc => sc.id === cls.subCatId);
+
+        const rawItems = Array.isArray(prod.items) && prod.items.length
+          ? prod.items
+          : [{ id: prodId, title: rawTitle, basePrice: Number(prod.basePrice || prod.price || 1) }];
+
+        const mappedItems = rawItems.map((it, pIdx) => {
+          const rawItemTitle = it.title || it.name || `${localizedBrandName} — باقة ${pIdx + 1}`;
+          const localizedItemTitle = formatArabicPackageTitle(rawItemTitle, localizedBrandName);
+          const baseP = Number(it.basePrice ?? it.price ?? 1);
+          const sellP = applySectionProfitMargin(baseP, cls.marginCat);
+          return {
+            title: localizedItemTitle,
+            price: `${sellP.toFixed(2)}$`,
+            basePrice: baseP,
+            foxProductId: prodId,
+            foxItemId: String(it.id ?? it.item_id ?? `${prodId}_${pIdx}`),
+            requiresPlayerId: Boolean(it.requiresPlayerId ?? prod.requiresPlayerId ?? true),
+            inputLabel: it.inputLabel || prod.inputLabel || 'معرّف اللاعب / الحساب (Player ID):',
+            sub: 'تنفيذ تلقائي فوري'
+          };
+        });
+
+        catalog.push({
+          id: `fox_${prodId}`,
+          slug: matchedSub ? matchedSub.slug : 'pubg',
+          primaryImg: matchedSub ? matchedSub.primaryImg : 'images/pubg.jpg',
+          externalImg: prod.image || '',
+          badge: matchedSub ? matchedSub.badge : 'FOX',
+          cat: cls.marginCat,
+          mainSec: cls.mainSec,
+          subCatId: cls.subCatId,
+          name: localizedBrandName,
+          en: String(rawTitle).toUpperCase(),
+          gradient: matchedSub ? matchedSub.gradient : 'linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%)',
+          method: 'تنفيذ تلقائي فوري عبر النظام',
+          needId: Boolean(prod.requiresPlayerId ?? true),
+          idLabel: prod.inputLabel || 'معرّف اللاعب / الحساب (Player ID):',
+          isFoxReload: true,
+          foxProductId: prodId,
+          items: mappedItems
+        });
+      });
+
+      renderAllSections();
     }
 
-    function getFoxPriorityScore(titleText) {
-      const t = String(titleText || '').toLowerCase();
-      const priorityList = [
-        'pubg', 'free fire', 'roblox', 'mobile legends', 'mlbb', 'tiktok', 'bigo',
-        'jawaker', 'fc mobile', 'fifa', 'call of duty', 'clash', 'yalla ludo',
-        'google play', 'itunes', 'playstation', 'razer', 'steam'
-      ];
-      const idx = priorityList.findIndex(k => t.includes(k));
-      return idx === -1 ? 999 : idx;
-    }
-
-    function resolveFoxBrandVisuals(titleText, cat) {
-      const t = String(titleText || '').toLowerCase();
-      if (t.includes('pubg')) return { slug: 'pubg', primaryImg: 'images/pubg.jpg', badge: 'PUBG', gradient: 'linear-gradient(135deg, #78350f 0%, #d97706 100%)', needId: true, idLabel: 'أدخل Player ID في ببجي:' };
-      if (t.includes('free fire')) return { slug: 'freefire', primaryImg: 'images/freefire.jpg', badge: 'FREE FIRE', gradient: 'linear-gradient(135deg, #7f1d1d 0%, #dc2626 100%)', needId: true, idLabel: 'أدخل Player ID في فري فاير:' };
-      if (t.includes('jawaker')) return { slug: 'jawaker', primaryImg: 'images/jawaker.jpg', badge: 'JAWAKER', gradient: 'linear-gradient(135deg, #7f1d1d 0%, #b91c1c 100%)', needId: true, idLabel: 'أدخل رقم اللاعب في جواكر:' };
-      if (t.includes('clash')) return { slug: 'coc', primaryImg: 'images/coc.jpg', badge: 'CLASH', gradient: 'linear-gradient(135deg, #064e3b 0%, #10b981 100%)', needId: true, idLabel: 'أدخل تاغ القرية / ID:' };
-      if (t.includes('lords')) return { slug: 'lords', primaryImg: 'images/lords.jpg', badge: 'LORDS', gradient: 'linear-gradient(135deg, #172554 0%, #2563eb 100%)', needId: true, idLabel: 'أدخل IGG ID:' };
-      if (t.includes('roblox')) return { slug: 'roblox', primaryImg: 'images/roblox.jpg', badge: 'ROBLOX', gradient: 'linear-gradient(135deg, #111827 0%, #374151 100%)', needId: false };
-      if (t.includes('mobile legends') || t.includes('mlbb')) return { slug: 'mlbb', primaryImg: 'images/mlbb.jpg', badge: 'MLBB', gradient: 'linear-gradient(135deg, #1e1b4b 0%, #4f46e5 100%)', needId: true, idLabel: 'أدخل User ID مع رقم السيرفر:' };
-      if (t.includes('fc mobile') || t.includes('fifa')) return { slug: 'fcmobile', primaryImg: 'images/fcmobile.jpg', badge: 'FC MOBILE', gradient: 'linear-gradient(135deg, #022c22 0%, #059669 100%)', needId: true, idLabel: 'أدخل رقم اللاعب في FC Mobile:' };
-      if (t.includes('call of duty') || t.includes('cod')) return { slug: 'cod', primaryImg: 'images/cod.jpg', badge: 'COD', gradient: 'linear-gradient(135deg, #18181b 0%, #52525b 100%)', needId: true, idLabel: 'أدخل Player ID:' };
-      if (t.includes('razer')) return { slug: 'razer', primaryImg: 'images/razer.jpg', badge: 'RAZER', gradient: 'linear-gradient(135deg, #052e16 0%, #15803d 100%)', needId: false };
-      if (t.includes('google play')) return { slug: 'googleplay', primaryImg: 'images/googleplay.jpg', badge: 'GOOGLE PLAY', gradient: 'linear-gradient(135deg, #0c4a6e 0%, #0284c7 100%)', needId: false };
-      if (t.includes('itunes') || t.includes('apple')) return { slug: 'itunes', primaryImg: 'images/itunes.jpg', badge: 'ITUNES', gradient: 'linear-gradient(135deg, #0f172a 0%, #334155 100%)', needId: false };
-      if (t.includes('playstation') || t.includes('psn')) return { slug: 'psn', primaryImg: 'images/psn.jpg', badge: 'PSN', gradient: 'linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%)', needId: false };
-      if (t.includes('steam')) return { slug: 'steam', primaryImg: 'images/steam.jpg', badge: 'STEAM', gradient: 'linear-gradient(135deg, #090d16 0%, #1e3a8a 100%)', needId: false };
-      if (t.includes('tiktok')) return { slug: 'tiktok', primaryImg: 'images/tiktok.jpg', badge: 'TIKTOK', gradient: 'linear-gradient(135deg, #500724 0%, #be185d 100%)', needId: true, idLabel: 'أدخل اسم المستخدم (Username) في تيك توك:' };
-      if (t.includes('yalla') || t.includes('ludo')) return { slug: 'yallaludo', primaryImg: 'images/yallaludo.jpg', badge: 'YALLA LUDO', gradient: 'linear-gradient(135deg, #78350f 0%, #d97706 100%)', needId: true, idLabel: 'أدخل رقم ID في يلا لودو:' };
-      if (t.includes('netflix') || t.includes('shahid')) return { slug: 'streaming', primaryImg: 'images/streaming.jpg', badge: 'STREAMING', gradient: 'linear-gradient(135deg, #2e1065 0%, #6d28d9 100%)', needId: false };
-
-      if (cat === 'app') return { slug: 'ai_apps', primaryImg: 'images/ai_apps.jpg', badge: 'APP', gradient: 'linear-gradient(135deg, #0369a1 0%, #312e81 100%)', needId: true, idLabel: 'أدخل معرّف الحساب / ID:' };
-      if (cat === 'card') return { slug: 'googleplay', primaryImg: 'images/googleplay.jpg', badge: 'CARD', gradient: 'linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%)', needId: false };
-      return { slug: 'pubg', primaryImg: 'images/pubg.jpg', badge: 'GAME', gradient: 'linear-gradient(135deg, #1e1b4b 0%, #4338ca 100%)', needId: true, idLabel: 'أدخل معرّف اللاعب (Player ID):' };
+    async function fetchFoxReloadPopularCatalog(showStatusToast = false) {
+      const statusEl = document.getElementById('foxCatalogFetchStatus');
+      if (statusEl) statusEl.innerText = '⏳ جارٍ جلب منتجات وأسعار الفوكس...';
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/foxreload/catalog`);
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok || !json.ok || !Array.isArray(json.products)) {
+          throw new Error(json?.error || 'تعذر جلب كتالوج الفوكس');
+        }
+        integrateFoxProductsIntoCatalog(json.products);
+        if (statusEl) {
+          statusEl.innerText = `✅ تم تحديث ${json.products.length} منتجاً من الفوكس بنجاح.`;
+        }
+        if (showStatusToast) showToast(`تم تحديث ${json.products.length} منتجاً من الفوكس.`);
+      } catch (err) {
+        if (statusEl) statusEl.innerText = `⚠️ تعذر تحديث الفوكس: ${err.message || 'خطأ بالاتصال'}`;
+        if (showStatusToast) showToast(err.message || 'تعذر تحديث منتجات الفوكس');
+      }
     }
 
     async function refreshSingleFoxBrandPrices(brand) {
       if (!brand || !brand.foxProductId) return;
-      try {
-        const res = await fetch(`${API_BASE_URL}/api/foxreload/products/${encodeURIComponent(brand.foxProductId)}`);
-        const json = await res.json().catch(() => ({}));
-        if (!res.ok || !json.ok) return;
-        const root = json.data?.data || json.data || {};
-        const subRaw = Array.isArray(root.items) ? root.items : (Array.isArray(root.packages) ? root.packages : []);
-        if (subRaw.length > 0) {
-          const updatedItems = [];
-          subRaw.forEach(sub => {
-            const pkgId = String(sub.id || sub.itemId || sub.item_id || brand.foxProductId).trim();
-            const pkgTitle = String(sub.name || sub.title || sub.label || brand.name).trim();
-            const baseCost = Number(sub.price ?? sub.cost ?? sub.amount ?? sub.unitPrice ?? 0);
-            if (pkgTitle && Number.isFinite(baseCost) && baseCost > 0) {
-              const sell = applySectionProfitMargin(baseCost, brand.cat);
-              updatedItems.push({
-                title: pkgTitle,
-                sub: 'تسليم تلقائي فوري',
-                basePrice: baseCost,
-                price: `${sell.toFixed(2)}$`,
-                foxItemId: pkgId,
-                foxProductId: brand.foxProductId,
-                requiresPlayerId: Boolean(sub.requiresPlayerId || sub.needId || brand.needId),
-                inputLabel: String(sub.inputLabel || brand.idLabel || '')
-              });
-            }
-          });
-          if (updatedItems.length > 0) {
-            brand.items = updatedItems;
-            if (activeBrand && activeBrand.id === brand.id) {
-              renderPackagesGrid(brand);
-            }
-          }
-        }
-      } catch (_) {}
-    }
-
-    async function fetchFoxReloadPopularCatalog(forceRefresh = false) {
-      const statusEl = document.getElementById('foxCatalogFetchStatus');
-      if (statusEl) statusEl.innerText = '⏳ جارٍ جلب الفئات والمنتجات والأسعار اللحظية من FoxReload...';
-
-      try {
-        const url = `${API_BASE_URL}/api/foxreload/catalog${forceRefresh ? '?refresh=1' : ''}`;
-        const res = await fetch(url);
-        const json = await res.json().catch(() => ({}));
-        if (!res.ok || !json.ok) {
-          throw new Error(json?.error || 'تعذر جلب منتجات FoxReload');
-        }
-
-        const products = Array.isArray(json.products) ? json.products : [];
-        products.sort((a, b) => getFoxPriorityScore(a.title) - getFoxPriorityScore(b.title));
-
-        // Keep only 'numbers' and rebuild live FoxReload brands
-        const numbersBrand = catalog.find(b => b.id === 'numbers');
-        catalog.length = 0;
-        if (numbersBrand) catalog.push(numbersBrand);
-
-        let totalPackages = 0;
-        products.forEach((prod, idx) => {
-          if (!prod || !Array.isArray(prod.packages) || prod.packages.length === 0) return;
-          const hierarchy = classifyFoxProductToHierarchy(prod.title, prod.category);
-          const secCat = hierarchy.marginCat;
-          const vis = resolveFoxBrandVisuals(prod.title, secCat);
-
-          const mappedItems = prod.packages.map(pkg => {
-            const baseCost = Number(pkg.basePrice || 0);
-            const sellPrice = applySectionProfitMargin(baseCost, secCat);
-            totalPackages += 1;
-            return {
-              title: pkg.title,
-              sub: 'تسليم تلقائي فوري',
-              basePrice: baseCost,
-              price: `${sellPrice.toFixed(2)}$`,
-              foxItemId: pkg.itemId,
-              foxProductId: prod.id,
-              requiresPlayerId: Boolean(pkg.requiresPlayerId || vis.needId),
-              inputLabel: pkg.inputLabel || vis.idLabel || ''
-            };
-          });
-
-          catalog.push({
-            id: `fox_${prod.id}_${idx}`,
-            slug: vis.slug,
-            primaryImg: vis.primaryImg,
-            externalImg: prod.imageUrl || '',
-            badge: vis.badge,
-            cat: secCat,
-            mainSec: hierarchy.mainSec,
-            subCatId: hierarchy.subCatId,
-            name: prod.title,
-            en: prod.title.toUpperCase(),
-            gradient: vis.gradient,
-            method: 'تسليم تلقائي فوري عبر المزوّد',
-            needId: vis.needId,
-            idLabel: vis.idLabel || 'أدخل معرّف اللاعب / الحساب (ID):',
-            isNumberService: false,
-            isComingSoon: false,
-            isFoxReload: true,
-            foxProductId: prod.id,
-            items: mappedItems
-          });
+      const res = await fetch(`${API_BASE_URL}/api/foxreload/product/${encodeURIComponent(brand.foxProductId)}/items`);
+      const json = await res.json().catch(() => ({}));
+      if (res.ok && json.ok && Array.isArray(json.items) && json.items.length) {
+        brand.items = json.items.map((it, pIdx) => {
+          const rawItemTitle = it.title || it.name || `${brand.name} — باقة ${pIdx + 1}`;
+          const localizedItemTitle = formatArabicPackageTitle(rawItemTitle, brand.name);
+          const baseP = Number(it.basePrice ?? it.price ?? 1);
+          const sellP = applySectionProfitMargin(baseP, brand.cat);
+          return {
+            title: localizedItemTitle,
+            price: `${sellP.toFixed(2)}$`,
+            basePrice: baseP,
+            foxProductId: String(brand.foxProductId),
+            foxItemId: String(it.id ?? it.item_id ?? `${brand.foxProductId}_${pIdx}`),
+            requiresPlayerId: Boolean(it.requiresPlayerId ?? brand.needId ?? true),
+            inputLabel: it.inputLabel || brand.idLabel || 'معرّف اللاعب / الحساب (Player ID):',
+            sub: 'تنفيذ تلقائي فوري'
+          };
         });
-
-        renderAllSections();
-        if (activeBrand && activeBrand.isFoxReload) {
-          const refreshedBrand = catalog.find(b => b.foxProductId === activeBrand.foxProductId);
-          if (refreshedBrand) {
-            activeBrand = refreshedBrand;
-            renderPackagesGrid(activeBrand);
-          }
-        }
-
-        if (statusEl) {
-          statusEl.innerText = products.length > 0
-            ? `✅ تم جلب ${products.length} منتجاً (${totalPackages} باقة) وتحديث الأسعار النهائية.`
-            : '⚠️ لم تُرجع منتجات نشطة حالياً من FoxReload.';
-        }
-        if (forceRefresh) {
-          showToast(products.length > 0 ? `تم تحديث ${products.length} منتجاً من الفوكس.` : 'تم فحص كتالوج الفوكس.');
-        }
-      } catch (err) {
-        if (statusEl) statusEl.innerText = `❌ ${err.message || 'تعذر الجلب من الفوكس'}`;
-        if (forceRefresh) showToast(err.message || 'تعذر الجلب من الفوكس');
       }
     }
 
-    const _origRefreshAllAdminData = refreshAllAdminData;
-    refreshAllAdminData = async function () {
-      await _origRefreshAllAdminData();
-      refreshFoxReloadBalance();
-    };
-
-    syncSectionMarginsUi();
-    initPwaSupport();
-    hydrateLocalPricesCacheOnBoot();
     renderAllSections();
+    hydrateLocalPricesCacheOnBoot();
     renderAdsOnStorefront();
-    renderAdminWalletsList();
-    renderAdminCountryControls();
-    syncExchangeRateUI();
-    syncMarginUI();
-    syncAdsAdminInputs();
-
-    const numbersBrandRef = catalog.find(b => b.id === 'numbers');
-    if (numbersBrandRef) {
-      setTimeout(() => prefetchNumberPricesForBrand(numbersBrandRef), 200);
-    }
-    setTimeout(() => fetchFoxReloadPopularCatalog(false), 350);
+    initPwaSupport();
+    fetchFoxReloadPopularCatalog(false);
   </script>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
       getAuth,
-      onAuthStateChanged,
-      signInWithEmailAndPassword,
       createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
       sendPasswordResetEmail,
       GoogleAuthProvider,
       signInWithPopup,
-      fetchSignInMethodsForEmail,
-      EmailAuthProvider,
-      linkWithCredential,
-      updateProfile,
-      signOut
-    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+      signInWithRedirect,
+      getRedirectResult,
+      signOut,
+      onAuthStateChanged,
+      updateProfile
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
       getFirestore,
       doc,
       getDoc,
       setDoc,
-      addDoc,
       updateDoc,
-      getDocs,
-      onSnapshot,
       collection,
       query,
       where,
+      orderBy,
       limit,
+      getDocs,
+      onSnapshot,
       serverTimestamp
-    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
-      apiKey: "AIzaSyBEhpMRvllM3YE4zfJ60tH-x1TFWGmJI9o",
-      authDomain: "haya-story-store.firebaseapp.com",
-      projectId: "haya-story-store",
-      storageBucket: "haya-story-store.firebasestorage.app",
-      messagingSenderId: "48957636672",
-      appId: "1:48957636672:web:182476cbb202230251dfa5",
-      measurementId: "G-14T9YBVWEB"
+      apiKey: "AIzaSyA53c8yF4gQ8O0r-dG4uK_example_placeholder",
+      authDomain: "haya-story.firebaseapp.com",
+      projectId: "haya-story",
+      storageBucket: "haya-story.appspot.com",
+      messagingSenderId: "1234567890",
+      appId: "1:1234567890:web:abcdef123456"
     };
-
-    const BACKEND_VERIFY_URL = "https://haya-story-api.onrender.com";
-    const EXCLUSIVE_ADMIN_EMAIL = "easyxx1111999@gmail.com";
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
+    const googleProvider = new GoogleAuthProvider();
+    googleProvider.setCustomParameters({ prompt: 'select_account' });
 
-    let unsubUser = null;
-    let unsubOrders = null;
-    let cachedAdminReceipts = [];
-    let cachedAdminUsers = [];
-    let cachedAdminOrders = [];
+    let currentUser = null;
+    let currentUserData = null;
+    let unsubUserDoc = null;
+    let unsubMyOrders = null;
+    let allAdminUsersList = [];
+    let allAdminOrdersList = [];
+    let allAdminReceiptsList = [];
 
     window.__hayaGetAuthHeaders = async function () {
-      const user = auth.currentUser;
-      if (!user) return {};
-      const idToken = await user.getIdToken(false);
+      if (!auth.currentUser) return {};
+      const idToken = await auth.currentUser.getIdToken();
       return { Authorization: `Bearer ${idToken}` };
     };
 
-    onSnapshot(doc(db, "settings", "wallets"), (snap) => {
-      if (snap.exists()) {
-        const data = snap.data() || {};
-        const usdtFromDb = data.usdt || {};
-        window.__hayaWallets = {
-          sham_cash: data.sham_cash !== undefined ? data.sham_cash : DEFAULT_WALLETS.sham_cash,
-          usdt: {
-            address: (usdtFromDb.address && String(usdtFromDb.address).trim())
-              ? String(usdtFromDb.address).trim()
-              : CANONICAL_USDT_TRC20_ADDRESS,
-            qrUrl: usdtFromDb.qrUrl || ""
-          },
-          other: data.other || { address: "", qrUrl: "" }
-        };
-      }
-      renderActiveWalletPreview();
-      renderAdminWalletsList();
-    }, () => {
-      renderActiveWalletPreview();
-      renderAdminWalletsList();
-    });
-
-    onSnapshot(doc(db, "settings", "exchange_rate"), (snap) => {
-      if (snap.exists()) {
-        const rate = Number(snap.data()?.sypPerUsd);
-        if (Number.isFinite(rate) && rate > 0) {
-          window.__hayaExchangeRate = rate;
-        }
-      }
-      syncExchangeRateUI();
-    }, () => {
-      syncExchangeRateUI();
-    });
-
-    onSnapshot(doc(db, "settings", "pricing"), (snap) => {
-      if (snap.exists()) {
-        const data = snap.data() || {};
-        const savedMargin = Number(data.numbersMarginPercent);
-        if (Number.isFinite(savedMargin) && savedMargin >= 0) {
-          window.__hayaNumbersMarginPercent = savedMargin;
-        }
-        window.__hayaNumbersPromoNote = String(data.numbersPromoNote || "");
-        if (data.sectionMargins && typeof data.sectionMargins === "object") {
-          window.__hayaSectionMargins = {
-            game: Number(data.sectionMargins.game ?? 15) || 0,
-            card: Number(data.sectionMargins.card ?? 15) || 0,
-            app: Number(data.sectionMargins.app ?? 15) || 0
-          };
-          syncSectionMarginsUi();
-          refreshAllFoxPricesInUi();
-        }
-      }
-      syncMarginUI();
-      refreshOpenNumberViews();
-    }, () => {
-      syncMarginUI();
-    });
-
-    window.__hayaPersistSectionMarginsToDb = async function (sectionMarginsPayload) {
-      try {
-        await setDoc(doc(db, "settings", "pricing"), {
-          sectionMargins: sectionMarginsPayload,
-          updatedAtIso: new Date().toISOString()
-        }, { merge: true });
-        showToast("تم حفظ هوامش الأقسام في قاعدة البيانات وتحديث الأسعار فوراً.");
-      } catch (err) {
-        showToast("تم التحديث في الصفحة، وتعذر الحفظ في القاعدة: " + (err.message || ""));
-      }
-    };
-
-    onSnapshot(doc(db, "settings", "ads"), (snap) => {
-      if (snap.exists()) {
-        window.__hayaAdsConfig = { ...DEFAULT_ADS_CONFIG, ...(snap.data() || {}) };
-      }
-      renderAdsOnStorefront();
-      syncAdsAdminInputs();
-    }, () => {
-      renderAdsOnStorefront();
-    });
-
-    window.__hayaPersistAdsToDb = async function (adsPayload) {
-      try {
-        await setDoc(doc(db, "settings", "ads"), {
-          ...adsPayload,
-          updatedAtIso: new Date().toISOString()
-        }, { merge: true });
-        showToast("تم حفظ ونشر الإعلانات في قاعدة البيانات بنجاح.");
-      } catch (err) {
-        showToast("تم التحديث في الصفحة، وتعذر الحفظ في القاعدة: " + (err.message || ""));
-      }
-    };
-
-    window.__hayaPersistPricingToDb = async function (payload) {
-      try {
-        await setDoc(doc(db, "settings", "pricing"), {
-          ...payload,
-          updatedAtIso: new Date().toISOString()
-        }, { merge: true });
-        showToast("تم الحفظ في قاعدة البيانات بنجاح.");
-      } catch (err) {
-        showToast("تم التحديث مؤقتاً، وتعذر الحفظ في القاعدة: " + (err.message || ""));
-      }
-    };
-
-    window.adminSaveExchangeRate = async function () {
-      const rate = Number(document.getElementById("adminExchangeRateInput").value);
-      if (!Number.isFinite(rate) || rate <= 0) {
-        showToast("أدخل سعر صرف صحيح أكبر من صفر.");
-        return;
-      }
-      window.__hayaExchangeRate = rate;
-      syncExchangeRateUI();
-      try {
-        await setDoc(doc(db, "settings", "exchange_rate"), {
-          sypPerUsd: rate,
-          updatedAtIso: new Date().toISOString()
-        }, { merge: true });
-        showToast(`تم حفظ سعر الصرف: 1$ = ${rate} ل.س`);
-      } catch (err) {
-        showToast("تعذر حفظ سعر الصرف في القاعدة: " + (err.message || ""));
-      }
-    };
-
-    window.adminSaveWallet = async function () {
-      const method = document.getElementById("adminWalletMethod").value;
-      const address = document.getElementById("adminWalletAddress").value.trim();
-      const qrUrl = document.getElementById("adminWalletQrUrl").value.trim();
-      if (!address) {
-        showToast("أدخل عنوان أو رقم المحفظة أولاً.");
-        return;
-      }
-      const nextWallets = {
-        ...window.__hayaWallets,
-        [method]: { address, qrUrl }
-      };
-      window.__hayaWallets = nextWallets;
-      renderAdminWalletsList();
-      renderActiveWalletPreview();
-      try {
-        await setDoc(doc(db, "settings", "wallets"), nextWallets, { merge: true });
-        document.getElementById("adminWalletAddress").value = "";
-        document.getElementById("adminWalletQrUrl").value = "";
-        showToast("تم حفظ وتحديث المحفظة بنجاح.");
-      } catch (err) {
-        showToast("تعذر الحفظ في القاعدة: " + (err.message || ""));
-      }
-    };
-
-    window.adminDeleteWallet = async function (method) {
-      const nextWallets = {
-        ...window.__hayaWallets,
-        [method]: { address: "", qrUrl: "" }
-      };
-      window.__hayaWallets = nextWallets;
-      renderAdminWalletsList();
-      renderActiveWalletPreview();
-      try {
-        await setDoc(doc(db, "settings", "wallets"), nextWallets, { merge: true });
-        showToast("تم حذف عنوان المحفظة بنجاح.");
-      } catch (err) {
-        showToast("تعذر الحذف من القاعدة: " + (err.message || ""));
-      }
-    };
-
-    async function sha256Hex(input) {
-      const data = typeof input === "string" ? new TextEncoder().encode(input) : input;
-      const buf = await crypto.subtle.digest("SHA-256", data);
-      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    function formatOrderStatusLabel(status) {
+      if (status === 'completed' || status === 'approved') return 'مكتمل';
+      if (status === 'cancelled_refunded') return 'ملغى وتم إرجاع الرصيد';
+      if (status === 'refunded') return 'مسترجع';
+      if (status === 'failed_refunded') return 'فشل وتم إرجاع الرصيد';
+      if (status === 'rejected') return 'مرفوض';
+      return 'قيد المعالجة';
     }
 
-    async function callWorker(endpoint, payload, extraHeaders = {}, requireUserAuth = true) {
-      const headers = {
-        "Content-Type": "application/json",
-        ...extraHeaders
-      };
-      if (requireUserAuth) {
-        const user = auth.currentUser;
-        if (!user) throw new Error("يرجى تسجيل الدخول أولاً.");
-        const idToken = await user.getIdToken(false);
-        headers["Authorization"] = `Bearer ${idToken}`;
+    function formatOrderStatusColor(status) {
+      if (status === 'completed' || status === 'approved') return '#34d399';
+      if (status === 'cancelled_refunded' || status === 'refunded' || status === 'failed_refunded') return '#fbbf24';
+      if (status === 'rejected') return '#f87171';
+      return '#60a5fa';
+    }
+
+    window.__hayaUpdateSmsOrderRecord = async function (orderId, patch) {
+      if (!orderId) return;
+      await updateDoc(doc(db, 'orders', orderId), {
+        ...patch,
+        updatedAt: serverTimestamp()
+      }).catch(() => {});
+    };
+
+    window.__hayaMarkOrderCancelled = async function (orderId) {
+      if (!orderId) return;
+      await updateDoc(doc(db, 'orders', orderId), {
+        status: 'cancelled_refunded',
+        refundDone: true,
+        refundedAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
+      }).catch(() => {});
+    };
+
+    function listenToUserOrders(uid) {
+      if (unsubMyOrders) { unsubMyOrders(); unsubMyOrders = null; }
+      const ordersSec = document.getElementById('myOrdersSection');
+      const ordersListEl = document.getElementById('myOrdersList');
+      const ordersCountEl = document.getElementById('myOrdersCount');
+      if (!uid) {
+        if (ordersSec) ordersSec.style.display = 'none';
+        return;
       }
-      if (window.__hayaAdminToken && !headers["X-Admin-Token"]) {
-        headers["X-Admin-Token"] = window.__hayaAdminToken;
-      }
-      const res = await fetch(`${BACKEND_VERIFY_URL}${endpoint}`, {
-        method: "POST",
-        headers,
-        body: JSON.stringify(payload)
+      if (ordersSec) ordersSec.style.display = 'block';
+
+      const qOrders = query(collection(db, 'orders'), where('userId', '==', uid), limit(30));
+      unsubMyOrders = onSnapshot(qOrders, (snap) => {
+        const rows = [];
+        snap.forEach(d => rows.push({ id: d.id, ...d.data() }));
+        rows.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+        const topRows = rows.slice(0, 15);
+        if (ordersCountEl) ordersCountEl.innerText = `${topRows.length} طلب`;
+        if (!ordersListEl) return;
+
+        if (!topRows.length) {
+          ordersListEl.innerHTML = `<div style="color:#94a3b8; font-size:0.84rem;">لا توجد طلبات مسجلة حتى الآن.</div>`;
+          return;
+        }
+
+        ordersListEl.innerHTML = topRows.map(o => {
+          const isSms = Boolean(o.activationId);
+          const canOpenSms = isSms && o.status !== 'cancelled_refunded' && o.status !== 'refunded';
+          const safePhone = String(o.phoneNumber || '').replace(/'/g, "\\'");
+          const safeCode = String(o.smsCode || '').replace(/'/g, "\\'");
+          const safePkg = String(o.packageTitle || '').replace(/'/g, "\\'");
+          const safeCountry = String(o.countryLabel || '').replace(/'/g, "\\'");
+          const safePrice = Number(o.price || 0);
+
+          const smsActionBtn = canOpenSms
+            ? `<button type="button" class="copy-mini-btn" style="background:#059669;" onclick="openExistingSmsOrder('${o.id}', '${safePhone}', '${safeCode}', '${safePkg}', '${safeCountry}', ${safePrice}, ${Boolean(o.refundDone)})">${o.smsCode ? 'عرض الكود' : 'استلام الكود / إلغاء'}</button>`
+            : '';
+
+          return `
+            <div class="order-row">
+              <div>
+                <strong>${o.packageTitle || 'طلب'}</strong>
+                ${o.countryLabel ? `<span style="color:#93c5fd;"> (${o.countryLabel})</span>` : ''}
+                ${o.playerId ? ` — <span style="color:#94a3b8;">ID: ${o.playerId}</span>` : ''}
+                ${o.phoneNumber ? ` — <span style="color:#fbbf24; font-family:monospace;">الرقم: ${o.phoneNumber}</span>` : ''}
+                ${o.smsCode ? ` — <span style="color:#34d399; font-weight:800;">الكود: ${o.smsCode}</span>` : ''}
+              </div>
+              <div style="display:flex; align-items:center; gap:0.55rem; flex-wrap:wrap;">
+                <span style="color:#fbbf24; font-weight:700;">${safePrice.toFixed(2)}$</span>
+                <span style="color:${formatOrderStatusColor(o.status)}; font-weight:700;">${formatOrderStatusLabel(o.status)}</span>
+                ${smsActionBtn}
+              </div>
+            </div>
+          `;
+        }).join('');
       });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || data.message || "فشل تنفيذ الطلب من الخادم.");
-      return data;
     }
 
-    function mapAuthErrorAr(err) {
-      const code = String(err?.code || "");
-      if (code === "auth/user-not-found") return "لا يوجد حساب مسجل بهذا البريد الإلكتروني.";
-      if (code === "auth/wrong-password" || code === "auth/invalid-credential") return "البريد الإلكتروني أو كلمة المرور غير صحيحة.";
-      if (code === "auth/email-already-in-use") return "هذا البريد الإلكتروني مسجل مسبقاً. يمكنك تسجيل الدخول أو استعادة كلمة المرور.";
-      if (code === "auth/weak-password") return "كلمة المرور ضعيفة، يجب أن تكون 6 أحرف على الأقل.";
-      if (code === "auth/invalid-email") return "صيغة البريد الإلكتروني غير صحيحة.";
-      if (code === "auth/too-many-requests") return "تم حظر المحاولات مؤقتاً لكثرتها. يرجى الانتظار قليلاً والمحاولة لاحقاً.";
-      if (code === "auth/popup-closed-by-user") return "تم إغلاق نافذة تسجيل الدخول بحساب جوجل قبل إتمام العملية.";
-      if (code === "auth/popup-blocked") return "المتصفح حظر النافذة المنبثقة. يرجى السماح بالنوافذ المنبثقة والمحاولة مرة أخرى.";
-      return err?.message || "تعذر إتمام العملية.";
-    }
-
-    async function ensureUserProfileDoc(user, fallbackName = "") {
-      if (!user) return;
-      const userRef = doc(db, "users", user.uid);
-      const snap = await getDoc(userRef);
+    async function ensureUserDoc(user, extraName = '') {
+      const ref = doc(db, 'users', user.uid);
+      const snap = await getDoc(ref);
+      const fallbackName = extraName || user.displayName || (user.email ? user.email.split('@')[0] : 'مستخدم');
       if (!snap.exists()) {
-        await setDoc(userRef, {
-          name: fallbackName || user.displayName || (user.email ? user.email.split("@")[0] : "مستخدم"),
-          email: user.email || "",
+        const initialDoc = {
+          name: fallbackName,
+          email: user.email || '',
           balance: 0,
+          role: 'user',
           createdAt: serverTimestamp()
-        }, { merge: true });
+        };
+        await setDoc(ref, initialDoc, { merge: true });
+        return initialDoc;
+      }
+      const existing = snap.data();
+      if (!existing.name && fallbackName) {
+        await updateDoc(ref, { name: fallbackName }).catch(() => {});
+        existing.name = fallbackName;
+      }
+      return existing;
+    }
+
+    function renderUserNavbar(user, userData) {
+      const badge = document.getElementById('navUserBadge');
+      const balBadge = document.getElementById('navBalanceBadge');
+      const balVal = document.getElementById('navBalanceVal');
+      const topupBtn = document.getElementById('navTopupBtn');
+      const authBtn = document.getElementById('navAuthBtn');
+      const logoutBtn = document.getElementById('navLogoutBtn');
+
+      if (user) {
+        const displayName = (userData && userData.name) || user.displayName || user.email || 'حسابي';
+        const balanceNum = Number((userData && userData.balance) ?? 0);
+        badge.innerText = displayName;
+        balVal.innerText = balanceNum.toFixed(2);
+        balBadge.style.display = 'inline-block';
+        topupBtn.style.display = 'inline-block';
+        authBtn.style.display = 'none';
+        logoutBtn.style.display = 'inline-block';
       } else {
-        const existingData = snap.data() || {};
-        const patch = {};
-        if (!existingData.email && user.email) patch.email = user.email;
-        if (!existingData.name && (fallbackName || user.displayName)) {
-          patch.name = fallbackName || user.displayName;
-        }
-        if (Object.keys(patch).length > 0) {
-          await setDoc(userRef, patch, { merge: true });
-        }
+        badge.innerText = 'زائر';
+        balBadge.style.display = 'none';
+        topupBtn.style.display = 'none';
+        authBtn.style.display = 'inline-block';
+        logoutBtn.style.display = 'none';
       }
     }
 
-    window.submitAuth = async function () {
-      const email = document.getElementById("authEmailInput").value.trim();
-      const pass = document.getElementById("authPassInput").value;
-      const name = document.getElementById("authNameInput").value.trim();
-      const btn = document.getElementById("authSubmitBtn");
+    onAuthStateChanged(auth, async (user) => {
+      if (unsubUserDoc) { unsubUserDoc(); unsubUserDoc = null; }
+      currentUser = user;
+      window.__hayaCurrentUser = user;
 
-      if (!email) {
-        showToast("يرجى إدخال البريد الإلكتروني.");
-        return;
-      }
+      if (user) {
+        const initialData = await ensureUserDoc(user);
+        currentUserData = initialData;
+        renderUserNavbar(user, currentUserData);
+        listenToUserOrders(user.uid);
 
-      btn.disabled = true;
-
-      try {
-        if (authMode === "reset") {
-          auth.languageCode = "ar";
-          await sendPasswordResetEmail(auth, email);
-          showToast("تم إرسال رابط إعادة تعيين كلمة المرور إلى بريدك الإلكتروني (تحقق من البريد الوارد أو الرسائل غير المرغوب فيها).");
-          switchAuthTab("login");
-          return;
-        }
-
-        if (!pass) {
-          showToast("يرجى إدخال كلمة المرور.");
-          return;
-        }
-
-        if (authMode === "register") {
-          const cred = await createUserWithEmailAndPassword(auth, email, pass);
-          if (name) await updateProfile(cred.user, { displayName: name });
-          await ensureUserProfileDoc(cred.user, name);
-          showToast("تم إنشاء الحساب بنجاح.");
+        const savedAdmin = restoreAdminSessionFromStorage();
+        if (savedAdmin && savedAdmin.token && (!savedAdmin.email || savedAdmin.email === String(user.email || '').toLowerCase())) {
+          window.__hayaAdminToken = savedAdmin.token;
+          unlockAdminDashboardUi(false);
         } else {
-          const cred = await signInWithEmailAndPassword(auth, email, pass);
-          await ensureUserProfileDoc(cred.user);
-          showToast("تم تسجيل الدخول بنجاح.");
+          updateAdminSessionTimerUi();
         }
-        closeAuthModal();
-      } catch (err) {
-        showToast(mapAuthErrorAr(err));
-      } finally {
-        btn.disabled = false;
+
+        unsubUserDoc = onSnapshot(doc(db, 'users', user.uid), (snap) => {
+          if (snap.exists()) {
+            currentUserData = snap.data();
+            renderUserNavbar(user, currentUserData);
+          }
+        });
+      } else {
+        currentUserData = null;
+        renderUserNavbar(null, null);
+        listenToUserOrders(null);
+        updateAdminSessionTimerUi();
       }
-    };
+    });
+
+    getRedirectResult(auth).then(async (res) => {
+      if (res && res.user) {
+        await ensureUserDoc(res.user);
+        closeAuthModal();
+        showToast('تم تسجيل الدخول عبر جوجل بنجاح.');
+      }
+    }).catch(() => {});
 
     window.submitGoogleAuth = async function () {
-      const btn = document.getElementById("authGoogleBtn");
+      const btn = document.getElementById('authGoogleBtn');
       if (btn) btn.disabled = true;
-
       try {
-        const provider = new GoogleAuthProvider();
-        provider.setCustomParameters({ prompt: "select_account" });
-        const result = await signInWithPopup(auth, provider);
-        const user = result.user;
-
-        await ensureUserProfileDoc(user);
-        showToast("تم تسجيل الدخول بحساب جوجل وربط حسابك بنجاح.");
-        closeAuthModal();
-      } catch (err) {
-        if (err && err.code === "auth/account-exists-with-different-credential") {
-          const pendingCred = GoogleAuthProvider.credentialFromError(err);
-          const conflictEmail = err.customData?.email || document.getElementById("authEmailInput").value.trim();
-          if (conflictEmail && pendingCred) {
-            try {
-              const methods = await fetchSignInMethodsForEmail(auth, conflictEmail);
-              if (methods.includes("password")) {
-                const typedPass = document.getElementById("authPassInput").value;
-                if (typedPass) {
-                  const emailCred = await signInWithEmailAndPassword(auth, conflictEmail, typedPass);
-                  await linkWithCredential(emailCred.user, pendingCred);
-                  await ensureUserProfileDoc(emailCred.user);
-                  showToast("تم تسجيل الدخول وربط حساب جوجل بحسابك المسجل مسبقاً بنجاح.");
-                  closeAuthModal();
-                  return;
-                }
-                document.getElementById("authEmailInput").value = conflictEmail;
-                switchAuthTab("login");
-                showToast("هذا البريد مسجل بكلمة مرور. أدخل كلمة المرور ثم اضغط دخول لربط حساب جوجل تلقائياً.");
-                return;
-              }
-            } catch (linkErr) {
-              showToast(mapAuthErrorAr(linkErr));
-              return;
-            }
-          }
+        const result = await signInWithPopup(auth, googleProvider);
+        if (result && result.user) {
+          await ensureUserDoc(result.user);
+          closeAuthModal();
+          showToast('تم تسجيل الدخول عبر جوجل بنجاح.');
         }
-        showToast(mapAuthErrorAr(err));
+      } catch (err) {
+        if (err && (err.code === 'auth/popup-blocked' || err.code === 'auth/cancelled-popup-request')) {
+          try {
+            await signInWithRedirect(auth, googleProvider);
+            return;
+          } catch (_) {}
+        }
+        showToast(err?.message || 'تعذر الدخول بحساب جوجل.');
       } finally {
         if (btn) btn.disabled = false;
       }
     };
 
-    window.logoutAccount = async function () {
-      window.__hayaAdminToken = "";
-      saveAdminSessionToStorage('');
-      document.getElementById("adminDashboardSection").style.display = 'none';
-      updateAdminSessionTimerUi();
-      await signOut(auth);
-      showToast("تم تسجيل الخروج.");
+    window.submitAuth = async function () {
+      const email = document.getElementById('authEmailInput').value.trim();
+      const pass = document.getElementById('authPassInput').value;
+      const name = document.getElementById('authNameInput').value.trim();
+
+      if (!email) { showToast('أدخل البريد الإلكتروني.'); return; }
+
+      try {
+        if (authMode === 'reset') {
+          await sendPasswordResetEmail(auth, email);
+          showToast('تم إرسال رابط استعادة كلمة المرور إلى بريدك الإلكتروني.');
+          switchAuthTab('login');
+          return;
+        }
+        if (!pass || pass.length < 6) { showToast('كلمة المرور يجب أن تكون 6 أحرف على الأقل.'); return; }
+
+        if (authMode === 'register') {
+          const cred = await createUserWithEmailAndPassword(auth, email, pass);
+          if (name) await updateProfile(cred.user, { displayName: name }).catch(() => {});
+          await ensureUserDoc(cred.user, name);
+          showToast('تم إنشاء الحساب وتسجيل الدخول بنجاح.');
+        } else {
+          const cred = await signInWithEmailAndPassword(auth, email, pass);
+          await ensureUserDoc(cred.user);
+          showToast('تم تسجيل الدخول بنجاح.');
+        }
+        closeAuthModal();
+      } catch (err) {
+        showToast(err.message || 'حدث خطأ أثناء المصادقة.');
+      }
     };
 
-    function cleanTxHashInput(raw) {
-      const str = String(raw || '').trim();
-      const match = str.match(/[a-fA-F0-9]{64}/);
-      return match ? match[0].toLowerCase() : str;
+    window.logoutAccount = async function () {
+      try {
+        await signOut(auth);
+        lockAdminSession();
+        showToast('تم تسجيل الخروج.');
+      } catch (_) {
+        showToast('تعذر تسجيل الخروج.');
+      }
+    };
+
+    function fileToDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ''));
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
     }
 
     window.submitTopup = async function () {
-      const method = document.getElementById("topupMethodInput").value;
-      const currency = method === "usdt" ? "USD" : document.getElementById("topupCurrencyInput").value;
-      const rawRefCode = document.getElementById("topupRefInput").value.trim();
-      const amount = Number(document.getElementById("topupAmountInput").value);
-      const file = document.getElementById("topupFileInput").files[0] || null;
-
-      if (!rawRefCode) {
-        showToast("أدخل رقم العملية / الإشعار.");
-        return;
-      }
-      if (!Number.isFinite(amount) || amount <= 0) {
-        showToast("أدخل مبلغاً صحيحاً.");
+      if (!currentUser) {
+        showToast('يرجى تسجيل الدخول أولاً.');
+        openAuthModal('login');
         return;
       }
 
-      const btn = document.getElementById("topupSubmitBtn");
-      btn.disabled = true;
+      const method = document.getElementById('topupMethodInput').value;
+      const currEl = document.getElementById('topupCurrencyInput');
+      const currency = method === 'usdt' ? 'USD' : (currEl ? currEl.value : 'USD');
+      const txRef = document.getElementById('topupRefInput').value.trim();
+      const amount = Number(document.getElementById('topupAmountInput').value);
+      const fileInput = document.getElementById('topupFileInput');
+      const file = method === 'usdt' ? null : (fileInput && fileInput.files && fileInput.files[0] ? fileInput.files[0] : null);
+      const submitBtn = document.getElementById('topupSubmitBtn');
+
+      if (!txRef) { showToast('أدخل رقم العملية أو معرّف المعاملة (TxID).'); return; }
+      if (!Number.isFinite(amount) || amount <= 0) { showToast('أدخل مبلغاً صحيحاً أكبر من صفر.'); return; }
+
+      if (method === 'usdt') {
+        if (submitBtn) submitBtn.disabled = true;
+        try {
+          const idToken = await auth.currentUser.getIdToken();
+          const res = await fetch(`${API_BASE_URL}/api/topup/usdt-verify`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${idToken}`
+            },
+            body: JSON.stringify({ txHash: txRef, amount })
+          });
+          const json = await res.json().catch(() => ({}));
+          if (!res.ok || !json.ok) {
+            throw new Error(json.error || json.message || 'تعذر التحقق التلقائي من عملية USDT.');
+          }
+          document.getElementById('topupRefInput').value = '';
+          document.getElementById('topupAmountInput').value = '';
+          closeTopupModal();
+          const credited = Number(json.creditedUsd ?? amount).toFixed(2);
+          showToast(`تم التحقق من التحويل وإضافة ${credited}$ إلى رصيدك فوراً.`);
+        } catch (err) {
+          showToast(err.message || 'تعذر التحقق التلقائي من عملية USDT.');
+        } finally {
+          if (submitBtn) submitBtn.disabled = false;
+        }
+        return;
+      }
+
+      let receiptImage = '';
+      if (file) {
+        if (file.size > 900 * 1024) { showToast('حجم صورة الإشعار كبير، اختر صورة أقل من 900KB.'); return; }
+        receiptImage = await fileToDataUrl(file);
+      }
+
+      const rateUsed = currency === 'SYP' ? Number(window.__hayaExchangeRate || 11000) : null;
+      const estimatedUsd = currency === 'SYP'
+        ? Number((amount / (rateUsed || 11000)).toFixed(2))
+        : Number(amount.toFixed(2));
 
       try {
-        const user = auth.currentUser;
-        if (!user) throw new Error("يرجى تسجيل الدخول أولاً.");
-
-        if (method === "usdt") {
-          const txId = cleanTxHashInput(rawRefCode);
-          if (!/^[a-f0-9]{64}$/.test(txId)) {
-            throw new Error("معرف المعاملة (TxID) غير صالح. تأكد من إدخال الهاش الصحيح (64 حرفاً).");
-          }
-
-          showToast("⏳ جارٍ التحقق من المعاملة على شبكة TRON (TRC20)...");
-          const verifyData = await callWorker("/api/usdt/verify-deposit", {
-            txId,
-            amount
-          });
-
-          const creditedUsd = Number(verifyData.creditedAmount ?? verifyData.amount ?? amount);
-          const nextBal = Number(verifyData.newBalance ?? 0);
-          if (Number.isFinite(nextBal) && nextBal >= 0) {
-            document.getElementById("navBalanceVal").innerText = nextBal.toFixed(2);
-          }
-
-          document.getElementById("topupRefInput").value = "";
-          document.getElementById("topupAmountInput").value = "";
-          showToast(`✅ تم التحقق وإضافة ${creditedUsd.toFixed(2)}$ إلى رصيدك تلقائياً!`);
-          closeTopupModal();
-          if (window.__hayaAdminToken) {
-            await loadAdminFeed();
-            await loadAdminUsers();
-          }
-          return;
-        }
-
-        let fileHash = "no-file";
-        if (file) {
-          fileHash = await sha256Hex(await file.arrayBuffer());
-        }
-        const fingerprint = await sha256Hex(`${method}|${currency}|${rawRefCode.toLowerCase()}|${amount}|${fileHash}`);
-
-        const dupQ = query(collection(db, "topup_receipts"), where("fingerprint", "==", fingerprint), limit(1));
-        const dupSnap = await getDocs(dupQ);
-        if (!dupSnap.empty) {
-          throw new Error("هذا الإشعار مسجل مسبقاً ولا يمكن إرساله مرتين.");
-        }
-
-        const exchangeRateUsed = currency === "SYP" ? Number(window.__hayaExchangeRate || 11000) : 1;
-        const estimatedUsd = currency === "SYP"
-          ? Number((amount / exchangeRateUsed).toFixed(2))
-          : Number(amount.toFixed(2));
-
-        await addDoc(collection(db, "topup_receipts"), {
-          userId: user.uid,
-          userEmail: user.email || "",
-          userName: user.displayName || "",
+        await setDoc(doc(collection(db, 'topup_receipts')), {
+          userId: currentUser.uid,
+          userEmail: currentUser.email || '',
+          userName: (currentUserData && currentUserData.name) || currentUser.displayName || '',
           method,
           currency,
-          exchangeRateUsed,
+          exchangeRateUsed: rateUsed,
           estimatedUsd,
-          walletAddress: (window.__hayaWallets[method]?.address) || "",
-          refCode: rawRefCode,
+          txRef,
           amount,
-          fingerprint,
-          status: "pending",
-          createdAtIso: new Date().toISOString(),
+          receiptImage,
+          status: 'pending',
           createdAt: serverTimestamp()
         });
 
-        document.getElementById("topupRefInput").value = "";
-        document.getElementById("topupAmountInput").value = "";
-        document.getElementById("topupFileInput").value = "";
-        showToast("تم إرسال وحفظ إشعار الشحن بنجاح.");
+        document.getElementById('topupRefInput').value = '';
+        document.getElementById('topupAmountInput').value = '';
+        if (fileInput) fileInput.value = '';
         closeTopupModal();
-        if (window.__hayaAdminToken) await loadAdminFeed();
+        showToast('تم إرسال إشعار الشحن بنجاح، وسيتم مراجعته وإضافة الرصيد.');
       } catch (err) {
-        showToast(err.message || "تعذر إرسال طلب الشحن.");
-      } finally {
-        btn.disabled = false;
+        showToast(err.message || 'تعذر إرسال الإشعار.');
       }
-    };
-
-    window.__hayaUpdateSmsOrderRecord = async function (orderId, patchObj) {
-      if (!orderId) return;
-      try {
-        await updateDoc(doc(db, "orders", orderId), patchObj);
-      } catch (_) {}
-    };
-
-    window.__hayaMarkOrderCancelled = async function (orderId) {
-      if (!orderId) return;
-      try {
-        await updateDoc(doc(db, "orders", orderId), {
-          status: "cancelled",
-          refunded: true,
-          deliveryData: "ملغي — تم إرجاع الرصيد"
-        });
-      } catch (_) {}
     };
 
     window.submitBalanceOrder = async function () {
-      if (!activeBrand || !activePackage) return;
-      if (activeBrand.isComingSoon) {
-        showToast("انتظرونا قريباً — هذا القسم قيد التجهيز.");
+      if (!currentUser) {
+        showToast('سجّل دخولك أولاً للشراء من الرصيد.');
+        closeModal();
+        openAuthModal('login');
+        return;
+      }
+      if (!activePackage || !activeBrand) return;
+
+      const buyBtn = document.getElementById('mBalanceBuyBtn');
+      const needsId = Boolean(activeBrand.needId || activePackage.requiresPlayerId);
+      const pid = document.getElementById('mPlayerId').value.trim();
+      if (needsId && !pid) {
+        showToast('يرجى إدخال رقم الـ ID / الحساب المطلوب أولاً.');
         return;
       }
 
-      setPriceRefreshAlert(false);
-      const pid = document.getElementById("mPlayerId").value.trim() || null;
-      const verifiedPrice = getVerifiedCatalogPrice(activeBrand.id, activePackage.title);
-      if (verifiedPrice === null || verifiedPrice <= 0) {
-        showToast("تم تحديث السعر، يرجى إعادة المحاولة لتأكيد السعر.");
-        return;
-      }
-
-      const buyBtn = document.getElementById("mBalanceBuyBtn");
-      if (buyBtn) buyBtn.disabled = true;
-
-      try {
-        const user = auth.currentUser;
-        if (!user) throw new Error("يرجى تسجيل الدخول أولاً.");
-        const idToken = await user.getIdToken(false);
-        const userRef = doc(db, "users", user.uid);
-        const userSnap = await getDoc(userRef);
-        const currentBal = userSnap.exists() ? Number(userSnap.data()?.balance || 0) : 0;
-        if (currentBal < verifiedPrice) {
-          throw new Error(`رصيدك الحالي (${currentBal.toFixed(2)}$) أقل من السعر النهائي (${verifiedPrice.toFixed(2)}$).`);
+      if (activePackage.isNumberService) {
+        if (!activePackage.selectedCountry) {
+          setCountryUnavailableAlert(true, 'أرقام غير متوفرة حالياً — يرجى اختيار دولة أخرى.');
+          return;
         }
-
-        if (activeBrand.isNumberService) {
-          const cleanList = filterAndRankCleanCountries(providerCountriesCache[activePackage.productCode] || []);
-          const countryCode = activePackage.selectedCountry || (cleanList[0]?.country) || '';
-          const countryLabel = activePackage.selectedCountryLabel || formatCountryLabel(countryCode);
-          const productCode = activePackage.productCode || 'whatsapp';
-          const chosenObj = cleanList.find(c => c.country === countryCode);
-
-          if (!countryCode || !chosenObj || Number(chosenObj.availableCount || 0) <= 0) {
-            setCountryUnavailableAlert(true, 'أرقام غير متوفرة حالياً لهذه الدولة — يرجى اختيار دولة أخرى.');
-            throw new Error('أرقام غير متوفرة حالياً.');
-          }
-
-          const operatorParam = chosenObj?.recommendedOperator
-            ? `&operator=${encodeURIComponent(chosenObj.recommendedOperator)}`
-            : '';
-
-          const buyRes = await fetch(
-            `${API_BASE_URL}/api/5sim/buy?country=${encodeURIComponent(countryCode)}&product=${encodeURIComponent(productCode)}${operatorParam}`,
-            {
-              headers: {
-                Authorization: `Bearer ${idToken}`
-              }
-            }
-          );
-          const buyJson = await buyRes.json().catch(() => ({}));
-          const phoneNumber = String(
-            buyJson?.phone || buyJson?.data?.phone || buyJson?.number || ''
-          ).trim();
-          const activationId = String(
-            buyJson?.id || buyJson?.data?.id || buyJson?.activationId || ''
-          ).trim();
-
-          if (!buyRes.ok || !phoneNumber) {
-            activePackage.price = `${verifiedPrice.toFixed(2)}$`;
-            document.getElementById("mPkgName").innerText =
-              `الخدمة: ${activePackage.title} — الدولة: ${countryLabel} — السعر النهائي: ${activePackage.price}`;
-            renderCountrySummaryBox(countryLabel, activePackage.price, chosenObj.availableCount);
-            setPriceRefreshAlert(true, 'تم تحديث السعر، يرجى إعادة المحاولة لتأكيد السعر.');
-            throw new Error('تم تحديث السعر، يرجى إعادة المحاولة لتأكيد السعر.');
-          }
-
-          const providerFinalSellPrice = Number.isFinite(Number(buyJson?.price)) && Number(buyJson?.price) > 0
-            ? applyNumberProfitMargin(Number(buyJson.price))
-            : verifiedPrice;
-
-          if (Math.abs(providerFinalSellPrice - verifiedPrice) > 0.005) {
-            if (activationId) {
-              try {
-                await fetch(`${API_BASE_URL}/api/5sim/cancel/${encodeURIComponent(activationId)}`, {
-                  method: 'POST',
-                  headers: {
-                    'Content-Type': 'application/json',
-                    Authorization: `Bearer ${idToken}`
-                  }
-                });
-              } catch (_) {}
-            }
-
-            if (providerCountriesCache[productCode]) {
-              const rawBase = Number(buyJson?.price);
-              if (Number.isFinite(rawBase) && rawBase > 0) {
-                providerCountriesCache[productCode] = providerCountriesCache[productCode].map(item =>
-                  item.country === countryCode ? { ...item, basePrice: rawBase } : item
-                );
-                saveCachedProductCountries(productCode, providerCountriesCache[productCode]);
-              }
-            }
-
-            activePackage.quotedFinalPrice = providerFinalSellPrice;
-            activePackage.price = `${providerFinalSellPrice.toFixed(2)}$`;
-            document.getElementById("mPkgName").innerText =
-              `الخدمة: ${activePackage.title} — الدولة: ${countryLabel} — السعر المحدّث: ${activePackage.price}`;
-            renderCountrySummaryBox(countryLabel, activePackage.price, chosenObj.availableCount);
-            if (activeNumberServicePkg) renderCountryCardsGrid();
-            setPriceRefreshAlert(true, `تم تحديث السعر إلى ${activePackage.price}، يرجى إعادة المحاولة لتأكيد السعر.`);
-            throw new Error('تم تحديث السعر، يرجى إعادة المحاولة لتأكيد السعر.');
-          }
-
-          if (Number.isFinite(Number(buyJson?.newBalance))) {
-            document.getElementById("navBalanceVal").innerText = Number(buyJson.newBalance).toFixed(2);
-          }
-
-          const chargedPrice = verifiedPrice;
-          const orderDocRef = await addDoc(collection(db, "orders"), {
-            userId: user.uid,
-            userEmail: user.email || "",
-            userName: user.displayName || "",
-            brandId: activeBrand.id,
-            brandName: activeBrand.name,
-            packageTitle: activePackage.title,
-            country: countryCode,
-            countryLabel,
-            price: chargedPrice,
-            activationId,
-            phoneNumber,
-            smsCode: "",
-            deliveryData: `الرقم: ${phoneNumber} (بانتظار الكود)`,
-            status: "waiting_sms",
-            createdAt: new Date().toISOString()
-          });
-
-          closeModal();
-          openSmsModalWithSession({
-            orderId: orderDocRef.id,
-            activationId: activationId || orderDocRef.id,
-            phone: phoneNumber,
-            smsCode: "",
-            packageTitle: activePackage.title,
-            countryLabel,
-            price: chargedPrice,
-            refunded: false
-          });
+        const quotedPrice = Number(activePackage.quotedFinalPrice ?? getVerifiedCatalogPrice(activeBrand.id, activePackage.title) ?? 0);
+        if (!Number.isFinite(quotedPrice) || quotedPrice <= 0) {
+          showToast('تعذر تحديد سعر نهائي صحيح للخدمة.');
+          return;
+        }
+        const currentBal = Number((currentUserData && currentUserData.balance) ?? 0);
+        if (currentBal < quotedPrice) {
+          showToast(`رصيدك الحالي (${currentBal.toFixed(2)}$) غير كافٍ لإتمام الشراء (${quotedPrice.toFixed(2)}$).`);
           return;
         }
 
-        if (activeBrand.isFoxReload && activePackage.foxItemId) {
-          if ((activeBrand.needId || activePackage.requiresPlayerId) && !pid) {
-            throw new Error("يرجى إدخال معرّف اللاعب أو الحساب (ID) بدقة قبل إتمام الطلب.");
-          }
-
-          const marginPct = Number((window.__hayaSectionMargins || {})[activeBrand.cat] ?? 15);
-          const foxRes = await fetch(`${API_BASE_URL}/api/foxreload/order`, {
-            method: "POST",
+        if (buyBtn) buyBtn.disabled = true;
+        try {
+          const idToken = await auth.currentUser.getIdToken();
+          const buyRes = await fetch(`${API_BASE_URL}/api/5sim/buy`, {
+            method: 'POST',
             headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${idToken}`
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${idToken}`
             },
             body: JSON.stringify({
-              productId: activePackage.foxProductId || activeBrand.foxProductId || "",
-              itemId: activePackage.foxItemId,
-              quantity: 1,
-              finalPrice: verifiedPrice,
-              marginPercent: marginPct,
-              playerId: pid || ""
+              product: activePackage.productCode,
+              country: activePackage.selectedCountry,
+              operator: activePackage.selectedOperator || 'any',
+              packageTitle: activePackage.title,
+              countryLabel: activePackage.selectedCountryLabel,
+              expectedPrice: quotedPrice
             })
           });
+          const buyJson = await buyRes.json().catch(() => ({}));
 
-          const foxJson = await foxRes.json().catch(() => ({}));
-          if (!foxRes.ok || !foxJson.ok) {
-            if (foxJson.priceChanged && Number.isFinite(Number(foxJson.updatedPrice))) {
-              const newSell = Number(foxJson.updatedPrice);
-              if (Number.isFinite(Number(foxJson.liveBaseCost)) && Number(foxJson.liveBaseCost) > 0) {
-                const pkgRef = activeBrand.items.find(i => i.foxItemId === activePackage.foxItemId || i.title === activePackage.title);
-                if (pkgRef) {
-                  pkgRef.basePrice = Number(foxJson.liveBaseCost);
-                  pkgRef.price = `${newSell.toFixed(2)}$`;
-                }
-              }
-              activePackage.quotedFinalPrice = newSell;
-              activePackage.price = `${newSell.toFixed(2)}$`;
-              document.getElementById("mPkgName").innerText =
-                `الفئة: ${activePackage.title} — السعر المحدّث لحظياً: ${activePackage.price}`;
-              setPriceRefreshAlert(true, `تم تحديث السعر لحظياً إلى ${activePackage.price}، يرجى الضغط مرة أخرى لتأكيد الشراء بالسعر الجديد.`);
-              if (activeBrand) renderPackagesGrid(activeBrand);
+          if (buyJson && buyJson.priceUpdated) {
+            const updatedSell = Number(buyJson.newSellPrice ?? applyNumberProfitMargin(buyJson.newBasePrice));
+            if (Number.isFinite(updatedSell) && updatedSell > 0) {
+              activePackage.quotedFinalPrice = updatedSell;
+              activePackage.price = `${updatedSell.toFixed(2)}$`;
+              document.getElementById('mPkgName').innerText =
+                `الخدمة: ${activePackage.title} — الدولة: ${activePackage.selectedCountryLabel} — السعر المحدّث: ${activePackage.price}`;
+              renderCountrySummaryBox(activePackage.selectedCountryLabel, activePackage.price, activePackage.selectedCountryCount ?? 1);
             }
-            throw new Error(foxJson.error || "تعذر تنفيذ الطلب حالياً، يرجى المحاولة مرة أخرى.");
+            setPriceRefreshAlert(true, buyJson.message || 'تم تحديث السعر، يرجى إعادة المحاولة لتأكيد السعر.');
+            if (buyBtn) buyBtn.disabled = false;
+            return;
           }
 
-          if (Number.isFinite(Number(foxJson.newBalance))) {
-            document.getElementById("navBalanceVal").innerText = Number(foxJson.newBalance).toFixed(2);
+          if (!buyRes.ok || !buyJson.ok) {
+            const errMsg = buyJson?.error || buyJson?.message || 'تعذر إتمام شراء الرقم حالياً.';
+            if (/no free phones|not enough|no phones|unavailable|no product|balance|operator/i.test(errMsg)) {
+              setCountryUnavailableAlert(true, 'أرقام غير متوفرة حالياً لهذه الدولة — يرجى اختيار دولة أخرى.');
+            } else {
+              showToast(errMsg);
+            }
+            if (buyBtn) buyBtn.disabled = false;
+            return;
           }
 
-          const providerOrderId = String(foxJson.orderId || "");
-          const deliveryInfo = providerOrderId
-            ? `تم التنفيذ التلقائي (رقم الطلب: ${providerOrderId})${pid ? ` • ID: ${pid}` : ""}`
-            : (pid ? `تم التنفيذ التلقائي • ID: ${pid}` : "تم التنفيذ التلقائي بنجاح");
+          const phoneNum = String(buyJson.phone || buyJson.number || '').trim();
+          const activationId = String(buyJson.activationId || buyJson.id || '').trim();
+          const newBalNum = Number(buyJson.newBalance);
+          if (Number.isFinite(newBalNum)) {
+            currentUserData = { ...(currentUserData || {}), balance: newBalNum };
+            renderUserNavbar(currentUser, currentUserData);
+          }
 
-          await addDoc(collection(db, "orders"), {
-            userId: user.uid,
-            userEmail: user.email || "",
-            userName: user.displayName || "",
+          const orderRef = doc(collection(db, 'orders'));
+          await setDoc(orderRef, {
+            userId: currentUser.uid,
+            userEmail: currentUser.email || '',
+            userName: (currentUserData && currentUserData.name) || currentUser.displayName || '',
             brandId: activeBrand.id,
             brandName: activeBrand.name,
             packageTitle: activePackage.title,
-            country: null,
-            countryLabel: null,
-            price: Number(foxJson.chargedAmount || verifiedPrice),
-            playerId: pid,
-            providerOrderId,
-            deliveryData: deliveryInfo,
-            status: "completed",
-            createdAt: new Date().toISOString()
+            country: activePackage.selectedCountry,
+            countryLabel: activePackage.selectedCountryLabel,
+            price: quotedPrice,
+            playerId: '',
+            phoneNumber: phoneNum,
+            activationId,
+            smsCode: '',
+            refundDone: false,
+            deliveryData: `الرقم: ${phoneNum}`,
+            status: 'completed',
+            createdAt: serverTimestamp()
           });
 
-          showToast("تم تنفيذ طلبك بنجاح وخصم السعر النهائي من رصيدك!");
+          setPriceRefreshAlert(false);
+          setCountryUnavailableAlert(false);
           closeModal();
+          showToast('تم شراء الرقم بنجاح، جاري بانتظار وصول الكود.');
+
+          openSmsModalWithSession({
+            orderId: orderRef.id,
+            activationId,
+            phone: phoneNum,
+            smsCode: '',
+            packageTitle: activePackage.title,
+            countryLabel: activePackage.selectedCountryLabel,
+            price: quotedPrice,
+            refunded: false
+          });
+        } catch (err) {
+          showToast(err.message || 'حدث خطأ أثناء شراء الرقم.');
+          if (buyBtn) buyBtn.disabled = false;
+        }
+        return;
+      }
+
+      if (activePackage.isFoxReload && activePackage.foxProductId && activePackage.foxItemId) {
+        const quotedPrice = Number(activePackage.quotedFinalPrice ?? getVerifiedCatalogPrice(activeBrand.id, activePackage.title) ?? 0);
+        if (!Number.isFinite(quotedPrice) || quotedPrice <= 0) {
+          showToast('تعذر تحديد سعر نهائي صحيح للباقة.');
+          return;
+        }
+        const currentBal = Number((currentUserData && currentUserData.balance) ?? 0);
+        if (currentBal < quotedPrice) {
+          showToast(`رصيدك الحالي (${currentBal.toFixed(2)}$) غير كافٍ لإتمام الشراء (${quotedPrice.toFixed(2)}$).`);
           return;
         }
 
-        const nextBal = Number((currentBal - verifiedPrice).toFixed(2));
-        await setDoc(userRef, { balance: nextBal }, { merge: true });
-        await addDoc(collection(db, "orders"), {
-          userId: user.uid,
-          userEmail: user.email || "",
-          userName: user.displayName || "",
+        if (buyBtn) buyBtn.disabled = true;
+        try {
+          const idToken = await auth.currentUser.getIdToken();
+          const foxRes = await fetch(`${API_BASE_URL}/api/foxreload/order`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${idToken}`
+            },
+            body: JSON.stringify({
+              productId: activePackage.foxProductId,
+              itemId: activePackage.foxItemId,
+              playerId: pid,
+              expectedPrice: quotedPrice,
+              marginCat: activeBrand.cat || 'game'
+            })
+          });
+          const foxJson = await foxRes.json().catch(() => ({}));
+
+          if (foxJson && foxJson.priceUpdated) {
+            const updatedSell = Number(foxJson.newSellPrice ?? applySectionProfitMargin(foxJson.newBasePrice, activeBrand.cat));
+            if (Number.isFinite(updatedSell) && updatedSell > 0) {
+              activePackage.quotedFinalPrice = updatedSell;
+              activePackage.price = `${updatedSell.toFixed(2)}$`;
+              document.getElementById('mPkgName').innerText =
+                `الفئة: ${activePackage.title} — السعر المحدّث: ${activePackage.price}`;
+            }
+            setPriceRefreshAlert(true, foxJson.message || 'تم تحديث السعر، يرجى إعادة المحاولة لتأكيد السعر.');
+            if (buyBtn) buyBtn.disabled = false;
+            return;
+          }
+
+          if (!foxRes.ok || !foxJson.ok) {
+            throw new Error(foxJson?.error || foxJson?.message || 'تعذر تنفيذ الطلب تلقائياً حالياً.');
+          }
+
+          const newBalNum = Number(foxJson.newBalance);
+          if (Number.isFinite(newBalNum)) {
+            currentUserData = { ...(currentUserData || {}), balance: newBalNum };
+            renderUserNavbar(currentUser, currentUserData);
+          }
+
+          await setDoc(doc(collection(db, 'orders')), {
+            userId: currentUser.uid,
+            userEmail: currentUser.email || '',
+            userName: (currentUserData && currentUserData.name) || currentUser.displayName || '',
+            brandId: activeBrand.id,
+            brandName: activeBrand.name,
+            packageTitle: activePackage.title,
+            price: quotedPrice,
+            playerId: pid,
+            providerOrderId: foxJson.providerOrderId || '',
+            deliveryData: foxJson.deliveryInfo || 'تم التنفيذ تلقائياً',
+            status: 'completed',
+            createdAt: serverTimestamp()
+          });
+
+          setPriceRefreshAlert(false);
+          closeModal();
+          showToast('تم تنفيذ طلبك وخصم المبلغ من رصيدك بنجاح.');
+        } catch (err) {
+          showToast(err.message || 'تعذر تنفيذ الطلب.');
+          if (buyBtn) buyBtn.disabled = false;
+        }
+        return;
+      }
+
+      const price = getVerifiedCatalogPrice(activeBrand.id, activePackage.title);
+      if (!price || price <= 0) {
+        showToast('تعذر التحقق من سعر الباقة.');
+        return;
+      }
+
+      const currentBal = Number((currentUserData && currentUserData.balance) ?? 0);
+      if (currentBal < price) {
+        showToast(`رصيدك الحالي (${currentBal.toFixed(2)}$) غير كافٍ لإتمام الشراء (${price.toFixed(2)}$).`);
+        return;
+      }
+
+      if (buyBtn) buyBtn.disabled = true;
+      try {
+        const nextBalance = Number((currentBal - price).toFixed(2));
+        await updateDoc(doc(db, 'users', currentUser.uid), { balance: nextBalance });
+        await setDoc(doc(collection(db, 'orders')), {
+          userId: currentUser.uid,
+          userEmail: currentUser.email || '',
+          userName: (currentUserData && currentUserData.name) || currentUser.displayName || '',
           brandId: activeBrand.id,
           brandName: activeBrand.name,
           packageTitle: activePackage.title,
-          country: activePackage.selectedCountry || null,
-          countryLabel: activePackage.selectedCountryLabel || null,
-          price: verifiedPrice,
+          price,
           playerId: pid,
-          deliveryData: pid ? `ID/حساب: ${pid}` : "طلب من الرصيد",
-          status: "pending",
-          createdAt: new Date().toISOString()
+          status: 'completed',
+          createdAt: serverTimestamp()
         });
-        showToast("تم خصم السعر النهائي وتسجيل طلبك بنجاح.");
         closeModal();
+        showToast('تم إتمام الشراء من الرصيد بنجاح.');
       } catch (err) {
-        showToast(err.message || "تم تحديث السعر، يرجى إعادة المحاولة لتأكيد السعر.");
+        showToast(err.message || 'حدث خطأ أثناء إتمام الشراء.');
       } finally {
-        if (buyBtn && !(activeBrand && activeBrand.isNumberService && document.getElementById("mCountryUnavailableNotice")?.style.display === "block")) {
-          buyBtn.disabled = false;
-        }
+        if (buyBtn) buyBtn.disabled = false;
       }
     };
 
     window.requestAdminOtp = async function () {
-      const enteredEmail = document.getElementById("adminEmailInput").value.trim().toLowerCase();
-      if (!enteredEmail) {
-        showToast("أدخل بريدك الإلكتروني أولاً.");
-        return;
-      }
-      if (enteredEmail !== EXCLUSIVE_ADMIN_EMAIL) {
-        showToast("هذا البريد غير مخوّل ولا يتم إرسال أي رمز إليه.");
-        return;
-      }
-
-      const btn = document.getElementById("sendAdminOtpBtn");
-      btn.disabled = true;
+      const email = document.getElementById('adminEmailInput').value.trim().toLowerCase();
+      const btn = document.getElementById('sendAdminOtpBtn');
+      if (!email) { showToast('أدخل البريد الإلكتروني.'); return; }
+      if (btn) btn.disabled = true;
       try {
-        const res = await callWorker("/request-otp", { email: enteredEmail }, {}, false);
-        showToast(res.message || "تم إرسال رمز التحقق إلى بريدك الإلكتروني.");
+        const res = await fetch(`${API_BASE_URL}/admin/request-otp`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email })
+        });
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok || !json.ok) throw new Error(json.error || json.message || 'تعذر إرسال رمز التحقق.');
+        showToast('تم إرسال رمز التحقق إلى بريدك الإلكتروني.');
       } catch (err) {
-        showToast(err.message || "تعذر إرسال رمز التحقق.");
+        showToast(err.message || 'تعذر إرسال رمز التحقق.');
       } finally {
-        btn.disabled = false;
+        if (btn) btn.disabled = false;
       }
     };
 
     window.verifyAdminOtp = async function () {
-      const enteredEmail = document.getElementById("adminEmailInput").value.trim().toLowerCase();
-      const otp = document.getElementById("adminOtpCodeInput").value.trim();
-      if (enteredEmail !== EXCLUSIVE_ADMIN_EMAIL) {
-        showToast("البريد الإلكتروني غير مخوّل.");
-        return;
-      }
-
-      const btn = document.getElementById("verifyAdminOtpBtn");
-      btn.disabled = true;
+      const email = document.getElementById('adminEmailInput').value.trim().toLowerCase();
+      const code = document.getElementById('adminOtpCodeInput').value.trim();
+      const btn = document.getElementById('verifyAdminOtpBtn');
+      if (!email || !code) { showToast('أدخل البريد الإلكتروني ورمز التحقق.'); return; }
+      if (btn) btn.disabled = true;
       try {
-        const res = await callWorker("/verify-otp", { email: enteredEmail, code: otp, otp }, {}, false);
-        const token = res.token || res.adminToken || "";
-        window.__hayaAdminToken = token;
-        saveAdminSessionToStorage(token, enteredEmail);
+        const res = await fetch(`${API_BASE_URL}/admin/verify-otp`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, code })
+        });
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok || !json.ok || !json.token) throw new Error(json.error || json.message || 'رمز التحقق غير صحيح.');
+        window.__hayaAdminToken = json.token;
+        saveAdminSessionToStorage(json.token, email);
         closeAdminOtpModal();
         await unlockAdminDashboardUi(true);
       } catch (err) {
-        showToast(err.message || "رمز التحقق غير صحيح.");
+        showToast(err.message || 'تعذر التحقق من الرمز.');
       } finally {
-        btn.disabled = false;
+        if (btn) btn.disabled = false;
       }
     };
 
-    function formatReceiptAmountText(r) {
-      const curr = String(r.currency || "USD").toUpperCase();
-      const amt = Number(r.amount || 0);
-      const usdVal = r.estimatedUsd !== undefined ? Number(r.estimatedUsd) : computeUsdFromReceipt(r);
-      if (curr === "SYP") {
-        return `${amt.toLocaleString()} ل.س (يعادل ${usdVal.toFixed(2)}$)`;
-      }
-      return `${amt.toFixed(2)}$`;
-    }
-
-    function formatStatusBadge(status) {
-      if (status === "approved" || status === "auto_verified") {
-        return `<span style="color:#34d399; font-weight:700;">مؤكد تلقائياً</span>`;
-      }
-      if (status === "rejected") return `<span style="color:#fca5a5; font-weight:700;">مرفوض</span>`;
-      return `<span style="color:#fbbf24; font-weight:700;">قيد المراجعة</span>`;
-    }
-
-    window.adminDecideReceipt = async function (receiptId, decision) {
-      const r = cachedAdminReceipts.find(item => item.id === receiptId);
-      if (!r) {
-        showToast("لم يتم العثور على الإشعار.");
-        return;
-      }
-      if ((r.status === "approved" || r.status === "auto_verified") && decision === "approve") {
-        showToast("تمت الموافقة على هذا الإشعار مسبقاً.");
-        return;
-      }
-
+    async function loadAdminReceipts() {
+      const feedEl = document.getElementById('adminReceiptsFeed');
+      if (!feedEl) return;
       try {
-        if (decision === "approve") {
-          const addUsd = r.estimatedUsd !== undefined && Number(r.estimatedUsd) > 0
-            ? Number(r.estimatedUsd)
-            : computeUsdFromReceipt(r);
-
-          if (!r.userId || !Number.isFinite(addUsd) || addUsd <= 0) {
-            throw new Error("بيانات المستخدم أو المبلغ غير صالحة.");
-          }
-
-          const userRef = doc(db, "users", r.userId);
-          const userSnap = await getDoc(userRef);
-          const currentBal = userSnap.exists() ? Number(userSnap.data()?.balance || 0) : 0;
-          const nextBal = Number((currentBal + addUsd).toFixed(2));
-
-          await setDoc(userRef, { balance: nextBal }, { merge: true });
-          await updateDoc(doc(db, "topup_receipts", receiptId), {
-            status: "approved",
-            creditedUsd: addUsd,
-            reviewedAtIso: new Date().toISOString()
-          });
-
-          if (window.__hayaCurrentUser && window.__hayaCurrentUser.uid === r.userId) {
-            document.getElementById("navBalanceVal").innerText = nextBal.toFixed(2);
-          }
-
-          showToast(`تمت الموافقة وإضافة ${addUsd.toFixed(2)}$ لرصيد المستخدم.`);
-        } else {
-          await updateDoc(doc(db, "topup_receipts", receiptId), {
-            status: "rejected",
-            reviewedAtIso: new Date().toISOString()
-          });
-          showToast("تم رفض الإشعار.");
-        }
-
-        await loadAdminFeed();
-        await loadAdminUsers();
-      } catch (err) {
-        showToast(err.message || "تعذر تحديث حالة الإشعار.");
-      }
-    };
-
-    window.exportTopupReceiptsCsv = function () {
-      if (!cachedAdminReceipts.length) {
-        showToast("لا توجد إشعارات للتصدير.");
-        return;
-      }
-      const headers = ["ID", "UserEmail", "UserId", "Method", "Currency", "Amount", "EstimatedUSD", "RefCode", "Status", "CreatedAt"];
-      const rows = cachedAdminReceipts.map(r => {
-        const estUsd = r.estimatedUsd !== undefined ? Number(r.estimatedUsd) : computeUsdFromReceipt(r);
-        return [
-          r.id,
-          r.userEmail || "",
-          r.userId || "",
-          r.method || "",
-          r.currency || "USD",
-          r.amount ?? 0,
-          estUsd.toFixed(2),
-          r.refCode || "",
-          r.status || "pending",
-          r.createdAtIso || ""
-        ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(",");
-      });
-      const csv = "\uFEFF" + [headers.join(","), ...rows].join("\n");
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `hayastory-topups-${new Date().toISOString().slice(0, 10)}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast("تم تصدير ملف CSV بنجاح.");
-    };
-
-    async function loadAdminFeed() {
-      const box = document.getElementById("adminReceiptsFeed");
-      try {
-        const snap = await getDocs(query(collection(db, "topup_receipts"), limit(50)));
-        const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        list.sort((a, b) => String(b.createdAtIso || "").localeCompare(String(a.createdAtIso || "")));
-        cachedAdminReceipts = list;
-
-        if (!list.length) {
-          box.innerText = "لا توجد إشعارات شحن حالياً.";
+        const qSnap = query(collection(db, 'topup_receipts'), orderBy('createdAt', 'desc'), limit(40));
+        const snap = await getDocs(qSnap);
+        const items = [];
+        snap.forEach(d => items.push({ id: d.id, ...d.data() }));
+        allAdminReceiptsList = items;
+        if (!items.length) {
+          feedEl.innerHTML = `<div style="color:#94a3b8;">لا توجد إشعارات شحن حالياً.</div>`;
           return;
         }
-
-        box.innerHTML = list.map(r => {
-          const isPending = r.status === "pending" || !r.status;
-          const isApproved = r.status === "approved" || r.status === "auto_verified";
-          const estUsd = r.estimatedUsd !== undefined ? Number(r.estimatedUsd) : computeUsdFromReceipt(r);
+        feedEl.innerHTML = items.map(r => {
+          const estUsd = computeUsdFromReceipt(r);
+          const statusColor = r.status === 'approved' ? '#34d399' : (r.status === 'rejected' ? '#f87171' : '#fbbf24');
+          const statusAr = r.status === 'approved' ? 'معتمد' : (r.status === 'rejected' ? 'مرفوض' : 'بانتظار المراجعة');
           return `
             <div class="receipt-item-card">
-              <div><strong>المستخدم:</strong> ${r.userEmail || r.userId || "-"}</div>
-              <div><strong>الوسيلة:</strong> ${WALLET_LABELS[r.method] || r.method || "-"} | <strong>المبلغ:</strong> ${formatReceiptAmountText(r)}</div>
-              <div><strong>رقم العملية / TxID:</strong> <span style="font-family:monospace; color:#fbbf24;">${r.refCode || "-"}</span></div>
-              <div><strong>الحالة:</strong> ${formatStatusBadge(r.status || "pending")}</div>
-              <div style="font-size:0.72rem; color:#64748b; user-select:all;">UID: ${r.userId || "-"}</div>
-              ${isPending ? `
+              <div><strong>${r.userName || r.userEmail || r.userId}</strong> — <span style="color:${statusColor}; font-weight:700;">${statusAr}</span></div>
+              <div>الوسيلة: <strong>${WALLET_LABELS[r.method] || r.method}</strong> | المبلغ: <strong>${r.amount} ${r.currency || 'USD'}</strong> ${r.currency === 'SYP' ? `(≈ ${estUsd.toFixed(2)}$)` : ''}</div>
+              <div style="font-family:monospace; font-size:0.74rem; color:#93c5fd;">رقم العملية: ${r.txRef || '---'}</div>
+              ${r.status === 'pending' ? `
                 <div class="receipt-actions-row">
-                  <button type="button" class="btn-approve-mini" onclick="adminDecideReceipt('${r.id}', 'approve')">موافقة وإضافة ${estUsd.toFixed(2)}$</button>
-                  <button type="button" class="btn-reject-mini" onclick="adminDecideReceipt('${r.id}', 'reject')">رفض</button>
+                  <button type="button" class="btn-approve-mini" onclick="adminApproveReceipt('${r.id}')">اعتماد وإضافة ${estUsd.toFixed(2)}$</button>
+                  <button type="button" class="btn-reject-mini" onclick="adminRejectReceipt('${r.id}')">رفض</button>
                 </div>
-              ` : isApproved ? `
-                <div style="font-size:0.74rem; color:#34d399; margin-top:0.25rem;">المبلغ المضاف: ${Number(r.creditedUsd ?? estUsd).toFixed(2)}$</div>
-              ` : ""}
+              ` : ''}
             </div>
           `;
-        }).join("");
+        }).join('');
       } catch (err) {
-        box.innerText = "تعذر تحميل سجل الإشعارات: " + (err.message || "");
+        feedEl.innerHTML = `<div style="color:#f87171;">تعذر تحميل الإشعارات: ${err.message}</div>`;
       }
     }
 
-    function formatOrderStatusText(status) {
-      if (status === "completed") return `<span style="color:#34d399; font-weight:700;">مكتمل</span>`;
-      if (status === "cancelled") return `<span style="color:#fca5a5; font-weight:700;">ملغي (مسترجع)</span>`;
-      if (status === "waiting_sms") return `<span style="color:#fbbf24; font-weight:700;">بانتظار الكود</span>`;
-      return `<span style="color:#93c5fd; font-weight:700;">قيد التنفيذ</span>`;
-    }
+    window.exportTopupReceiptsCsv = function () {
+      if (!allAdminReceiptsList.length) { showToast('لا توجد بيانات لتصديرها.'); return; }
+      const headers = ['ID', 'UserEmail', 'Method', 'Amount', 'Currency', 'EstimatedUSD', 'TxRef', 'Status'];
+      const lines = [headers.join(',')];
+      allAdminReceiptsList.forEach(r => {
+        const row = [r.id, r.userEmail || '', r.method || '', r.amount || 0, r.currency || 'USD', computeUsdFromReceipt(r).toFixed(2), r.txRef || '', r.status || ''];
+        lines.push(row.map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
+      });
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'hayastory_topup_receipts.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+
+    window.adminApproveReceipt = async function (receiptId) {
+      const rec = allAdminReceiptsList.find(x => x.id === receiptId);
+      if (!rec || !rec.userId) return;
+      const addUsd = computeUsdFromReceipt(rec);
+      if (addUsd <= 0) { showToast('المبلغ المحسوب غير صالح.'); return; }
+      try {
+        const userRef = doc(db, 'users', rec.userId);
+        const uSnap = await getDoc(userRef);
+        const prevBal = Number((uSnap.exists() && uSnap.data().balance) ?? 0);
+        const nextBal = Number((prevBal + addUsd).toFixed(2));
+        await updateDoc(userRef, { balance: nextBal });
+        await updateDoc(doc(db, 'topup_receipts', receiptId), {
+          status: 'approved',
+          creditedUsd: addUsd,
+          approvedAt: serverTimestamp()
+        });
+        showToast(`تم اعتماد الإشعار وإضافة ${addUsd.toFixed(2)}$ بنجاح.`);
+        await Promise.all([loadAdminReceipts(), loadAdminUsers()]);
+      } catch (err) {
+        showToast(err.message || 'تعذر اعتماد الإشعار.');
+      }
+    };
+
+    window.adminRejectReceipt = async function (receiptId) {
+      try {
+        await updateDoc(doc(db, 'topup_receipts', receiptId), {
+          status: 'rejected',
+          rejectedAt: serverTimestamp()
+        });
+        showToast('تم رفض الإشعار.');
+        await loadAdminReceipts();
+      } catch (err) {
+        showToast(err.message || 'تعذر رفض الإشعار.');
+      }
+    };
 
     window.renderAdminOrdersList = function () {
-      const box = document.getElementById("adminOrdersFeed");
-      const countEl = document.getElementById("adminOrdersCount");
-      const q = String(document.getElementById("adminOrderSearchInput")?.value || "").trim().toLowerCase();
-      if (!box) return;
+      const feedEl = document.getElementById('adminOrdersFeed');
+      const countEl = document.getElementById('adminOrdersCount');
+      const q = String(document.getElementById('adminOrderSearchInput')?.value || '').trim().toLowerCase();
+      if (!feedEl) return;
 
-      const filtered = q
-        ? cachedAdminOrders.filter(o =>
-            String(o.userEmail || "").toLowerCase().includes(q) ||
-            String(o.userName || "").toLowerCase().includes(q) ||
-            String(o.userId || "").toLowerCase().includes(q) ||
-            String(o.packageTitle || "").toLowerCase().includes(q) ||
-            String(o.countryLabel || "").toLowerCase().includes(q) ||
-            String(o.phoneNumber || "").toLowerCase().includes(q) ||
-            String(o.smsCode || "").toLowerCase().includes(q)
-          )
-        : cachedAdminOrders;
+      const filtered = allAdminOrdersList.filter(o => {
+        if (!q) return true;
+        return [o.userName, o.userEmail, o.packageTitle, o.countryLabel, o.phoneNumber, o.smsCode, o.playerId, o.status]
+          .some(v => String(v || '').toLowerCase().includes(q));
+      });
 
       if (countEl) countEl.innerText = String(filtered.length);
-
       if (!filtered.length) {
-        box.innerText = "لا توجد مشتريات مسجلة مطابقة.";
+        feedEl.innerHTML = `<div style="color:#94a3b8;">لا توجد مشتريات مطابقة.</div>`;
         return;
       }
 
-      box.innerHTML = filtered.map(o => {
-        const priceNum = Number(o.price || 0);
-        const dateStr = o.createdAt ? String(o.createdAt).replace("T", " ").slice(0, 16) : "";
-        return `
-          <div class="user-account-row">
-            <div>
-              <div>
-                <strong style="color:#fff;">${o.packageTitle || o.brandName || "طلب"}</strong>
-                ${o.countryLabel ? `<span style="color:#93c5fd;">— ${o.countryLabel}</span>` : ""}
-                <span style="color:#fbbf24; font-weight:800;">(${priceNum.toFixed(2)}$)</span>
-              </div>
-              <div style="color:#cbd5e1; font-size:0.76rem; margin-top:0.15rem;">
-                الزبون: <strong>${o.userName || o.userEmail || o.userId || "-"}</strong>
-                ${o.userEmail ? ` (${o.userEmail})` : ""}
-              </div>
-              ${o.phoneNumber ? `<div style="color:#34d399; font-family:monospace; font-size:0.76rem;">الرقم: ${o.phoneNumber}${o.smsCode ? ` | الكود: ${o.smsCode}` : ""}</div>` : ""}
-              <div style="color:#64748b; font-size:0.71rem;">${dateStr} | UID: ${o.userId || "-"}</div>
-            </div>
-            <div>${formatOrderStatusText(o.status || "pending")}</div>
+      feedEl.innerHTML = filtered.slice(0, 60).map(o => `
+        <div class="user-account-row">
+          <div>
+            <div><strong>${o.packageTitle || 'طلب'}</strong> ${o.countryLabel ? `(${o.countryLabel})` : ''} — <span style="color:#fbbf24; font-weight:800;">${Number(o.price || 0).toFixed(2)}$</span></div>
+            <div style="color:#94a3b8; font-size:0.74rem;">الزبون: ${o.userName || o.userEmail || o.userId || '---'} ${o.phoneNumber ? `| الرقم: ${o.phoneNumber}` : ''} ${o.smsCode ? `| الكود: ${o.smsCode}` : ''} ${o.playerId ? `| ID: ${o.playerId}` : ''}</div>
           </div>
-        `;
-      }).join("");
+          <span style="color:${formatOrderStatusColor(o.status)}; font-weight:700;">${formatOrderStatusLabel(o.status)}</span>
+        </div>
+      `).join('');
     };
 
-    async function loadAdminOrders() {
-      const box = document.getElementById("adminOrdersFeed");
+    window.loadAdminOrders = async function () {
+      const feedEl = document.getElementById('adminOrdersFeed');
+      if (!feedEl) return;
       try {
-        const snap = await getDocs(query(collection(db, "orders"), limit(100)));
-        const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        list.sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
-        cachedAdminOrders = list;
+        const snap = await getDocs(query(collection(db, 'orders'), orderBy('createdAt', 'desc'), limit(100)));
+        const list = [];
+        snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+        allAdminOrdersList = list;
         renderAdminOrdersList();
       } catch (err) {
-        if (box) box.innerText = "تعذر تحميل سجل المشتريات: " + (err.message || "");
+        feedEl.innerHTML = `<div style="color:#f87171;">تعذر تحميل المشتريات: ${err.message}</div>`;
       }
-    }
+    };
 
     window.renderAdminUsersList = function () {
-      const box = document.getElementById("adminUsersFeed");
-      const countEl = document.getElementById("adminUsersCount");
-      const q = String(document.getElementById("adminUserSearchInput")?.value || "").trim().toLowerCase();
-      if (!box) return;
+      const feedEl = document.getElementById('adminUsersFeed');
+      const countEl = document.getElementById('adminUsersCount');
+      const q = String(document.getElementById('adminUserSearchInput')?.value || '').trim().toLowerCase();
+      if (!feedEl) return;
 
-      const filtered = q
-        ? cachedAdminUsers.filter(u =>
-            String(u.email || "").toLowerCase().includes(q) ||
-            String(u.name || "").toLowerCase().includes(q) ||
-            String(u.id || "").toLowerCase().includes(q)
-          )
-        : cachedAdminUsers;
+      const filtered = allAdminUsersList.filter(u => {
+        if (!q) return true;
+        return [u.name, u.email, u.id].some(v => String(v || '').toLowerCase().includes(q));
+      });
 
       if (countEl) countEl.innerText = String(filtered.length);
-
       if (!filtered.length) {
-        box.innerText = "لا توجد حسابات مسجلة مطابقة.";
+        feedEl.innerHTML = `<div style="color:#94a3b8;">لا توجد حسابات مطابقة.</div>`;
         return;
       }
 
-      box.innerHTML = filtered.map((u, idx) => {
-        const bal = Number(u.balance || 0).toFixed(2);
+      feedEl.innerHTML = filtered.slice(0, 60).map((u, idx) => {
+        const balNum = Number(u.balance ?? 0);
+        const inpId = `inlineBalInput_${idx}`;
         return `
           <div class="user-account-row">
             <div>
-              <div><strong style="color:#fff;">${u.name || "بدون اسم"}</strong> — <span style="color:#93c5fd;">${u.email || "-"}</span></div>
-              <div style="font-size:0.72rem; color:#64748b; user-select:all;">UID: ${u.id}</div>
+              <div><strong>${u.name || 'مستخدم'}</strong> — <span style="color:#93c5fd;">${u.email || 'بدون إيميل'}</span></div>
+              <div style="color:#64748b; font-family:monospace; font-size:0.72rem;">UID: ${u.id}</div>
             </div>
             <div class="user-bal-edit-group">
-              <span style="color:#34d399; font-weight:800;">الرصيد: ${bal}$</span>
-              <input type="number" step="0.01" id="quickUserBalInput_${idx}" class="user-bal-input" value="${bal}" />
-              <button type="button" class="btn-approve-mini" onclick="adminQuickSaveUserBalance('${u.id}', 'quickUserBalInput_${idx}')">حفظ</button>
+              <span style="color:#34d399; font-weight:800;">${balNum.toFixed(2)}$</span>
+              <input type="number" step="0.01" id="${inpId}" class="user-bal-input" value="${balNum.toFixed(2)}" />
+              <button type="button" class="copy-mini-btn" onclick="adminSaveUserBalanceInline('${u.id}', '${inpId}')">حفظ</button>
             </div>
           </div>
         `;
-      }).join("");
+      }).join('');
     };
 
-    window.adminQuickSaveUserBalance = async function (uid, inputId) {
-      const inp = document.getElementById(inputId);
-      const balance = Number(inp ? inp.value : NaN);
-      if (!uid || !Number.isFinite(balance) || balance < 0) {
-        showToast("أدخل رصيداً صحيحاً.");
-        return;
-      }
+    window.adminSaveUserBalanceInline = async function (uid, inputId) {
+      const val = Number(document.getElementById(inputId)?.value);
+      if (!uid || !Number.isFinite(val) || val < 0) { showToast('أدخل رصيداً صحيحاً.'); return; }
       try {
-        await setDoc(doc(db, "users", uid), { balance: Number(balance.toFixed(2)) }, { merge: true });
-        if (window.__hayaCurrentUser && window.__hayaCurrentUser.uid === uid) {
-          document.getElementById("navBalanceVal").innerText = Number(balance).toFixed(2);
-        }
-        showToast(`تم تحديث رصيد الحساب إلى ${Number(balance).toFixed(2)}$`);
+        await updateDoc(doc(db, 'users', uid), { balance: Number(val.toFixed(2)) });
+        showToast('تم تحديث رصيد الحساب بنجاح.');
         await loadAdminUsers();
       } catch (err) {
-        showToast("تعذر تحديث الرصيد: " + (err.message || ""));
+        showToast(err.message || 'تعذر تحديث الرصيد.');
       }
     };
 
-    async function loadAdminUsers() {
-      const box = document.getElementById("adminUsersFeed");
+    window.loadAdminUsers = async function () {
+      const feedEl = document.getElementById('adminUsersFeed');
+      if (!feedEl) return;
       try {
-        const snap = await getDocs(query(collection(db, "users"), limit(100)));
-        cachedAdminUsers = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        const snap = await getDocs(query(collection(db, 'users'), limit(100)));
+        const list = [];
+        snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+        allAdminUsersList = list;
         renderAdminUsersList();
       } catch (err) {
-        if (box) box.innerText = "تعذر تحميل الحسابات: " + (err.message || "");
+        feedEl.innerHTML = `<div style="color:#f87171;">تعذر تحميل الحسابات: ${err.message}</div>`;
       }
-    }
+    };
 
     window.__hayaRefreshAdminTables = async function () {
-      await Promise.all([loadAdminFeed(), loadAdminOrders(), loadAdminUsers()]);
+      await Promise.all([loadAdminReceipts(), loadAdminOrders(), loadAdminUsers()]);
+    };
+
+    window.adminSaveWallet = async function () {
+      const method = document.getElementById('adminWalletMethod').value;
+      const address = document.getElementById('adminWalletAddress').value.trim();
+      const qrUrl = document.getElementById('adminWalletQrUrl').value.trim();
+      if (!address) { showToast('أدخل عنوان المحفظة.'); return; }
+      try {
+        const nextWallets = { ...(window.__hayaWallets || DEFAULT_WALLETS), [method]: { address, qrUrl } };
+        await setDoc(doc(db, 'settings', 'wallets'), { wallets: nextWallets }, { merge: true });
+        window.__hayaWallets = nextWallets;
+        document.getElementById('adminWalletAddress').value = '';
+        document.getElementById('adminWalletQrUrl').value = '';
+        renderAdminWalletsList();
+        renderActiveWalletPreview();
+        showToast('تم حفظ المحفظة بنجاح.');
+      } catch (err) {
+        showToast(err.message || 'تعذر حفظ المحفظة.');
+      }
+    };
+
+    window.adminDeleteWallet = async function (method) {
+      try {
+        const nextWallets = { ...(window.__hayaWallets || DEFAULT_WALLETS), [method]: { address: '', qrUrl: '' } };
+        await setDoc(doc(db, 'settings', 'wallets'), { wallets: nextWallets }, { merge: true });
+        window.__hayaWallets = nextWallets;
+        renderAdminWalletsList();
+        renderActiveWalletPreview();
+        showToast('تم حذف عنوان المحفظة.');
+      } catch (err) {
+        showToast(err.message || 'تعذر حذف المحفظة.');
+      }
+    };
+
+    window.adminSaveExchangeRate = async function () {
+      const rate = Number(document.getElementById('adminExchangeRateInput').value);
+      if (!Number.isFinite(rate) || rate <= 0) { showToast('أدخل سعر صرف صحيح.'); return; }
+      try {
+        await setDoc(doc(db, 'settings', 'pricing'), { exchangeRateSypPerUsd: rate }, { merge: true });
+        window.__hayaExchangeRate = rate;
+        syncExchangeRateUI();
+        showToast('تم حفظ سعر الصرف بنجاح.');
+      } catch (err) {
+        showToast(err.message || 'تعذر حفظ سعر الصرف.');
+      }
     };
 
     window.adminUpdateUserBalance = async function () {
-      const uid = document.getElementById("adminTargetUid").value.trim();
-      const balance = Number(document.getElementById("adminTargetBalance").value);
-      if (!uid || !Number.isFinite(balance) || balance < 0) {
-        showToast("أدخل UID صحيحاً ورصيداً صحيحاً.");
-        return;
-      }
+      const uid = document.getElementById('adminTargetUid').value.trim();
+      const bal = Number(document.getElementById('adminTargetBalance').value);
+      if (!uid || !Number.isFinite(bal) || bal < 0) { showToast('أدخل UID ورصيداً صحيحاً.'); return; }
       try {
-        await setDoc(doc(db, "users", uid), { balance: Number(balance.toFixed(2)) }, { merge: true });
-        if (window.__hayaCurrentUser && window.__hayaCurrentUser.uid === uid) {
-          document.getElementById("navBalanceVal").innerText = Number(balance).toFixed(2);
-        }
-        showToast(`تم تحديث رصيد المستخدم إلى ${Number(balance).toFixed(2)}$`);
+        await updateDoc(doc(db, 'users', uid), { balance: Number(bal.toFixed(2)) });
+        showToast('تم تحديث رصيد المستخدم بنجاح.');
         await loadAdminUsers();
       } catch (err) {
-        showToast("تعذر تحديث الرصيد: " + (err.message || ""));
+        showToast(err.message || 'تعذر تحديث الرصيد.');
       }
     };
 
-    function renderMyOrders(docs) {
-      const sec = document.getElementById("myOrdersSection");
-      const listEl = document.getElementById("myOrdersList");
-      const countEl = document.getElementById("myOrdersCount");
-      if (!docs.length) {
-        sec.style.display = "none";
-        return;
+    window.__hayaPersistPricingToDb = async function (payload) {
+      try {
+        await setDoc(doc(db, 'settings', 'pricing'), payload, { merge: true });
+        showToast('تم حفظ إعدادات الأرقام بنجاح.');
+      } catch (err) {
+        showToast(err.message || 'تعذر حفظ الإعدادات.');
       }
-      sec.style.display = "block";
-      countEl.innerText = `${docs.length} طلب`;
-      listEl.innerHTML = docs.map(o => {
-        const isSmsOrder = Boolean(o.phoneNumber || o.activationId);
-        const safePhone = String(o.phoneNumber || "").replace(/'/g, "\\'");
-        const safeCode = String(o.smsCode || "").replace(/'/g, "\\'");
-        const safeTitle = String(o.packageTitle || o.brandName || "رقم تفعيل").replace(/'/g, "\\'");
-        const safeCountry = String(o.countryLabel || "").replace(/'/g, "\\'");
-        const isRefunded = Boolean(o.refunded || o.status === "cancelled");
+    };
 
-        return `
-          <div class="order-row">
-            <div>
-              <strong>${o.packageTitle || o.brandName}</strong>
-              ${o.countryLabel ? `<span style="color:#93c5fd;">— ${o.countryLabel}</span>` : ""}
-              — <span style="color:#fbbf24;">${Number(o.price || 0).toFixed(2)}$</span>
-              <div style="font-size:0.78rem; color:#94a3b8;">${o.deliveryData || ""}</div>
-            </div>
-            <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
-              ${isSmsOrder ? `<button type="button" class="copy-mini-btn" onclick="openExistingSmsOrder('${o.activationId || o.id}', '${safePhone}', '${safeCode}', '${safeTitle}', '${safeCountry}', ${Number(o.price || 0)}, ${isRefunded})">فتح الرقم والكود</button>` : ""}
-              ${formatOrderStatusText(o.status || "pending")}
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    onAuthStateChanged(auth, async (user) => {
-      if (unsubUser) { unsubUser(); unsubUser = null; }
-      if (unsubOrders) { unsubOrders(); unsubOrders = null; }
-
-      const userBadge = document.getElementById("navUserBadge");
-      const balBadge = document.getElementById("navBalanceBadge");
-      const topupBtn = document.getElementById("navTopupBtn");
-      const authBtn = document.getElementById("navAuthBtn");
-      const logoutBtn = document.getElementById("navLogoutBtn");
-
-      if (!user) {
-        window.__hayaCurrentUser = null;
-        window.__hayaAdminToken = "";
-        saveAdminSessionToStorage('');
-        document.getElementById("adminDashboardSection").style.display = 'none';
-        updateAdminSessionTimerUi();
-        userBadge.innerText = "زائر";
-        balBadge.style.display = "none";
-        topupBtn.style.display = "none";
-        authBtn.style.display = "inline-block";
-        logoutBtn.style.display = "none";
-        document.getElementById("myOrdersSection").style.display = "none";
-        return;
+    window.__hayaPersistSectionMarginsToDb = async function (marginsObj) {
+      try {
+        await setDoc(doc(db, 'settings', 'pricing'), { sectionMargins: marginsObj }, { merge: true });
+        showToast('تم حفظ هوامش الربح وتحديث الأسعار النهائية.');
+      } catch (err) {
+        showToast(err.message || 'تعذر حفظ هوامش الربح.');
       }
+    };
 
-      window.__hayaCurrentUser = user;
-      userBadge.innerText = user.displayName || user.email || "حسابي";
-      balBadge.style.display = "inline-block";
-      topupBtn.style.display = "inline-block";
-      authBtn.style.display = "none";
-      logoutBtn.style.display = "inline-block";
-
-      const savedSession = restoreAdminSessionFromStorage();
-      if (savedSession && savedSession.token && (!savedSession.email || savedSession.email === String(user.email || '').toLowerCase())) {
-        window.__hayaAdminToken = savedSession.token;
-        unlockAdminDashboardUi(false);
+    window.__hayaPersistAdsToDb = async function (adsObj) {
+      try {
+        await setDoc(doc(db, 'settings', 'ads'), adsObj, { merge: true });
+        showToast('تم حفظ ونشر الإعلانات بنجاح.');
+      } catch (err) {
+        showToast(err.message || 'تعذر حفظ الإعلانات.');
       }
+    };
 
-      const userRef = doc(db, "users", user.uid);
-      const snap = await getDoc(userRef);
-      if (!snap.exists()) {
-        await setDoc(userRef, {
-          name: user.displayName || (user.email ? user.email.split("@")[0] : "مستخدم"),
-          email: user.email || "",
-          balance: 0,
-          createdAt: serverTimestamp()
-        }, { merge: true });
+    onSnapshot(doc(db, 'settings', 'wallets'), (snap) => {
+      if (snap.exists() && snap.data().wallets) {
+        window.__hayaWallets = { ...DEFAULT_WALLETS, ...snap.data().wallets };
+        renderAdminWalletsList();
+        renderActiveWalletPreview();
       }
+    });
 
-      unsubUser = onSnapshot(userRef, (d) => {
-        const bal = d.exists() ? Number(d.data()?.balance || 0) : 0;
-        document.getElementById("navBalanceVal").innerText = bal.toFixed(2);
-      });
+    onSnapshot(doc(db, 'settings', 'pricing'), (snap) => {
+      if (snap.exists()) {
+        const data = snap.data();
+        if (data.exchangeRateSypPerUsd) {
+          window.__hayaExchangeRate = Number(data.exchangeRateSypPerUsd);
+          syncExchangeRateUI();
+        }
+        if (data.numbersMarginPercent !== undefined) {
+          window.__hayaNumbersMarginPercent = Number(data.numbersMarginPercent) || 0;
+        }
+        if (data.numbersPromoNote !== undefined) {
+          window.__hayaNumbersPromoNote = String(data.numbersPromoNote || '');
+        }
+        if (data.sectionMargins && typeof data.sectionMargins === "object") {
+          window.__hayaSectionMargins = {
+            game: Number(data.sectionMargins.game ?? 15) || 0,
+            card: Number(data.sectionMargins.card ?? 15) || 0,
+            app: Number(data.sectionMargins.app ?? 15) || 0,
+            boost: Number(data.sectionMargins.boost ?? data.sectionMargins.app ?? 15) || 0,
+            subscription: Number(data.sectionMargins.subscription ?? data.sectionMargins.app ?? 15) || 0
+          };
+          syncSectionMarginsUi();
+          refreshAllFoxPricesInUi();
+        }
+        syncMarginUI();
+        refreshOpenNumberViews();
+      }
+    });
 
-      const qOrders = query(collection(db, "orders"), where("userId", "==", user.uid));
-      unsubOrders = onSnapshot(qOrders, (qs) => {
-        const list = qs.docs.map(d => ({ id: d.id, ...d.data() }));
-        list.sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
-        renderMyOrders(list);
-      });
+    onSnapshot(doc(db, 'settings', 'ads'), (snap) => {
+      if (snap.exists()) {
+        window.__hayaAdsConfig = { ...DEFAULT_ADS_CONFIG, ...snap.data() };
+        renderAdsOnStorefront();
+        syncAdsAdminInputs();
+      }
     });
   </script>
 </body>
