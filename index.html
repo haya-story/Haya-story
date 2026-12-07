@@ -12,7 +12,6 @@
       --bg-main: #060913;
       --bg-card: #0e1526;
       --bg-card-hover: #151f38;
-      --bg-glass: rgba(14, 21, 38, 0.88);
       --border: rgba(148, 163, 184, 0.14);
       --border-strong: rgba(56, 189, 248, 0.35);
       --text-main: #f8fafc;
@@ -58,7 +57,7 @@
       position: sticky;
       top: 0;
       z-index: 90;
-      background: rgba(6, 9, 19, 0.85);
+      background: rgba(6, 9, 19, 0.88);
       backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
       padding: 0.75rem 1.25rem;
@@ -92,13 +91,11 @@
       font-weight: 800;
       font-size: 1.05rem;
       color: #04101f;
-      box-shadow: 0 6px 18px rgba(56, 189, 248, 0.28);
     }
 
     .brand-title {
       font-size: 1.15rem;
       font-weight: 800;
-      letter-spacing: 0.3px;
     }
 
     .brand-sub {
@@ -134,12 +131,6 @@
       font-size: 0.82rem;
       font-weight: 700;
       cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .nav-btn:hover {
-      border-color: var(--border-strong);
-      background: var(--bg-card-hover);
     }
 
     .nav-btn-green {
@@ -166,7 +157,7 @@
       padding: 1.25rem;
     }
 
-    .ad-banner-top {
+    .ad-banner-top, .ad-banner-mid {
       background: linear-gradient(120deg, rgba(14, 165, 233, 0.16), rgba(99, 102, 241, 0.16));
       border: 1px solid var(--border-strong);
       border-radius: var(--radius-md);
@@ -176,36 +167,13 @@
       justify-content: space-between;
       gap: 0.75rem;
       flex-wrap: wrap;
-      margin-bottom: 1.15rem;
+      margin: 1rem 0;
     }
 
-    .ad-banner-mid {
-      background: linear-gradient(120deg, rgba(245, 158, 11, 0.14), rgba(56, 189, 248, 0.14));
-      border: 1px solid rgba(251, 191, 36, 0.32);
-      border-radius: var(--radius-md);
-      padding: 0.85rem 1.15rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
-      flex-wrap: wrap;
-      margin: 1.35rem 0;
-    }
-
-    .ad-cta {
+    .ad-cta, .ad-mid-btn {
       background: var(--accent-blue);
       color: #04101f;
       padding: 0.38rem 0.85rem;
-      border-radius: var(--radius-sm);
-      font-size: 0.8rem;
-      font-weight: 800;
-      white-space: nowrap;
-    }
-
-    .ad-mid-btn {
-      background: #fbbf24;
-      color: #181002;
-      padding: 0.4rem 0.9rem;
       border-radius: var(--radius-sm);
       font-size: 0.8rem;
       font-weight: 800;
@@ -230,7 +198,6 @@
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
-      transition: all 0.2s ease;
     }
 
     .tab-pill.active, .tab-pill:hover {
@@ -241,6 +208,22 @@
 
     .section-block {
       margin-bottom: 1.75rem;
+      background: rgba(14, 21, 38, 0.45);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1rem;
+    }
+
+    .section-badge {
+      display: inline-block;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      color: #7dd3fc;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 0.15rem 0.6rem;
+      border-radius: 999px;
+      margin-bottom: 0.35rem;
     }
 
     .section-head {
@@ -250,6 +233,8 @@
       gap: 0.75rem;
       flex-wrap: wrap;
       margin-bottom: 0.85rem;
+      padding-bottom: 0.55rem;
+      border-bottom: 1px solid var(--border);
     }
 
     .section-head h3 {
@@ -347,46 +332,6 @@
       margin-bottom: 1rem;
     }
 
-    .countries-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
-      gap: 0.7rem;
-      margin-bottom: 1.1rem;
-    }
-
-    .country-card {
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 0.7rem;
-      cursor: pointer;
-      transition: all 0.18s ease;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.5rem;
-    }
-
-    .country-card:hover, .country-card.selected {
-      border-color: var(--accent-blue);
-      background: rgba(56, 189, 248, 0.12);
-    }
-
-    .country-flag {
-      width: 28px;
-      height: 19px;
-      border-radius: 3px;
-      overflow: hidden;
-      flex-shrink: 0;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-    }
-
-    .country-flag svg {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-
     .packages-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
@@ -430,16 +375,6 @@
       font-weight: 800;
       cursor: pointer;
       width: 100%;
-      transition: opacity 0.2s ease;
-    }
-
-    .buy-btn:hover, .btn-balance-buy:hover {
-      opacity: 0.92;
-    }
-
-    .buy-btn:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
     }
 
     .orders-box {
@@ -612,7 +547,6 @@
       color: #fca5a5;
       font-weight: 800;
       cursor: pointer;
-      font-size: 0.8rem;
     }
 
     .rate-info-pill {
@@ -696,7 +630,6 @@
       max-width: 440px;
       max-height: 90vh;
       overflow-y: auto;
-      box-shadow: var(--shadow);
     }
 
     .modal h3 {
@@ -728,47 +661,6 @@
       padding: 0.52rem 0.7rem;
       font-size: 0.84rem;
       margin-bottom: 0.75rem;
-    }
-
-    .auth-tabs {
-      display: flex;
-      gap: 0.4rem;
-      margin-bottom: 0.85rem;
-    }
-
-    .auth-tab-btn {
-      flex: 1;
-      background: #060913;
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      padding: 0.45rem;
-      border-radius: var(--radius-sm);
-      font-size: 0.82rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .auth-tab-btn.active {
-      background: rgba(56, 189, 248, 0.16);
-      border-color: var(--accent-blue);
-      color: var(--text-main);
-    }
-
-    .google-btn {
-      width: 100%;
-      background: #ffffff;
-      color: #0f172a;
-      border: none;
-      border-radius: var(--radius-sm);
-      padding: 0.55rem 0.85rem;
-      font-size: 0.84rem;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.5rem;
-      cursor: pointer;
-      margin-top: 0.5rem;
     }
 
     .wallet-preview-box {
@@ -836,9 +728,6 @@
       pointer-events: none;
       transition: all 0.25s ease;
       z-index: 300;
-      box-shadow: var(--shadow);
-      max-width: 92vw;
-      text-align: center;
     }
 
     .toast-msg.show {
@@ -924,17 +813,17 @@
             <div class="provider-status-card">
               <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.3rem;">
                 <strong style="font-size:0.82rem; color:#c4b5fd;">رصيد مزوّد الألعاب والبطاقات (ReloadFox)</strong>
-                <button type="button" class="copy-mini-btn" onclick="refreshReloadFoxAdminBalance()">تحديث رصيد Fox</button>
+                <button type="button" class="copy-mini-btn" onclick="refreshReloadFoxAdminBalance()">تحديث رصيد المزوّد</button>
               </div>
               <div style="font-size:0.95rem; font-weight:800; color:#a78bfa;" id="reloadFoxAdminBalance">جارٍ التحميل...</div>
-              <div style="font-size:0.73rem; color:#94a3b8;" id="reloadFoxAdminMeta">مرتبط بـ ReloadFox API</div>
+              <div style="font-size:0.73rem; color:#94a3b8;" id="reloadFoxAdminMeta">رصيد المزوّد الرقمي</div>
             </div>
 
             <div style="margin-top:0.5rem;">
               <label style="font-size:0.78rem; color:#cbd5e1; display:block; margin-bottom:0.3rem;">المزوّد المرتبط حالياً:</label>
               <select id="adminConnectedSiteSelect" class="admin-mini-select" onchange="handleConnectedSiteChange()">
                 <option value="5sim">مزوّد الأرقام الفورية (مفعّل)</option>
-                <option value="reloadfox">مزوّد الألعاب والبطاقات — ReloadFox (مفعّل)</option>
+                <option value="reloadfox">مزوّد الألعاب والبطاقات (مفعّل)</option>
               </select>
             </div>
 
@@ -945,7 +834,7 @@
                 <button type="button" class="copy-mini-btn" style="padding:0.55rem 0.85rem;" onclick="adminSaveNumbersMargin()">حفظ</button>
               </div>
 
-              <label style="font-size:0.78rem; color:#c4b5fd; display:block; margin-bottom:0.3rem; font-weight:700;">هامش ربح الألعاب والبطاقات ReloadFox (%):</label>
+              <label style="font-size:0.78rem; color:#c4b5fd; display:block; margin-bottom:0.3rem; font-weight:700;">هامش ربح الألعاب والبطاقات والتطبيقات (%):</label>
               <div style="display:flex; gap:0.45rem; align-items:center; margin-bottom:0.65rem;">
                 <input type="number" id="adminReloadFoxMarginInput" class="admin-mini-input" style="margin-bottom:0;" step="1" min="0" max="500" value="0" placeholder="0" />
                 <button type="button" class="copy-mini-btn" style="padding:0.55rem 0.85rem;" onclick="adminSaveReloadFoxMargin()">حفظ</button>
@@ -971,7 +860,7 @@
 
               <div style="font-size:0.74rem; color:#94a3b8; margin-top:0.45rem;">
                 هامش الأرقام: <strong style="color:#34d399;" id="adminCurrentMarginDisplay">0</strong>% •
-                هامش ReloadFox: <strong style="color:#a78bfa;" id="adminCurrentReloadFoxMarginDisplay">0</strong>%
+                هامش الأقسام الرقمية: <strong style="color:#a78bfa;" id="adminCurrentReloadFoxMarginDisplay">0</strong>%
               </div>
             </div>
           </div>
@@ -1059,18 +948,28 @@
 
       <div class="quick-tabs">
         <button class="tab-pill active" onclick="switchSectionView('all', this)">الكل</button>
-        <button class="tab-pill" onclick="switchSectionView('sms', this)">أرقام التفعيل</button>
-        <button class="tab-pill" onclick="switchSectionView('game', this)">شحن الألعاب</button>
-        <button class="tab-pill" onclick="switchSectionView('card', this)">البطاقات الرقمية</button>
-        <button class="tab-pill" onclick="switchSectionView('app', this)">التطبيقات والاشتراكات</button>
+        <button class="tab-pill" onclick="switchSectionView('sms', this)">قسم الأرقام الفورية</button>
+        <button class="tab-pill" onclick="switchSectionView('game', this)">قسم الألعاب</button>
+        <button class="tab-pill" onclick="switchSectionView('card', this)">قسم البطاقات العالمية</button>
+        <button class="tab-pill" onclick="switchSectionView('app', this)">قسم التطبيقات والاشتراكات</button>
       </div>
 
       <div id="sec-sms" class="section-block">
+        <div class="section-badge">قسم الأرقام الفورية (SMS)</div>
         <div class="section-head">
-          <h3>أرقام التفعيل الفورية (SMS)</h3>
-          <span>استلام فوري لرمز التفعيل من المزوّد</span>
+          <h3>قسم أرقام التفعيل الفورية</h3>
+          <span>استلام فوري لرمز التفعيل</span>
         </div>
         <div class="brands-grid" id="grid-sms"></div>
+      </div>
+
+      <div id="sec-game" class="section-block">
+        <div class="section-badge">قسم الألعاب</div>
+        <div class="section-head">
+          <h3>قسم شحن الألعاب</h3>
+          <span>شحن مباشر وفوري للحسابات</span>
+        </div>
+        <div class="brands-grid" id="grid-game"></div>
       </div>
 
       <div class="ad-banner-mid" id="midAdBanner">
@@ -1081,31 +980,26 @@
         <a href="https://wa.me/16073712916?text=مرحباً،%20أرغب%20بحجز%20المساحة%20الإعلانية%20الوسطى" target="_blank" class="ad-mid-btn" id="midAdBtn">تواصل للإعلان</a>
       </div>
 
-      <div id="sec-game" class="section-block">
-        <div class="section-head">
-          <h3 id="title-sec-game">شحن الألعاب المباشر</h3>
-          <span id="sub-sec-game">أسعار حية عبر ReloadFox</span>
-        </div>
-        <div class="brands-grid" id="grid-game"></div>
-      </div>
-
       <div id="sec-card" class="section-block">
+        <div class="section-badge">قسم البطاقات العالمية</div>
         <div class="section-head">
-          <h3 id="title-sec-card">البطاقات الرقمية والمتاجر العالمية</h3>
-          <span id="sub-sec-card">أكواد فورية عبر ReloadFox</span>
+          <h3>قسم البطاقات الرقمية والمتاجر العالمية</h3>
+          <span>أكواد وبطاقات رقمية فورية</span>
         </div>
         <div class="brands-grid" id="grid-card"></div>
       </div>
 
       <div id="sec-app" class="section-block">
+        <div class="section-badge">قسم التطبيقات والاشتراكات</div>
         <div class="section-head">
-          <h3 id="title-sec-app">التطبيقات والاشتراكات الرقمية</h3>
-          <span id="sub-sec-app">تفعيل سريع عبر ReloadFox</span>
+          <h3>قسم التطبيقات والاشتراكات الرقمية</h3>
+          <span>تفعيل سريع للخدمات والتطبيقات</span>
         </div>
         <div class="brands-grid" id="grid-app"></div>
       </div>
 
       <div id="myOrdersSection" class="section-block" style="display:none;">
+        <div class="section-badge">سجل الحساب</div>
         <div class="section-head">
           <h3>سجل طلباتي</h3>
           <span id="myOrdersCount">0 طلب</span>
@@ -1114,42 +1008,20 @@
       </div>
     </div>
 
-    <div id="categoryView" style="display:none;"></div>
-    <div id="categoryView" style="display: none;">
-      <div class="sub-header">
-        <div class="sub-brand-identity">
-          <div class="sub-icon-box" id="catImgBox"></div>
-          <div class="sub-title-box">
-            <h2 id="catTitle">اسم القسم</h2>
-            <p id="catSubtitle">اختر الفئة أو الدولة المطلوبة</p>
+    <div id="categoryView" style="display:none;">
+      <div class="category-view-box">
+        <div class="cat-top-bar">
+          <div style="display:flex; align-items:center; gap:0.75rem;">
+            <div id="catImgBox"></div>
+            <div>
+              <h2 id="catTitle" style="font-size:1.1rem; font-weight:800;">اسم القسم</h2>
+              <p id="catSubtitle" style="font-size:0.8rem; color:var(--text-muted);">اختر الفئة أو الدولة المطلوبة</p>
+            </div>
           </div>
+          <button type="button" class="nav-btn" onclick="goHome()">➜ رجوع للأقسام</button>
         </div>
-        <button class="back-btn" onclick="goHome()">➜ رجوع للأقسام الرئيسية</button>
+        <div class="packages-grid" id="packagesGrid"></div>
       </div>
-
-      <div id="countryToolbar" class="country-toolbar" style="display:none;">
-        <div class="country-sort-group">
-          <button type="button" class="sort-pill-btn active" id="sortAllBtn" onclick="setCountrySortMode('all', this)">جميع الدول</button>
-          <button type="button" class="sort-pill-btn" id="sortCheapestBtn" onclick="setCountrySortMode('cheapest', this)">الأرخص سعراً</button>
-          <button type="button" class="sort-pill-btn" id="sortPopularBtn" onclick="setCountrySortMode('popular', this)">الأكثر طلباً</button>
-        </div>
-        <div style="flex:1; min-width:200px; max-width:290px;">
-          <input type="text" id="gridCountrySearchInput" class="country-filter-input" style="margin-bottom:0;" oninput="renderCountryCardsGrid()" placeholder="ابحث عن دولة (إندونيسيا، أمريكا، مصر...)" />
-        </div>
-      </div>
-
-      <div class="packages-grid" id="packagesGrid"></div>
-    </div>
-  </div>
-
-  <div class="pwa-install-banner" id="pwaInstallBanner">
-    <div class="pwa-install-text">
-      <strong id="pwaInstallTitle">هل تريد تثبيت تطبيق HAYA STORY على شاشتك؟</strong>
-      <span id="pwaInstallHint">ثبّت الموقع كتطبيق على الشاشة الرئيسية ليبقى محفوظاً ويفتح معك مباشرة.</span>
-    </div>
-    <div class="pwa-install-actions">
-      <button type="button" class="buy-btn" style="padding:0.48rem 0.85rem;" id="pwaInstallBtn" onclick="triggerPwaInstall()">تثبيت التطبيق</button>
-      <button type="button" class="btn-cancel" style="padding:0.48rem 0.65rem;" onclick="dismissPwaBanner()">إغلاق</button>
     </div>
   </div>
 
@@ -1160,23 +1032,14 @@
 
       <div id="mCountryBox" style="display:none;">
         <label for="mCountryFilter">ابحث عن دولة أو اختر من القائمة:</label>
-        <input type="text" id="mCountryFilter" class="country-filter-input" oninput="filterCountryOptions()" placeholder="اكتب اسم الدولة للبحث السريع..." />
+        <input type="text" id="mCountryFilter" oninput="filterCountryOptions()" placeholder="اكتب اسم الدولة للبحث السريع..." />
         <label for="mCountrySelect">قائمة الدول المتاحة والأسعار:</label>
         <select id="mCountrySelect" onchange="handleCountrySelectionChange()"></select>
-        <div class="country-summary-box" id="mCountrySummary">جارٍ جلب أسعار الدول...</div>
-        <div id="mPriceRefreshAlert" class="price-update-alert" style="display:none;">
-          تم تحديث السعر، يرجى إعادة المحاولة لتأكيد السعر.
-        </div>
-        <div id="mCountryUnavailableNotice" class="unavailable-numbers-alert" style="display:none;">
-          أرقام غير متوفرة حالياً لهذه الدولة — يرجى اختيار دولة أخرى.
-        </div>
-        <div class="sms-helper-notice">
-          💡 <strong>تنبيه مهم:</strong> السعر الظاهر أمامك هو السعر النهائي المعتمد؛ ولن يُخصم أي مبلغ أعلى منه. في حال تأخر الكود أو لم يتم التنشيط، يمكنك <strong>إلغاء الرقم واسترجاع رصيدك فوراً</strong> بضغطة زر وتجربة دولة أخرى.
-        </div>
+        <div id="mCountrySummary" style="font-size:0.8rem; color:#93c5fd; margin-bottom:0.75rem;">جارٍ جلب أسعار الدول...</div>
       </div>
 
       <div id="mIdBox">
-        <label id="mIdLabel">معرّف اللاعب (Player ID):</label>
+        <label id="mIdLabel">معرّف اللاعب / الحساب (ID):</label>
         <input type="text" id="mPlayerId" placeholder="اكتب رقم الـ ID هنا بدقة..." />
       </div>
       <div class="modal-actions">
@@ -1191,22 +1054,17 @@
     <div class="modal">
       <h3>استلام الرقم وكود التفعيل</h3>
       <p id="smsServiceSummary">الخدمة والدولة</p>
-
-      <div class="sms-box-panel">
-        <label>رقم الهاتف المخصص للتفعيل:</label>
-        <div style="display:flex; gap:0.5rem; align-items:center; margin-top:0.35rem;">
-          <input type="text" id="smsPhoneNumberField" readonly style="margin-bottom:0; font-weight:800; color:#38bdf8;" />
-          <button type="button" class="copy-mini-btn" onclick="copySmsPhoneNumber()">نسخ الرقم</button>
-        </div>
-        <div style="margin-top:0.65rem;">
-          <label>حالة كود التفعيل (SMS):</label>
-          <div id="smsCodeStatusBox" class="sms-code-waiting">⏳ بانتظار وصول رمز التفعيل... يتم الفحص تلقائياً</div>
-        </div>
+      <label>رقم الهاتف المخصص للتفعيل:</label>
+      <div style="display:flex; gap:0.5rem; align-items:center; margin-bottom:0.75rem;">
+        <input type="text" id="smsPhoneNumberField" readonly style="margin-bottom:0; font-weight:800; color:#38bdf8;" />
+        <button type="button" class="copy-mini-btn" onclick="copySmsPhoneNumber()">نسخ الرقم</button>
       </div>
-
+      <div id="smsCodeStatusBox" style="background:rgba(56,189,248,0.1); border:1px solid rgba(56,189,248,0.3); padding:0.65rem; border-radius:8px; font-size:0.82rem; margin-bottom:0.75rem;">
+        ⏳ بانتظار وصول رمز التفعيل... يتم الفحص تلقائياً
+      </div>
       <div class="modal-actions">
         <button type="button" class="btn-confirm" id="smsCheckNowBtn" onclick="manualCheckSmsCode()">فحص الكود الآن</button>
-        <button type="button" class="btn-cancel" id="smsCancelNumberBtn" onclick="cancelActiveSmsNumber()">إلغاء الرقم واسترجاع الرصيد</button>
+        <button type="button" class="btn-cancel" id="smsCancelNumberBtn" onclick="cancelActiveSmsNumber()">إلغاء الرقم</button>
         <button type="button" class="btn-cancel" onclick="closeSmsModal()">إغلاق</button>
       </div>
     </div>
@@ -1216,7 +1074,7 @@
     <div class="modal">
       <h3 id="authTitle">تسجيل الدخول</h3>
       <p id="authSubtitle">سجّل دخولك لمتابعة رصيدك وطلباتك</p>
-      <div style="display:flex; gap:0.5rem; margin-bottom:1rem;">
+      <div style="display:flex; gap:0.5rem; margin-bottom:0.85rem;">
         <button type="button" class="tab-pill active" id="authTabLogin" onclick="switchAuthTab('login')">تسجيل الدخول</button>
         <button type="button" class="tab-pill" id="authTabRegister" onclick="switchAuthTab('register')">حساب جديد</button>
       </div>
@@ -1229,24 +1087,15 @@
       <div id="authPassWrap">
         <label>كلمة المرور</label>
         <input type="password" id="authPassInput" placeholder="6 أحرف على الأقل" />
-        <div class="auth-forgot-row" id="authForgotRow">
-          <button type="button" class="auth-forgot-link" onclick="switchAuthTab('reset')">نسيت كلمة المرور؟</button>
+        <div id="authForgotRow" style="text-align:left; margin-bottom:0.5rem;">
+          <button type="button" class="copy-mini-btn" onclick="switchAuthTab('reset')">نسيت كلمة المرور؟</button>
         </div>
       </div>
       <div class="modal-actions">
         <button type="button" class="btn-confirm" id="authSubmitBtn" onclick="submitAuth()">دخول</button>
         <button type="button" class="btn-cancel" onclick="closeAuthModal()">إلغاء</button>
       </div>
-      <div class="auth-divider">أو المتابعة السريعة</div>
-      <button type="button" class="btn-google-auth" id="authGoogleBtn" onclick="submitGoogleAuth()">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-          <path d="M21.8 12.23c0-.72-.06-1.42-.18-2.09H12v3.95h5.51a4.71 4.71 0 0 1-2.04 3.09v2.57h3.3c1.93-1.78 3.03-4.4 3.03-7.48Z" fill="#4285F4"/>
-          <path d="M12 22c2.75 0 5.06-.91 6.75-2.47l-3.3-2.57c-.91.61-2.08.98-3.45.98-2.66 0-4.91-1.8-5.71-4.21H2.84v2.65A9.99 9.99 0 0 0 12 22Z" fill="#34A853"/>
-          <path d="M6.29 13.73A6.01 6.01 0 0 1 5.97 12c0-.6.11-1.18.32-1.73V7.62H2.84A9.99 9.99 0 0 0 2 12c0 1.61.39 3.14 1.08 4.48l3.21-2.75Z" fill="#FBBC05"/>
-          <path d="M12 6.06c1.5 0 2.84.52 3.9 1.53l2.92-2.92C17.05 3.03 14.74 2 12 2A9.99 9.99 0 0 0 2.84 7.62l3.45 2.65c.8-2.41 3.05-4.21 5.71-4.21Z" fill="#EA4335"/>
-        </svg>
-        <span>الدخول باستخدام حساب جوجل</span>
-      </button>
+      <button type="button" class="btn-balance-buy" style="margin-top:0.65rem;" id="authGoogleBtn" onclick="submitGoogleAuth()">الدخول باستخدام حساب جوجل</button>
     </div>
   </div>
 
@@ -1311,7 +1160,6 @@
   <footer>
     جميع الحقوق محفوظة © HAYA STORY — خدمات رقمية فورية وآمنة
   </footer>
-
   <script>
     const API_BASE_URL = "https://haya-story-api.onrender.com";
     const WHATSAPP_NUMBER = "16073712916";
@@ -1349,28 +1197,25 @@
       italy: "إيطاليا", portugal: "البرتغال", sweden: "السويد"
     };
 
-    const POPULAR_COUNTRY_CODES = ["indonesia", "usa", "egypt", "uk", "philippines", "russia", "turkey", "india"];
-
     const SMS_SERVICES = [
-      { code: "whatsapp", name: "واتساب (WhatsApp)", icon: "💬", popular: true },
-      { code: "telegram", name: "تيليجرام (Telegram)", icon: "✈️", popular: true },
-      { code: "facebook", name: "فيسبوك (Facebook)", icon: "📘", popular: true },
-      { code: "instagram", name: "إنستغرام (Instagram)", icon: "📸", popular: true },
-      { code: "tiktok", name: "تيك توك (TikTok)", icon: "🎵", popular: true },
-      { code: "google", name: "جوجل / يوتيوب (Google)", icon: "🔍", popular: true },
-      { code: "snapchat", name: "سناب شات (Snapchat)", icon: "👻", popular: false },
-      { code: "x", name: "إكس / تويتر (X)", icon: "𝕏", popular: false },
-      { code: "discord", name: "ديسكورد (Discord)", icon: "🎮", popular: false },
-      { code: "netflix", name: "نتفليكس (Netflix)", icon: "🎬", popular: false }
+      { code: "whatsapp", name: "واتساب (WhatsApp)", icon: "💬" },
+      { code: "telegram", name: "تيليجرام (Telegram)", icon: "✈️" },
+      { code: "facebook", name: "فيسبوك (Facebook)", icon: "📘" },
+      { code: "instagram", name: "إنستغرام (Instagram)", icon: "📸" },
+      { code: "tiktok", name: "تيك توك (TikTok)", icon: "🎵" },
+      { code: "google", name: "جوجل / يوتيوب (Google)", icon: "🔍" },
+      { code: "snapchat", name: "سناب شات (Snapchat)", icon: "👻" },
+      { code: "x", name: "إكس / تويتر (X)", icon: "𝕏" },
+      { code: "discord", name: "ديسكورد (Discord)", icon: "🎮" },
+      { code: "netflix", name: "نتفليكس (Netflix)", icon: "🎬" }
     ];
 
-    // بيانات الكتالوج (أرقام 5SIM + أقسام ReloadFox الحية)
     const catalog = [
       {
         id: "numbers",
         section: "sms",
         name: "أرقام تفعيل فورية",
-        subtitle: "استلام كود SMS فوري عبر المزوّد",
+        subtitle: "استلام كود SMS فوري",
         icon: "📱",
         isSmsProvider: true,
         packages: SMS_SERVICES.map(s => ({
@@ -1424,8 +1269,6 @@
 
     let currentSectionFilter = "all";
     let currentBrandObj = null;
-    let currentCountrySort = "all";
-    let selectedCountryForBrand = "";
     let activeOrderContext = null;
     let providerCountriesCache = {};
     let reloadFoxLiveCatalog = { categories: [], products: [] };
@@ -1435,7 +1278,6 @@
     let currentCountryPoolTab = "clean";
     let cachedAdminUsers = [];
     let cachedAdminOrders = [];
-    let deferredPwaPrompt = null;
     let logoClickCount = 0;
     let logoClickTimer = null;
 
@@ -1462,28 +1304,6 @@
       return COUNTRY_LABELS_AR[c] || c.toUpperCase();
     }
 
-    function renderCountryFlagSvg(code) {
-      const c = String(code || "").trim().toLowerCase();
-      switch (c) {
-        case "indonesia":
-          return `<svg viewBox="0 0 36 24"><rect width="36" height="12" fill="#dc2626"/><rect y="12" width="36" height="12" fill="#ffffff"/></svg>`;
-        case "usa":
-          return `<svg viewBox="0 0 36 24"><rect width="36" height="24" fill="#ffffff"/><rect y="0" width="36" height="2" fill="#dc2626"/><rect y="4" width="36" height="2" fill="#dc2626"/><rect y="8" width="36" height="2" fill="#dc2626"/><rect y="12" width="36" height="2" fill="#dc2626"/><rect y="16" width="36" height="2" fill="#dc2626"/><rect y="20" width="36" height="2" fill="#dc2626"/><rect width="16" height="13" fill="#1d4ed8"/><circle cx="5" cy="4" r="1.2" fill="#fff"/><circle cx="11" cy="4" r="1.2" fill="#fff"/><circle cx="8" cy="7" r="1.2" fill="#fff"/><circle cx="5" cy="10" r="1.2" fill="#fff"/><circle cx="11" cy="10" r="1.2" fill="#fff"/></svg>`;
-        case "uk":
-          return `<svg viewBox="0 0 36 24"><rect width="36" height="24" fill="#1e3a8a"/><path d="M0 0L36 24M36 0L0 24" stroke="#ffffff" stroke-width="4.5"/><path d="M0 0L36 24M36 0L0 24" stroke="#dc2626" stroke-width="2"/><path d="M18 0V24M0 12H36" stroke="#ffffff" stroke-width="6.5"/><path d="M18 0V24M0 12H36" stroke="#dc2626" stroke-width="3.6"/></svg>`;
-        case "india":
-          return `<svg viewBox="0 0 36 24"><rect width="36" height="8" fill="#f97316"/><rect y="8" width="36" height="8" fill="#ffffff"/><rect y="16" width="36" height="8" fill="#16a34a"/><circle cx="18" cy="12" r="3" fill="none" stroke="#1d4ed8" stroke-width="1.2"/></svg>`;
-        case "egypt":
-          return `<svg viewBox="0 0 36 24"><rect width="36" height="8" fill="#dc2626"/><rect y="8" width="36" height="8" fill="#ffffff"/><rect y="16" width="36" height="8" fill="#0f172a"/><circle cx="18" cy="12" r="2.2" fill="#eab308"/></svg>`;
-        case "russia":
-          return `<svg viewBox="0 0 36 24"><rect width="36" height="8" fill="#ffffff"/><rect y="8" width="36" height="8" fill="#2563eb"/><rect y="16" width="36" height="8" fill="#dc2626"/></svg>`;
-        case "turkey":
-          return `<svg viewBox="0 0 36 24"><rect width="36" height="24" fill="#dc2626"/><circle cx="14.5" cy="12" r="5.5" fill="#ffffff"/><circle cx="16.2" cy="12" r="4.3" fill="#dc2626"/><polygon points="22,12 24.5,11.2 24.5,13.8" fill="#ffffff"/></svg>`;
-        default:
-          return `<svg viewBox="0 0 36 24"><rect width="36" height="24" fill="#1e293b"/><circle cx="18" cy="12" r="7" fill="none" stroke="#38bdf8" stroke-width="1.5"/><line x1="11" y1="12" x2="25" y2="12" stroke="#38bdf8" stroke-width="1.2"/><ellipse cx="18" cy="12" rx="3.5" ry="7" fill="none" stroke="#38bdf8" stroke-width="1.2"/></svg>`;
-      }
-    }
-
     function applyMarginWithRate(basePrice, marginPercent) {
       const num = parseFloat(String(basePrice || "0").replace(/[^0-9.]/g, ""));
       if (!Number.isFinite(num) || num <= 0) return 0;
@@ -1498,14 +1318,6 @@
 
     function applyReloadFoxProfitMargin(basePrice) {
       return applyMarginWithRate(basePrice, window.__hayaReloadFoxMarginPercent ?? 0);
-    }
-
-    function formatNumberSellPrice(basePrice) {
-      return `${applyNumberProfitMargin(basePrice).toFixed(2)}$`;
-    }
-
-    function formatReloadFoxSellPrice(basePrice) {
-      return `${applyReloadFoxProfitMargin(basePrice).toFixed(2)}$`;
     }
 
     function filterAndRankCleanCountries(list) {
@@ -1535,7 +1347,7 @@
         }
         return Number.isFinite(minVal) ? `يبدأ من ${minVal.toFixed(2)}$` : "أسعار مباشرة";
       }
-      if (brand.isReloadFoxBrand) {
+      if (brand.isDigitalCatalogBrand) {
         const items = Array.isArray(brand.items) ? brand.items : [];
         let minVal = Infinity;
         for (const it of items) {
@@ -1547,7 +1359,18 @@
       return "";
     }
 
-    function buildReloadFoxBrandsFromCatalog(catData) {
+    function classifyDigitalSection(groupTitle, prod) {
+      const combinedText = `${groupTitle || ""} ${prod?.title || ""} ${prod?.categoryName || ""}`.toLowerCase();
+      if (/game|pubg|free\s*fire|mobile\s*legends|roblox|valorant|fortnite|cod|fifa|fc\s*2|شحن|ألعاب|العاب|شدات|جواهر/i.test(combinedText)) {
+        return "game";
+      }
+      if (/app|netflix|spotify|shahid|osn|chatgpt|canva|youtube|subscription|اشتراك|تطبيق/i.test(combinedText)) {
+        return "app";
+      }
+      return "card";
+    }
+
+    function buildDigitalBrandsFromCatalog(catData) {
       const products = Array.isArray(catData?.products) ? catData.products : [];
       const categories = Array.isArray(catData?.categories) ? catData.categories : [];
       const catLookup = new Map();
@@ -1559,25 +1382,22 @@
       const grouped = new Map();
       for (const prod of products) {
         const catMeta = catLookup.get(String(prod.categoryId || "")) || catLookup.get(String(prod.categoryName || "").toLowerCase());
-        const groupKey = String(prod.categoryId || prod.categoryName || "reloadfox_general").trim();
-        const groupTitle = String(catMeta?.name || prod.categoryName || "منتجات ReloadFox الرقمية").trim();
-        const combinedText = `${groupTitle} ${prod.title} ${prod.categoryName}`.toLowerCase();
+        const groupTitle = String(catMeta?.name || prod.categoryName || "فئة رقمية").trim();
+        const section = classifyDigitalSection(groupTitle, prod);
+        const groupKey = `${section}__${String(prod.categoryId || groupTitle).trim()}`;
 
-        let section = "card";
-        if (/game|pubg|free\s*fire|mobile\s*legends|roblox|valorant|fortnite|cod|fifa|fc\s*2|شحن|ألعاب|العاب|شدات|جواهر/i.test(combinedText)) {
-          section = "game";
-        } else if (/app|netflix|spotify|shahid|osn|chatgpt|canva|youtube|subscription|اشتراك|تطبيق/i.test(combinedText)) {
-          section = "app";
-        }
+        const defaultSub = section === "game"
+          ? "قسم الألعاب — شحن فوري"
+          : (section === "app" ? "قسم التطبيقات والاشتراكات — تفعيل سريع" : "قسم البطاقات العالمية — أكواد فورية");
 
         if (!grouped.has(groupKey)) {
           grouped.set(groupKey, {
-            id: `rf_${groupKey}`,
+            id: `rf_${encodeURIComponent(groupKey)}`,
             section,
             name: groupTitle,
-            subtitle: "توصيل فوري عبر ReloadFox",
+            subtitle: defaultSub,
             icon: catMeta?.image || prod.image || (section === "game" ? "🎮" : (section === "app" ? "⚡" : "💳")),
-            isReloadFoxBrand: true,
+            isDigitalCatalogBrand: true,
             items: []
           });
         }
@@ -1587,36 +1407,35 @@
       return Array.from(grouped.values());
     }
 
-    async function loadReloadFoxLiveCatalog(forceRefresh = false) {
+    async function loadDigitalCatalog(forceRefresh = false) {
       try {
         const qs = forceRefresh ? "?refresh=1" : "";
         const res = await fetch(`${API_BASE_URL}/api/reloadfox/catalog${qs}`);
         const json = await res.json().catch(() => ({}));
         if (!res.ok || !json.ok) {
-          throw new Error(json.error || "تعذر تحميل كتالوج ReloadFox");
+          throw new Error(json.error || "تعذر تحميل الأقسام");
         }
         reloadFoxLiveCatalog = {
           categories: Array.isArray(json.categories) ? json.categories : [],
           products: Array.isArray(json.products) ? json.products : []
         };
 
-        // إزالة أي عناصر ReloadFox قديمة ثم إضافتها
         for (let i = catalog.length - 1; i >= 0; i--) {
-          if (catalog[i].isReloadFoxBrand) catalog.splice(i, 1);
+          if (catalog[i].isDigitalCatalogBrand) catalog.splice(i, 1);
         }
-        const rfBrands = buildReloadFoxBrandsFromCatalog(reloadFoxLiveCatalog);
-        catalog.push(...rfBrands);
+        const digitalBrands = buildDigitalBrandsFromCatalog(reloadFoxLiveCatalog);
+        catalog.push(...digitalBrands);
 
         renderAllSections();
-        if (currentBrandObj && currentBrandObj.isReloadFoxBrand) {
+        if (currentBrandObj && currentBrandObj.isDigitalCatalogBrand) {
           const updatedBrand = catalog.find(b => b.id === currentBrandObj.id);
           if (updatedBrand) {
             currentBrandObj = updatedBrand;
-            renderReloadFoxBrandPackages(updatedBrand);
+            renderDigitalBrandPackages(updatedBrand);
           }
         }
       } catch (err) {
-        console.warn("ReloadFox catalog sync:", err.message);
+        console.warn("Catalog sync:", err.message);
         renderAllSections();
       }
     }
@@ -1635,6 +1454,10 @@
           ${priceTag ? `<div class="brand-price-tag">${escapeHtml(priceTag)}</div>` : ""}
         </div>
       `;
+    }
+
+    function renderEmptySectionNotice(emptyText) {
+      return `<div style="color:var(--text-muted); font-size:0.84rem; grid-column:1/-1;">${escapeHtml(emptyText)}</div>`;
     }
 
     function renderAllSections() {
@@ -1656,13 +1479,13 @@
       document.getElementById("grid-sms").innerHTML = smsBrands.map(renderBrandCardHtml).join("");
       document.getElementById("grid-game").innerHTML = gameBrands.length
         ? gameBrands.map(renderBrandCardHtml).join("")
-        : `<div style="color:var(--text-muted); font-size:0.84rem;">جاري مزامنة فئات الألعاب من ReloadFox...</div>`;
+        : renderEmptySectionNotice("جاري تجهيز فئات قسم الألعاب...");
       document.getElementById("grid-card").innerHTML = cardBrands.length
         ? cardBrands.map(renderBrandCardHtml).join("")
-        : `<div style="color:var(--text-muted); font-size:0.84rem;">جاري مزامنة البطاقات الرقمية من ReloadFox...</div>`;
+        : renderEmptySectionNotice("جاري تجهيز فئات قسم البطاقات العالمية...");
       document.getElementById("grid-app").innerHTML = appBrands.length
         ? appBrands.map(renderBrandCardHtml).join("")
-        : `<div style="color:var(--text-muted); font-size:0.84rem;">جاري مزامنة التطبيقات والاشتراكات من ReloadFox...</div>`;
+        : renderEmptySectionNotice("جاري تجهيز فئات قسم التطبيقات والاشتراكات...");
     }
 
     function switchSectionView(sectionKey, btnEl) {
@@ -1684,7 +1507,6 @@
       const brand = catalog.find(b => b.id === brandId);
       if (!brand) return;
       currentBrandObj = brand;
-      selectedCountryForBrand = "";
 
       document.getElementById("homeView").style.display = "none";
       document.getElementById("categoryView").style.display = "block";
@@ -1698,13 +1520,10 @@
       document.getElementById("catTitle").innerText = brand.name;
       document.getElementById("catSubtitle").innerText = brand.subtitle || "";
 
-      const toolbar = document.getElementById("countryToolbar");
       if (brand.isSmsProvider) {
-        toolbar.style.display = "none";
         renderSmsServicesPackages(brand);
-      } else if (brand.isReloadFoxBrand) {
-        toolbar.style.display = "none";
-        renderReloadFoxBrandPackages(brand);
+      } else if (brand.isDigitalCatalogBrand) {
+        renderDigitalBrandPackages(brand);
       }
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
@@ -1732,11 +1551,11 @@
       }).join("");
     }
 
-    function renderReloadFoxBrandPackages(brand) {
+    function renderDigitalBrandPackages(brand) {
       const pkgGrid = document.getElementById("packagesGrid");
       const items = Array.isArray(brand.items) ? brand.items : [];
       if (!items.length) {
-        pkgGrid.innerHTML = `<div class="pkg-card"><div class="pkg-meta">لا توجد منتجات متاحة حالياً في هذا القسم.</div></div>`;
+        pkgGrid.innerHTML = `<div class="pkg-card"><div class="pkg-meta">لا توجد باقات متاحة حالياً في هذا القسم.</div></div>`;
         return;
       }
 
@@ -1746,11 +1565,11 @@
           <div class="pkg-card">
             <div>
               <div class="pkg-title">${escapeHtml(item.title)}</div>
-              <div class="pkg-meta">${item.requiresId ? escapeHtml(item.inputLabel || "يتطلب معرّف الحساب / اللاعب") : "تسليم فوري للمنتج الرقمي"}</div>
+              <div class="pkg-meta">${item.requiresId ? escapeHtml(item.inputLabel || "يتطلب معرّف الحساب / اللاعب") : "تسليم رقمي فوري"}</div>
             </div>
             <div>
               <div class="pkg-price">${sellPrice.toFixed(2)}$</div>
-              <button type="button" class="buy-btn" style="margin-top:0.45rem;" onclick='openReloadFoxOrderModal(${JSON.stringify({
+              <button type="button" class="buy-btn" style="margin-top:0.45rem;" onclick='openDigitalOrderModal(${JSON.stringify({
                 id: item.id,
                 title: item.title,
                 basePrice: item.basePrice,
@@ -1769,8 +1588,8 @@
       renderAllSections();
       if (currentBrandObj?.isSmsProvider) {
         renderSmsServicesPackages(currentBrandObj);
-      } else if (currentBrandObj?.isReloadFoxBrand) {
-        renderReloadFoxBrandPackages(currentBrandObj);
+      } else if (currentBrandObj?.isDigitalCatalogBrand) {
+        renderDigitalBrandPackages(currentBrandObj);
       }
     }
 
@@ -1804,7 +1623,7 @@
       document.getElementById("mIdBox").style.display = "none";
       document.getElementById("mWhatsappBuyBtn").style.display = "none";
       document.getElementById("mBalanceBuyBtn").style.display = "inline-block";
-      document.getElementById("mCountrySummary").innerText = "جارٍ جلب أسعار الدول من المزوّد...";
+      document.getElementById("mCountrySummary").innerText = "جارٍ جلب أسعار الدول...";
       document.getElementById("orderModal").classList.add("open");
 
       try {
@@ -1865,9 +1684,9 @@
         `الدولة: ${getCountryLabelAr(code)} — السعر النهائي: ${sellPrice.toFixed(2)}$${promo}`;
     }
 
-    function openReloadFoxOrderModal(itemObj) {
+    function openDigitalOrderModal(itemObj) {
       activeOrderContext = {
-        mode: "reloadfox",
+        mode: "digital",
         productId: itemObj.id,
         title: itemObj.title,
         brandName: itemObj.brandName,
@@ -1921,15 +1740,11 @@
               "Content-Type": "application/json",
               Authorization: `Bearer ${idToken}`
             },
-            body: JSON.stringify({
-              country,
-              product,
-              operator: "any"
-            })
+            body: JSON.stringify({ country, product, operator: "any" })
           });
           const data = await res.json().catch(() => ({}));
           if (!res.ok || !data.ok) {
-            throw new Error(data.error || "تعذر شراء الرقم من المزوّد");
+            throw new Error(data.error || "تعذر شراء الرقم حالياً.");
           }
 
           if (typeof window.__hayaRecordOrder === "function") {
@@ -1956,7 +1771,7 @@
           return;
         }
 
-        if (activeOrderContext.mode === "reloadfox") {
+        if (activeOrderContext.mode === "digital") {
           const playerId = String(document.getElementById("mPlayerId")?.value || "").trim();
           if (activeOrderContext.requiresId && !playerId) {
             throw new Error("يرجى إدخال معرّف اللاعب أو الحساب (ID) بدقة.");
@@ -1984,7 +1799,7 @@
           }
 
           if (!res.ok || !data.ok) {
-            throw new Error(data.error || "تعذر تنفيذ طلب الشحن");
+            throw new Error(data.error || "تعذر تنفيذ طلب الشحن.");
           }
 
           const voucherInfo = data.voucherCode ? ` — الكود: ${data.voucherCode}` : "";
@@ -1992,14 +1807,14 @@
 
           if (typeof window.__hayaRecordOrder === "function") {
             await window.__hayaRecordOrder({
-              brandName: activeOrderContext.brandName || "ReloadFox",
+              brandName: activeOrderContext.brandName || "متجر رقمي",
               packageTitle: data.productTitle || activeOrderContext.title,
               countryLabel: playerId ? `ID: ${playerId}` : "تسليم رقمي",
               price: Number(data.chargedPrice ?? latestSell),
               phoneNumber: "",
               activationId: String(data.providerOrderId || ""),
               status: "completed",
-              deliveryData: `تم التنفيذ عبر ReloadFox${orderRefInfo}${voucherInfo}`
+              deliveryData: `تم التنفيذ بنجاح${orderRefInfo}${voucherInfo}`
             });
           }
 
@@ -2031,10 +1846,8 @@
       };
       document.getElementById("smsServiceSummary").innerText = `${activeSmsSession.serviceTitle} — ${activeSmsSession.countryLabel}`;
       document.getElementById("smsPhoneNumberField").value = activeSmsSession.phone;
-      document.getElementById("smsCodeStatusBox").className = "sms-code-waiting";
       document.getElementById("smsCodeStatusBox").innerText = "⏳ بانتظار وصول رمز التفعيل... يتم الفحص تلقائياً";
       document.getElementById("smsActivationModal").classList.add("open");
-
       startSmsAutoPolling();
       manualCheckSmsCode();
     }
@@ -2047,9 +1860,7 @@
     function startSmsAutoPolling() {
       stopSmsAutoPolling();
       smsPollTimer = setInterval(() => {
-        if (activeSmsSession?.id) {
-          manualCheckSmsCode(true);
-        }
+        if (activeSmsSession?.id) manualCheckSmsCode(true);
       }, 6000);
     }
 
@@ -2079,9 +1890,7 @@
           return;
         }
         if (data.code) {
-          const box = document.getElementById("smsCodeStatusBox");
-          box.className = "sms-code-received";
-          box.innerText = `✅ تم استلام الكود: ${data.code}`;
+          document.getElementById("smsCodeStatusBox").innerText = `✅ تم استلام الكود: ${data.code}`;
           stopSmsAutoPolling();
           if (typeof window.__hayaUpdateSmsOrderCode === "function") {
             await window.__hayaUpdateSmsOrderCode(activeSmsSession.id, data.code);
@@ -2103,9 +1912,7 @@
           headers: { Authorization: `Bearer ${idToken}` }
         });
         const data = await res.json().catch(() => ({}));
-        if (!res.ok || !data.ok) {
-          throw new Error(data.error || "تعذر إلغاء الرقم حالياً.");
-        }
+        if (!res.ok || !data.ok) throw new Error(data.error || "تعذر إلغاء الرقم حالياً.");
         if (typeof window.__hayaMarkSmsOrderCancelled === "function") {
           await window.__hayaMarkSmsOrderCancelled(activeSmsSession.id);
         }
@@ -2118,175 +1925,8 @@
         btn.disabled = false;
       }
     }
-
-    function openAuthModal(tab = "login") {
-      switchAuthTab(tab);
-      document.getElementById("authModal").classList.add("open");
-    }
-
-    function closeAuthModal() {
-      document.getElementById("authModal").classList.remove("open");
-    }
-
-    function switchAuthTab(tab) {
-      window.__authMode = tab;
-      document.getElementById("authTabLogin").classList.toggle("active", tab === "login");
-      document.getElementById("authTabRegister").classList.toggle("active", tab === "register");
-      document.getElementById("authNameWrap").style.display = tab === "register" ? "block" : "none";
-      document.getElementById("authPassWrap").style.display = tab === "reset" ? "none" : "block";
-      document.getElementById("authForgotRow").style.display = tab === "login" ? "flex" : "none";
-      document.getElementById("authTitle").innerText =
-        tab === "register" ? "إنشاء حساب جديد" : (tab === "reset" ? "استعادة كلمة المرور" : "تسجيل الدخول");
-      document.getElementById("authSubmitBtn").innerText =
-        tab === "register" ? "إنشاء الحساب" : (tab === "reset" ? "إرسال رابط الاستعادة" : "دخول");
-    }
-
-    async function submitAuth() {
-      if (typeof window.__hayaHandleEmailAuth === "function") {
-        await window.__hayaHandleEmailAuth(window.__authMode || "login");
-      }
-    }
-
-    async function submitGoogleAuth() {
-      if (typeof window.__hayaHandleGoogleAuth === "function") {
-        await window.__hayaHandleGoogleAuth();
-      }
-    }
-
-    async function logoutUser() {
-      if (typeof window.__hayaLogoutUser === "function") {
-        await window.__hayaLogoutUser();
-      }
-    }
-
-    function openTopupModal() {
-      if (!window.__hayaCurrentUser) {
-        openAuthModal("login");
-        showToast("سجّل دخولك أولاً لشحن الرصيد.");
-        return;
-      }
-      handleTopupMethodChange();
-      document.getElementById("topupModal").classList.add("open");
-    }
-
-    function closeTopupModal() {
-      document.getElementById("topupModal").classList.remove("open");
-    }
-
-    function handleTopupMethodChange() {
-      const method = document.getElementById("topupMethodInput")?.value || "sham_cash";
-      const isUsdt = method === "usdt";
-      document.getElementById("topupCurrencySelectWrap").style.display = isUsdt ? "none" : "block";
-      document.getElementById("topupCurrencyFixedWrap").style.display = isUsdt ? "block" : "none";
-      document.getElementById("topupFileWrap").style.display = isUsdt ? "none" : "block";
-      document.getElementById("topupRefLabel").innerText = isUsdt ? "معرف المعاملة على الشبكة (TxID / Hash)" : "رقم العملية / رقم الإشعار";
-      document.getElementById("topupAmountLabel").innerText = isUsdt ? "المبلغ المرسل (USDT)" : "المبلغ المرسل";
-      document.getElementById("topupSubmitBtn").innerText = isUsdt ? "تحقق فوري وإضافة الرصيد" : "إرسال الإشعار";
-      renderTopupWalletPreview(method);
-      updateTopupAmountHint();
-    }
-
-    function renderTopupWalletPreview(method) {
-      const box = document.getElementById("walletPreviewBox");
-      const w = window.__hayaWallets?.[method] || {};
-      const addr = String(w.address || "—");
-      const qr = String(w.qrUrl || "").trim() || (addr && addr.length > 8 && !addr.includes("يرجى") ? `https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=${encodeURIComponent(addr)}` : "");
-
-      box.innerHTML = `
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.35rem;">
-          <strong>${escapeHtml(w.label || method)}</strong>
-          <button type="button" class="copy-mini-btn" onclick="copyWalletAddress('${escapeHtml(addr)}')">نسخ العنوان</button>
-        </div>
-        <div style="word-break:break-all; color:#7dd3fc; font-weight:700;">${escapeHtml(addr)}</div>
-        ${qr ? `<div style="margin-top:0.5rem; text-align:center;"><img src="${escapeHtml(qr)}" alt="QR" style="width:110px;height:110px;border-radius:8px;background:#fff;padding:4px;" /></div>` : ""}
-      `;
-    }
-
-    function copyWalletAddress(addr) {
-      if (!addr) return;
-      navigator.clipboard?.writeText(addr).then(() => showToast("تم نسخ عنوان المحفظة."));
-    }
-
-    function updateTopupAmountHint() {
-      const method = document.getElementById("topupMethodInput")?.value || "sham_cash";
-      const amt = Number(document.getElementById("topupAmountInput")?.value || 0);
-      const rate = Number(window.__hayaExchangeRate || 11000);
-      if (method === "usdt") {
-        document.getElementById("topupModalDesc").innerText = "إضافة فورية تلقائية بعد التحقق من TxID على شبكة TRON.";
-        return;
-      }
-      const curr = document.getElementById("topupCurrencyInput")?.value || "USD";
-      if (curr === "SYP" && amt > 0 && rate > 0) {
-        document.getElementById("topupModalDesc").innerText = `المعادل التقريبي: ${(amt / rate).toFixed(2)}$ (بسعر صرف ${rate} ل.س).`;
-      } else {
-        document.getElementById("topupModalDesc").innerText = "حوّل المبلغ إلى المحفظة الظاهرة أدناه ثم أرسل الإشعار.";
-      }
-    }
-
-    async function submitTopup() {
-      const user = window.__hayaCurrentUser;
-      if (!user) return;
-      const method = document.getElementById("topupMethodInput").value;
-      const refCode = String(document.getElementById("topupRefInput").value || "").trim();
-      const amount = Number(document.getElementById("topupAmountInput").value || 0);
-
-      if (!refCode || !Number.isFinite(amount) || amount <= 0) {
-        showToast("يرجى إدخال رقم العملية والمبلغ الصحيح.");
-        return;
-      }
-
-      const btn = document.getElementById("topupSubmitBtn");
-      btn.disabled = true;
-
-      try {
-        if (method === "usdt") {
-          const idToken = await user.getIdToken();
-          const res = await fetch(`${API_BASE_URL}/api/usdt/verify-deposit`, {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${idToken}`
-            },
-            body: JSON.stringify({ txId: refCode, amount })
-          });
-          const data = await res.json().catch(() => ({}));
-          if (!res.ok || !data.ok) {
-            throw new Error(data.error || "تعذر التحقق من معاملة USDT.");
-          }
-          closeTopupModal();
-          document.getElementById("topupRefInput").value = "";
-          document.getElementById("topupAmountInput").value = "";
-          showToast(`تمت إضافة ${Number(data.creditedAmount || amount).toFixed(2)}$ إلى رصيدك تلقائياً!`);
-          return;
-        }
-
-        const currency = document.getElementById("topupCurrencyInput").value;
-        const rate = Number(window.__hayaExchangeRate || 11000);
-        const estimatedUsd = currency === "SYP" ? Number((amount / rate).toFixed(2)) : Number(amount.toFixed(2));
-        const walletAddr = window.__hayaWallets?.[method]?.address || "";
-
-        if (typeof window.__hayaCreateTopupReceipt === "function") {
-          await window.__hayaCreateTopupReceipt({
-            method,
-            currency,
-            exchangeRateUsed: currency === "SYP" ? rate : 1,
-            estimatedUsd,
-            walletAddress: walletAddr,
-            refCode,
-            amount
-          });
-        }
-        closeTopupModal();
-        document.getElementById("topupRefInput").value = "";
-        document.getElementById("topupAmountInput").value = "";
-        showToast("تم إرسال إشعار الشحن للمراجعة.");
-      } catch (err) {
-        showToast(err.message || "حدث خطأ أثناء إرسال الإشعار.");
-      } finally {
-        btn.disabled = false;
-      }
-    }
-
+  </script>
+  <script>
     function handleBrandLogoClick() {
       logoClickCount += 1;
       clearTimeout(logoClickTimer);
@@ -2510,22 +2150,22 @@
     async function refreshReloadFoxAdminBalance() {
       const balEl = document.getElementById("reloadFoxAdminBalance");
       const metaEl = document.getElementById("reloadFoxAdminMeta");
-      if (balEl) balEl.innerText = "جارٍ جلب رصيد ReloadFox...";
+      if (balEl) balEl.innerText = "جارٍ جلب رصيد المزوّد...";
       try {
         const headers = {};
         if (window.__hayaAdminToken) headers["X-Admin-Token"] = window.__hayaAdminToken;
         const res = await fetch(`${API_BASE_URL}/api/reloadfox/balance`, { headers });
         const json = await res.json().catch(() => ({}));
         if (!res.ok || !json.ok) {
-          throw new Error(json.error || "تعذر جلب رصيد ReloadFox");
+          throw new Error(json.error || "تعذر جلب رصيد المزوّد");
         }
         const balNum = Number(json.balance || 0);
         const curr = String(json.currency || "USDT");
         if (balEl) balEl.innerText = `${balNum.toFixed(2)} ${curr}`;
-        if (metaEl) metaEl.innerText = "متصل بـ ReloadFox API بنجاح";
+        if (metaEl) metaEl.innerText = "متصل بنجاح";
       } catch (err) {
         if (balEl) balEl.innerText = "—";
-        if (metaEl) metaEl.innerText = err.message || "تحقق من RELOADFOX_API_KEY على السيرفر";
+        if (metaEl) metaEl.innerText = err.message || "تحقق من إعدادات المزوّد على السيرفر";
       }
     }
 
@@ -2567,7 +2207,7 @@
     async function adminSaveReloadFoxMargin() {
       const val = Number(document.getElementById("adminReloadFoxMarginInput")?.value ?? NaN);
       if (!Number.isFinite(val) || val < 0) {
-        showToast("أدخل نسبة هامش ربح صحيحة لـ ReloadFox (0 أو أكبر).");
+        showToast("أدخل نسبة هامش ربح صحيحة للأقسام الرقمية (0 أو أكبر).");
         return;
       }
       window.__hayaReloadFoxMarginPercent = val;
@@ -2576,7 +2216,7 @@
       if (typeof window.__hayaPersistPricingToDb === "function") {
         await window.__hayaPersistPricingToDb({ reloadfoxMarginPercent: val });
       } else {
-        showToast(`تم حفظ هامش ربح ReloadFox: ${val}%`);
+        showToast(`تم حفظ هامش ربح الأقسام الرقمية: ${val}%`);
       }
     }
 
@@ -2870,38 +2510,174 @@
       navigator.clipboard?.writeText(window.location.href).then(() => showToast("تم نسخ رابط المتجر."));
     }
 
-    function hydrateLocalPricesCacheOnBoot() {
+    function openAuthModal(tab = "login") {
+      switchAuthTab(tab);
+      document.getElementById("authModal").classList.add("open");
+    }
+
+    function closeAuthModal() {
+      document.getElementById("authModal").classList.remove("open");
+    }
+
+    function switchAuthTab(tab) {
+      window.__authMode = tab;
+      document.getElementById("authTabLogin").classList.toggle("active", tab === "login");
+      document.getElementById("authTabRegister").classList.toggle("active", tab === "register");
+      document.getElementById("authNameWrap").style.display = tab === "register" ? "block" : "none";
+      document.getElementById("authPassWrap").style.display = tab === "reset" ? "none" : "block";
+      document.getElementById("authForgotRow").style.display = tab === "login" ? "block" : "none";
+      document.getElementById("authTitle").innerText =
+        tab === "register" ? "إنشاء حساب جديد" : (tab === "reset" ? "استعادة كلمة المرور" : "تسجيل الدخول");
+      document.getElementById("authSubmitBtn").innerText =
+        tab === "register" ? "إنشاء الحساب" : (tab === "reset" ? "إرسال رابط الاستعادة" : "دخول");
+    }
+
+    async function submitAuth() {
+      if (typeof window.__hayaHandleEmailAuth === "function") {
+        await window.__hayaHandleEmailAuth(window.__authMode || "login");
+      }
+    }
+
+    async function submitGoogleAuth() {
+      if (typeof window.__hayaHandleGoogleAuth === "function") {
+        await window.__hayaHandleGoogleAuth();
+      }
+    }
+
+    async function logoutUser() {
+      if (typeof window.__hayaLogoutUser === "function") {
+        await window.__hayaLogoutUser();
+      }
+    }
+
+    function openTopupModal() {
+      if (!window.__hayaCurrentUser) {
+        openAuthModal("login");
+        showToast("سجّل دخولك أولاً لشحن الرصيد.");
+        return;
+      }
+      handleTopupMethodChange();
+      document.getElementById("topupModal").classList.add("open");
+    }
+
+    function closeTopupModal() {
+      document.getElementById("topupModal").classList.remove("open");
+    }
+
+    function handleTopupMethodChange() {
+      const method = document.getElementById("topupMethodInput")?.value || "sham_cash";
+      const isUsdt = method === "usdt";
+      document.getElementById("topupCurrencySelectWrap").style.display = isUsdt ? "none" : "block";
+      document.getElementById("topupCurrencyFixedWrap").style.display = isUsdt ? "block" : "none";
+      document.getElementById("topupFileWrap").style.display = isUsdt ? "none" : "block";
+      document.getElementById("topupRefLabel").innerText = isUsdt ? "معرف المعاملة على الشبكة (TxID / Hash)" : "رقم العملية / رقم الإشعار";
+      document.getElementById("topupAmountLabel").innerText = isUsdt ? "المبلغ المرسل (USDT)" : "المبلغ المرسل";
+      document.getElementById("topupSubmitBtn").innerText = isUsdt ? "تحقق فوري وإضافة الرصيد" : "إرسال الإشعار";
+      renderTopupWalletPreview(method);
+      updateTopupAmountHint();
+    }
+
+    function renderTopupWalletPreview(method) {
+      const box = document.getElementById("walletPreviewBox");
+      const w = window.__hayaWallets?.[method] || {};
+      const addr = String(w.address || "—");
+      const qr = String(w.qrUrl || "").trim() || (addr && addr.length > 8 && !addr.includes("يرجى") ? `https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=${encodeURIComponent(addr)}` : "");
+
+      box.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.35rem;">
+          <strong>${escapeHtml(w.label || method)}</strong>
+          <button type="button" class="copy-mini-btn" onclick="copyWalletAddress('${escapeHtml(addr)}')">نسخ العنوان</button>
+        </div>
+        <div style="word-break:break-all; color:#7dd3fc; font-weight:700;">${escapeHtml(addr)}</div>
+        ${qr ? `<div style="margin-top:0.5rem; text-align:center;"><img src="${escapeHtml(qr)}" alt="QR" style="width:110px;height:110px;border-radius:8px;background:#fff;padding:4px;" /></div>` : ""}
+      `;
+    }
+
+    function copyWalletAddress(addr) {
+      if (!addr) return;
+      navigator.clipboard?.writeText(addr).then(() => showToast("تم نسخ عنوان المحفظة."));
+    }
+
+    function updateTopupAmountHint() {
+      const method = document.getElementById("topupMethodInput")?.value || "sham_cash";
+      const amt = Number(document.getElementById("topupAmountInput")?.value || 0);
+      const rate = Number(window.__hayaExchangeRate || 11000);
+      if (method === "usdt") {
+        document.getElementById("topupModalDesc").innerText = "إضافة فورية تلقائية بعد التحقق من TxID على شبكة TRON.";
+        return;
+      }
+      const curr = document.getElementById("topupCurrencyInput")?.value || "USD";
+      if (curr === "SYP" && amt > 0 && rate > 0) {
+        document.getElementById("topupModalDesc").innerText = `المعادل التقريبي: ${(amt / rate).toFixed(2)}$ (بسعر صرف ${rate} ل.س).`;
+      } else {
+        document.getElementById("topupModalDesc").innerText = "حوّل المبلغ إلى المحفظة الظاهرة أدناه ثم أرسل الإشعار.";
+      }
+    }
+
+    async function submitTopup() {
+      const user = window.__hayaCurrentUser;
+      if (!user) return;
+      const method = document.getElementById("topupMethodInput").value;
+      const refCode = String(document.getElementById("topupRefInput").value || "").trim();
+      const amount = Number(document.getElementById("topupAmountInput").value || 0);
+
+      if (!refCode || !Number.isFinite(amount) || amount <= 0) {
+        showToast("يرجى إدخال رقم العملية والمبلغ الصحيح.");
+        return;
+      }
+
+      const btn = document.getElementById("topupSubmitBtn");
+      btn.disabled = true;
+
       try {
-        const raw = localStorage.getItem("haya_prices_cache_v1");
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && typeof parsed === "object") providerCountriesCache = parsed;
+        if (method === "usdt") {
+          const idToken = await user.getIdToken();
+          const res = await fetch(`${API_BASE_URL}/api/usdt/verify-deposit`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${idToken}`
+            },
+            body: JSON.stringify({ txId: refCode, amount })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.ok) {
+            throw new Error(data.error || "تعذر التحقق من معاملة USDT.");
+          }
+          closeTopupModal();
+          document.getElementById("topupRefInput").value = "";
+          document.getElementById("topupAmountInput").value = "";
+          showToast(`تمت إضافة ${Number(data.creditedAmount || amount).toFixed(2)}$ إلى رصيدك تلقائياً!`);
+          return;
         }
-      } catch (_) {}
+
+        const currency = document.getElementById("topupCurrencyInput").value;
+        const rate = Number(window.__hayaExchangeRate || 11000);
+        const estimatedUsd = currency === "SYP" ? Number((amount / rate).toFixed(2)) : Number(amount.toFixed(2));
+        const walletAddr = window.__hayaWallets?.[method]?.address || "";
+
+        if (typeof window.__hayaCreateTopupReceipt === "function") {
+          await window.__hayaCreateTopupReceipt({
+            method,
+            currency,
+            exchangeRateUsed: currency === "SYP" ? rate : 1,
+            estimatedUsd,
+            walletAddress: walletAddr,
+            refCode,
+            amount
+          });
+        }
+        closeTopupModal();
+        document.getElementById("topupRefInput").value = "";
+        document.getElementById("topupAmountInput").value = "";
+        showToast("تم إرسال إشعار الشحن للمراجعة.");
+      } catch (err) {
+        showToast(err.message || "حدث خطأ أثناء إرسال الإشعار.");
+      } finally {
+        btn.disabled = false;
+      }
     }
 
-    function initPwaSupport() {
-      window.addEventListener("beforeinstallprompt", (e) => {
-        e.preventDefault();
-        deferredPwaPrompt = e;
-        document.getElementById("pwaInstallBanner")?.classList.add("show");
-      });
-    }
-
-    async function triggerPwaInstall() {
-      if (!deferredPwaPrompt) return;
-      deferredPwaPrompt.prompt();
-      await deferredPwaPrompt.userChoice.catch(() => {});
-      deferredPwaPrompt = null;
-      dismissPwaBanner();
-    }
-
-    function dismissPwaBanner() {
-      document.getElementById("pwaInstallBanner")?.classList.remove("show");
-    }
-
-    initPwaSupport();
-    hydrateLocalPricesCacheOnBoot();
     renderAllSections();
     renderAdsOnStorefront();
     renderAdminWalletsList();
@@ -2909,7 +2685,7 @@
     syncExchangeRateUI();
     syncMarginUI();
     syncAdsAdminInputs();
-    loadReloadFoxLiveCatalog(false);
+    loadDigitalCatalog(false);
 
     const numbersBrandRef = catalog.find(b => b.id === "numbers");
     if (numbersBrandRef) {
@@ -3217,4 +2993,3 @@
   </script>
 </body>
 </html>
-  </div>
