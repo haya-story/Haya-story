@@ -454,6 +454,49 @@
       background: var(--surface); border: 1px solid rgba(245, 158, 11, 0.45);
       border-radius: 16px; padding: 1.15rem 1.25rem; margin-bottom: 2rem;
     }
+    .admin-sec-tabs {
+      display: flex;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+      margin: 0.75rem 0 0.95rem 0;
+      padding-bottom: 0.65rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .admin-sec-tab-btn {
+      background: #0b101d;
+      color: #cbd5e1;
+      border: 1px solid #25334f;
+      border-radius: 9px;
+      padding: 0.45rem 0.85rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .admin-sec-tab-btn.active {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #fff;
+      border-color: #3b82f6;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+    }
+    .admin-tab-pane {
+      display: none;
+    }
+    .admin-tab-pane.active {
+      display: block;
+    }
+    .fox-live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #6ee7b7;
+      border-radius: 999px;
+      padding: 0.2rem 0.62rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
     .admin-reopen-bar {
       background: rgba(245, 158, 11, 0.12);
       border: 1px solid rgba(245, 158, 11, 0.45);
@@ -928,7 +971,7 @@
       <span class="ad-tag">مساحة إعلانية</span>
       <div class="ad-content">
         <h2 id="topAdTitle">عروض <span>HAYA STORY</span> لأرقام التفعيل والشحن الفوري!</h2>
-        <p id="topAdDesc">أرقام تفعيل فورية للتطبيقات والمنصات، وقسم الألعاب والبطاقات قريباً — متاح أيضاً حجز هذه المساحة لإعلاناتكم التجارية.</p>
+        <p id="topAdDesc">أرقام تفعيل فورية وخدمات شحن الألعاب والتطبيقات والبطاقات الرقمية — متاح أيضاً حجز هذه المساحة لإعلاناتكم التجارية.</p>
       </div>
       <a href="https://wa.me/16073712916?text=مرحباً،%20أرغب%20بالاستفسار%20عن%20العروض%20أو%20حجز%20مساحة%20إعلانية" target="_blank" class="ad-cta" id="topAdCta">احجز إعلانك الآن</a>
     </div>
@@ -944,176 +987,203 @@
           </div>
         </div>
 
-        <div class="admin-grid-2">
-          <div class="admin-card-sub">
-            <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem; margin-bottom:0.5rem;">
-              <h4 style="margin:0;">رصيد المزوّد وإعدادات الأرقام</h4>
-              <button type="button" class="copy-mini-btn" onclick="refreshActiveProviderBalance()">تحديث الرصيد</button>
-            </div>
-            <label style="font-size:0.78rem; color:#cbd5e1; display:block; margin-bottom:0.3rem;">المزوّد المرتبط حالياً:</label>
-            <select id="adminConnectedSiteSelect" class="admin-mini-select" onchange="handleConnectedSiteChange()">
-              <option value="5sim">مزوّد الأرقام الفورية (مفعّل)</option>
-              <option value="cards_pending">مزوّد البطاقات والألعاب (انتظرونا قريباً)</option>
-            </select>
+        <div class="admin-sec-tabs" id="adminSecTabsBar">
+          <button type="button" class="admin-sec-tab-btn active" onclick="switchAdminTab('tab-5sim', this)">مزوّد الأرقام (5sim)</button>
+          <button type="button" class="admin-sec-tab-btn" onclick="switchAdminTab('tab-fox', this)">مزوّد الفوكس (FoxReload)</button>
+          <button type="button" class="admin-sec-tab-btn" onclick="switchAdminTab('tab-wallets', this)">المحافظ وسعر الصرف</button>
+          <button type="button" class="admin-sec-tab-btn" onclick="switchAdminTab('tab-ads', this)">الإعلانات</button>
+          <button type="button" class="admin-sec-tab-btn" onclick="switchAdminTab('tab-orders-users', this)">الطلبات والمستخدمين</button>
+        </div>
 
-            <div class="provider-balance-box" id="providerBalanceBox">
-              <div>الحالة: <strong style="color:#93c5fd;" id="activeProviderName">مزوّد الأرقام الفورية</strong></div>
-              <div class="provider-balance-main" id="activeProviderBalance">جارٍ الفحص...</div>
-              <div style="font-size:0.75rem; color:#94a3b8;" id="activeProviderMeta">الرصيد المجمّد: --</div>
-              <div id="activeProviderAlert"></div>
+        <!-- TAB 1: 5sim Numbers Provider -->
+        <div id="tab-5sim" class="admin-tab-pane active">
+          <div class="admin-grid-2">
+            <div class="admin-card-sub">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem; margin-bottom:0.5rem;">
+                <h4 style="margin:0;">رصيد مزوّد الأرقام الفورية</h4>
+                <button type="button" class="copy-mini-btn" onclick="refreshActiveProviderBalance()">تحديث الرصيد</button>
+              </div>
+              <select id="adminConnectedSiteSelect" class="admin-mini-select" onchange="handleConnectedSiteChange()" style="display:none;">
+                <option value="5sim">مزوّد الأرقام الفورية (مفعّل)</option>
+              </select>
+
+              <div class="provider-balance-box" id="providerBalanceBox">
+                <div>الحالة: <strong style="color:#93c5fd;" id="activeProviderName">مزوّد الأرقام الفورية</strong></div>
+                <div class="provider-balance-main" id="activeProviderBalance">جارٍ الفحص...</div>
+                <div style="font-size:0.75rem; color:#94a3b8;" id="activeProviderMeta">الرصيد المجمّد: --</div>
+                <div id="activeProviderAlert"></div>
+              </div>
+
+              <div style="margin-top:0.75rem; padding-top:0.65rem; border-top:1px solid #1e293b;">
+                <label style="font-size:0.78rem; color:#fbbf24; display:block; margin-bottom:0.3rem; font-weight:700;">هامش ربح الأرقام (%):</label>
+                <div style="display:flex; gap:0.45rem; align-items:center; margin-bottom:0.65rem;">
+                  <input type="number" id="adminNumbersMarginInput" class="admin-mini-input" style="margin-bottom:0;" step="1" min="0" max="500" value="0" placeholder="0" />
+                  <button type="button" class="copy-mini-btn" style="padding:0.55rem 0.85rem;" onclick="adminSaveNumbersMargin()">حفظ</button>
+                </div>
+
+                <label style="font-size:0.78rem; color:#fcd34d; display:block; margin-bottom:0.3rem; font-weight:700;">نص عروض الأرقام (يظهر للزبون عند اختيار الدولة):</label>
+                <input type="text" id="adminNumbersPromoInput" class="admin-mini-input" placeholder="مثال: عرض خاص لفترة محدودة — أسعار مميزة!" />
+                <button type="button" class="copy-mini-btn" style="width:100%; padding:0.48rem;" onclick="adminSaveNumbersPromo()">حفظ نص العرض</button>
+                <div style="font-size:0.74rem; color:#94a3b8; margin-top:0.45rem;">الهامش المحفوظ حالياً: <strong style="color:#34d399;" id="adminCurrentMarginDisplay">0</strong>%</div>
+              </div>
             </div>
 
-            <div class="provider-balance-box" id="foxReloadBalanceBox" style="margin-top:0.75rem; border-color:rgba(245,158,11,0.45);">
-              <div style="display:flex; align-items:center; justify-content:space-between; gap:0.4rem;">
-                <div>مزوّد الفوكس (<strong style="color:#fbbf24;">FoxReload</strong>)</div>
+            <div class="admin-card-sub">
+              <h4>إدارة الدول المسموحة للأرقام</h4>
+              <div class="country-pool-tabs">
+                <button type="button" class="country-pool-tab active" id="poolTabClean" onclick="switchCountryPoolTab('clean')">الدول الشائعة والنظيفة 100%</button>
+                <button type="button" class="country-pool-tab" id="poolTabAll" onclick="switchCountryPoolTab('all')">دول إضافية خارج الشائعة</button>
+              </div>
+              <select id="adminCountrySelect" class="admin-mini-select"></select>
+              <input type="text" id="adminCustomCountryInput" class="admin-mini-input" placeholder="أو اكتب رمز دولة إضافية بالإنجليزي (مثال: argentina)" />
+              <button type="button" class="buy-btn" style="padding:0.48rem;" onclick="adminAddCountryToStore()">إضافة الدولة إلى القائمة</button>
+              <div style="font-size:0.72rem; color:#94a3b8; margin-top:0.5rem;">الدول النشطة حالياً (اضغط × لإزالة دولة):</div>
+              <div class="active-countries-chips" id="adminActiveCountriesChips"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: FoxReload Provider -->
+        <div id="tab-fox" class="admin-tab-pane">
+          <div class="admin-grid-2">
+            <div class="admin-card-sub">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem; margin-bottom:0.5rem;">
+                <h4 style="margin:0;">رصيد مزوّد الفوكس (FoxReload)</h4>
                 <button type="button" class="copy-mini-btn" onclick="refreshFoxReloadBalance()">تحديث رصيد الفوكس</button>
               </div>
-              <div class="provider-balance-main" id="foxReloadBalanceVal">--</div>
-              <div style="font-size:0.74rem; color:#94a3b8;" id="foxReloadBalanceMeta">GET /api/access/me/balances/</div>
-              <div id="foxReloadBalanceAlert"></div>
+              <div class="provider-balance-box" id="foxReloadBalanceBox" style="border-color:rgba(245,158,11,0.45);">
+                <div>الحالة: <strong style="color:#fbbf24;">FoxReload API</strong></div>
+                <div class="provider-balance-main" id="foxReloadBalanceVal">جارٍ الفحص...</div>
+                <div style="font-size:0.75rem; color:#94a3b8;" id="foxReloadBalanceMeta">رصيدك المتاح لتنفيذ الطلبات التلقائية</div>
+                <div id="foxReloadBalanceAlert"></div>
+              </div>
+              <div style="margin-top:0.75rem;">
+                <button type="button" class="buy-btn" style="padding:0.55rem;" onclick="fetchFoxReloadPopularCatalog(true)">جلب وتحديث منتجات وأسعار الفوكس الآن</button>
+                <div id="foxCatalogFetchStatus" style="font-size:0.76rem; color:#93c5fd; margin-top:0.45rem;"></div>
+              </div>
             </div>
 
-
-            <div style="margin-top:0.75rem; padding-top:0.65rem; border-top:1px solid #1e293b;">
-              <label style="font-size:0.78rem; color:#fbbf24; display:block; margin-bottom:0.3rem; font-weight:700;">هامش الربح (%):</label>
-              <div style="display:flex; gap:0.45rem; align-items:center; margin-bottom:0.65rem;">
-                <input type="number" id="adminNumbersMarginInput" class="admin-mini-input" style="margin-bottom:0;" step="1" min="0" max="500" value="0" placeholder="0" />
-                <button type="button" class="copy-mini-btn" style="padding:0.55rem 0.85rem;" onclick="adminSaveNumbersMargin()">حفظ</button>
-              </div>
-
-              <label style="font-size:0.78rem; color:#fcd34d; display:block; margin-bottom:0.3rem; font-weight:700;">نص عروض الأرقام (يظهر للزبون عند اختيار الدولة):</label>
-              <input type="text" id="adminNumbersPromoInput" class="admin-mini-input" placeholder="مثال: عرض خاص لفترة محدودة — أسعار مميزة!" />
-              <button type="button" class="copy-mini-btn" style="width:100%; padding:0.48rem;" onclick="adminSaveNumbersPromo()">حفظ نص العرض</button>
-
-              <div style="margin-top:0.75rem; padding-top:0.65rem; border-top:1px solid #1e293b;">
-                <label style="font-size:0.78rem; color:#93c5fd; display:block; margin-bottom:0.35rem; font-weight:700;">إدارة الدول المسموحة (إضافة / حذف — للأدمن فقط):</label>
-                <div class="country-pool-tabs">
-                  <button type="button" class="country-pool-tab active" id="poolTabClean" onclick="switchCountryPoolTab('clean')">الدول الشائعة والنظيفة 100%</button>
-                  <button type="button" class="country-pool-tab" id="poolTabAll" onclick="switchCountryPoolTab('all')">دول إضافية خارج الشائعة</button>
+            <div class="admin-card-sub">
+              <h4>هوامش الربح الخاصة بأقسام الفوكس (%)</h4>
+              <p style="font-size:0.75rem; color:#94a3b8; margin-bottom:0.65rem;">يُضاف الهامش تلقائياً على سعر المزوّد ويظهر للزبون السعر النهائي فقط، مع فحص السعر لحظياً قبل كل عملية شراء.</p>
+              <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:0.5rem; margin-bottom:0.65rem;">
+                <div>
+                  <label style="font-size:0.73rem; color:#cbd5e1; display:block; margin-bottom:0.25rem;">الألعاب (%):</label>
+                  <input type="number" id="marginGameInput" class="admin-mini-input" style="margin-bottom:0;" step="1" min="0" max="500" value="15" />
                 </div>
-                <select id="adminCountrySelect" class="admin-mini-select"></select>
-                <input type="text" id="adminCustomCountryInput" class="admin-mini-input" placeholder="أو اكتب رمز دولة إضافية بالإنجليزي (مثال: argentina)" />
-                <button type="button" class="buy-btn" style="padding:0.48rem;" onclick="adminAddCountryToStore()">إضافة الدولة إلى القائمة</button>
-                <div style="font-size:0.72rem; color:#94a3b8; margin-top:0.4rem;">الدول النشطة حالياً (اضغط × لإزالة دولة):</div>
-                <div class="active-countries-chips" id="adminActiveCountriesChips"></div>
-              </div>
-
-              
-              <div style="margin-top:0.75rem; padding-top:0.65rem; border-top:1px solid #1e293b;">
-                <label style="font-size:0.78rem; color:#38bdf8; display:block; margin-bottom:0.35rem; font-weight:700;">هامش ربح خاص بكل قسم (%):</label>
-                <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.45rem; margin-bottom:0.5rem;">
-                  <div>
-                    <span style="font-size:0.7rem; color:#94a3b8;">الألعاب (game):</span>
-                    <input type="number" id="marginGameInput" class="admin-mini-input" style="margin-bottom:0;" step="1" min="0" max="500" value="15" />
-                  </div>
-                  <div>
-                    <span style="font-size:0.7rem; color:#94a3b8;">البطاقات (card):</span>
-                    <input type="number" id="marginCardInput" class="admin-mini-input" style="margin-bottom:0;" step="1" min="0" max="500" value="15" />
-                  </div>
-                  <div>
-                    <span style="font-size:0.7rem; color:#94a3b8;">التطبيقات واللايف (app):</span>
-                    <input type="number" id="marginAppInput" class="admin-mini-input" style="margin-bottom:0;" step="1" min="0" max="500" value="15" />
-                  </div>
-                  <div>
-                    <span style="font-size:0.7rem; color:#94a3b8;">جلب منتجات الفوكس:</span>
-                    <button type="button" class="copy-mini-btn" style="width:100%; padding:0.52rem;" onclick="fetchFoxReloadPopularCatalog()">جلب من الفوكس</button>
-                  </div>
+                <div>
+                  <label style="font-size:0.73rem; color:#cbd5e1; display:block; margin-bottom:0.25rem;">التطبيقات واللايف (%):</label>
+                  <input type="number" id="marginAppInput" class="admin-mini-input" style="margin-bottom:0;" step="1" min="0" max="500" value="15" />
                 </div>
-                <button type="button" class="btn-balance-buy" style="width:100%; padding:0.48rem;" onclick="adminSaveSectionMargins()">حفظ هوامش الأقسام</button>
-                <div id="foxCatalogFetchStatus" style="font-size:0.73rem; color:#93c5fd; margin-top:0.4rem;"></div>
+                <div>
+                  <label style="font-size:0.73rem; color:#cbd5e1; display:block; margin-bottom:0.25rem;">البطاقات (%):</label>
+                  <input type="number" id="marginCardInput" class="admin-mini-input" style="margin-bottom:0;" step="1" min="0" max="500" value="15" />
+                </div>
               </div>
-
-<div style="font-size:0.74rem; color:#94a3b8; margin-top:0.45rem;">الهامش المحفوظ حالياً: <strong style="color:#34d399;" id="adminCurrentMarginDisplay">0</strong>%</div>
+              <button type="button" class="btn-balance-buy" style="width:100%; padding:0.52rem;" onclick="adminSaveSectionMargins()">حفظ هوامش الأقسام وتحديث الأسعار</button>
             </div>
           </div>
+        </div>
 
-          <div class="admin-card-sub">
-            <h4>إدارة وتبديل محافظ الشحن</h4>
-            <select id="adminWalletMethod" class="admin-mini-select">
-              <option value="sham_cash">شام كاش (ShamCash)</option>
-              <option value="usdt">USDT (TRC20)</option>
-              <option value="other">أخرى</option>
-            </select>
-            <input type="text" id="adminWalletAddress" class="admin-mini-input" placeholder="عنوان / رقم المحفظة الجديد" />
-            <input type="text" id="adminWalletQrUrl" class="admin-mini-input" placeholder="رابط صورة الباركود (اختياري - يولّد تلقائياً)" />
-            <button type="button" class="buy-btn" onclick="adminSaveWallet()">حفظ / تحديث المحفظة</button>
-            <div id="adminWalletsList" style="margin-top:0.65rem;"></div>
+        <!-- TAB 3: Wallets & Exchange Rate -->
+        <div id="tab-wallets" class="admin-tab-pane">
+          <div class="admin-grid-2">
+            <div class="admin-card-sub">
+              <h4>إدارة وتبديل محافظ الشحن</h4>
+              <select id="adminWalletMethod" class="admin-mini-select">
+                <option value="sham_cash">شام كاش (ShamCash)</option>
+                <option value="usdt">USDT (TRC20)</option>
+                <option value="other">أخرى</option>
+              </select>
+              <input type="text" id="adminWalletAddress" class="admin-mini-input" placeholder="عنوان / رقم المحفظة الجديد" />
+              <input type="text" id="adminWalletQrUrl" class="admin-mini-input" placeholder="رابط صورة الباركود (اختياري - يولّد تلقائياً)" />
+              <button type="button" class="buy-btn" onclick="adminSaveWallet()">حفظ / تحديث المحفظة</button>
+              <div id="adminWalletsList" style="margin-top:0.65rem;"></div>
+            </div>
+
+            <div class="admin-card-sub">
+              <h4>سعر الصرف وإدارة رصيد مستخدم (UID)</h4>
+              <div class="rate-info-pill">سعر الصرف الحالي: <strong id="adminCurrentRateDisplay">11000</strong> ل.س لكل 1$</div>
+              <input type="number" id="adminExchangeRateInput" class="admin-mini-input" step="1" min="1" placeholder="سعر الصرف (كم ل.س = 1$)" />
+              <button type="button" class="btn-balance-buy" style="width:100%; margin-bottom:0.85rem;" onclick="adminSaveExchangeRate()">حفظ سعر الصرف</button>
+
+              <input type="text" id="adminTargetUid" class="admin-mini-input" placeholder="أدخل UID المستخدم في Firestore" />
+              <input type="number" id="adminTargetBalance" class="admin-mini-input" step="0.01" placeholder="الرصيد الجديد بالدولار مثال: 25.00" />
+              <button type="button" class="buy-btn" onclick="adminUpdateUserBalance()">تحديث الرصيد</button>
+            </div>
           </div>
+        </div>
 
-          <div class="admin-card-sub">
-            <h4>سعر الصرف وإدارة رصيد مستخدم (UID)</h4>
-            <div class="rate-info-pill">سعر الصرف الحالي: <strong id="adminCurrentRateDisplay">11000</strong> ل.س لكل 1$</div>
-            <input type="number" id="adminExchangeRateInput" class="admin-mini-input" step="1" min="1" placeholder="سعر الصرف (كم ل.س = 1$)" />
-            <button type="button" class="btn-balance-buy" style="width:100%; margin-bottom:0.85rem;" onclick="adminSaveExchangeRate()">حفظ سعر الصرف</button>
+        <!-- TAB 4: Ads Management -->
+        <div id="tab-ads" class="admin-tab-pane">
+          <div class="admin-grid-2">
+            <div class="admin-card-sub">
+              <h4>الإعلان العلوي</h4>
+              <input type="text" id="adminTopAdTitleInput" class="admin-mini-input" placeholder="عنوان الإعلان العلوي" />
+              <input type="text" id="adminTopAdDescInput" class="admin-mini-input" placeholder="وصف الإعلان العلوي" />
+              <input type="text" id="adminTopAdCtaTextInput" class="admin-mini-input" placeholder="نص الزر العلوي" />
+              <input type="text" id="adminTopAdCtaUrlInput" class="admin-mini-input" placeholder="رابط الزر العلوي (https://...)" />
+              <label class="admin-check-row">
+                <input type="checkbox" id="adminTopAdVisibleInput" checked />
+                إظهار الإعلان العلوي في المتجر
+              </label>
+            </div>
 
-            <input type="text" id="adminTargetUid" class="admin-mini-input" placeholder="أدخل UID المستخدم في Firestore" />
-            <input type="number" id="adminTargetBalance" class="admin-mini-input" step="0.01" placeholder="الرصيد الجديد بالدولار مثال: 25.00" />
-            <button type="button" class="buy-btn" onclick="adminUpdateUserBalance()">تحديث الرصيد</button>
+            <div class="admin-card-sub">
+              <h4>الإعلان الوسطي</h4>
+              <input type="text" id="adminMidAdTitleInput" class="admin-mini-input" placeholder="عنوان الإعلان الوسطي" />
+              <input type="text" id="adminMidAdDescInput" class="admin-mini-input" placeholder="وصف الإعلان الوسطي" />
+              <input type="text" id="adminMidAdBtnTextInput" class="admin-mini-input" placeholder="نص الزر الوسطي" />
+              <input type="text" id="adminMidAdBtnUrlInput" class="admin-mini-input" placeholder="رابط الزر الوسطي (https://...)" />
+              <label class="admin-check-row">
+                <input type="checkbox" id="adminMidAdVisibleInput" checked />
+                إظهار الإعلان الوسطي في المتجر
+              </label>
+              <button type="button" class="buy-btn" onclick="adminSaveAdsSettings()">حفظ ونشر الإعلانات</button>
+            </div>
           </div>
+        </div>
 
-          <div class="admin-card-sub">
-            <h4>إدارة الإعلانات (العلوي والوسطي)</h4>
-            <label style="font-size:0.76rem; color:#fcd34d; display:block; margin-bottom:0.25rem;">الإعلان العلوي:</label>
-            <input type="text" id="adminTopAdTitleInput" class="admin-mini-input" placeholder="عنوان الإعلان العلوي" />
-            <input type="text" id="adminTopAdDescInput" class="admin-mini-input" placeholder="وصف الإعلان العلوي" />
-            <input type="text" id="adminTopAdCtaTextInput" class="admin-mini-input" placeholder="نص الزر العلوي" />
-            <input type="text" id="adminTopAdCtaUrlInput" class="admin-mini-input" placeholder="رابط الزر العلوي (https://...)" />
-            <label class="admin-check-row">
-              <input type="checkbox" id="adminTopAdVisibleInput" checked />
-              إظهار الإعلان العلوي في المتجر
-            </label>
-
-            <label style="font-size:0.76rem; color:#93c5fd; display:block; margin-bottom:0.25rem; padding-top:0.4rem; border-top:1px solid #1e293b;">الإعلان الوسطي:</label>
-            <input type="text" id="adminMidAdTitleInput" class="admin-mini-input" placeholder="عنوان الإعلان الوسطي" />
-            <input type="text" id="adminMidAdDescInput" class="admin-mini-input" placeholder="وصف الإعلان الوسطي" />
-            <input type="text" id="adminMidAdBtnTextInput" class="admin-mini-input" placeholder="نص الزر الوسطي" />
-            <input type="text" id="adminMidAdBtnUrlInput" class="admin-mini-input" placeholder="رابط الزر الوسطي (https://...)" />
-            <label class="admin-check-row">
-              <input type="checkbox" id="adminMidAdVisibleInput" checked />
-              إظهار الإعلان الوسطي في المتجر
-            </label>
-
-            <button type="button" class="buy-btn" onclick="adminSaveAdsSettings()">حفظ ونشر الإعلانات</button>
-          </div>
-
-          <div class="admin-card-sub">
+        <!-- TAB 5: Receipts, Orders & Users -->
+        <div id="tab-orders-users" class="admin-tab-pane">
+          <div class="admin-card-sub" style="margin-bottom:0.85rem;">
             <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.5rem;">
               <h4 style="margin:0;">سجل إشعارات الشحن</h4>
               <button type="button" class="copy-mini-btn" onclick="exportTopupReceiptsCsv()">تصدير CSV</button>
             </div>
-            <div id="adminReceiptsFeed" style="font-size:0.78rem; color:#cbd5e1; max-height:280px; overflow-y:auto;">جارٍ التحميل...</div>
+            <div id="adminReceiptsFeed" style="font-size:0.78rem; color:#cbd5e1; max-height:240px; overflow-y:auto;">جارٍ التحميل...</div>
           </div>
-        </div>
 
-        <div class="users-admin-box">
-          <div class="users-admin-head">
-            <h4>سجل مشتريات الزبائن (<span id="adminOrdersCount">0</span>)</h4>
-            <div class="users-admin-controls">
-              <input type="text" id="adminOrderSearchInput" class="users-search-input" oninput="renderAdminOrdersList()" placeholder="ابحث في المشتريات بالزبون، الباقة، الدولة، أو الرقم..." />
-              <button type="button" class="copy-mini-btn" onclick="loadAdminOrders()">تحديث المشتريات</button>
+          <div class="users-admin-box" style="margin-top:0;">
+            <div class="users-admin-head">
+              <h4>سجل مشتريات الزبائن (<span id="adminOrdersCount">0</span>)</h4>
+              <div class="users-admin-controls">
+                <input type="text" id="adminOrderSearchInput" class="users-search-input" oninput="renderAdminOrdersList()" placeholder="ابحث في المشتريات بالزبون، الباقة، الدولة، أو الرقم..." />
+                <button type="button" class="copy-mini-btn" onclick="loadAdminOrders()">تحديث المشتريات</button>
+              </div>
             </div>
+            <div id="adminOrdersFeed" style="font-size:0.8rem; color:#cbd5e1; max-height:320px; overflow-y:auto;">جارٍ تحميل سجل المشتريات...</div>
           </div>
-          <div id="adminOrdersFeed" style="font-size:0.8rem; color:#cbd5e1; max-height:340px; overflow-y:auto;">جارٍ تحميل سجل المشتريات...</div>
-        </div>
 
-        <div class="users-admin-box">
-          <div class="users-admin-head">
-            <h4>الحسابات المسجلة (<span id="adminUsersCount">0</span>)</h4>
-            <div class="users-admin-controls">
-              <input type="text" id="adminUserSearchInput" class="users-search-input" oninput="renderAdminUsersList()" placeholder="ابحث في الحسابات بالاسم، الإيميل، أو UID..." />
-              <button type="button" class="copy-mini-btn" onclick="loadAdminUsers()">تحديث الحسابات</button>
+          <div class="users-admin-box">
+            <div class="users-admin-head">
+              <h4>الحسابات المسجلة (<span id="adminUsersCount">0</span>)</h4>
+              <div class="users-admin-controls">
+                <input type="text" id="adminUserSearchInput" class="users-search-input" oninput="renderAdminUsersList()" placeholder="ابحث في الحسابات بالاسم، الإيميل، أو UID..." />
+                <button type="button" class="copy-mini-btn" onclick="loadAdminUsers()">تحديث الحسابات</button>
+              </div>
             </div>
+            <div id="adminUsersFeed" style="font-size:0.8rem; color:#cbd5e1; max-height:300px; overflow-y:auto;">جارٍ تحميل الحسابات...</div>
           </div>
-          <div id="adminUsersFeed" style="font-size:0.8rem; color:#cbd5e1; max-height:320px; overflow-y:auto;">جارٍ تحميل الحسابات...</div>
         </div>
       </div>
 
       <div class="quick-tabs">
         <button class="tab-pill active" onclick="switchSectionView('all', this)">القسم الرئيسي</button>
         <button class="tab-pill" onclick="openBrand('numbers')">أرقام التفعيل (20 خدمة)</button>
-        <button class="tab-pill" onclick="switchSectionView('game', this)">قسم الألعاب (انتظرونا قريباً)</button>
-        <button class="tab-pill" onclick="switchSectionView('card', this)">البطاقات العالمية (انتظرونا قريباً)</button>
-        <button class="tab-pill" onclick="switchSectionView('app', this)">التطبيقات والباقات (انتظرونا قريباً)</button>
+        <button class="tab-pill" onclick="switchSectionView('game', this)">الألعاب الأكثر طلباً</button>
+        <button class="tab-pill" onclick="switchSectionView('app', this)">التطبيقات واللايف</button>
+        <button class="tab-pill" onclick="switchSectionView('card', this)">البطاقات الرقمية</button>
       </div>
 
       <div id="searchResultsSection" class="section-block" style="display: none;">
@@ -1142,26 +1212,26 @@
 
       <div id="sec-game" class="section-block">
         <div class="section-head">
-          <h3>شحن الألعاب المباشر — انتظرونا قريباً</h3>
-          <span>جاري تجهيز وربط المزوّد — انتظرونا قريباً</span>
+          <h3>شحن الألعاب المباشر (الأكثر طلباً)</h3>
+          <span id="gameSecSubtitle">أسعار محدّثة لحظياً • تسليم تلقائي</span>
         </div>
         <div class="brands-grid" id="grid-game"></div>
       </div>
 
-      <div id="sec-card" class="section-block">
-        <div class="section-head">
-          <h3>البطاقات الرقمية والمتاجر العالمية — انتظرونا قريباً</h3>
-          <span>جاري تجهيز وربط المزوّد — انتظرونا قريباً</span>
-        </div>
-        <div class="brands-grid" id="grid-card"></div>
-      </div>
-
       <div id="sec-app" class="section-block">
         <div class="section-head">
-          <h3>التطبيقات والاشتراكات الرقمية — انتظرونا قريباً</h3>
-          <span>جاري تجهيز وربط المزوّد — انتظرونا قريباً</span>
+          <h3>التطبيقات والبث المباشر والاشتراكات</h3>
+          <span id="appSecSubtitle">أسعار محدّثة لحظياً • تسليم تلقائي</span>
         </div>
         <div class="brands-grid" id="grid-app"></div>
+      </div>
+
+      <div id="sec-card" class="section-block">
+        <div class="section-head">
+          <h3>البطاقات الرقمية والمتاجر العالمية</h3>
+          <span id="cardSecSubtitle">أسعار محدّثة لحظياً • تسليم فوري</span>
+        </div>
+        <div class="brands-grid" id="grid-card"></div>
       </div>
 
       <div id="myOrdersSection" class="section-block" style="display:none;">
@@ -1457,7 +1527,7 @@
     const DEFAULT_ADS_CONFIG = {
       topVisible: true,
       topTitle: 'عروض HAYA STORY لأرقام التفعيل والشحن الفوري!',
-      topDesc: 'أرقام تفعيل فورية للتطبيقات والمنصات، وقسم الألعاب والبطاقات قريباً — متاح أيضاً حجز هذه المساحة لإعلاناتكم التجارية.',
+      topDesc: 'أرقام تفعيل فورية وخدمات شحن الألعاب والتطبيقات والبطاقات الرقمية — متاح أيضاً حجز هذه المساحة لإعلاناتكم التجارية.',
       topCtaText: 'احجز إعلانك الآن',
       topCtaUrl: `${WHATSAPP_URL}?text=${encodeURIComponent('مرحباً، أرغب بالاستفسار عن العروض أو حجز مساحة إعلانية')}`,
       midVisible: true,
@@ -2603,239 +2673,6 @@
           { title: 'رقم تفعيل روبلوكس / تويتش', productCode: 'roblox', iconKey: 'roblox', sub: 'اختر الدولة لعرض السعر النهائي', fallbackBasePrice: 0.15 },
           { title: 'تفعيل عام (جميع المنصات الأخرى)', productCode: 'other', iconKey: 'other', sub: 'اختر الدولة لعرض السعر النهائي', fallbackBasePrice: 0.10 }
         ]
-      },
-      {
-        id: 'pubg', slug: 'pubg', primaryImg: 'images/pubg.jpg', badge: 'PUBG', cat: 'game', name: 'ببجي موبايل', en: 'PUBG MOBILE',
-        gradient: 'linear-gradient(135deg, #78350f 0%, #d97706 100%)',
-        method: 'انتظرونا قريباً', needId: true, idLabel: 'أدخل Player ID في ببجي:', isComingSoon: true,
-        items: [
-          { title: '60 شدة (UC)', sub: 'انتظرونا قريباً', price: '1$' },
-          { title: '325 شدة (UC)', sub: 'انتظرونا قريباً', price: '5$' },
-          { title: '660 شدة (UC)', sub: 'انتظرونا قريباً', price: '10$' },
-          { title: '1800 شدة (UC)', sub: 'انتظرونا قريباً', price: '25$' },
-          { title: '3850 شدة (UC)', sub: 'انتظرونا قريباً', price: '50$' },
-          { title: '8100 شدة (UC)', sub: 'انتظرونا قريباً', price: '100$' },
-          { title: 'اشتراك Prime', sub: 'انتظرونا قريباً', price: '1.5$' },
-          { title: 'اشتراك Prime Plus', sub: 'انتظرونا قريباً', price: '10$' }
-        ]
-      },
-      {
-        id: 'freefire', slug: 'freefire', primaryImg: 'images/freefire.jpg', badge: 'FREE FIRE', cat: 'game', name: 'فري فاير', en: 'FREE FIRE',
-        gradient: 'linear-gradient(135deg, #7f1d1d 0%, #dc2626 100%)',
-        method: 'انتظرونا قريباً', needId: true, idLabel: 'أدخل Player ID في فري فاير:', isComingSoon: true,
-        items: [
-          { title: '100 جوهرة', sub: 'انتظرونا قريباً', price: '1.2$' },
-          { title: '210 جوهرة', sub: 'انتظرونا قريباً', price: '2.3$' },
-          { title: '310 جوهرة', sub: 'انتظرونا قريباً', price: '3.4$' },
-          { title: '530 جوهرة', sub: 'انتظرونا قريباً', price: '5.5$' },
-          { title: '1080 جوهرة', sub: 'انتظرونا قريباً', price: '10.8$' },
-          { title: '2200 جوهرة', sub: 'انتظرونا قريباً', price: '21.5$' },
-          { title: 'عضوية أسبوعية', sub: 'انتظرونا قريباً', price: '2.2$' },
-          { title: 'عضوية شهرية', sub: 'انتظرونا قريباً', price: '10.5$' }
-        ]
-      },
-      {
-        id: 'jawaker', slug: 'jawaker', primaryImg: 'images/jawaker.jpg', badge: 'JAWAKER', cat: 'game', name: 'جواكر', en: 'JAWAKER',
-        gradient: 'linear-gradient(135deg, #7f1d1d 0%, #b91c1c 100%)',
-        method: 'انتظرونا قريباً', needId: true, idLabel: 'أدخل رقم اللاعب في جواكر:', isComingSoon: true,
-        items: [
-          { title: '10,000 توكنز', sub: 'انتظرونا قريباً', price: '1.5$' },
-          { title: '25,000 توكنز', sub: 'انتظرونا قريباً', price: '3.5$' },
-          { title: '60,000 توكنز', sub: 'انتظرونا قريباً', price: '7.5$' },
-          { title: '150,000 توكنز', sub: 'انتظرونا قريباً', price: '18$' },
-          { title: '400,000 توكنز', sub: 'انتظرونا قريباً', price: '45$' },
-          { title: 'اشتراك باشا شهري', sub: 'انتظرونا قريباً', price: '8$' }
-        ]
-      },
-      {
-        id: 'coc', slug: 'coc', primaryImg: 'images/coc.jpg', badge: 'CLASH', cat: 'game', name: 'كلاش أوف كلانس', en: 'CLASH OF CLANS',
-        gradient: 'linear-gradient(135deg, #064e3b 0%, #10b981 100%)',
-        method: 'انتظرونا قريباً', needId: true, idLabel: 'أدخل إيميل Supercell ID أو تاغ القرية:', isComingSoon: true,
-        items: [
-          { title: '80 جوهرة', sub: 'انتظرونا قريباً', price: '1.2$' },
-          { title: '500 جوهرة', sub: 'انتظرونا قريباً', price: '5.5$' },
-          { title: '1200 جوهرة', sub: 'انتظرونا قريباً', price: '11$' },
-          { title: '2500 جوهرة', sub: 'انتظرونا قريباً', price: '22$' },
-          { title: '6500 جوهرة', sub: 'انتظرونا قريباً', price: '52$' },
-          { title: 'التذكرة الذهبية', sub: 'انتظرونا قريباً', price: '7.5$' }
-        ]
-      },
-      {
-        id: 'lords', slug: 'lords', primaryImg: 'images/lords.jpg', badge: 'LORDS', cat: 'game', name: 'لوردس موبايل', en: 'LORDS MOBILE',
-        gradient: 'linear-gradient(135deg, #172554 0%, #2563eb 100%)',
-        method: 'انتظرونا قريباً', needId: true, idLabel: 'أدخل رقم IGG ID الخاص بحسابك:', isComingSoon: true,
-        items: [
-          { title: '205 ألماسة', sub: 'انتظرونا قريباً', price: '2.2$' },
-          { title: '515 ألماسة', sub: 'انتظرونا قريباً', price: '5.3$' },
-          { title: '1030 ألماسة', sub: 'انتظرونا قريباً', price: '10.5$' },
-          { title: '2060 ألماسة', sub: 'انتظرونا قريباً', price: '21$' },
-          { title: '3090 ألماسة', sub: 'انتظرونا قريباً', price: '31$' },
-          { title: '5150 ألماسة', sub: 'انتظرونا قريباً', price: '51$' }
-        ]
-      },
-      {
-        id: 'roblox', slug: 'roblox', primaryImg: 'images/roblox.jpg', badge: 'ROBLOX', cat: 'game', name: 'روبلوكس', en: 'ROBLOX',
-        gradient: 'linear-gradient(135deg, #111827 0%, #374151 100%)',
-        method: 'انتظرونا قريباً', needId: false, isComingSoon: true,
-        items: [
-          { title: '400 Robux', sub: 'انتظرونا قريباً', price: '5.5$' },
-          { title: '800 Robux', sub: 'انتظرونا قريباً', price: '10.8$' },
-          { title: '1700 Robux', sub: 'انتظرونا قريباً', price: '21.5$' },
-          { title: '2000 Robux', sub: 'انتظرونا قريباً', price: '26.5$' },
-          { title: '4500 Robux', sub: 'انتظرونا قريباً', price: '52$' }
-        ]
-      },
-      {
-        id: 'mlbb', slug: 'mlbb', primaryImg: 'images/mlbb.jpg', badge: 'MLBB', cat: 'game', name: 'موبايل ليجندز', en: 'MOBILE LEGENDS',
-        gradient: 'linear-gradient(135deg, #1e1b4b 0%, #4f46e5 100%)',
-        method: 'انتظرونا قريباً', needId: true, idLabel: 'أدخل User ID مع رقم السيرفر:', isComingSoon: true,
-        items: [
-          { title: '86 ألماسة', sub: 'انتظرونا قريباً', price: '1.8$' },
-          { title: '172 ألماسة', sub: 'انتظرونا قريباً', price: '3.5$' },
-          { title: '257 ألماسة', sub: 'انتظرونا قريباً', price: '5.2$' },
-          { title: '514 ألماسة', sub: 'انتظرونا قريباً', price: '10.2$' },
-          { title: '1050 ألماسة', sub: 'انتظرونا قريباً', price: '20$' },
-          { title: 'Starlight Pass', sub: 'انتظرونا قريباً', price: '6.5$' }
-        ]
-      },
-      {
-        id: 'fcmobile', slug: 'fcmobile', primaryImg: 'images/fcmobile.jpg', badge: 'FC MOBILE', cat: 'game', name: 'فيفا موبايل', en: 'EA FC MOBILE',
-        gradient: 'linear-gradient(135deg, #022c22 0%, #059669 100%)',
-        method: 'انتظرونا قريباً', needId: true, idLabel: 'أدخل رقم اللاعب في FC Mobile:', isComingSoon: true,
-        items: [
-          { title: '100 FC Points', sub: 'انتظرونا قريباً', price: '1.2$' },
-          { title: '520 FC Points', sub: 'انتظرونا قريباً', price: '5.5$' },
-          { title: '1070 FC Points', sub: 'انتظرونا قريباً', price: '10.8$' },
-          { title: '2200 FC Points', sub: 'انتظرونا قريباً', price: '21.5$' },
-          { title: '5750 FC Points', sub: 'انتظرونا قريباً', price: '52$' },
-          { title: 'Star Pass', sub: 'انتظرونا قريباً', price: '11$' }
-        ]
-      },
-      {
-        id: 'cod', slug: 'cod', primaryImg: 'images/cod.jpg', badge: 'COD CP', cat: 'game', name: 'كول أوف ديوتي', en: 'CALL OF DUTY',
-        gradient: 'linear-gradient(135deg, #18181b 0%, #52525b 100%)',
-        method: 'انتظرونا قريباً', needId: true, idLabel: 'أدخل Player ID في كول أوف ديوتي:', isComingSoon: true,
-        items: [
-          { title: '80 CP', sub: 'انتظرونا قريباً', price: '1.2$' },
-          { title: '420 CP', sub: 'انتظرونا قريباً', price: '5.5$' },
-          { title: '880 CP', sub: 'انتظرونا قريباً', price: '10.8$' },
-          { title: '2400 CP', sub: 'انتظرونا قريباً', price: '26.5$' },
-          { title: '5000 CP', sub: 'انتظرونا قريباً', price: '52$' }
-        ]
-      },
-      {
-        id: 'razer', slug: 'razer', primaryImg: 'images/razer.jpg', badge: 'RAZER', cat: 'card', name: 'ريزر جولد', en: 'RAZER GOLD',
-        gradient: 'linear-gradient(135deg, #052e16 0%, #15803d 100%)',
-        method: 'انتظرونا قريباً', needId: false, isComingSoon: true,
-        items: [
-          { title: 'ريزر جولد 1$', sub: 'انتظرونا قريباً', price: '1.15$' },
-          { title: 'ريزر جولد 2$', sub: 'انتظرونا قريباً', price: '2.25$' },
-          { title: 'ريزر جولد 5$', sub: 'انتظرونا قريباً', price: '5.4$' },
-          { title: 'ريزر جولد 10$', sub: 'انتظرونا قريباً', price: '10.6$' },
-          { title: 'ريزر جولد 20$', sub: 'انتظرونا قريباً', price: '21$' },
-          { title: 'ريزر جولد 50$', sub: 'انتظرونا قريباً', price: '52$' },
-          { title: 'ريزر جولد 100$', sub: 'انتظرونا قريباً', price: '103$' }
-        ]
-      },
-      {
-        id: 'googleplay', slug: 'googleplay', primaryImg: 'images/googleplay.jpg', badge: 'GOOGLE PLAY', cat: 'card', name: 'جوجل بلاي', en: 'GOOGLE PLAY',
-        gradient: 'linear-gradient(135deg, #0c4a6e 0%, #0284c7 100%)',
-        method: 'انتظرونا قريباً', needId: false, isComingSoon: true,
-        items: [
-          { title: 'جوجل بلاي 5$', sub: 'انتظرونا قريباً', price: '5.5$' },
-          { title: 'جوجل بلاي 10$', sub: 'انتظرونا قريباً', price: '10.8$' },
-          { title: 'جوجل بلاي 15$', sub: 'انتظرونا قريباً', price: '16$' },
-          { title: 'جوجل بلاي 25$', sub: 'انتظرونا قريباً', price: '26.5$' },
-          { title: 'جوجل بلاي 50$', sub: 'انتظرونا قريباً', price: '52$' },
-          { title: 'جوجل بلاي 100$', sub: 'انتظرونا قريباً', price: '103$' }
-        ]
-      },
-      {
-        id: 'itunes', slug: 'itunes', primaryImg: 'images/itunes.jpg', badge: 'ITUNES', cat: 'card', name: 'آبل آيتونز', en: 'APPLE ITUNES',
-        gradient: 'linear-gradient(135deg, #0f172a 0%, #334155 100%)',
-        method: 'انتظرونا قريباً', needId: false, isComingSoon: true,
-        items: [
-          { title: 'آيتونز 5$', sub: 'انتظرونا قريباً', price: '5.5$' },
-          { title: 'آيتونز 10$', sub: 'انتظرونا قريباً', price: '10.8$' },
-          { title: 'آيتونز 20$', sub: 'انتظرونا قريباً', price: '21.2$' },
-          { title: 'آيتونز 25$', sub: 'انتظرونا قريباً', price: '26.5$' },
-          { title: 'آيتونز 50$', sub: 'انتظرونا قريباً', price: '52$' },
-          { title: 'آيتونز 100$', sub: 'انتظرونا قريباً', price: '103$' }
-        ]
-      },
-      {
-        id: 'psn', slug: 'psn', primaryImg: 'images/psn.jpg', badge: 'PSN', cat: 'card', name: 'بلايستيشن', en: 'PLAYSTATION',
-        gradient: 'linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%)',
-        method: 'انتظرونا قريباً', needId: false, isComingSoon: true,
-        items: [
-          { title: 'بلايستيشن 10$', sub: 'انتظرونا قريباً', price: '10.8$' },
-          { title: 'بلايستيشن 20$', sub: 'انتظرونا قريباً', price: '21.2$' },
-          { title: 'بلايستيشن 50$', sub: 'انتظرونا قريباً', price: '52$' },
-          { title: 'بلايستيشن 100$', sub: 'انتظرونا قريباً', price: '103$' },
-          { title: 'اشتراك بلس شهر', sub: 'انتظرونا قريباً', price: '11$' },
-          { title: 'اشتراك بلس سنة', sub: 'انتظرونا قريباً', price: '82$' }
-        ]
-      },
-      {
-        id: 'steam', slug: 'steam', primaryImg: 'images/steam.jpg', badge: 'STEAM', cat: 'card', name: 'ستيم', en: 'STEAM',
-        gradient: 'linear-gradient(135deg, #090d16 0%, #1e3a8a 100%)',
-        method: 'انتظرونا قريباً', needId: false, isComingSoon: true,
-        items: [
-          { title: 'ستيم 5$', sub: 'انتظرونا قريباً', price: '5.5$' },
-          { title: 'ستيم 10$', sub: 'انتظرونا قريباً', price: '10.8$' },
-          { title: 'ستيم 20$', sub: 'انتظرونا قريباً', price: '21.2$' },
-          { title: 'ستيم 50$', sub: 'انتظرونا قريباً', price: '52$' },
-          { title: 'ستيم 100$', sub: 'انتظرونا قريباً', price: '103$' }
-        ]
-      },
-      {
-        id: 'tiktok', slug: 'tiktok', primaryImg: 'images/tiktok.jpg', badge: 'TIKTOK', cat: 'app', name: 'تيك توك', en: 'TIKTOK',
-        gradient: 'linear-gradient(135deg, #500724 0%, #be185d 100%)',
-        method: 'انتظرونا قريباً', needId: true, idLabel: 'أدخل اسم المستخدم (Username) في تيك توك:', isComingSoon: true,
-        items: [
-          { title: '70 عملة تيك توك', sub: 'انتظرونا قريباً', price: '1.1$' },
-          { title: '350 عملة تيك توك', sub: 'انتظرونا قريباً', price: '5.2$' },
-          { title: '700 عملة تيك توك', sub: 'انتظرونا قريباً', price: '10.3$' },
-          { title: '1400 عملة تيك توك', sub: 'انتظرونا قريباً', price: '20.5$' },
-          { title: '3500 عملة تيك توك', sub: 'انتظرونا قريباً', price: '51$' },
-          { title: '7000 عملة تيك توك', sub: 'انتظرونا قريباً', price: '101$' }
-        ]
-      },
-      {
-        id: 'yallaludo', slug: 'yallaludo', primaryImg: 'images/yallaludo.jpg', badge: 'YALLA LUDO', cat: 'app', name: 'يلا لودو', en: 'YALLA LUDO',
-        gradient: 'linear-gradient(135deg, #78350f 0%, #d97706 100%)',
-        method: 'انتظرونا قريباً', needId: true, idLabel: 'أدخل رقم ID في يلا لودو:', isComingSoon: true,
-        items: [
-          { title: '830 ألماسة', sub: 'انتظرونا قريباً', price: '2.2$' },
-          { title: '2320 ألماسة', sub: 'انتظرونا قريباً', price: '5.4$' },
-          { title: '5150 ألماسة', sub: 'انتظرونا قريباً', price: '10.8$' },
-          { title: '13580 ألماسة', sub: 'انتظرونا قريباً', price: '26.5$' },
-          { title: 'شحن ذهب 1M', sub: 'انتظرونا قريباً', price: '2.5$' }
-        ]
-      },
-      {
-        id: 'streaming', slug: 'streaming', primaryImg: 'images/streaming.jpg', badge: 'STREAMING', cat: 'app', name: 'شاهد ونتفليكس', en: 'NETFLIX & SHAHID',
-        gradient: 'linear-gradient(135deg, #2e1065 0%, #6d28d9 100%)',
-        method: 'انتظرونا قريباً', needId: false, isComingSoon: true,
-        items: [
-          { title: 'شاهد VIP شهر', sub: 'انتظرونا قريباً', price: '4.5$' },
-          { title: 'شاهد VIP 3 أشهر', sub: 'انتظرونا قريباً', price: '12$' },
-          { title: 'شاهد رياضة شهر', sub: 'انتظرونا قريباً', price: '9$' },
-          { title: 'نتفليكس 15$', sub: 'انتظرونا قريباً', price: '16$' },
-          { title: 'نتفليكس 30$', sub: 'انتظرونا قريباً', price: '31.5$' }
-        ]
-      },
-      {
-        id: 'ai_apps', slug: 'ai_apps', primaryImg: 'images/ai_apps.jpg', badge: 'AI & PRO', cat: 'app', name: 'أدوات الذكاء الاصطناعي والتصميم', en: 'AI & DESIGN PRO',
-        gradient: 'linear-gradient(135deg, #0369a1 0%, #312e81 100%)',
-        method: 'انتظرونا قريباً', needId: false, isComingSoon: true,
-        items: [
-          { title: 'ChatGPT Plus (شهر)', sub: 'انتظرونا قريباً', price: '22$' },
-          { title: 'Canva Pro (سنة كاملة)', sub: 'انتظرونا قريباً', price: '5$' },
-          { title: 'CapCut Pro (شهر)', sub: 'انتظرونا قريباً', price: '8$' },
-          { title: 'Suno AI Pro (شهر)', sub: 'انتظرونا قريباً', price: '12$' },
-          { title: 'مفتاح Windows / Office', sub: 'انتظرونا قريباً', price: '6$' }
-        ]
       }
     ];
 
@@ -2926,6 +2763,9 @@
           : (getLowestBasePriceForProduct(pkg.productCode) ?? Number(pkg.fallbackBasePrice || 0.25));
         const finalVal = applyNumberProfitMargin(base);
         return Number.isFinite(finalVal) && finalVal > 0 ? finalVal : 0.10;
+      }
+      if (Number.isFinite(Number(pkg.basePrice)) && Number(pkg.basePrice) > 0) {
+        return applySectionProfitMargin(Number(pkg.basePrice), brand.cat);
       }
       return parsePriceNum(pkg.price);
     }
@@ -3102,21 +2942,19 @@
 
     function createCardHTML(brand, idx) {
       const loadingAttr = idx < 6 ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
-      const isSoon = Boolean(brand.isComingSoon);
-      const countText = isSoon ? 'انتظرونا قريباً' : `${brand.items.length} خدمات متوفرة`;
-      const soonBadgeHtml = isSoon ? `<div class="soon-pill">انتظرونا قريباً</div>` : '';
+      const countText = `${brand.items.length} ${brand.isNumberService ? 'خدمات متوفرة' : 'باقة متوفرة'}`;
+      const imgSrc = brand.externalImg || brand.primaryImg;
 
       return `
-        <div class="brand-card ${isSoon ? 'is-soon' : ''}" onclick="openBrand('${brand.id}')">
+        <div class="brand-card" onclick="openBrand('${brand.id}')">
           <div class="brand-cover" style="background: ${brand.gradient}">
             <div class="app-icon-wrap">
-              <img src="${brand.primaryImg}" data-orig-src="${brand.primaryImg}" alt="${brand.name}" width="84" height="84" decoding="async" ${loadingAttr} onload="markLoaded(this)" onerror="handleImgFallback(this, '${brand.slug}', '${brand.badge}')" />
+              <img src="${imgSrc}" data-orig-src="${brand.primaryImg}" alt="${brand.name}" width="84" height="84" decoding="async" ${loadingAttr} onload="markLoaded(this)" onerror="handleImgFallback(this, '${brand.slug}', '${brand.badge}')" />
             </div>
           </div>
           <div class="brand-info">
             <h4>${brand.name}</h4>
             <span>${countText}</span>
-            ${soonBadgeHtml}
           </div>
         </div>
       `;
@@ -3124,6 +2962,7 @@
 
     function applyCachedImagesToDom() {
       document.querySelectorAll('img[data-orig-src]').forEach(img => {
+        if (img.src && img.src.startsWith('http') && !img.src.includes(window.location.hostname)) return;
         hydrateFromCache(img, img.dataset.origSrc);
       });
     }
@@ -3133,9 +2972,21 @@
       if (numGrid) {
         numGrid.innerHTML = catalog.filter(b => b.cat === 'numbers').map((b, i) => createCardHTML(b, i)).join('');
       }
-      document.getElementById('grid-game').innerHTML = catalog.filter(b => b.cat === 'game').map((b, i) => createCardHTML(b, i + 1)).join('');
-      document.getElementById('grid-card').innerHTML = catalog.filter(b => b.cat === 'card').map((b, i) => createCardHTML(b, i + 10)).join('');
-      document.getElementById('grid-app').innerHTML = catalog.filter(b => b.cat === 'app').map((b, i) => createCardHTML(b, i + 15)).join('');
+      const gameBrands = catalog.filter(b => b.cat === 'game');
+      const appBrands = catalog.filter(b => b.cat === 'app');
+      const cardBrands = catalog.filter(b => b.cat === 'card');
+
+      const emptyBoxHtml = (label) => `<div style="grid-column:1/-1; background:var(--card); border:1px dashed var(--border); border-radius:12px; padding:1rem; text-align:center; color:var(--muted); font-size:0.84rem;">${label}</div>`;
+
+      document.getElementById('grid-game').innerHTML = gameBrands.length
+        ? gameBrands.map((b, i) => createCardHTML(b, i + 1)).join('')
+        : emptyBoxHtml('جارٍ تحميل الألعاب المتوفرة من المزوّد...');
+      document.getElementById('grid-app').innerHTML = appBrands.length
+        ? appBrands.map((b, i) => createCardHTML(b, i + 10)).join('')
+        : emptyBoxHtml('جارٍ تحميل التطبيقات والباقات المتوفرة من المزوّد...');
+      document.getElementById('grid-card').innerHTML = cardBrands.length
+        ? cardBrands.map((b, i) => createCardHTML(b, i + 18)).join('')
+        : emptyBoxHtml('جارٍ تحميل البطاقات الرقمية المتوفرة من المزوّد...');
       applyCachedImagesToDom();
     }
 
@@ -3155,14 +3006,14 @@
       if (cat === 'all') {
         if (secNum) secNum.style.display = 'block';
         secGame.style.display = 'block';
-        secCard.style.display = 'block';
         secApp.style.display = 'block';
+        secCard.style.display = 'block';
         midAd.style.display = midAllowed ? 'flex' : 'none';
       } else {
         if (secNum) secNum.style.display = 'none';
         secGame.style.display = (cat === 'game') ? 'block' : 'none';
-        secCard.style.display = (cat === 'card') ? 'block' : 'none';
         secApp.style.display = (cat === 'app') ? 'block' : 'none';
+        secCard.style.display = (cat === 'card') ? 'block' : 'none';
         midAd.style.display = 'none';
       }
       applyCachedImagesToDom();
@@ -3181,8 +3032,8 @@
         resSec.style.display = 'none';
         if (secNum) secNum.style.display = 'block';
         secGame.style.display = 'block';
-        secCard.style.display = 'block';
         secApp.style.display = 'block';
+        secCard.style.display = 'block';
         midAd.style.display = (window.__hayaAdsConfig || DEFAULT_ADS_CONFIG).midVisible ? 'flex' : 'none';
         return;
       }
@@ -3191,15 +3042,15 @@
       document.getElementById('categoryView').style.display = 'none';
       if (secNum) secNum.style.display = 'none';
       secGame.style.display = 'none';
-      secCard.style.display = 'none';
       secApp.style.display = 'none';
+      secCard.style.display = 'none';
       midAd.style.display = 'none';
       resSec.style.display = 'block';
 
       const filtered = catalog.filter(b =>
         b.name.toLowerCase().includes(q) ||
         b.en.toLowerCase().includes(q) ||
-        b.items.some(i => i.title.toLowerCase().includes(q) || i.sub.toLowerCase().includes(q))
+        b.items.some(i => i.title.toLowerCase().includes(q) || (i.sub || '').toLowerCase().includes(q))
       );
 
       document.getElementById('searchCount').innerText = `${filtered.length} نتيجة`;
@@ -3359,26 +3210,26 @@
       }
 
       document.getElementById('countryToolbar').style.display = 'none';
-      const imgSrc = objectUrlCache[brand.primaryImg] || brand.primaryImg;
+      const imgSrc = brand.externalImg || objectUrlCache[brand.primaryImg] || brand.primaryImg;
       const pkgGrid = document.getElementById('packagesGrid');
-      const isSoonBrand = Boolean(brand.isComingSoon);
 
       pkgGrid.innerHTML = brand.items.map(item => {
         const isNum = Boolean(brand.isNumberService);
         const lowestBase = isNum
           ? (getLowestBasePriceForProduct(item.productCode) ?? Number(item.fallbackBasePrice || 0.25))
           : null;
+        const dynamicFoxSell = (!isNum && Number.isFinite(Number(item.basePrice)) && Number(item.basePrice) > 0)
+          ? applySectionProfitMargin(Number(item.basePrice), brand.cat)
+          : null;
         const displayPrice = isNum
           ? formatNumberSellPrice(lowestBase)
-          : item.price;
-        const subText = isSoonBrand ? 'انتظرونا قريباً' : (isNum ? 'اختر الخدمة ثم الدولة' : item.sub);
-        const btnLabel = isSoonBrand ? 'انتظرونا قريباً' : (isNum ? 'عرض الدول' : 'شراء الآن');
-        const btnClass = isSoonBrand ? 'soon-btn' : 'buy-btn';
-        const onClickAction = isSoonBrand
-          ? `showToast('انتظرونا قريباً — قسم ${brand.name} قيد التجهيز.')`
-          : (isNum
-              ? `openNumberServiceCountries('${item.title.replace(/'/g, "\\'")}')`
-              : `openOrderModal('${item.title.replace(/'/g, "\\'")}', '${displayPrice}')`);
+          : (dynamicFoxSell !== null ? `${dynamicFoxSell.toFixed(2)}$` : item.price);
+        const subText = isNum ? 'اختر الخدمة ثم الدولة' : (item.sub || 'تسليم تلقائي فوري');
+        const btnLabel = isNum ? 'عرض الدول' : 'شراء الآن';
+        const safeTitle = item.title.replace(/'/g, "\'");
+        const onClickAction = isNum
+          ? `openNumberServiceCountries('${safeTitle}')`
+          : `openOrderModal('${safeTitle}', '${displayPrice}')`;
         const priceLabel = isNum
           ? `السعر النهائي يبدأ من: ${displayPrice}`
           : `السعر النهائي: ${displayPrice}`;
@@ -3388,7 +3239,7 @@
           : `<img src="${imgSrc}" data-orig-src="${brand.primaryImg}" alt="${brand.name}" decoding="async" onerror="handleImgFallback(this, '${brand.slug}', '${brand.badge}')" />`;
 
         return `
-          <div class="pkg-card ${isSoonBrand ? 'is-soon-card' : ''}">
+          <div class="pkg-card">
             <div class="pkg-cover" style="background: ${brand.gradient}">
               <span class="pkg-badge">${brand.name}</span>
               <div class="pkg-icon-box">
@@ -3396,12 +3247,10 @@
               </div>
             </div>
             <div class="pkg-body">
-              <div>
-                <h4><span>${item.title}</span></h4>
-                <div class="pkg-sub">${subText}</div>
-                <div class="pkg-price">${priceLabel}</div>
-              </div>
-              <button class="${btnClass}" onclick="${onClickAction}">${btnLabel}</button>
+              <div class="pkg-title">${item.title}</div>
+              <div class="pkg-sub">${subText}</div>
+              <div class="pkg-price">${priceLabel}</div>
+              <button class="buy-btn" onclick="${onClickAction}">${btnLabel}</button>
             </div>
           </div>
         `;
@@ -3413,16 +3262,12 @@
       activeBrand = catalog.find(b => b.id === brandId);
       if (!activeBrand) return;
 
-      if (activeBrand.isComingSoon) {
-        showToast(`انتظرونا قريباً — قسم ${activeBrand.name} قيد التجهيز.`);
-      }
-
       activeNumberServicePkg = null;
       document.getElementById('homeView').style.display = 'none';
       document.getElementById('categoryView').style.display = 'block';
       document.getElementById('countryToolbar').style.display = 'none';
 
-      const imgSrc = objectUrlCache[activeBrand.primaryImg] || activeBrand.primaryImg;
+      const imgSrc = activeBrand.externalImg || objectUrlCache[activeBrand.primaryImg] || activeBrand.primaryImg;
 
       document.getElementById('catImgBox').innerHTML = `<img src="${imgSrc}" data-orig-src="${activeBrand.primaryImg}" alt="${activeBrand.name}" decoding="async" onerror="handleImgFallback(this, '${activeBrand.slug}', '${activeBrand.badge}')" />`;
       document.getElementById('catTitle').innerText = `قسم ${activeBrand.name}`;
@@ -3431,6 +3276,8 @@
       renderPackagesGrid(activeBrand);
       if (activeBrand.isNumberService) {
         prefetchNumberPricesForBrand(activeBrand);
+      } else if (activeBrand.isFoxReload && activeBrand.foxProductId) {
+        refreshSingleFoxBrandPrices(activeBrand);
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -3585,19 +3432,24 @@
     }
 
     async function openOrderModal(pkgTitle, pkgPrice, preselectedCountryCode = '') {
-      if (activeBrand && activeBrand.isComingSoon) {
-        showToast(`انتظرونا قريباً — قسم ${activeBrand.name} قيد التجهيز.`);
-        return;
-      }
-
       const brandPkg = activeBrand ? activeBrand.items.find(i => i.title === pkgTitle) : null;
       const isNum = Boolean(activeBrand && activeBrand.isNumberService);
+      const isFox = Boolean(activeBrand && activeBrand.isFoxReload);
+
+      const initialVerified = (!isNum && brandPkg && Number.isFinite(Number(brandPkg.basePrice)) && Number(brandPkg.basePrice) > 0)
+        ? applySectionProfitMargin(Number(brandPkg.basePrice), activeBrand.cat)
+        : parsePriceNum(pkgPrice);
+      const initialPriceStr = (!isNum && initialVerified > 0) ? `${initialVerified.toFixed(2)}$` : pkgPrice;
 
       activePackage = {
         title: pkgTitle,
-        price: pkgPrice,
-        quotedFinalPrice: parsePriceNum(pkgPrice),
+        price: initialPriceStr,
+        quotedFinalPrice: initialVerified,
         isNumberService: isNum,
+        isFoxReload: isFox,
+        foxProductId: brandPkg?.foxProductId || activeBrand?.foxProductId || '',
+        foxItemId: brandPkg?.foxItemId || '',
+        basePrice: Number(brandPkg?.basePrice || 0),
         productCode: brandPkg?.productCode || 'whatsapp',
         fallbackBasePrice: Number(brandPkg?.fallbackBasePrice || 0.25),
         selectedCountry: preselectedCountryCode || null,
@@ -3609,7 +3461,7 @@
       setCountryUnavailableAlert(false);
 
       document.getElementById('mTitle').innerText = `تأكيد الطلب — ${activeBrand.name}`;
-      document.getElementById('mPkgName').innerText = `الفئة: ${pkgTitle} — السعر النهائي: ${pkgPrice}`;
+      document.getElementById('mPkgName').innerText = `الفئة: ${pkgTitle} — السعر النهائي: ${initialPriceStr}`;
 
       const countryBox = document.getElementById('mCountryBox');
       const summaryEl = document.getElementById('mCountrySummary');
@@ -3617,6 +3469,16 @@
       const filterEl = document.getElementById('mCountryFilter');
       const buyBtn = document.getElementById('mBalanceBuyBtn');
       if (buyBtn) buyBtn.disabled = false;
+
+      const idBox = document.getElementById('mIdBox');
+      const needsPlayerId = Boolean(activeBrand.needId || brandPkg?.requiresPlayerId);
+      if (needsPlayerId) {
+        idBox.style.display = 'block';
+        document.getElementById('mIdLabel').innerText = brandPkg?.inputLabel || activeBrand.idLabel || 'معرّف اللاعب / الحساب (ID):';
+        document.getElementById('mPlayerId').value = '';
+      } else {
+        idBox.style.display = 'none';
+      }
 
       if (isNum) {
         countryBox.style.display = 'block';
@@ -3635,15 +3497,29 @@
       } else {
         countryBox.style.display = 'none';
         document.getElementById('orderModal').style.display = 'flex';
-      }
 
-      const idBox = document.getElementById('mIdBox');
-      if (activeBrand.needId) {
-        idBox.style.display = 'block';
-        document.getElementById('mIdLabel').innerText = activeBrand.idLabel || 'معرّف اللاعب (ID):';
-        document.getElementById('mPlayerId').value = '';
-      } else {
-        idBox.style.display = 'none';
+        // Live real-time price refresh for FoxReload item right as customer opens confirmation
+        if (isFox && activePackage.foxProductId) {
+          document.getElementById('mPkgName').innerText = `الفئة: ${pkgTitle} — السعر النهائي: ${initialPriceStr} (جارٍ تأكيد السعر اللحظي...)`;
+          try {
+            await refreshSingleFoxBrandPrices(activeBrand);
+            const updatedPkg = activeBrand.items.find(i => i.foxItemId === activePackage.foxItemId || i.title === pkgTitle);
+            if (updatedPkg && Number.isFinite(Number(updatedPkg.basePrice)) && Number(updatedPkg.basePrice) > 0) {
+              const liveFinal = applySectionProfitMargin(Number(updatedPkg.basePrice), activeBrand.cat);
+              activePackage.basePrice = Number(updatedPkg.basePrice);
+              activePackage.quotedFinalPrice = liveFinal;
+              activePackage.price = `${liveFinal.toFixed(2)}$`;
+              document.getElementById('mPkgName').innerText = `الفئة: ${pkgTitle} — السعر النهائي المعتمد: ${activePackage.price}`;
+              if (Math.abs(liveFinal - initialVerified) > 0.009) {
+                setPriceRefreshAlert(true, `تم تحديث السعر لحظياً إلى ${activePackage.price} وفق سعر المزوّد الحالي.`);
+              }
+            } else {
+              document.getElementById('mPkgName').innerText = `الفئة: ${pkgTitle} — السعر النهائي المعتمد: ${initialPriceStr}`;
+            }
+          } catch (_) {
+            document.getElementById('mPkgName').innerText = `الفئة: ${pkgTitle} — السعر النهائي المعتمد: ${initialPriceStr}`;
+          }
+        }
       }
     }
 
@@ -3726,10 +3602,17 @@
 
 
     // ========================================================================
-    // FoxReload Balance, Per-Section Profit Margins & Popular Catalog Fetcher
+    // Admin Tabs, FoxReload Live Catalog & Real-Time Pricing Engine
     // ========================================================================
     window.__hayaSectionMargins = { game: 15, card: 15, app: 15 };
-    const foxLiveItemsBySection = { game: [], card: [], app: [] };
+
+    function switchAdminTab(tabId, btn) {
+      document.querySelectorAll('.admin-sec-tab-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      document.querySelectorAll('.admin-tab-pane').forEach(p => p.classList.remove('active'));
+      const target = document.getElementById(tabId);
+      if (target) target.classList.add('active');
+    }
 
     function syncSectionMarginsUi() {
       const m = window.__hayaSectionMargins || { game: 15, card: 15, app: 15 };
@@ -3750,6 +3633,21 @@
       return Number((num * (1 + (Number.isFinite(pct) && pct >= 0 ? pct : 0) / 100)).toFixed(2));
     }
 
+    function refreshAllFoxPricesInUi() {
+      catalog.forEach(brand => {
+        if (!brand.isFoxReload) return;
+        brand.items.forEach(item => {
+          if (Number.isFinite(Number(item.basePrice)) && Number(item.basePrice) > 0) {
+            const sell = applySectionProfitMargin(Number(item.basePrice), brand.cat);
+            item.price = `${sell.toFixed(2)}$`;
+          }
+        });
+      });
+      if (activeBrand && activeBrand.isFoxReload) {
+        renderPackagesGrid(activeBrand);
+      }
+    }
+
     async function adminSaveSectionMargins() {
       const g = Number(document.getElementById('marginGameInput')?.value ?? 15);
       const c = Number(document.getElementById('marginCardInput')?.value ?? 15);
@@ -3760,13 +3658,11 @@
         app: Number.isFinite(a) && a >= 0 ? a : 0
       };
       syncSectionMarginsUi();
-      if (activeBrand && !activeBrand.isNumberService) {
-        renderPackagesGrid(activeBrand);
-      }
+      refreshAllFoxPricesInUi();
       if (typeof window.__hayaPersistSectionMarginsToDb === 'function') {
         await window.__hayaPersistSectionMarginsToDb(window.__hayaSectionMargins);
       } else {
-        showToast('تم حفظ هوامش الربح للأقسام.');
+        showToast('تم حفظ هوامش الربح وتحديث الأسعار النهائية.');
       }
     }
 
@@ -3784,156 +3680,195 @@
           throw new Error(json?.error || 'تعذر جلب رصيد الفوكس');
         }
         const root = json.data?.data || json.data || {};
-        const balRaw = root.balance ?? root.usd_balance ?? root.amount ?? root.wallet?.balance;
-        if (balRaw !== undefined && balRaw !== null) {
+        const balRaw = json.balance ?? root.balance ?? root.usd_balance ?? root.amount ?? root.wallet?.balance;
+        if (balRaw !== undefined && balRaw !== null && Number.isFinite(Number(balRaw))) {
           const balNum = Number(balRaw);
-          if (valEl) valEl.innerText = Number.isFinite(balNum) ? `${balNum.toFixed(2)}$` : String(balRaw);
-          if (metaEl) metaEl.innerText = 'تم التحديث من FoxReload';
+          if (valEl) valEl.innerText = `${balNum.toFixed(2)}$`;
+          if (metaEl) metaEl.innerText = `العملة: ${json.currency || 'USD'} • محدّث الآن`;
           if (alertEl) {
-            alertEl.innerHTML = Number.isFinite(balNum) && balNum <= LOW_BALANCE_THRESHOLD
+            alertEl.innerHTML = balNum <= LOW_BALANCE_THRESHOLD
               ? `<div class="provider-alert-low">⚠️ رصيد الفوكس منخفض (${balNum.toFixed(2)}$).</div>`
-              : `<div class="provider-alert-ok">✅ رصيد الفوكس جاهز.</div>`;
+              : `<div class="provider-alert-ok">✅ رصيد الفوكس جاهز لتنفيذ الطلبات.</div>`;
           }
         } else {
-          if (valEl) valEl.innerText = 'تم الاتصال';
-          if (metaEl) metaEl.innerText = JSON.stringify(root).slice(0, 90);
+          if (valEl) valEl.innerText = 'متصل';
+          if (metaEl) metaEl.innerText = 'تم الاتصال بحساب FoxReload';
         }
       } catch (err) {
         if (valEl) valEl.innerText = 'غير متاح';
-        if (metaEl) metaEl.innerText = 'تأكد من ضبط RELOADFOX_API_KEY ونشر السيرفر';
+        if (metaEl) metaEl.innerText = 'تأكد من ضبط RELOADFOX_API_KEY على Render';
         if (alertEl) alertEl.innerHTML = `<div class="provider-alert-low">❌ ${err.message}</div>`;
       }
     }
 
-    function extractFoxList(payload, depth = 0) {
-      if (!payload || depth > 4) return [];
-      if (Array.isArray(payload)) return payload;
-      const candidates = [
-        payload?.data, payload?.items, payload?.products, payload?.categories,
-        payload?.results, payload?.list, payload?.records,
-        payload?.data?.items, payload?.data?.products, payload?.data?.categories,
-        payload?.data?.results, payload?.data?.list
-      ];
-      for (const c of candidates) {
-        if (Array.isArray(c) && c.length > 0) return c;
-      }
-      if (typeof payload === 'object') {
-        for (const v of Object.values(payload)) {
-          if (Array.isArray(v) && v.length > 0 && typeof v[0] === 'object') return v;
-          if (v && typeof v === 'object') {
-            const nested = extractFoxList(v, depth + 1);
-            if (nested.length > 0) return nested;
-          }
-        }
-      }
-      return [];
-    }
-
     function classifyFoxProductToSection(titleText, catText) {
       const hay = `${titleText} ${catText}`.toLowerCase();
-      if (/tiktok|bigo|tango|poppo|likee|yalla|ludo|live|stream|instagram|followers|views|youtube|telegram|facebook|snapchat|social/.test(hay)) {
+      if (/tiktok|bigo|tango|poppo|likee|yalla|ludo|live|stream|instagram|followers|views|youtube|telegram|facebook|snapchat|social|shahid|netflix|chatgpt|canva/.test(hay)) {
         return 'app';
       }
-      if (/google play|itunes|apple|playstation|psn|xbox|steam|razer|amazon|netflix|spotify|card|gift|voucher|code/.test(hay)) {
+      if (/google play|itunes|apple|playstation|psn|xbox|steam|razer|amazon|spotify|nintendo|card|gift|voucher|code/.test(hay)) {
         return 'card';
       }
       return 'game';
     }
 
-    function extractFoxPrice(item) {
-      const candidates = [
-        item?.price, item?.cost, item?.amount, item?.minPrice, item?.min_price,
-        item?.unitPrice, item?.unit_price, item?.salePrice, item?.sale_price
+    function getFoxPriorityScore(titleText) {
+      const t = String(titleText || '').toLowerCase();
+      const priorityList = [
+        'pubg', 'free fire', 'roblox', 'mobile legends', 'mlbb', 'tiktok', 'bigo',
+        'jawaker', 'fc mobile', 'fifa', 'call of duty', 'clash', 'yalla ludo',
+        'google play', 'itunes', 'playstation', 'razer', 'steam'
       ];
-      for (const c of candidates) {
-        const n = Number(c);
-        if (Number.isFinite(n) && n > 0) return n;
-      }
-      if (Array.isArray(item?.items) && item.items.length > 0) {
-        for (const sub of item.items) {
-          const n = extractFoxPrice(sub);
-          if (n > 0) return n;
-        }
-      }
-      return 0;
+      const idx = priorityList.findIndex(k => t.includes(k));
+      return idx === -1 ? 999 : idx;
     }
 
-    async function fetchFoxReloadPopularCatalog() {
+    function resolveFoxBrandVisuals(titleText, cat) {
+      const t = String(titleText || '').toLowerCase();
+      if (t.includes('pubg')) return { slug: 'pubg', primaryImg: 'images/pubg.jpg', badge: 'PUBG', gradient: 'linear-gradient(135deg, #78350f 0%, #d97706 100%)', needId: true, idLabel: 'أدخل Player ID في ببجي:' };
+      if (t.includes('free fire')) return { slug: 'freefire', primaryImg: 'images/freefire.jpg', badge: 'FREE FIRE', gradient: 'linear-gradient(135deg, #7f1d1d 0%, #dc2626 100%)', needId: true, idLabel: 'أدخل Player ID في فري فاير:' };
+      if (t.includes('jawaker')) return { slug: 'jawaker', primaryImg: 'images/jawaker.jpg', badge: 'JAWAKER', gradient: 'linear-gradient(135deg, #7f1d1d 0%, #b91c1c 100%)', needId: true, idLabel: 'أدخل رقم اللاعب في جواكر:' };
+      if (t.includes('clash')) return { slug: 'coc', primaryImg: 'images/coc.jpg', badge: 'CLASH', gradient: 'linear-gradient(135deg, #064e3b 0%, #10b981 100%)', needId: true, idLabel: 'أدخل تاغ القرية / ID:' };
+      if (t.includes('lords')) return { slug: 'lords', primaryImg: 'images/lords.jpg', badge: 'LORDS', gradient: 'linear-gradient(135deg, #172554 0%, #2563eb 100%)', needId: true, idLabel: 'أدخل IGG ID:' };
+      if (t.includes('roblox')) return { slug: 'roblox', primaryImg: 'images/roblox.jpg', badge: 'ROBLOX', gradient: 'linear-gradient(135deg, #111827 0%, #374151 100%)', needId: false };
+      if (t.includes('mobile legends') || t.includes('mlbb')) return { slug: 'mlbb', primaryImg: 'images/mlbb.jpg', badge: 'MLBB', gradient: 'linear-gradient(135deg, #1e1b4b 0%, #4f46e5 100%)', needId: true, idLabel: 'أدخل User ID مع رقم السيرفر:' };
+      if (t.includes('fc mobile') || t.includes('fifa')) return { slug: 'fcmobile', primaryImg: 'images/fcmobile.jpg', badge: 'FC MOBILE', gradient: 'linear-gradient(135deg, #022c22 0%, #059669 100%)', needId: true, idLabel: 'أدخل رقم اللاعب في FC Mobile:' };
+      if (t.includes('call of duty') || t.includes('cod')) return { slug: 'cod', primaryImg: 'images/cod.jpg', badge: 'COD', gradient: 'linear-gradient(135deg, #18181b 0%, #52525b 100%)', needId: true, idLabel: 'أدخل Player ID:' };
+      if (t.includes('razer')) return { slug: 'razer', primaryImg: 'images/razer.jpg', badge: 'RAZER', gradient: 'linear-gradient(135deg, #052e16 0%, #15803d 100%)', needId: false };
+      if (t.includes('google play')) return { slug: 'googleplay', primaryImg: 'images/googleplay.jpg', badge: 'GOOGLE PLAY', gradient: 'linear-gradient(135deg, #0c4a6e 0%, #0284c7 100%)', needId: false };
+      if (t.includes('itunes') || t.includes('apple')) return { slug: 'itunes', primaryImg: 'images/itunes.jpg', badge: 'ITUNES', gradient: 'linear-gradient(135deg, #0f172a 0%, #334155 100%)', needId: false };
+      if (t.includes('playstation') || t.includes('psn')) return { slug: 'psn', primaryImg: 'images/psn.jpg', badge: 'PSN', gradient: 'linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%)', needId: false };
+      if (t.includes('steam')) return { slug: 'steam', primaryImg: 'images/steam.jpg', badge: 'STEAM', gradient: 'linear-gradient(135deg, #090d16 0%, #1e3a8a 100%)', needId: false };
+      if (t.includes('tiktok')) return { slug: 'tiktok', primaryImg: 'images/tiktok.jpg', badge: 'TIKTOK', gradient: 'linear-gradient(135deg, #500724 0%, #be185d 100%)', needId: true, idLabel: 'أدخل اسم المستخدم (Username) في تيك توك:' };
+      if (t.includes('yalla') || t.includes('ludo')) return { slug: 'yallaludo', primaryImg: 'images/yallaludo.jpg', badge: 'YALLA LUDO', gradient: 'linear-gradient(135deg, #78350f 0%, #d97706 100%)', needId: true, idLabel: 'أدخل رقم ID في يلا لودو:' };
+      if (t.includes('netflix') || t.includes('shahid')) return { slug: 'streaming', primaryImg: 'images/streaming.jpg', badge: 'STREAMING', gradient: 'linear-gradient(135deg, #2e1065 0%, #6d28d9 100%)', needId: false };
+
+      if (cat === 'app') return { slug: 'ai_apps', primaryImg: 'images/ai_apps.jpg', badge: 'APP', gradient: 'linear-gradient(135deg, #0369a1 0%, #312e81 100%)', needId: true, idLabel: 'أدخل معرّف الحساب / ID:' };
+      if (cat === 'card') return { slug: 'googleplay', primaryImg: 'images/googleplay.jpg', badge: 'CARD', gradient: 'linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%)', needId: false };
+      return { slug: 'pubg', primaryImg: 'images/pubg.jpg', badge: 'GAME', gradient: 'linear-gradient(135deg, #1e1b4b 0%, #4338ca 100%)', needId: true, idLabel: 'أدخل معرّف اللاعب (Player ID):' };
+    }
+
+    async function refreshSingleFoxBrandPrices(brand) {
+      if (!brand || !brand.foxProductId) return;
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/foxreload/products/${encodeURIComponent(brand.foxProductId)}`);
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok || !json.ok) return;
+        const root = json.data?.data || json.data || {};
+        const subRaw = Array.isArray(root.items) ? root.items : (Array.isArray(root.packages) ? root.packages : []);
+        if (subRaw.length > 0) {
+          const updatedItems = [];
+          subRaw.forEach(sub => {
+            const pkgId = String(sub.id || sub.itemId || sub.item_id || brand.foxProductId).trim();
+            const pkgTitle = String(sub.name || sub.title || sub.label || brand.name).trim();
+            const baseCost = Number(sub.price ?? sub.cost ?? sub.amount ?? sub.unitPrice ?? 0);
+            if (pkgTitle && Number.isFinite(baseCost) && baseCost > 0) {
+              const sell = applySectionProfitMargin(baseCost, brand.cat);
+              updatedItems.push({
+                title: pkgTitle,
+                sub: 'تسليم تلقائي فوري',
+                basePrice: baseCost,
+                price: `${sell.toFixed(2)}$`,
+                foxItemId: pkgId,
+                foxProductId: brand.foxProductId,
+                requiresPlayerId: Boolean(sub.requiresPlayerId || sub.needId || brand.needId),
+                inputLabel: String(sub.inputLabel || brand.idLabel || '')
+              });
+            }
+          });
+          if (updatedItems.length > 0) {
+            brand.items = updatedItems;
+            if (activeBrand && activeBrand.id === brand.id) {
+              renderPackagesGrid(brand);
+            }
+          }
+        }
+      } catch (_) {}
+    }
+
+    async function fetchFoxReloadPopularCatalog(forceRefresh = false) {
       const statusEl = document.getElementById('foxCatalogFetchStatus');
-      if (statusEl) statusEl.innerText = '⏳ جارٍ جلب الفئات والمنتجات الأكثر طلباً من FoxReload...';
-      const popularQueries = ['pubg', 'free fire', 'roblox', 'tiktok', 'bigo', 'instagram', 'google', 'steam', 'razer'];
-      let totalFetched = 0;
+      if (statusEl) statusEl.innerText = '⏳ جارٍ جلب الفئات والمنتجات والأسعار اللحظية من FoxReload...';
 
       try {
-        const catRes = await fetch(`${API_BASE_URL}/api/foxreload/categories?limit=50`).catch(() => null);
-        const catJson = catRes ? await catRes.json().catch(() => ({})) : {};
-        const catRows = catJson?.ok ? extractFoxList(catJson.data) : [];
-
-        foxLiveItemsBySection.game = [];
-        foxLiveItemsBySection.card = [];
-        foxLiveItemsBySection.app = [];
-
-        const seenIds = new Set();
-        const ingestRows = (rows, fallbackCat) => {
-          rows.forEach(item => {
-            if (!item || typeof item !== 'object') return;
-            const title = String(
-              item?.name || item?.title || item?.product_name || item?.productName || item?.label || ''
-            ).trim();
-            const itemId = String(
-              item?.id || item?.product_id || item?.productId || item?.itemId || item?.slug || title
-            ).trim();
-            if (!title || !itemId || seenIds.has(`${fallbackCat}:${itemId}`)) return;
-            seenIds.add(`${fallbackCat}:${itemId}`);
-
-            const rawCost = extractFoxPrice(item);
-            const sec = classifyFoxProductToSection(title, `${fallbackCat} ${item?.category || item?.categoryName || ''}`);
-            const sellPrice = rawCost > 0 ? `${applySectionProfitMargin(rawCost, sec).toFixed(2)}$` : 'حسب الباقة';
-            foxLiveItemsBySection[sec].push({
-              title,
-              sub: `FoxReload • ${title === itemId ? 'متوفر' : 'ID: ' + itemId}`,
-              price: sellPrice,
-              foxItemId: itemId
-            });
-            totalFetched += 1;
-          });
-        };
-
-        ingestRows(catRows, 'category');
-
-        for (const q of popularQueries) {
-          const r = await fetch(`${API_BASE_URL}/api/foxreload/search?query=${encodeURIComponent(q)}&limit=15`);
-          const j = await r.json().catch(() => ({}));
-          if (!r.ok || !j.ok) continue;
-          const rows = extractFoxList(j.data);
-          ingestRows(rows, q);
+        const url = `${API_BASE_URL}/api/foxreload/catalog${forceRefresh ? '?refresh=1' : ''}`;
+        const res = await fetch(url);
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok || !json.ok) {
+          throw new Error(json?.error || 'تعذر جلب منتجات FoxReload');
         }
 
-        ['game', 'card', 'app'].forEach(secKey => {
-          const brand = catalog.find(b => b.cat === secKey);
-          if (brand && foxLiveItemsBySection[secKey].length > 0) {
-            brand.isComingSoon = false;
-            brand.method = 'تسليم تلقائي عبر المزوّد';
-            brand.items = foxLiveItemsBySection[secKey].slice(0, 12);
-          }
+        const products = Array.isArray(json.products) ? json.products : [];
+        products.sort((a, b) => getFoxPriorityScore(a.title) - getFoxPriorityScore(b.title));
+
+        // Keep only 'numbers' and rebuild live FoxReload brands
+        const numbersBrand = catalog.find(b => b.id === 'numbers');
+        catalog.length = 0;
+        if (numbersBrand) catalog.push(numbersBrand);
+
+        let totalPackages = 0;
+        products.forEach((prod, idx) => {
+          if (!prod || !Array.isArray(prod.packages) || prod.packages.length === 0) return;
+          const secCat = classifyFoxProductToSection(prod.title, prod.category);
+          const vis = resolveFoxBrandVisuals(prod.title, secCat);
+
+          const mappedItems = prod.packages.map(pkg => {
+            const baseCost = Number(pkg.basePrice || 0);
+            const sellPrice = applySectionProfitMargin(baseCost, secCat);
+            totalPackages += 1;
+            return {
+              title: pkg.title,
+              sub: 'تسليم تلقائي فوري',
+              basePrice: baseCost,
+              price: `${sellPrice.toFixed(2)}$`,
+              foxItemId: pkg.itemId,
+              foxProductId: prod.id,
+              requiresPlayerId: Boolean(pkg.requiresPlayerId || vis.needId),
+              inputLabel: pkg.inputLabel || vis.idLabel || ''
+            };
+          });
+
+          catalog.push({
+            id: `fox_${prod.id}_${idx}`,
+            slug: vis.slug,
+            primaryImg: vis.primaryImg,
+            externalImg: prod.imageUrl || '',
+            badge: vis.badge,
+            cat: secCat,
+            name: prod.title,
+            en: prod.title.toUpperCase(),
+            gradient: vis.gradient,
+            method: 'تسليم تلقائي فوري عبر المزوّد',
+            needId: vis.needId,
+            idLabel: vis.idLabel || 'أدخل معرّف اللاعب / الحساب (ID):',
+            isNumberService: false,
+            isComingSoon: false,
+            isFoxReload: true,
+            foxProductId: prod.id,
+            items: mappedItems
+          });
         });
 
         renderAllSections();
-        if (activeBrand && !activeBrand.isNumberService) {
-          renderPackagesGrid(activeBrand);
-        }
-        if (statusEl) {
-          if (totalFetched > 0) {
-            statusEl.innerText = `✅ تم جلب ${totalFetched} منتجاً وتحديث الأقسام.`;
-          } else {
-            const sampleDebug = JSON.stringify(catJson?.data || {}).slice(0, 140);
-            statusEl.innerText = `⚠️ تم الاتصال ولم تُرجع عناصر مطابقة. عينة الاستجابة: ${sampleDebug}`;
+        if (activeBrand && activeBrand.isFoxReload) {
+          const refreshedBrand = catalog.find(b => b.foxProductId === activeBrand.foxProductId);
+          if (refreshedBrand) {
+            activeBrand = refreshedBrand;
+            renderPackagesGrid(activeBrand);
           }
         }
-        showToast(totalFetched > 0 ? `تم جلب ${totalFetched} منتجاً من الفوكس.` : 'تم فحص استجابة منتجات الفوكس.');
+
+        if (statusEl) {
+          statusEl.innerText = products.length > 0
+            ? `✅ تم جلب ${products.length} منتجاً (${totalPackages} باقة) وتحديث الأسعار النهائية.`
+            : '⚠️ لم تُرجع منتجات نشطة حالياً من FoxReload.';
+        }
+        if (forceRefresh) {
+          showToast(products.length > 0 ? `تم تحديث ${products.length} منتجاً من الفوكس.` : 'تم فحص كتالوج الفوكس.');
+        }
       } catch (err) {
         if (statusEl) statusEl.innerText = `❌ ${err.message || 'تعذر الجلب من الفوكس'}`;
-        showToast(err.message || 'تعذر الجلب من الفوكس');
+        if (forceRefresh) showToast(err.message || 'تعذر الجلب من الفوكس');
       }
     }
 
@@ -3958,6 +3893,7 @@
     if (numbersBrandRef) {
       setTimeout(() => prefetchNumberPricesForBrand(numbersBrandRef), 200);
     }
+    setTimeout(() => fetchFoxReloadPopularCatalog(false), 350);
   </script>
 
   <script type="module">
@@ -4064,12 +4000,33 @@
           window.__hayaNumbersMarginPercent = savedMargin;
         }
         window.__hayaNumbersPromoNote = String(data.numbersPromoNote || "");
+        if (data.sectionMargins && typeof data.sectionMargins === "object") {
+          window.__hayaSectionMargins = {
+            game: Number(data.sectionMargins.game ?? 15) || 0,
+            card: Number(data.sectionMargins.card ?? 15) || 0,
+            app: Number(data.sectionMargins.app ?? 15) || 0
+          };
+          syncSectionMarginsUi();
+          refreshAllFoxPricesInUi();
+        }
       }
       syncMarginUI();
       refreshOpenNumberViews();
     }, () => {
       syncMarginUI();
     });
+
+    window.__hayaPersistSectionMarginsToDb = async function (sectionMarginsPayload) {
+      try {
+        await setDoc(doc(db, "settings", "pricing"), {
+          sectionMargins: sectionMarginsPayload,
+          updatedAtIso: new Date().toISOString()
+        }, { merge: true });
+        showToast("تم حفظ هوامش الأقسام في قاعدة البيانات وتحديث الأسعار فوراً.");
+      } catch (err) {
+        showToast("تم التحديث في الصفحة، وتعذر الحفظ في القاعدة: " + (err.message || ""));
+      }
+    };
 
     onSnapshot(doc(db, "settings", "ads"), (snap) => {
       if (snap.exists()) {
@@ -4597,6 +4554,80 @@
             price: chargedPrice,
             refunded: false
           });
+          return;
+        }
+
+        if (activeBrand.isFoxReload && activePackage.foxItemId) {
+          if ((activeBrand.needId || activePackage.requiresPlayerId) && !pid) {
+            throw new Error("يرجى إدخال معرّف اللاعب أو الحساب (ID) بدقة قبل إتمام الطلب.");
+          }
+
+          const marginPct = Number((window.__hayaSectionMargins || {})[activeBrand.cat] ?? 15);
+          const foxRes = await fetch(`${API_BASE_URL}/api/foxreload/order`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${idToken}`
+            },
+            body: JSON.stringify({
+              productId: activePackage.foxProductId || activeBrand.foxProductId || "",
+              itemId: activePackage.foxItemId,
+              quantity: 1,
+              finalPrice: verifiedPrice,
+              marginPercent: marginPct,
+              playerId: pid || ""
+            })
+          });
+
+          const foxJson = await foxRes.json().catch(() => ({}));
+          if (!foxRes.ok || !foxJson.ok) {
+            if (foxJson.priceChanged && Number.isFinite(Number(foxJson.updatedPrice))) {
+              const newSell = Number(foxJson.updatedPrice);
+              if (Number.isFinite(Number(foxJson.liveBaseCost)) && Number(foxJson.liveBaseCost) > 0) {
+                const pkgRef = activeBrand.items.find(i => i.foxItemId === activePackage.foxItemId || i.title === activePackage.title);
+                if (pkgRef) {
+                  pkgRef.basePrice = Number(foxJson.liveBaseCost);
+                  pkgRef.price = `${newSell.toFixed(2)}$`;
+                }
+              }
+              activePackage.quotedFinalPrice = newSell;
+              activePackage.price = `${newSell.toFixed(2)}$`;
+              document.getElementById("mPkgName").innerText =
+                `الفئة: ${activePackage.title} — السعر المحدّث لحظياً: ${activePackage.price}`;
+              setPriceRefreshAlert(true, `تم تحديث السعر لحظياً إلى ${activePackage.price}، يرجى الضغط مرة أخرى لتأكيد الشراء بالسعر الجديد.`);
+              if (activeBrand) renderPackagesGrid(activeBrand);
+            }
+            throw new Error(foxJson.error || "تعذر تنفيذ الطلب حالياً، يرجى المحاولة مرة أخرى.");
+          }
+
+          if (Number.isFinite(Number(foxJson.newBalance))) {
+            document.getElementById("navBalanceVal").innerText = Number(foxJson.newBalance).toFixed(2);
+          }
+
+          const providerOrderId = String(foxJson.orderId || "");
+          const deliveryInfo = providerOrderId
+            ? `تم التنفيذ التلقائي (رقم الطلب: ${providerOrderId})${pid ? ` • ID: ${pid}` : ""}`
+            : (pid ? `تم التنفيذ التلقائي • ID: ${pid}` : "تم التنفيذ التلقائي بنجاح");
+
+          await addDoc(collection(db, "orders"), {
+            userId: user.uid,
+            userEmail: user.email || "",
+            userName: user.displayName || "",
+            brandId: activeBrand.id,
+            brandName: activeBrand.name,
+            packageTitle: activePackage.title,
+            country: null,
+            countryLabel: null,
+            price: Number(foxJson.chargedAmount || verifiedPrice),
+            playerId: pid,
+            providerOrderId,
+            deliveryData: deliveryInfo,
+            status: "completed",
+            createdAt: new Date().toISOString()
+          });
+
+          showToast("تم تنفيذ طلبك بنجاح وخصم السعر النهائي من رصيدك!");
+          closeModal();
           return;
         }
 

@@ -1018,6 +1018,12 @@ app.get('/5sim/balance', requireAdminAuth, handleFiveSimBalance);
 const FOXRELOAD_API_KEY = (process.env.RELOADFOX_API_KEY || '').trim();
 const FOXRELOAD_BASE_URL = 'https://public-api.foxreload.com/api';
 
+let foxCatalogCache = {
+  data: null,
+  expiresAt: 0
+};
+const FOX_CATALOG_TTL_MS = 10 * 60 * 1000;
+
 function buildFoxReloadHeaders(extra = {}) {
   return {
     'X-API-Key': FOXRELOAD_API_KEY,
@@ -1052,19 +1058,231 @@ async function callFoxReloadApi(pathStr, options = {}) {
   return data;
 }
 
+function extractFoxArray(payload, depth = 0) {
+  if (!payload || depth > 4) return [];
+  if (Array.isArray(payload)) return payload;
+  const keys = ['data', 'items', 'products', 'categories', 'results', 'list', 'records'];
+  for (const k of keys) {
+    if (Array.isArray(payload[k]) && payload[k].length > 0) return payload[k];
+  }
+  if (typeof payload === 'object') {
+    for (const v of Object.values(payload)) {
+      if (Array.isArray(v) && v.length > 0 && typeof v[0] === 'object') return v;
+      if (v && typeof v === 'object') {
+        const sub = extractFoxArray(v, depth + 1);
+        if (sub.length > 0) return sub;
+      }
+    }
+  }
+  return [];
+}
+
+function normalizeFoxProductItem(raw, fallbackCategory = '') {
+  if (!raw || typeof raw !== 'object') return null;
+  const id = String(raw.id || raw.product_id || raw.productId || raw.slug || '').trim();
+  const title = String(raw.name || raw.title || raw.product_name || raw.productName || raw.label || '').trim();
+  if (!id && !title) return null;
+
+  const categoryName = String(
+    raw.category?.name || raw.categoryName || raw.category_name || raw.category || fallbackCategory || ''
+  ).trim();
+
+  const imageUrl = String(
+    raw.image || raw.imageUrl || raw.image_url || raw.icon || raw.logo || raw.thumbnail || ''
+  ).trim();
+
+  const subItemsRaw = Array.isArray(raw.items) ? raw.items : (Array.isArray(raw.packages) ? raw.packages : (Array.isArray(raw.denominations) ? raw.denominations : []));
+  const packages = [];
+
+  if (subItemsRaw.length > 0) {
+    for (const sub of subItemsRaw) {
+      if (!sub || typeof sub !== 'object') continue;
+      const pkgId = String(sub.id || sub.itemId || sub.item_id || sub.product_id || id).trim();
+      const pkgTitle = String(sub.name || sub.title || sub.label || title).trim();
+      const costVal = Number(sub.price ?? sub.cost ?? sub.amount ?? sub.unitPrice ?? sub.unit_price ?? sub.salePrice ?? 0);
+      if (pkgTitle && Number.isFinite(costVal) && costVal > 0) {
+        packages.push({
+          itemId: pkgId,
+          title: pkgTitle,
+          basePrice: Number(costVal.toFixed(4)),
+          requiresPlayerId: Boolean(sub.requiresPlayerId || sub.needId || raw.requiresPlayerId || raw.fields?.length),
+          inputLabel: String(sub.inputLabel || raw.inputLabel || '')
+        });
+      }
+    }
+  }
+
+  if (packages.length === 0) {
+    const singleCost = Number(raw.price ?? raw.cost ?? raw.amount ?? raw.minPrice ?? raw.min_price ?? raw.unitPrice ?? 0);
+    if (Number.isFinite(singleCost) && singleCost > 0) {
+      packages.push({
+        itemId: id || title,
+        title: title,
+        basePrice: Number(singleCost.toFixed(4)),
+        requiresPlayerId: Boolean(raw.requiresPlayerId || raw.needId || raw.fields?.length),
+        inputLabel: String(raw.inputLabel || '')
+      });
+    }
+  }
+
+  return {
+    id: id || title,
+    title: title || id,
+    category: categoryName,
+    imageUrl,
+    packages
+  };
+}
+
+async function fetchFullFoxReloadCatalog(forceRefresh = false) {
+  if (!forceRefresh && foxCatalogCache.data && foxCatalogCache.expiresAt > Date.now()) {
+    return foxCatalogCache.data;
+  }
+
+  const allProductsMap = new Map();
+  const categoriesList = [];
+
+  // 1. Fetch categories
+  const catData = await callFoxReloadApi('/categories/?limit=100').catch(() => null);
+  const rawCats = catData ? extractFoxArray(catData) : [];
+  for (const c of rawCats) {
+    if (!c || typeof c !== 'object') continue;
+    const cId = String(c.id || c.slug || '').trim();
+    const cName = String(c.name || c.title || '').trim();
+    if (cName) categoriesList.push({ id: cId, name: cName });
+
+    // If category embeds products directly
+    const embedded = extractFoxArray(c);
+    for (const p of embedded) {
+      const norm = normalizeFoxProductItem(p, cName);
+      if (norm && !allProductsMap.has(norm.id)) {
+        allProductsMap.set(norm.id, norm);
+      }
+    }
+  }
+
+  // 2. Fetch paginated products list if supported
+  for (let page = 1; page <= 5; page++) {
+    const prodPage = await callFoxReloadApi(`/products/?limit=100&page=${page}`).catch(() => null);
+    if (!prodPage) break;
+    const rows = extractFoxArray(prodPage);
+    if (!rows.length) break;
+    let addedInPage = 0;
+    for (const p of rows) {
+      const norm = normalizeFoxProductItem(p);
+      if (norm && !allProductsMap.has(norm.id)) {
+        allProductsMap.set(norm.id, norm);
+        addedInPage += 1;
+      }
+    }
+    if (addedInPage === 0 || rows.length < 100) break;
+  }
+
+  // 3. Broad keyword sweep to ensure every popular & high-demand game/card/app is captured
+  const sweepTerms = [
+    'pubg', 'free fire', 'roblox', 'mobile legends', 'mlbb', 'fifa', 'fc mobile', 'call of duty', 'cod',
+    'jawaker', 'clash', 'lords', 'valorant', 'steam', 'playstation', 'psn', 'xbox', 'nintendo',
+    'google play', 'itunes', 'apple', 'razer', 'amazon', 'netflix', 'shahid', 'spotify',
+    'tiktok', 'bigo', 'yalla', 'ludo', 'likee', 'tango', 'poppo', 'instagram', 'telegram', 'discord'
+  ];
+
+  for (const term of sweepTerms) {
+    const sData = await callFoxReloadApi(`/products/search?query=${encodeURIComponent(term)}&limit=50`).catch(() => null);
+    if (!sData) continue;
+    const rows = extractFoxArray(sData);
+    for (const p of rows) {
+      const norm = normalizeFoxProductItem(p);
+      if (norm && !allProductsMap.has(norm.id)) {
+        allProductsMap.set(norm.id, norm);
+      }
+    }
+  }
+
+  // Enrich products missing package prices via /products/:id (up to 40 items)
+  const enrichTargets = [...allProductsMap.values()].filter(p => p.packages.length === 0).slice(0, 40);
+  await Promise.all(enrichTargets.map(async (prod) => {
+    try {
+      const detail = await callFoxReloadApi(`/products/${encodeURIComponent(prod.id)}`);
+      const detailObj = detail?.data || detail;
+      const enriched = normalizeFoxProductItem(detailObj, prod.category);
+      if (enriched && enriched.packages.length > 0) {
+        allProductsMap.set(prod.id, {
+          ...prod,
+          imageUrl: prod.imageUrl || enriched.imageUrl,
+          packages: enriched.packages
+        });
+      }
+    } catch (_) {}
+  }));
+
+  const products = [...allProductsMap.values()].filter(p => p.packages.length > 0);
+  const resultPayload = {
+    categories: categoriesList,
+    products,
+    fetchedAt: new Date().toISOString()
+  };
+
+  if (products.length > 0) {
+    foxCatalogCache = {
+      data: resultPayload,
+      expiresAt: Date.now() + FOX_CATALOG_TTL_MS
+    };
+  }
+
+  return resultPayload;
+}
+
 app.get('/api/foxreload/balance', requireAdminAuth, async (req, res) => {
   try {
     const data = await callFoxReloadApi('/access/me/balances/');
-    return res.json({ ok: true, data });
+    const root = data?.data || data || {};
+    let balance = null;
+    let currency = 'USD';
+
+    if (Array.isArray(root) && root.length > 0) {
+      const usdRow = root.find(b => String(b.currency || b.code || '').toUpperCase() === 'USD') || root[0];
+      balance = Number(usdRow?.balance ?? usdRow?.available ?? usdRow?.amount ?? 0);
+      currency = String(usdRow?.currency || usdRow?.code || 'USD').toUpperCase();
+    } else if (typeof root === 'object') {
+      const rawBal = root.balance ?? root.usd_balance ?? root.available ?? root.amount ?? root.wallet?.balance;
+      if (rawBal !== undefined && rawBal !== null) {
+        balance = Number(rawBal);
+      }
+      if (root.currency) currency = String(root.currency).toUpperCase();
+    }
+
+    return res.json({
+      ok: true,
+      balance: Number.isFinite(balance) ? balance : null,
+      currency,
+      data
+    });
   } catch (err) {
     console.error('Error in /api/foxreload/balance:', err);
     return res.status(err.statusCode || 500).json({ ok: false, error: err.message });
   }
 });
 
+app.get('/api/foxreload/catalog', async (req, res) => {
+  try {
+    const force = req.query?.refresh === '1' || req.query?.refresh === 'true';
+    const catalogData = await fetchFullFoxReloadCatalog(force);
+    return res.json({
+      ok: true,
+      count: catalogData.products.length,
+      categories: catalogData.categories,
+      products: catalogData.products,
+      fetchedAt: catalogData.fetchedAt
+    });
+  } catch (err) {
+    console.error('Error in /api/foxreload/catalog:', err);
+    return res.status(err.statusCode || 500).json({ ok: false, error: err.message });
+  }
+});
+
 app.get('/api/foxreload/categories', async (req, res) => {
   try {
-    const limitVal = Math.min(100, Math.max(1, Number(req.query?.limit || 20) || 20));
+    const limitVal = Math.min(100, Math.max(1, Number(req.query?.limit || 50) || 50));
     const data = await callFoxReloadApi(`/categories/?limit=${limitVal}`);
     return res.json({ ok: true, data });
   } catch (err) {
@@ -1076,7 +1294,7 @@ app.get('/api/foxreload/categories', async (req, res) => {
 app.get('/api/foxreload/search', async (req, res) => {
   try {
     const q = String(req.query?.query || '').trim();
-    const limitVal = Math.min(50, Math.max(1, Number(req.query?.limit || 10) || 10));
+    const limitVal = Math.min(50, Math.max(1, Number(req.query?.limit || 20) || 20));
     if (q.length < 2) {
       return res.status(400).json({ ok: false, error: 'أدخل حرفين على الأقل للبحث في منتجات FoxReload.' });
     }
@@ -1086,25 +1304,6 @@ app.get('/api/foxreload/search', async (req, res) => {
     console.error('Error in /api/foxreload/search:', err);
     return res.status(err.statusCode || 500).json({ ok: false, error: err.message });
   }
-});
-
-app.get('/api/foxreload/debug-probe', requireAdminAuth, async (req, res) => {
-  const probePaths = [
-    '/categories/?limit=20',
-    '/products/?limit=20',
-    '/products/search?query=pubg&limit=10',
-    '/products/search?query=tiktok&limit=10'
-  ];
-  const out = {};
-  for (const p of probePaths) {
-    try {
-      const d = await callFoxReloadApi(p);
-      out[p] = { ok: true, sampleKeys: Object.keys(d || {}), data: d };
-    } catch (e) {
-      out[p] = { ok: false, status: e.statusCode || 500, error: e.message, raw: e.raw || null };
-    }
-  }
-  return res.json({ ok: true, results: out });
 });
 
 app.get('/api/foxreload/products/:productId', async (req, res) => {
@@ -1130,42 +1329,113 @@ app.post('/api/foxreload/order', async (req, res) => {
     }
     userLocks.add(authUser.uid);
 
-    const itemId = String(req.body?.itemId || req.body?.productId || '').trim();
+    const productId = String(req.body?.productId || '').trim();
+    const itemId = String(req.body?.itemId || productId || '').trim();
     const quantity = Math.max(1, Math.min(50, parseInt(req.body?.quantity || 1, 10) || 1));
-    const expectedPrice = Number(req.body?.expectedPrice || 0);
+    const quotedSellPrice = Number(req.body?.finalPrice ?? req.body?.expectedPrice ?? 0);
+    const marginPercent = Math.max(0, Math.min(500, Number(req.body?.marginPercent ?? 0) || 0));
+    const playerId = String(req.body?.playerId || '').trim();
 
     if (!itemId) {
-      return res.status(400).json({ ok: false, error: 'معرّف العنصر (itemId) مطلوب.' });
+      return res.status(400).json({ ok: false, error: 'معرّف الباقة (itemId) مطلوب.' });
+    }
+
+    // Live price verification directly from FoxReload before charging or ordering
+    let liveBaseCost = null;
+    if (productId) {
+      try {
+        const liveDetail = await callFoxReloadApi(`/products/${encodeURIComponent(productId)}`);
+        const detailObj = liveDetail?.data || liveDetail;
+        const normProd = normalizeFoxProductItem(detailObj);
+        if (normProd && Array.isArray(normProd.packages)) {
+          const matchedPkg = normProd.packages.find(p => String(p.itemId) === itemId) || normProd.packages[0];
+          if (matchedPkg && Number.isFinite(matchedPkg.basePrice) && matchedPkg.basePrice > 0) {
+            liveBaseCost = matchedPkg.basePrice;
+          }
+        }
+      } catch (_) {}
+    }
+
+    if (liveBaseCost === null) {
+      // Fallback: refresh catalog cache and check live base price
+      const freshCat = await fetchFullFoxReloadCatalog(true).catch(() => null);
+      if (freshCat && Array.isArray(freshCat.products)) {
+        for (const p of freshCat.products) {
+          const matchedPkg = (p.packages || []).find(pkg => String(pkg.itemId) === itemId);
+          if (matchedPkg && Number.isFinite(matchedPkg.basePrice) && matchedPkg.basePrice > 0) {
+            liveBaseCost = matchedPkg.basePrice;
+            break;
+          }
+        }
+      }
+    }
+
+    let finalSellPrice = quotedSellPrice;
+    if (liveBaseCost !== null && liveBaseCost > 0) {
+      const liveUnitSell = Number((liveBaseCost * (1 + marginPercent / 100)).toFixed(2));
+      const liveTotalSell = Number((liveUnitSell * quantity).toFixed(2));
+      if (Number.isFinite(quotedSellPrice) && quotedSellPrice > 0 && Math.abs(liveTotalSell - quotedSellPrice) > 0.009) {
+        return res.status(409).json({
+          ok: false,
+          priceChanged: true,
+          updatedPrice: liveTotalSell,
+          liveBaseCost,
+          error: `تم تحديث السعر لحظياً من المزوّد إلى ${liveTotalSell.toFixed(2)}$، يرجى تأكيد السعر الجديد.`
+        });
+      }
+      finalSellPrice = liveTotalSell;
+    }
+
+    if (!Number.isFinite(finalSellPrice) || finalSellPrice <= 0) {
+      return res.status(400).json({ ok: false, error: 'السعر النهائي غير صالح.' });
+    }
+
+    // Ensure our own FoxReload wallet balance can cover the live cost
+    if (liveBaseCost !== null && liveBaseCost > 0) {
+      const foxBalData = await callFoxReloadApi('/access/me/balances/').catch(() => null);
+      const bRoot = foxBalData?.data || foxBalData || {};
+      let foxAvailable = null;
+      if (Array.isArray(bRoot) && bRoot.length > 0) {
+        const usdRow = bRoot.find(b => String(b.currency || b.code || '').toUpperCase() === 'USD') || bRoot[0];
+        foxAvailable = Number(usdRow?.balance ?? usdRow?.available ?? usdRow?.amount ?? 0);
+      } else if (typeof bRoot === 'object') {
+        const rawB = bRoot.balance ?? bRoot.usd_balance ?? bRoot.available ?? bRoot.amount ?? bRoot.wallet?.balance;
+        if (rawB !== undefined && rawB !== null) foxAvailable = Number(rawB);
+      }
+      if (foxAvailable !== null && Number.isFinite(foxAvailable) && foxAvailable < liveBaseCost * quantity) {
+        return res.status(503).json({
+          ok: false,
+          error: 'الخدمة قيد التحديث حالياً، يرجى المحاولة بعد قليل.'
+        });
+      }
     }
 
     const userDoc = await getFirestoreDoc('users', authUser.uid, authUser.idToken);
     const currentBalance = userDoc ? Number(userDoc.balance ?? 0) : 0;
-    if (!Number.isFinite(currentBalance) || currentBalance <= 0) {
-      return res.status(402).json({ ok: false, error: 'رصيدك الحالي غير كافٍ لإتمام الطلب.' });
+    if (!Number.isFinite(currentBalance) || currentBalance < finalSellPrice) {
+      return res.status(402).json({
+        ok: false,
+        error: `رصيدك الحالي (${currentBalance.toFixed(2)}$) أقل من السعر النهائي (${finalSellPrice.toFixed(2)}$).`
+      });
+    }
+
+    const orderItemPayload = { itemId, quantity };
+    if (playerId) {
+      orderItemPayload.playerId = playerId;
+      orderItemPayload.account = playerId;
     }
 
     const createdOrder = await callFoxReloadApi('/orders', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: {
-        items: [{ itemId, quantity }]
+        items: [orderItemPayload]
       }
     });
 
     const orderId = String(
       createdOrder?.id || createdOrder?.data?.id || createdOrder?.orderId || ''
     ).trim();
-
-    const chargedAmount = Number.isFinite(expectedPrice) && expectedPrice > 0
-      ? Number(expectedPrice.toFixed(2))
-      : Number((createdOrder?.totalPrice || createdOrder?.price || 0).toFixed(2));
-
-    if (!Number.isFinite(chargedAmount) || chargedAmount <= 0 || currentBalance < chargedAmount) {
-      return res.status(402).json({
-        ok: false,
-        error: 'الرصيد غير كافٍ أو السعر غير محدد.'
-      });
-    }
 
     let payResult = null;
     if (orderId) {
@@ -1176,7 +1446,7 @@ app.post('/api/foxreload/order', async (req, res) => {
       });
     }
 
-    const newBalance = Number((currentBalance - chargedAmount).toFixed(2));
+    const newBalance = Number((currentBalance - finalSellPrice).toFixed(2));
     await upsertFirestoreDoc('users', authUser.uid, {
       uid: authUser.uid,
       email: userDoc?.email || authUser.email || '',
@@ -1191,7 +1461,7 @@ app.post('/api/foxreload/order', async (req, res) => {
     return res.json({
       ok: true,
       orderId,
-      chargedAmount,
+      chargedAmount: finalSellPrice,
       newBalance,
       order: orderDetails,
       raw: { createdOrder, payResult }
