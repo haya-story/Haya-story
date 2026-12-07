@@ -1080,12 +1080,31 @@ app.get('/api/foxreload/search', async (req, res) => {
     if (q.length < 2) {
       return res.status(400).json({ ok: false, error: 'أدخل حرفين على الأقل للبحث في منتجات FoxReload.' });
     }
-    const data = await callFoxReloadApi(`/products/search?query=${encodeURIComponent(q)}&limit=${limitVal}/`);
+    const data = await callFoxReloadApi(`/products/search?query=${encodeURIComponent(q)}&limit=${limitVal}`);
     return res.json({ ok: true, data });
   } catch (err) {
     console.error('Error in /api/foxreload/search:', err);
     return res.status(err.statusCode || 500).json({ ok: false, error: err.message });
   }
+});
+
+app.get('/api/foxreload/debug-probe', requireAdminAuth, async (req, res) => {
+  const probePaths = [
+    '/categories/?limit=20',
+    '/products/?limit=20',
+    '/products/search?query=pubg&limit=10',
+    '/products/search?query=tiktok&limit=10'
+  ];
+  const out = {};
+  for (const p of probePaths) {
+    try {
+      const d = await callFoxReloadApi(p);
+      out[p] = { ok: true, sampleKeys: Object.keys(d || {}), data: d };
+    } catch (e) {
+      out[p] = { ok: false, status: e.statusCode || 500, error: e.message, raw: e.raw || null };
+    }
+  }
+  return res.json({ ok: true, results: out });
 });
 
 app.get('/api/foxreload/products/:productId', async (req, res) => {

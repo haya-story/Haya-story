@@ -3805,61 +3805,108 @@
       }
     }
 
-    function extractFoxList(payload) {
+    function extractFoxList(payload, depth = 0) {
+      if (!payload || depth > 4) return [];
       if (Array.isArray(payload)) return payload;
-      if (Array.isArray(payload?.data)) return payload.data;
-      if (Array.isArray(payload?.items)) return payload.items;
-      if (Array.isArray(payload?.products)) return payload.products;
-      if (Array.isArray(payload?.categories)) return payload.categories;
-      if (Array.isArray(payload?.data?.items)) return payload.data.items;
-      if (Array.isArray(payload?.data?.products)) return payload.data.products;
+      const candidates = [
+        payload?.data, payload?.items, payload?.products, payload?.categories,
+        payload?.results, payload?.list, payload?.records,
+        payload?.data?.items, payload?.data?.products, payload?.data?.categories,
+        payload?.data?.results, payload?.data?.list
+      ];
+      for (const c of candidates) {
+        if (Array.isArray(c) && c.length > 0) return c;
+      }
+      if (typeof payload === 'object') {
+        for (const v of Object.values(payload)) {
+          if (Array.isArray(v) && v.length > 0 && typeof v[0] === 'object') return v;
+          if (v && typeof v === 'object') {
+            const nested = extractFoxList(v, depth + 1);
+            if (nested.length > 0) return nested;
+          }
+        }
+      }
       return [];
     }
 
     function classifyFoxProductToSection(titleText, catText) {
       const hay = `${titleText} ${catText}`.toLowerCase();
       if (/tiktok|bigo|tango|poppo|likee|yalla|ludo|live|stream|instagram|followers|views|youtube|telegram|facebook|snapchat|social/.test(hay)) {
-        if (/tiktok|bigo|tango|poppo|likee|live|stream|yalla/.test(hay)) return 'app';
-        if (/followers|views|likes|instagram|youtube|telegram|facebook|snapchat|social/.test(hay)) return 'app';
+        return 'app';
       }
-      if (/google play|itunes|apple|playstation|psn|xbox|steam|razer|amazon|netflix|spotify|card|gift/.test(hay)) {
+      if (/google play|itunes|apple|playstation|psn|xbox|steam|razer|amazon|netflix|spotify|card|gift|voucher|code/.test(hay)) {
         return 'card';
       }
       return 'game';
     }
 
+    function extractFoxPrice(item) {
+      const candidates = [
+        item?.price, item?.cost, item?.amount, item?.minPrice, item?.min_price,
+        item?.unitPrice, item?.unit_price, item?.salePrice, item?.sale_price
+      ];
+      for (const c of candidates) {
+        const n = Number(c);
+        if (Number.isFinite(n) && n > 0) return n;
+      }
+      if (Array.isArray(item?.items) && item.items.length > 0) {
+        for (const sub of item.items) {
+          const n = extractFoxPrice(sub);
+          if (n > 0) return n;
+        }
+      }
+      return 0;
+    }
+
     async function fetchFoxReloadPopularCatalog() {
       const statusEl = document.getElementById('foxCatalogFetchStatus');
       if (statusEl) statusEl.innerText = '⏳ جارٍ جلب الفئات والمنتجات الأكثر طلباً من FoxReload...';
-      const popularQueries = ['pubg', 'free fire', 'roblox', 'tiktok', 'bigo', 'instagram'];
+      const popularQueries = ['pubg', 'free fire', 'roblox', 'tiktok', 'bigo', 'instagram', 'google', 'steam', 'razer'];
       let totalFetched = 0;
 
       try {
-        await fetch(`${API_BASE_URL}/api/foxreload/categories?limit=20`).catch(() => null);
+        const catRes = await fetch(`${API_BASE_URL}/api/foxreload/categories?limit=50`).catch(() => null);
+        const catJson = catRes ? await catRes.json().catch(() => ({})) : {};
+        const catRows = catJson?.ok ? extractFoxList(catJson.data) : [];
+
         foxLiveItemsBySection.game = [];
         foxLiveItemsBySection.card = [];
         foxLiveItemsBySection.app = [];
 
-        for (const q of popularQueries) {
-          const r = await fetch(`${API_BASE_URL}/api/foxreload/search?query=${encodeURIComponent(q)}&limit=10`);
-          const j = await r.json().catch(() => ({}));
-          if (!r.ok || !j.ok) continue;
-          const rows = extractFoxList(j.data);
+        const seenIds = new Set();
+        const ingestRows = (rows, fallbackCat) => {
           rows.forEach(item => {
-            const title = String(item?.name || item?.title || item?.product_name || '').trim();
-            const itemId = String(item?.id || item?.product_id || item?.itemId || '').trim();
-            const rawCost = Number(item?.price ?? item?.cost ?? item?.amount ?? 0);
-            if (!title || !itemId) return;
-            const sec = classifyFoxProductToSection(title, q);
+            if (!item || typeof item !== 'object') return;
+            const title = String(
+              item?.name || item?.title || item?.product_name || item?.productName || item?.label || ''
+            ).trim();
+            const itemId = String(
+              item?.id || item?.product_id || item?.productId || item?.itemId || item?.slug || title
+            ).trim();
+            if (!title || !itemId || seenIds.has(`${fallbackCat}:${itemId}`)) return;
+            seenIds.add(`${fallbackCat}:${itemId}`);
+
+            const rawCost = extractFoxPrice(item);
+            const sec = classifyFoxProductToSection(title, `${fallbackCat} ${item?.category || item?.categoryName || ''}`);
             const sellPrice = rawCost > 0 ? `${applySectionProfitMargin(rawCost, sec).toFixed(2)}$` : 'حسب الباقة';
             foxLiveItemsBySection[sec].push({
               title,
-              sub: `FoxReload • ID: ${itemId}`,
+              sub: `FoxReload • ${title === itemId ? 'متوفر' : 'ID: ' + itemId}`,
               price: sellPrice,
               foxItemId: itemId
             });
             totalFetched += 1;
           });
+        };
+
+        ingestRows(catRows, 'category');
+
+        for (const q of popularQueries) {
+          const r = await fetch(`${API_BASE_URL}/api/foxreload/search?query=${encodeURIComponent(q)}&limit=15`);
+          const j = await r.json().catch(() => ({}));
+          if (!r.ok || !j.ok) continue;
+          const rows = extractFoxList(j.data);
+          ingestRows(rows, q);
         }
 
         ['game', 'card', 'app'].forEach(secKey => {
@@ -3876,11 +3923,14 @@
           renderPackagesGrid(activeBrand);
         }
         if (statusEl) {
-          statusEl.innerText = totalFetched > 0
-            ? `✅ تم جلب ${totalFetched} منتجاً وتحديث الأقسام.`
-            : '⚠️ تم الاتصال بالمزوّد ولم تُرجع منتجات مطابقة أو اختلف شكل الاستجابة.';
+          if (totalFetched > 0) {
+            statusEl.innerText = `✅ تم جلب ${totalFetched} منتجاً وتحديث الأقسام.`;
+          } else {
+            const sampleDebug = JSON.stringify(catJson?.data || {}).slice(0, 140);
+            statusEl.innerText = `⚠️ تم الاتصال ولم تُرجع عناصر مطابقة. عينة الاستجابة: ${sampleDebug}`;
+          }
         }
-        showToast(totalFetched > 0 ? `تم جلب ${totalFetched} منتجاً من الفوكس.` : 'تحقق من استجابة منتجات الفوكس.');
+        showToast(totalFetched > 0 ? `تم جلب ${totalFetched} منتجاً من الفوكس.` : 'تم فحص استجابة منتجات الفوكس.');
       } catch (err) {
         if (statusEl) statusEl.innerText = `❌ ${err.message || 'تعذر الجلب من الفوكس'}`;
         showToast(err.message || 'تعذر الجلب من الفوكس');
