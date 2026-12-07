@@ -933,6 +933,133 @@
       text-align: center; padding: 1.3rem 1rem; border-top: 1px solid var(--border);
       color: var(--muted); font-size: 0.82rem; background: var(--surface);
     }
+  
+    /* --- Hierarchical Store & Anti-Overlap Layout Polish --- */
+    .quick-tabs {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.4rem;
+      position: relative;
+      z-index: 5;
+    }
+    .tab-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      white-space: nowrap;
+      line-height: 1.35;
+      min-height: 38px;
+      position: relative;
+      z-index: 1;
+    }
+    .main-cats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 1.1rem;
+    }
+    .main-cat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      display: flex;
+      flex-direction: column;
+    }
+    .main-cat-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--gold);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+    }
+    .main-cat-cover {
+      height: 112px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 0.75rem;
+    }
+    .main-cat-icon {
+      width: 68px;
+      height: 68px;
+      border-radius: 18px;
+      background: rgba(15, 23, 42, 0.78);
+      border: 2px solid rgba(255, 255, 255, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.4);
+    }
+    .main-cat-body {
+      padding: 0.95rem 1rem 1.05rem;
+      text-align: center;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      flex: 1;
+      justify-content: space-between;
+    }
+    .main-cat-body h4 {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: #fff;
+      margin: 0;
+    }
+    .main-cat-body p {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin: 0;
+      line-height: 1.45;
+    }
+    .main-cat-count {
+      display: inline-block;
+      margin: 0.35rem auto 0;
+      background: rgba(59, 130, 246, 0.16);
+      border: 1px solid rgba(59, 130, 246, 0.4);
+      color: #93c5fd;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.2rem 0.65rem;
+      border-radius: 999px;
+    }
+    .breadcrumb-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 0.55rem 0.85rem;
+      margin-bottom: 1rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .breadcrumb-link {
+      color: #93c5fd;
+      cursor: pointer;
+      font-weight: 700;
+      background: none;
+      border: none;
+      padding: 0;
+      font-family: inherit;
+      font-size: 0.8rem;
+    }
+    .breadcrumb-link:hover {
+      text-decoration: underline;
+    }
+    .buy-btn, .back-btn, .sort-pill-btn, .nav-btn, .admin-sec-tab-btn {
+      position: relative;
+      z-index: 1;
+      line-height: 1.35;
+    }
+
   </style>
 </head>
 <body>
@@ -1178,12 +1305,14 @@
         </div>
       </div>
 
-      <div class="quick-tabs">
-        <button class="tab-pill active" onclick="switchSectionView('all', this)">القسم الرئيسي</button>
-        <button class="tab-pill" onclick="openBrand('numbers')">أرقام التفعيل (20 خدمة)</button>
-        <button class="tab-pill" onclick="switchSectionView('game', this)">الألعاب الأكثر طلباً</button>
-        <button class="tab-pill" onclick="switchSectionView('app', this)">التطبيقات واللايف</button>
-        <button class="tab-pill" onclick="switchSectionView('card', this)">البطاقات الرقمية</button>
+      <div class="quick-tabs" id="mainQuickTabs">
+        <button type="button" class="tab-pill active" data-tab="home" onclick="goHome(this)">القسم الرئيسي</button>
+        <button type="button" class="tab-pill" data-tab="numbers" onclick="openBrand('numbers')">أرقام التفعيل</button>
+        <button type="button" class="tab-pill" data-tab="cards" onclick="openMainSection('cards')">البطاقات الرقمية</button>
+        <button type="button" class="tab-pill" data-tab="games" onclick="openMainSection('games')">شحن الألعاب</button>
+        <button type="button" class="tab-pill" data-tab="live_apps" onclick="openMainSection('live_apps')">تطبيقات اللايف</button>
+        <button type="button" class="tab-pill" data-tab="social_boost" onclick="openMainSection('social_boost')">رشق المواقع</button>
+        <button type="button" class="tab-pill" data-tab="subscriptions" onclick="openMainSection('subscriptions')">الاشتراكات الرقمية</button>
       </div>
 
       <div id="searchResultsSection" class="section-block" style="display: none;">
@@ -1197,7 +1326,7 @@
       <div id="sec-numbers-priority" class="section-block">
         <div class="section-head">
           <h3>أرقام تفعيل الخدمات والتطبيقات (مفعّل وفوري)</h3>
-          <span>اختر الخدمة لعرض الدول والأسعار النهائية</span>
+          <span>قسم رئيسي مباشر • اختر الخدمة لعرض الدول والأسعار النهائية</span>
         </div>
         <div class="brands-grid" id="grid-numbers-priority"></div>
       </div>
@@ -1210,28 +1339,12 @@
         <a href="https://wa.me/16073712916?text=مرحباً،%20أرغب%20بحجز%20المساحة%20الإعلانية%20الوسطى" target="_blank" class="ad-mid-btn" id="midAdBtn">تواصل للإعلان</a>
       </div>
 
-      <div id="sec-game" class="section-block">
+      <div id="sec-main-categories" class="section-block">
         <div class="section-head">
-          <h3>شحن الألعاب المباشر (الأكثر طلباً)</h3>
-          <span id="gameSecSubtitle">أسعار محدّثة لحظياً • تسليم تلقائي</span>
+          <h3>أقسام المتجر الرئيسية (اختر القسم لعرض الأقسام الفرعية بداخله)</h3>
+          <span id="mainCategoriesMeta">كل قسم يحتوي على أقسام فرعية منظّمة</span>
         </div>
-        <div class="brands-grid" id="grid-game"></div>
-      </div>
-
-      <div id="sec-app" class="section-block">
-        <div class="section-head">
-          <h3>التطبيقات والبث المباشر والاشتراكات</h3>
-          <span id="appSecSubtitle">أسعار محدّثة لحظياً • تسليم تلقائي</span>
-        </div>
-        <div class="brands-grid" id="grid-app"></div>
-      </div>
-
-      <div id="sec-card" class="section-block">
-        <div class="section-head">
-          <h3>البطاقات الرقمية والمتاجر العالمية</h3>
-          <span id="cardSecSubtitle">أسعار محدّثة لحظياً • تسليم فوري</span>
-        </div>
-        <div class="brands-grid" id="grid-card"></div>
+        <div class="main-cats-grid" id="grid-main-categories"></div>
       </div>
 
       <div id="myOrdersSection" class="section-block" style="display:none;">
@@ -1244,6 +1357,7 @@
     </div>
 
     <div id="categoryView" style="display: none;">
+      <div class="breadcrumb-bar" id="categoryBreadcrumb"></div>
       <div class="sub-header">
         <div class="sub-brand-identity">
           <div class="sub-icon-box" id="catImgBox"></div>
@@ -1252,7 +1366,7 @@
             <p id="catSubtitle">اختر الفئة أو الدولة المطلوبة</p>
           </div>
         </div>
-        <button class="back-btn" onclick="goHome()">➜ رجوع للأقسام الرئيسية</button>
+        <button type="button" class="back-btn" id="catBackBtn" onclick="handleCategoryBack()">➜ رجوع</button>
       </div>
 
       <div id="countryToolbar" class="country-toolbar" style="display:none;">
@@ -2967,84 +3081,346 @@
       });
     }
 
+    const MAIN_STORE_SECTIONS = [
+      {
+        id: 'cards',
+        name: 'البطاقات الرقمية والمتاجر',
+        en: 'DIGITAL GIFT CARDS',
+        icon: '💳',
+        badge: 'CARDS',
+        gradient: 'linear-gradient(135deg, #0c4a6e 0%, #0284c7 100%)',
+        desc: 'جوجل بلاي، آيتونز أبل، أمازون، بلايستيشن، ستيم، ريزر جولد والمزيد',
+        marginCat: 'card',
+        subcategories: [
+          { id: 'cards_google', name: 'بطاقات جوجل بلاي (Google Play)', badge: 'GOOGLE PLAY', gradient: 'linear-gradient(135deg, #0c4a6e 0%, #0284c7 100%)', primaryImg: 'images/googleplay.jpg', slug: 'googleplay', keywords: ['google play', 'جوجل بلاي'] },
+          { id: 'cards_apple', name: 'بطاقات آيتونز وأبل (iTunes / Apple)', badge: 'ITUNES', gradient: 'linear-gradient(135deg, #0f172a 0%, #334155 100%)', primaryImg: 'images/itunes.jpg', slug: 'itunes', keywords: ['itunes', 'apple', 'ايتونز', 'آيتونز', 'أبل'] },
+          { id: 'cards_amazon', name: 'بطاقات أمازون (Amazon)', badge: 'AMAZON', gradient: 'linear-gradient(135deg, #78350f 0%, #d97706 100%)', primaryImg: 'images/googleplay.jpg', slug: 'amazon', keywords: ['amazon', 'أمازون', 'امازون'] },
+          { id: 'cards_console', name: 'بلايستيشن وإكسبوكس ونينتندو', badge: 'PSN / XBOX', gradient: 'linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%)', primaryImg: 'images/psn.jpg', slug: 'psn', keywords: ['playstation', 'psn', 'xbox', 'nintendo', 'بلايستيشن', 'اكسبوكس'] },
+          { id: 'cards_gaming_wallets', name: 'بطاقات ستيم وريزر جولد', badge: 'STEAM / RAZER', gradient: 'linear-gradient(135deg, #052e16 0%, #15803d 100%)', primaryImg: 'images/razer.jpg', slug: 'razer', keywords: ['steam', 'razer', 'ستيم', 'ريزر'] },
+          { id: 'cards_other', name: 'بطاقات رقمية ومتاجر أخرى', badge: 'GIFT CARDS', gradient: 'linear-gradient(135deg, #1e1b4b 0%, #4338ca 100%)', primaryImg: 'images/googleplay.jpg', slug: 'cards', keywords: [] }
+        ]
+      },
+      {
+        id: 'games',
+        name: 'شحن الألعاب المباشر',
+        en: 'DIRECT GAME TOP-UP',
+        icon: '🎮',
+        badge: 'GAMES',
+        gradient: 'linear-gradient(135deg, #78350f 0%, #d97706 100%)',
+        desc: 'ببجي، فري فاير، روبلوكس، موبايل ليجند، جواكر، كلاش، كول أوف ديوتي',
+        marginCat: 'game',
+        subcategories: [
+          { id: 'games_pubg', name: 'شحن ببجي موبايل (PUBG UC)', badge: 'PUBG', gradient: 'linear-gradient(135deg, #78350f 0%, #d97706 100%)', primaryImg: 'images/pubg.jpg', slug: 'pubg', keywords: ['pubg', 'ببجي'] },
+          { id: 'games_freefire', name: 'شحن فري فاير (Free Fire)', badge: 'FREE FIRE', gradient: 'linear-gradient(135deg, #7f1d1d 0%, #dc2626 100%)', primaryImg: 'images/freefire.jpg', slug: 'freefire', keywords: ['free fire', 'فري فاير'] },
+          { id: 'games_roblox', name: 'شحن روبلوكس (Roblox)', badge: 'ROBLOX', gradient: 'linear-gradient(135deg, #111827 0%, #374151 100%)', primaryImg: 'images/roblox.jpg', slug: 'roblox', keywords: ['roblox', 'روبلوكس'] },
+          { id: 'games_mlbb', name: 'موبايل ليجند (Mobile Legends)', badge: 'MLBB', gradient: 'linear-gradient(135deg, #1e1b4b 0%, #4f46e5 100%)', primaryImg: 'images/mlbb.jpg', slug: 'mlbb', keywords: ['mobile legends', 'mlbb', 'موبايل ليجند'] },
+          { id: 'games_jawaker', name: 'توكنز جواكر (Jawaker)', badge: 'JAWAKER', gradient: 'linear-gradient(135deg, #7f1d1d 0%, #b91c1c 100%)', primaryImg: 'images/jawaker.jpg', slug: 'jawaker', keywords: ['jawaker', 'جواكر'] },
+          { id: 'games_clash', name: 'كلاش أوف كلانس وكلاش رويال', badge: 'CLASH', gradient: 'linear-gradient(135deg, #064e3b 0%, #10b981 100%)', primaryImg: 'images/coc.jpg', slug: 'coc', keywords: ['clash', 'كلاش', 'lords', 'لوردس'] },
+          { id: 'games_fps_sports', name: 'كول أوف ديوتي وفيفا FC Mobile', badge: 'COD / FC', gradient: 'linear-gradient(135deg, #022c22 0%, #059669 100%)', primaryImg: 'images/fcmobile.jpg', slug: 'fcmobile', keywords: ['call of duty', 'cod', 'fifa', 'fc mobile', 'efootball', 'valorant', 'genshin', 'fortnite', 'minecraft', 'brawl stars'] },
+          { id: 'games_other', name: 'ألعاب أخرى متنوعة', badge: 'ALL GAMES', gradient: 'linear-gradient(135deg, #1e1b4b 0%, #4338ca 100%)', primaryImg: 'images/pubg.jpg', slug: 'games', keywords: [] }
+        ]
+      },
+      {
+        id: 'live_apps',
+        name: 'تطبيقات اللايف والدردشة',
+        en: 'LIVE & CHAT APPS',
+        icon: '🎙️',
+        badge: 'LIVE APPS',
+        gradient: 'linear-gradient(135deg, #500724 0%, #be185d 100%)',
+        desc: 'عملات تيك توك، بيجو لايف، تانجو، بوبو لايف، يلا لودو، لايكي، سول شيل',
+        marginCat: 'app',
+        subcategories: [
+          { id: 'live_tiktok', name: 'عملات تيك توك لايف (TikTok Coins)', badge: 'TIKTOK', gradient: 'linear-gradient(135deg, #500724 0%, #be185d 100%)', primaryImg: 'images/tiktok.jpg', slug: 'tiktok', keywords: ['tiktok', 'تيك توك'] },
+          { id: 'live_bigo', name: 'ألماس بيجو لايف (Bigo Live)', badge: 'BIGO LIVE', gradient: 'linear-gradient(135deg, #0369a1 0%, #0284c7 100%)', primaryImg: 'images/ai_apps.jpg', slug: 'bigo', keywords: ['bigo', 'بيجو'] },
+          { id: 'live_yalla', name: 'يلا لودو ويلا لايف (Yalla Ludo)', badge: 'YALLA', gradient: 'linear-gradient(135deg, #78350f 0%, #d97706 100%)', primaryImg: 'images/yallaludo.jpg', slug: 'yallaludo', keywords: ['yalla', 'ludo', 'يلا'] },
+          { id: 'live_tango_poppo', name: 'تانجو وبوبو لايف ولايكي', badge: 'TANGO / POPPO', gradient: 'linear-gradient(135deg, #4c1d95 0%, #7c3aed 100%)', primaryImg: 'images/ai_apps.jpg', slug: 'live', keywords: ['tango', 'poppo', 'likee', 'soulchill', 'azar', 'hago', 'imo', 'تانجو', 'بوبو', 'لايكي'] },
+          { id: 'live_other', name: 'تطبيقات بث ودردشة أخرى', badge: 'LIVE', gradient: 'linear-gradient(135deg, #1e1b4b 0%, #4338ca 100%)', primaryImg: 'images/ai_apps.jpg', slug: 'live_other', keywords: [] }
+        ]
+      },
+      {
+        id: 'social_boost',
+        name: 'رشق المواقع والسوشيال ميديا',
+        en: 'SOCIAL MEDIA BOOST',
+        icon: '🚀',
+        badge: 'BOOST',
+        gradient: 'linear-gradient(135deg, #064e3b 0%, #0d9488 100%)',
+        desc: 'متابعين، مشاهدات، لايكات وتفاعل إنستغرام، تيك توك، يوتيوب، تيليجرام، فيسبوك',
+        marginCat: 'app',
+        subcategories: [
+          { id: 'boost_instagram', name: 'خدمات إنستغرام (Instagram)', badge: 'INSTAGRAM', gradient: 'linear-gradient(135deg, #831843 0%, #db2777 100%)', primaryImg: 'images/ai_apps.jpg', slug: 'instagram', keywords: ['instagram', 'انستغرام', 'إنستغرام'] },
+          { id: 'boost_tiktok', name: 'رشق ومشاهدات تيك توك (TikTok)', badge: 'TIKTOK BOOST', gradient: 'linear-gradient(135deg, #111827 0%, #be185d 100%)', primaryImg: 'images/tiktok.jpg', slug: 'tiktok_boost', keywords: ['tiktok', 'تيك توك'] },
+          { id: 'boost_youtube', name: 'خدمات يوتيوب (YouTube)', badge: 'YOUTUBE', gradient: 'linear-gradient(135deg, #7f1d1d 0%, #dc2626 100%)', primaryImg: 'images/ai_apps.jpg', slug: 'youtube', keywords: ['youtube', 'يوتيوب'] },
+          { id: 'boost_telegram', name: 'أعضاء ومشاهدات تيليجرام (Telegram)', badge: 'TELEGRAM', gradient: 'linear-gradient(135deg, #0c4a6e 0%, #0284c7 100%)', primaryImg: 'images/ai_apps.jpg', slug: 'telegram', keywords: ['telegram', 'تيليجرام', 'تلغرام'] },
+          { id: 'boost_facebook_other', name: 'فيسبوك وتويتر وسناب شات', badge: 'SOCIAL', gradient: 'linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%)', primaryImg: 'images/ai_apps.jpg', slug: 'social', keywords: ['facebook', 'twitter', 'snapchat', 'discord', 'followers', 'views', 'likes', 'فيسبوك', 'متابعين', 'مشاهدات'] }
+        ]
+      },
+      {
+        id: 'subscriptions',
+        name: 'الاشتراكات والخدمات الرقمية',
+        en: 'PREMIUM SUBSCRIPTIONS',
+        icon: '🎬',
+        badge: 'VIP',
+        gradient: 'linear-gradient(135deg, #2e1065 0%, #6d28d9 100%)',
+        desc: 'نتفليكس، شاهد VIP، شات جي بي تي بلس، كانفا برو، سبوتيفاي، يوتيوب بريميوم',
+        marginCat: 'app',
+        subcategories: [
+          { id: 'sub_streaming', name: 'نتفليكس وشاهد VIP (Netflix / Shahid)', badge: 'STREAMING', gradient: 'linear-gradient(135deg, #7f1d1d 0%, #991b1b 100%)', primaryImg: 'images/streaming.jpg', slug: 'streaming', keywords: ['netflix', 'shahid', 'osn', 'disney', 'iptv', 'نتفليكس', 'شاهد'] },
+          { id: 'sub_ai_design', name: 'شات جي بي تي وكانفا (AI & Design)', badge: 'AI / PRO', gradient: 'linear-gradient(135deg, #064e3b 0%, #059669 100%)', primaryImg: 'images/ai_apps.jpg', slug: 'ai_apps', keywords: ['chatgpt', 'canva', 'openai', 'midjourney', 'كانفا', 'شات'] },
+          { id: 'sub_music_other', name: 'سبوتيفاي واشتراكات رقمية أخرى', badge: 'VIP APPS', gradient: 'linear-gradient(135deg, #2e1065 0%, #6d28d9 100%)', primaryImg: 'images/streaming.jpg', slug: 'subscriptions', keywords: ['spotify', 'anghami', 'سبوتيفاي'] }
+        ]
+      }
+    ];
+
+    let activeMainSectionId = null;
+    let activeSubcategoryId = null;
+
+    function setActiveQuickTab(tabKey) {
+      document.querySelectorAll('#mainQuickTabs .tab-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabKey);
+      });
+    }
+
+    function getBrandsForMainSection(mainSecId) {
+      return catalog.filter(b => b.mainSec === mainSecId);
+    }
+
+    function getBrandsForSubcategory(mainSecId, subId) {
+      const sec = MAIN_STORE_SECTIONS.find(s => s.id === mainSecId);
+      if (!sec) return [];
+      const allSecBrands = getBrandsForMainSection(mainSecId);
+      const fallbackSub = sec.subcategories[sec.subcategories.length - 1];
+
+      return allSecBrands.filter(b => {
+        if (b.subCatId) return b.subCatId === subId;
+        return fallbackSub && fallbackSub.id === subId;
+      });
+    }
+
+    function renderMainCategoriesGrid() {
+      const grid = document.getElementById('grid-main-categories');
+      if (!grid) return;
+
+      grid.innerHTML = MAIN_STORE_SECTIONS.map(sec => {
+        const secBrands = getBrandsForMainSection(sec.id);
+        const totalPackages = secBrands.reduce((acc, b) => acc + (Array.isArray(b.items) ? b.items.length : 0), 0);
+        const subCount = sec.subcategories.length;
+        const statusBadge = secBrands.length > 0
+          ? `${subCount} أقسام فرعية • ${totalPackages} باقة`
+          : `${subCount} أقسام فرعية منظّمة`;
+
+        return `
+          <div class="main-cat-card" onclick="openMainSection('${sec.id}')">
+            <div class="main-cat-cover" style="background: ${sec.gradient}">
+              <span class="pkg-badge">${sec.badge}</span>
+              <div class="main-cat-icon">${sec.icon}</div>
+            </div>
+            <div class="main-cat-body">
+              <div>
+                <h4>${sec.name}</h4>
+                <p>${sec.desc}</p>
+              </div>
+              <span class="main-cat-count">${statusBadge}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
     function renderAllSections() {
       const numGrid = document.getElementById('grid-numbers-priority');
       if (numGrid) {
         numGrid.innerHTML = catalog.filter(b => b.cat === 'numbers').map((b, i) => createCardHTML(b, i)).join('');
       }
-      const gameBrands = catalog.filter(b => b.cat === 'game');
-      const appBrands = catalog.filter(b => b.cat === 'app');
-      const cardBrands = catalog.filter(b => b.cat === 'card');
-
-      const emptyBoxHtml = (label) => `<div style="grid-column:1/-1; background:var(--card); border:1px dashed var(--border); border-radius:12px; padding:1rem; text-align:center; color:var(--muted); font-size:0.84rem;">${label}</div>`;
-
-      document.getElementById('grid-game').innerHTML = gameBrands.length
-        ? gameBrands.map((b, i) => createCardHTML(b, i + 1)).join('')
-        : emptyBoxHtml('جارٍ تحميل الألعاب المتوفرة من المزوّد...');
-      document.getElementById('grid-app').innerHTML = appBrands.length
-        ? appBrands.map((b, i) => createCardHTML(b, i + 10)).join('')
-        : emptyBoxHtml('جارٍ تحميل التطبيقات والباقات المتوفرة من المزوّد...');
-      document.getElementById('grid-card').innerHTML = cardBrands.length
-        ? cardBrands.map((b, i) => createCardHTML(b, i + 18)).join('')
-        : emptyBoxHtml('جارٍ تحميل البطاقات الرقمية المتوفرة من المزوّد...');
+      renderMainCategoriesGrid();
       applyCachedImagesToDom();
     }
 
-    function switchSectionView(cat, btn) {
-      document.querySelectorAll('.tab-pill').forEach(b => b.classList.remove('active'));
-      if (btn) btn.classList.add('active');
-      document.getElementById('searchInput').value = '';
-      document.getElementById('searchResultsSection').style.display = 'none';
+    function updateCategoryBreadcrumb() {
+      const bar = document.getElementById('categoryBreadcrumb');
+      if (!bar) return;
 
-      const secNum = document.getElementById('sec-numbers-priority');
-      const secGame = document.getElementById('sec-game');
-      const secCard = document.getElementById('sec-card');
-      const secApp = document.getElementById('sec-app');
-      const midAd = document.getElementById('midAd');
-      const midAllowed = Boolean((window.__hayaAdsConfig || DEFAULT_ADS_CONFIG).midVisible);
+      const parts = [
+        `<button type="button" class="breadcrumb-link" onclick="goHome()">القسم الرئيسي</button>`
+      ];
 
-      if (cat === 'all') {
-        if (secNum) secNum.style.display = 'block';
-        secGame.style.display = 'block';
-        secApp.style.display = 'block';
-        secCard.style.display = 'block';
-        midAd.style.display = midAllowed ? 'flex' : 'none';
-      } else {
-        if (secNum) secNum.style.display = 'none';
-        secGame.style.display = (cat === 'game') ? 'block' : 'none';
-        secApp.style.display = (cat === 'app') ? 'block' : 'none';
-        secCard.style.display = (cat === 'card') ? 'block' : 'none';
-        midAd.style.display = 'none';
+      if (activeBrand && activeBrand.isNumberService) {
+        parts.push(`<span>/</span>`);
+        if (activeNumberServicePkg) {
+          parts.push(`<button type="button" class="breadcrumb-link" onclick="openBrand('numbers')">أرقام التفعيل</button>`);
+          parts.push(`<span>/</span><strong style="color:#fff;">${activeNumberServicePkg.title}</strong>`);
+        } else {
+          parts.push(`<strong style="color:#fff;">أرقام التفعيل</strong>`);
+        }
+      } else if (activeMainSectionId) {
+        const mainSec = MAIN_STORE_SECTIONS.find(s => s.id === activeMainSectionId);
+        if (mainSec) {
+          parts.push(`<span>/</span>`);
+          if (activeSubcategoryId || activeBrand) {
+            parts.push(`<button type="button" class="breadcrumb-link" onclick="openMainSection('${mainSec.id}')">${mainSec.name}</button>`);
+            if (activeSubcategoryId) {
+              const subObj = mainSec.subcategories.find(sc => sc.id === activeSubcategoryId);
+              if (subObj) {
+                parts.push(`<span>/</span>`);
+                if (activeBrand) {
+                  parts.push(`<button type="button" class="breadcrumb-link" onclick="openSubcategory('${mainSec.id}', '${subObj.id}')">${subObj.name}</button>`);
+                  parts.push(`<span>/</span><strong style="color:#fff;">${activeBrand.name}</strong>`);
+                } else {
+                  parts.push(`<strong style="color:#fff;">${subObj.name}</strong>`);
+                }
+              }
+            } else if (activeBrand) {
+              parts.push(`<span>/</span><strong style="color:#fff;">${activeBrand.name}</strong>`);
+            }
+          } else {
+            parts.push(`<strong style="color:#fff;">${mainSec.name}</strong>`);
+          }
+        }
+      } else if (activeBrand) {
+        parts.push(`<span>/</span><strong style="color:#fff;">${activeBrand.name}</strong>`);
       }
+
+      bar.innerHTML = parts.join(' ');
+    }
+
+    function handleCategoryBack() {
+      if (activeBrand && activeBrand.isNumberService) {
+        if (activeNumberServicePkg) {
+          openBrand('numbers');
+          return;
+        }
+        goHome();
+        return;
+      }
+      if (activeBrand && activeSubcategoryId && activeMainSectionId) {
+        openSubcategory(activeMainSectionId, activeSubcategoryId);
+        return;
+      }
+      if (activeBrand && activeMainSectionId) {
+        openMainSection(activeMainSectionId);
+        return;
+      }
+      if (activeSubcategoryId && activeMainSectionId) {
+        openMainSection(activeMainSectionId);
+        return;
+      }
+      goHome();
+    }
+
+    function openMainSection(mainSecId) {
+      const sec = MAIN_STORE_SECTIONS.find(s => s.id === mainSecId);
+      if (!sec) return;
+
+      activeMainSectionId = mainSecId;
+      activeSubcategoryId = null;
+      activeBrand = null;
+      activeNumberServicePkg = null;
+
+      setActiveQuickTab(mainSecId);
+      document.getElementById('homeView').style.display = 'none';
+      document.getElementById('categoryView').style.display = 'block';
+      document.getElementById('countryToolbar').style.display = 'none';
+
+      document.getElementById('catImgBox').innerHTML = `<div style="font-size:2rem; display:flex; align-items:center; justify-content:center; width:100%; height:100%;">${sec.icon}</div>`;
+      document.getElementById('catTitle').innerText = sec.name;
+      document.getElementById('catSubtitle').innerText = 'اختر القسم الفرعي المطلوب لعرض المنتجات والأسعار';
+      const backBtn = document.getElementById('catBackBtn');
+      if (backBtn) backBtn.innerText = '➜ رجوع للقسم الرئيسي';
+
+      updateCategoryBreadcrumb();
+
+      const pkgGrid = document.getElementById('packagesGrid');
+      pkgGrid.innerHTML = sec.subcategories.map((sub, idx) => {
+        const subBrands = getBrandsForSubcategory(sec.id, sub.id);
+        const pkgCount = subBrands.reduce((acc, b) => acc + (Array.isArray(b.items) ? b.items.length : 0), 0);
+        const countLabel = subBrands.length > 0
+          ? `${subBrands.length} فئة • ${pkgCount} باقة`
+          : 'اضغط لعرض الفئات المتوفرة';
+
+        return `
+          <div class="brand-card" onclick="openSubcategory('${sec.id}', '${sub.id}')">
+            <div class="brand-cover" style="background: ${sub.gradient}">
+              <span class="pkg-badge">${sub.badge}</span>
+              <div class="app-icon-wrap">
+                <img src="${sub.primaryImg}" data-orig-src="${sub.primaryImg}" alt="${sub.name}" width="84" height="84" decoding="async" ${idx < 6 ? 'loading="eager"' : 'loading="lazy"'} onload="markLoaded(this)" onerror="handleImgFallback(this, '${sub.slug}', '${sub.badge}')" />
+              </div>
+            </div>
+            <div class="brand-info">
+              <h4>${sub.name}</h4>
+              <span>${countLabel}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
       applyCachedImagesToDom();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openSubcategory(mainSecId, subId) {
+      const sec = MAIN_STORE_SECTIONS.find(s => s.id === mainSecId);
+      if (!sec) return;
+      const sub = sec.subcategories.find(sc => sc.id === subId);
+      if (!sub) return;
+
+      activeMainSectionId = mainSecId;
+      activeSubcategoryId = subId;
+      activeBrand = null;
+      activeNumberServicePkg = null;
+
+      setActiveQuickTab(mainSecId);
+      document.getElementById('homeView').style.display = 'none';
+      document.getElementById('categoryView').style.display = 'block';
+      document.getElementById('countryToolbar').style.display = 'none';
+
+      document.getElementById('catImgBox').innerHTML = `<img src="${sub.primaryImg}" data-orig-src="${sub.primaryImg}" alt="${sub.name}" decoding="async" onerror="handleImgFallback(this, '${sub.slug}', '${sub.badge}')" />`;
+      document.getElementById('catTitle').innerText = sub.name;
+      document.getElementById('catSubtitle').innerText = `ضمن قسم ${sec.name} • اختر المنتج أو الباقة`;
+      const backBtn = document.getElementById('catBackBtn');
+      if (backBtn) backBtn.innerText = `➜ رجوع إلى ${sec.name}`;
+
+      updateCategoryBreadcrumb();
+
+      const subBrands = getBrandsForSubcategory(mainSecId, subId);
+      const pkgGrid = document.getElementById('packagesGrid');
+
+      if (!subBrands.length) {
+        pkgGrid.innerHTML = `
+          <div class="pkg-card" style="grid-column: 1 / -1;">
+            <div class="pkg-body">
+              <h4>لا توجد باقات مضافة حالياً في "${sub.name}"</h4>
+              <div class="pkg-sub">يتم تحديث المنتجات تلقائياً من المزوّد عند توفرها، أو يمكنك العودة لاختيار قسم فرعي آخر.</div>
+              <button type="button" class="buy-btn" onclick="openMainSection('${sec.id}')">➜ العودة إلى ${sec.name}</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      pkgGrid.innerHTML = subBrands.map((b, i) => createCardHTML(b, i)).join('');
+      applyCachedImagesToDom();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function handleSearch() {
       const q = document.getElementById('searchInput').value.toLowerCase().trim();
       const resSec = document.getElementById('searchResultsSection');
       const secNum = document.getElementById('sec-numbers-priority');
-      const secGame = document.getElementById('sec-game');
-      const secCard = document.getElementById('sec-card');
-      const secApp = document.getElementById('sec-app');
+      const secMainCats = document.getElementById('sec-main-categories');
       const midAd = document.getElementById('midAd');
 
       if (!q) {
         resSec.style.display = 'none';
         if (secNum) secNum.style.display = 'block';
-        secGame.style.display = 'block';
-        secApp.style.display = 'block';
-        secCard.style.display = 'block';
-        midAd.style.display = (window.__hayaAdsConfig || DEFAULT_ADS_CONFIG).midVisible ? 'flex' : 'none';
+        if (secMainCats) secMainCats.style.display = 'block';
+        if (midAd) midAd.style.display = (window.__hayaAdsConfig || DEFAULT_ADS_CONFIG).midVisible ? 'flex' : 'none';
         return;
       }
 
       document.getElementById('homeView').style.display = 'block';
       document.getElementById('categoryView').style.display = 'none';
       if (secNum) secNum.style.display = 'none';
-      secGame.style.display = 'none';
-      secApp.style.display = 'none';
-      secCard.style.display = 'none';
-      midAd.style.display = 'none';
+      if (secMainCats) secMainCats.style.display = 'none';
+      if (midAd) midAd.style.display = 'none';
       resSec.style.display = 'block';
 
       const filtered = catalog.filter(b =>
@@ -3107,6 +3483,9 @@
       document.getElementById('catTitle').innerText = `${pkg.title} — اختر الدولة`;
       document.getElementById('catSubtitle').innerText = `كل دولة مع علمها وسعرها النهائي وشارة الأرخص أو الأكثر طلباً`;
       document.getElementById('countryToolbar').style.display = 'flex';
+      const backBtn = document.getElementById('catBackBtn');
+      if (backBtn) backBtn.innerText = '➜ رجوع لقائمة الخدمات';
+      updateCategoryBreadcrumb();
 
       renderCountryCardsGrid();
       await prefetchNumberPricesForBrand(activeBrand, [pkg.productCode]);
@@ -3263,6 +3642,16 @@
       if (!activeBrand) return;
 
       activeNumberServicePkg = null;
+      if (activeBrand.isNumberService) {
+        activeMainSectionId = null;
+        activeSubcategoryId = null;
+        setActiveQuickTab('numbers');
+      } else if (activeBrand.mainSec) {
+        activeMainSectionId = activeBrand.mainSec;
+        if (activeBrand.subCatId) activeSubcategoryId = activeBrand.subCatId;
+        setActiveQuickTab(activeBrand.mainSec);
+      }
+
       document.getElementById('homeView').style.display = 'none';
       document.getElementById('categoryView').style.display = 'block';
       document.getElementById('countryToolbar').style.display = 'none';
@@ -3273,6 +3662,23 @@
       document.getElementById('catTitle').innerText = `قسم ${activeBrand.name}`;
       document.getElementById('catSubtitle').innerText = `طريقة التسليم: ${activeBrand.method}`;
 
+      const backBtn = document.getElementById('catBackBtn');
+      if (backBtn) {
+        if (activeBrand.isNumberService) {
+          backBtn.innerText = '➜ رجوع للقسم الرئيسي';
+        } else if (activeSubcategoryId && activeMainSectionId) {
+          const mSec = MAIN_STORE_SECTIONS.find(s => s.id === activeMainSectionId);
+          const sObj = mSec?.subcategories.find(sc => sc.id === activeSubcategoryId);
+          backBtn.innerText = sObj ? `➜ رجوع إلى ${sObj.name}` : '➜ رجوع';
+        } else if (activeMainSectionId) {
+          const mSec = MAIN_STORE_SECTIONS.find(s => s.id === activeMainSectionId);
+          backBtn.innerText = mSec ? `➜ رجوع إلى ${mSec.name}` : '➜ رجوع';
+        } else {
+          backBtn.innerText = '➜ رجوع للقسم الرئيسي';
+        }
+      }
+
+      updateCategoryBreadcrumb();
       renderPackagesGrid(activeBrand);
       if (activeBrand.isNumberService) {
         prefetchNumberPricesForBrand(activeBrand);
@@ -3284,15 +3690,18 @@
 
     function goHome() {
       activeNumberServicePkg = null;
+      activeBrand = null;
+      activeMainSectionId = null;
+      activeSubcategoryId = null;
+      setActiveQuickTab('home');
       document.getElementById('categoryView').style.display = 'none';
       document.getElementById('homeView').style.display = 'block';
       document.getElementById('searchInput').value = '';
       document.getElementById('searchResultsSection').style.display = 'none';
       const secNum = document.getElementById('sec-numbers-priority');
       if (secNum) secNum.style.display = 'block';
-      document.getElementById('sec-game').style.display = 'block';
-      document.getElementById('sec-card').style.display = 'block';
-      document.getElementById('sec-app').style.display = 'block';
+      const secMainCats = document.getElementById('sec-main-categories');
+      if (secMainCats) secMainCats.style.display = 'block';
       renderAdsOnStorefront();
       applyCachedImagesToDom();
     }
@@ -3701,15 +4110,52 @@
       }
     }
 
-    function classifyFoxProductToSection(titleText, catText) {
+    function classifyFoxProductToHierarchy(titleText, catText) {
       const hay = `${titleText} ${catText}`.toLowerCase();
-      if (/tiktok|bigo|tango|poppo|likee|yalla|ludo|live|stream|instagram|followers|views|youtube|telegram|facebook|snapchat|social|shahid|netflix|chatgpt|canva/.test(hay)) {
-        return 'app';
+
+      // 1. Social Media Boost (رشق المواقع)
+      if (/followers|views|likes|subscribers|boost|رشق|متابعين|مشاهدات|لايكات|تفاعل/.test(hay)) {
+        const sec = MAIN_STORE_SECTIONS.find(s => s.id === 'social_boost');
+        const matchedSub = sec.subcategories.find(sc => sc.keywords.some(k => hay.includes(k))) || sec.subcategories[sec.subcategories.length - 1];
+        return { marginCat: 'app', mainSec: 'social_boost', subCatId: matchedSub.id };
       }
-      if (/google play|itunes|apple|playstation|psn|xbox|steam|razer|amazon|spotify|nintendo|card|gift|voucher|code/.test(hay)) {
-        return 'card';
+
+      // 2. Subscriptions & VIP (الاشتراكات الرقمية)
+      if (/netflix|shahid|chatgpt|canva|spotify|osn|disney|iptv|anghami|openai|midjourney|نتفليكس|شاهد|كانفا|سبوتيفاي/.test(hay)) {
+        const sec = MAIN_STORE_SECTIONS.find(s => s.id === 'subscriptions');
+        const matchedSub = sec.subcategories.find(sc => sc.keywords.some(k => hay.includes(k))) || sec.subcategories[sec.subcategories.length - 1];
+        return { marginCat: 'app', mainSec: 'subscriptions', subCatId: matchedSub.id };
       }
-      return 'game';
+
+      // 3. Live & Chat Apps (تطبيقات اللايف)
+      if (/tiktok|bigo|tango|poppo|likee|yalla|ludo|live|soulchill|azar|hago|imo|تيك توك|بيجو|تانجو|بوبو|لايكي|يلا/.test(hay)) {
+        const sec = MAIN_STORE_SECTIONS.find(s => s.id === 'live_apps');
+        const matchedSub = sec.subcategories.find(sc => sc.keywords.some(k => hay.includes(k))) || sec.subcategories[sec.subcategories.length - 1];
+        return { marginCat: 'app', mainSec: 'live_apps', subCatId: matchedSub.id };
+      }
+
+      // 4. Social platforms without explicit "live" keyword
+      if (/instagram|youtube|telegram|facebook|snapchat|twitter|discord/.test(hay)) {
+        const sec = MAIN_STORE_SECTIONS.find(s => s.id === 'social_boost');
+        const matchedSub = sec.subcategories.find(sc => sc.keywords.some(k => hay.includes(k))) || sec.subcategories[sec.subcategories.length - 1];
+        return { marginCat: 'app', mainSec: 'social_boost', subCatId: matchedSub.id };
+      }
+
+      // 5. Digital Gift Cards (البطاقات الرقمية)
+      if (/google play|itunes|apple|playstation|psn|xbox|steam|razer|amazon|nintendo|mastercard|visa|noon|shein|talabat|card|gift|voucher|code|بطاق/.test(hay)) {
+        const sec = MAIN_STORE_SECTIONS.find(s => s.id === 'cards');
+        const matchedSub = sec.subcategories.find(sc => sc.keywords.some(k => hay.includes(k))) || sec.subcategories[sec.subcategories.length - 1];
+        return { marginCat: 'card', mainSec: 'cards', subCatId: matchedSub.id };
+      }
+
+      // 6. Games (شحن الألعاب)
+      const sec = MAIN_STORE_SECTIONS.find(s => s.id === 'games');
+      const matchedSub = sec.subcategories.find(sc => sc.keywords.some(k => hay.includes(k))) || sec.subcategories[sec.subcategories.length - 1];
+      return { marginCat: 'game', mainSec: 'games', subCatId: matchedSub.id };
+    }
+
+    function classifyFoxProductToSection(titleText, catText) {
+      return classifyFoxProductToHierarchy(titleText, catText).marginCat;
     }
 
     function getFoxPriorityScore(titleText) {
@@ -3809,7 +4255,8 @@
         let totalPackages = 0;
         products.forEach((prod, idx) => {
           if (!prod || !Array.isArray(prod.packages) || prod.packages.length === 0) return;
-          const secCat = classifyFoxProductToSection(prod.title, prod.category);
+          const hierarchy = classifyFoxProductToHierarchy(prod.title, prod.category);
+          const secCat = hierarchy.marginCat;
           const vis = resolveFoxBrandVisuals(prod.title, secCat);
 
           const mappedItems = prod.packages.map(pkg => {
@@ -3835,6 +4282,8 @@
             externalImg: prod.imageUrl || '',
             badge: vis.badge,
             cat: secCat,
+            mainSec: hierarchy.mainSec,
+            subCatId: hierarchy.subCatId,
             name: prod.title,
             en: prod.title.toUpperCase(),
             gradient: vis.gradient,

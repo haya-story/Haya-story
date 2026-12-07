@@ -1142,7 +1142,7 @@ async function fetchFullFoxReloadCatalog(forceRefresh = false) {
   const allProductsMap = new Map();
   const categoriesList = [];
 
-  // 1. Fetch categories
+  // 1. Fetch categories and any category products
   const catData = await callFoxReloadApi('/categories/?limit=100').catch(() => null);
   const rawCats = catData ? extractFoxArray(catData) : [];
   for (const c of rawCats) {
@@ -1159,10 +1159,24 @@ async function fetchFullFoxReloadCatalog(forceRefresh = false) {
         allProductsMap.set(norm.id, norm);
       }
     }
+
+    // Also try fetching products by category id if supported
+    if (cId) {
+      const catProds = await callFoxReloadApi(`/categories/${encodeURIComponent(cId)}/products?limit=100`).catch(() => null);
+      if (catProds) {
+        const cRows = extractFoxArray(catProds);
+        for (const p of cRows) {
+          const norm = normalizeFoxProductItem(p, cName);
+          if (norm && !allProductsMap.has(norm.id)) {
+            allProductsMap.set(norm.id, norm);
+          }
+        }
+      }
+    }
   }
 
-  // 2. Fetch paginated products list if supported
-  for (let page = 1; page <= 5; page++) {
+  // 2. Fetch paginated products list if supported (up to 10 pages)
+  for (let page = 1; page <= 10; page++) {
     const prodPage = await callFoxReloadApi(`/products/?limit=100&page=${page}`).catch(() => null);
     if (!prodPage) break;
     const rows = extractFoxArray(prodPage);
@@ -1178,12 +1192,15 @@ async function fetchFullFoxReloadCatalog(forceRefresh = false) {
     if (addedInPage === 0 || rows.length < 100) break;
   }
 
-  // 3. Broad keyword sweep to ensure every popular & high-demand game/card/app is captured
+  // 3. Broad keyword sweep to ensure every popular & high-demand game/card/live-app/social/subscription is captured
   const sweepTerms = [
     'pubg', 'free fire', 'roblox', 'mobile legends', 'mlbb', 'fifa', 'fc mobile', 'call of duty', 'cod',
-    'jawaker', 'clash', 'lords', 'valorant', 'steam', 'playstation', 'psn', 'xbox', 'nintendo',
-    'google play', 'itunes', 'apple', 'razer', 'amazon', 'netflix', 'shahid', 'spotify',
-    'tiktok', 'bigo', 'yalla', 'ludo', 'likee', 'tango', 'poppo', 'instagram', 'telegram', 'discord'
+    'jawaker', 'clash', 'lords', 'valorant', 'genshin', 'fortnite', 'minecraft', 'brawl stars', 'efootball',
+    'steam', 'playstation', 'psn', 'xbox', 'nintendo', 'roblox card',
+    'google play', 'itunes', 'apple', 'razer', 'amazon', 'mastercard', 'visa', 'noon', 'shein', 'talabat',
+    'netflix', 'shahid', 'spotify', 'youtube', 'chatgpt', 'canva', 'osn', 'disney', 'iptv', 'anghami',
+    'tiktok', 'bigo', 'yalla', 'ludo', 'likee', 'tango', 'poppo', 'soulchill', 'azar', 'hago', 'imo',
+    'instagram', 'telegram', 'facebook', 'snapchat', 'twitter', 'discord', 'followers', 'views', 'likes'
   ];
 
   for (const term of sweepTerms) {
@@ -1198,8 +1215,8 @@ async function fetchFullFoxReloadCatalog(forceRefresh = false) {
     }
   }
 
-  // Enrich products missing package prices via /products/:id (up to 40 items)
-  const enrichTargets = [...allProductsMap.values()].filter(p => p.packages.length === 0).slice(0, 40);
+  // Enrich products missing package prices via /products/:id (up to 60 items)
+  const enrichTargets = [...allProductsMap.values()].filter(p => p.packages.length === 0).slice(0, 60);
   await Promise.all(enrichTargets.map(async (prod) => {
     try {
       const detail = await callFoxReloadApi(`/products/${encodeURIComponent(prod.id)}`);
