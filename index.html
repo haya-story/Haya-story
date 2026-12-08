@@ -3125,7 +3125,7 @@
           { id: 'games_jawaker', name: 'توكنز جواكر (Jawaker)', badge: 'JAWAKER', gradient: 'linear-gradient(135deg, #7f1d1d 0%, #b91c1c 100%)', primaryImg: 'images/jawaker.jpg', slug: 'jawaker', keywords: ['jawaker', 'جواكر'] },
           { id: 'games_clash', name: 'كلاش أوف كلانس وكلاش رويال', badge: 'CLASH', gradient: 'linear-gradient(135deg, #064e3b 0%, #10b981 100%)', primaryImg: 'images/coc.jpg', slug: 'coc', keywords: ['clash', 'كلاش', 'lords', 'لوردس'] },
           { id: 'games_fps_sports', name: 'كول أوف ديوتي وفيفا FC Mobile', badge: 'COD / FC', gradient: 'linear-gradient(135deg, #022c22 0%, #059669 100%)', primaryImg: 'images/fcmobile.jpg', slug: 'fcmobile', keywords: ['call of duty', 'cod', 'fifa', 'fc mobile', 'efootball', 'valorant', 'genshin', 'fortnite', 'minecraft', 'brawl stars'] },
-          { id: 'games_other', name: 'ألعاب أخرى متنوعة', badge: 'ALL GAMES', gradient: 'linear-gradient(135deg, #1e1b4b 0%, #4338ca 100%)', primaryImg: 'images/pubg.jpg', slug: 'games', keywords: [] }
+          { id: 'games_other', name: 'ألعاب أخرى متنوعة', badge: 'ALL GAMES', gradient: 'linear-gradient(135deg, #1e1b4b 0%, #4338ca 100%)', primaryImg: 'images/gaming.jpg', slug: 'games', keywords: [] }
         ]
       },
       {
@@ -4272,7 +4272,7 @@
         .replace(/\bgift\s*cards?\b/gi, 'بطاقات')
         .replace(/\bcards?\b/gi, 'بطاقات')
         .replace(/\bcoins?\b/gi, 'عملات')
-        .replace(/\bdiamonds?\b/gi, 'ألماس')
+        .replace(/\bdiamonds?\b/gi, 'جواهر')
         .replace(/\bsubscription\b/gi, 'اشتراك')
         .replace(/\s{2,}/g, ' ')
         .trim();
@@ -4312,8 +4312,8 @@
       // Extract amount + currency/unit
       let unitPhrase = '';
       const unitPatterns = [
-        { re: /([0-9][0-9,.]*)\s*\+\s*([0-9][0-9,.]*)\s*diamonds?/i, fn: (m) => `${formatArabicNumber(m[1])} + ${formatArabicNumber(m[2])} ألماسة` },
-        { re: /([0-9][0-9,.]*)\s*diamonds?/i, fn: (m) => `${formatArabicNumber(m[1])} ألماسة` },
+        { re: /([0-9][0-9,.]*)\s*\+\s*([0-9][0-9,.]*)\s*diamonds?/i, fn: (m) => `${formatArabicNumber(m[1])} + ${formatArabicNumber(m[2])} جوهرة` },
+        { re: /([0-9][0-9,.]*)\s*diamonds?/i, fn: (m) => `${formatArabicNumber(m[1])} جوهرة` },
         { re: /([0-9][0-9,.]*)\s*robux/i, fn: (m) => `${formatArabicNumber(m[1])} روبوكس` },
         { re: /([0-9][0-9,.]*)\s*\+\s*([0-9][0-9,.]*)\s*uc/i, fn: (m) => `${formatArabicNumber(m[1])} + ${formatArabicNumber(m[2])} شدة UC` },
         { re: /([0-9][0-9,.]*)\s*uc/i, fn: (m) => `${formatArabicNumber(m[1])} شدة UC` },
@@ -4442,9 +4442,22 @@
       if (t.includes('yalla') || t.includes('ludo')) return { slug: 'yallaludo', primaryImg: 'images/yallaludo.jpg', badge: 'YALLA LUDO', gradient: 'linear-gradient(135deg, #78350f 0%, #d97706 100%)', needId: true, idLabel: 'أدخل رقم ID في يلا لودو:' };
       if (t.includes('netflix') || t.includes('shahid')) return { slug: 'streaming', primaryImg: 'images/streaming.jpg', badge: 'STREAMING', gradient: 'linear-gradient(135deg, #2e1065 0%, #6d28d9 100%)', needId: false };
 
-      if (cat === 'app') return { slug: 'ai_apps', primaryImg: 'images/ai_apps.jpg', badge: 'APP', gradient: 'linear-gradient(135deg, #0369a1 0%, #312e81 100%)', needId: true, idLabel: 'أدخل معرّف الحساب / ID:' };
-      if (cat === 'card') return { slug: 'googleplay', primaryImg: 'images/googleplay.jpg', badge: 'CARD', gradient: 'linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%)', needId: false };
-      return { slug: 'pubg', primaryImg: 'images/pubg.jpg', badge: 'GAME', gradient: 'linear-gradient(135deg, #1e1b4b 0%, #4338ca 100%)', needId: true, idLabel: 'أدخل معرّف اللاعب (Player ID):' };
+      if (t.includes('bigo')) return { slug: 'bigo', primaryImg: 'images/bigo.jpg', badge: 'BIGO LIVE', gradient: 'linear-gradient(135deg, #0369a1 0%, #0284c7 100%)', needId: true, idLabel: 'أدخل رقم ID في بيجو لايف:' };
+      if (t.includes('tango')) return { slug: 'tango', primaryImg: 'images/tango.jpg', badge: 'TANGO', gradient: 'linear-gradient(135deg, #4c1d95 0%, #7c3aed 100%)', needId: true, idLabel: 'أدخل معرّف حساب تانجو:' };
+      if (t.includes('poppo')) return { slug: 'poppo', primaryImg: 'images/poppo.jpg', badge: 'POPPO', gradient: 'linear-gradient(135deg, #4c1d95 0%, #6d28d9 100%)', needId: true, idLabel: 'أدخل رقم ID في بوبو لايف:' };
+      if (t.includes('likee')) return { slug: 'likee', primaryImg: 'images/likee.jpg', badge: 'LIKEE', gradient: 'linear-gradient(135deg, #be185d 0%, #f43f5e 100%)', needId: true, idLabel: 'أدخل رقم ID في لايكي:' };
+      if (t.includes('instagram')) return { slug: 'instagram', primaryImg: 'images/instagram.jpg', badge: 'INSTAGRAM', gradient: 'linear-gradient(135deg, #831843 0%, #db2777 100%)', needId: true, idLabel: 'أدخل رابط أو اسم حساب إنستغرام:' };
+      if (t.includes('telegram')) return { slug: 'telegram', primaryImg: 'images/telegram.jpg', badge: 'TELEGRAM', gradient: 'linear-gradient(135deg, #0c4a6e 0%, #0284c7 100%)', needId: true, idLabel: 'أدخل رابط أو معرّف تيليجرام:' };
+      if (t.includes('youtube')) return { slug: 'youtube', primaryImg: 'images/youtube.jpg', badge: 'YOUTUBE', gradient: 'linear-gradient(135deg, #7f1d1d 0%, #dc2626 100%)', needId: true, idLabel: 'أدخل رابط القناة أو الفيديو:' };
+      if (t.includes('facebook')) return { slug: 'facebook', primaryImg: 'images/facebook.jpg', badge: 'FACEBOOK', gradient: 'linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%)', needId: true, idLabel: 'أدخل رابط حساب أو منشور فيسبوك:' };
+      if (t.includes('chatgpt')) return { slug: 'chatgpt', primaryImg: 'images/chatgpt.jpg', badge: 'CHATGPT', gradient: 'linear-gradient(135deg, #064e3b 0%, #059669 100%)', needId: false };
+      if (t.includes('canva')) return { slug: 'canva', primaryImg: 'images/canva.jpg', badge: 'CANVA', gradient: 'linear-gradient(135deg, #0369a1 0%, #06b6d4 100%)', needId: true, idLabel: 'أدخل بريد حساب كانفا:' };
+      if (t.includes('spotify')) return { slug: 'spotify', primaryImg: 'images/spotify.jpg', badge: 'SPOTIFY', gradient: 'linear-gradient(135deg, #052e16 0%, #16a34a 100%)', needId: false };
+
+      if (cat === 'app' || cat === 'social_boost') return { slug: 'ai_apps', primaryImg: 'images/ai_apps.jpg', badge: 'APP', gradient: 'linear-gradient(135deg, #0369a1 0%, #312e81 100%)', needId: true, idLabel: 'أدخل معرّف الحساب / الرابط:' };
+      if (cat === 'subscriptions') return { slug: 'streaming', primaryImg: 'images/streaming.jpg', badge: 'VIP', gradient: 'linear-gradient(135deg, #2e1065 0%, #6d28d9 100%)', needId: false };
+      if (cat === 'card') return { slug: 'cards', primaryImg: 'images/googleplay.jpg', badge: 'CARD', gradient: 'linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%)', needId: false };
+      return { slug: 'games', primaryImg: 'images/gaming.jpg', badge: 'GAME', gradient: 'linear-gradient(135deg, #1e1b4b 0%, #4338ca 100%)', needId: true, idLabel: 'أدخل معرّف اللاعب (Player ID):' };
     }
 
     async function refreshSingleFoxBrandPrices(brand) {
@@ -4487,96 +4500,124 @@
       } catch (_) {}
     }
 
+    const FOX_LOCAL_BACKUP_KEY = 'haya_fox_catalog_backup_v1';
+
+    function applyFoxProductsToCatalog(products) {
+      if (!Array.isArray(products) || products.length === 0) return 0;
+      const sorted = [...products].sort((a, b) => getFoxPriorityScore(a.title) - getFoxPriorityScore(b.title));
+
+      // Keep only 'numbers' and rebuild live FoxReload brands
+      const numbersBrand = catalog.find(b => b.id === 'numbers');
+      catalog.length = 0;
+      if (numbersBrand) catalog.push(numbersBrand);
+
+      let totalPackages = 0;
+      sorted.forEach((prod, idx) => {
+        if (!prod || !Array.isArray(prod.packages) || prod.packages.length === 0) return;
+        const hierarchy = classifyFoxProductToHierarchy(prod.title, prod.category);
+        const secCat = hierarchy.marginCat;
+        const vis = resolveFoxBrandVisuals(prod.title, secCat);
+        const brandNameAr = translateFoxBrandTitleAr(prod.title);
+
+        const mappedItems = prod.packages.map(pkg => {
+          const baseCost = Number(pkg.basePrice || 0);
+          const sellPrice = applySectionProfitMargin(baseCost, secCat);
+          const pkgTitleAr = translateFoxPackageNameAr(pkg.title, brandNameAr);
+          totalPackages += 1;
+          return {
+            title: pkgTitleAr,
+            rawTitle: pkg.title,
+            sub: 'تسليم فوري تلقائي',
+            basePrice: baseCost,
+            price: `${sellPrice.toFixed(2)}$`,
+            foxItemId: pkg.itemId,
+            foxProductId: prod.id,
+            requiresPlayerId: Boolean(pkg.requiresPlayerId || vis.needId),
+            inputLabel: pkg.inputLabel || vis.idLabel || ''
+          };
+        });
+
+        catalog.push({
+          id: `fox_${prod.id}_${idx}`,
+          slug: vis.slug,
+          primaryImg: vis.primaryImg,
+          externalImg: prod.imageUrl || '',
+          badge: vis.badge,
+          cat: secCat,
+          mainSec: hierarchy.mainSec,
+          subCatId: hierarchy.subCatId,
+          name: brandNameAr,
+          rawName: prod.title,
+          en: `${prod.title} ${brandNameAr}`.toUpperCase(),
+          gradient: vis.gradient,
+          method: 'تسليم فوري تلقائي',
+          needId: vis.needId,
+          idLabel: vis.idLabel || 'أدخل معرّف اللاعب / الحساب (ID):',
+          isNumberService: false,
+          isComingSoon: false,
+          isFoxReload: true,
+          foxProductId: prod.id,
+          items: mappedItems
+        });
+      });
+
+      renderAllSections();
+      if (activeBrand && activeBrand.isFoxReload) {
+        const refreshedBrand = catalog.find(b => b.foxProductId === activeBrand.foxProductId);
+        if (refreshedBrand) {
+          activeBrand = refreshedBrand;
+          renderPackagesGrid(activeBrand);
+        }
+      }
+      return totalPackages;
+    }
+
+    function hydrateFoxCatalogFromBackup() {
+      try {
+        const raw = localStorage.getItem(FOX_LOCAL_BACKUP_KEY);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          applyFoxProductsToCatalog(parsed);
+          return true;
+        }
+      } catch (_) {}
+      return false;
+    }
+
     async function fetchFoxReloadPopularCatalog(forceRefresh = false) {
       const statusEl = document.getElementById('foxCatalogFetchStatus');
-      if (statusEl) statusEl.innerText = '⏳ جارٍ جلب الفئات والمنتجات والأسعار اللحظية من FoxReload...';
+      if (statusEl) statusEl.innerText = '⏳ جارٍ تحديث البضاعة والأسعار اللحظية...';
 
       try {
         const url = `${API_BASE_URL}/api/foxreload/catalog${forceRefresh ? '?refresh=1' : ''}`;
         const res = await fetch(url);
         const json = await res.json().catch(() => ({}));
         if (!res.ok || !json.ok) {
-          throw new Error(json?.error || 'تعذر جلب منتجات FoxReload');
+          throw new Error(json?.error || 'تعذر جلب منتجات المزوّد');
         }
 
         const products = Array.isArray(json.products) ? json.products : [];
-        products.sort((a, b) => getFoxPriorityScore(a.title) - getFoxPriorityScore(b.title));
-
-        // Keep only 'numbers' and rebuild live FoxReload brands
-        const numbersBrand = catalog.find(b => b.id === 'numbers');
-        catalog.length = 0;
-        if (numbersBrand) catalog.push(numbersBrand);
-
         let totalPackages = 0;
-        products.forEach((prod, idx) => {
-          if (!prod || !Array.isArray(prod.packages) || prod.packages.length === 0) return;
-          const hierarchy = classifyFoxProductToHierarchy(prod.title, prod.category);
-          const secCat = hierarchy.marginCat;
-          const vis = resolveFoxBrandVisuals(prod.title, secCat);
-          const brandNameAr = translateFoxBrandTitleAr(prod.title);
 
-          const mappedItems = prod.packages.map(pkg => {
-            const baseCost = Number(pkg.basePrice || 0);
-            const sellPrice = applySectionProfitMargin(baseCost, secCat);
-            const pkgTitleAr = translateFoxPackageNameAr(pkg.title, brandNameAr);
-            totalPackages += 1;
-            return {
-              title: pkgTitleAr,
-              rawTitle: pkg.title,
-              sub: 'تسليم تلقائي فوري',
-              basePrice: baseCost,
-              price: `${sellPrice.toFixed(2)}$`,
-              foxItemId: pkg.itemId,
-              foxProductId: prod.id,
-              requiresPlayerId: Boolean(pkg.requiresPlayerId || vis.needId),
-              inputLabel: pkg.inputLabel || vis.idLabel || ''
-            };
-          });
-
-          catalog.push({
-            id: `fox_${prod.id}_${idx}`,
-            slug: vis.slug,
-            primaryImg: vis.primaryImg,
-            externalImg: prod.imageUrl || '',
-            badge: vis.badge,
-            cat: secCat,
-            mainSec: hierarchy.mainSec,
-            subCatId: hierarchy.subCatId,
-            name: brandNameAr,
-            rawName: prod.title,
-            en: `${prod.title} ${brandNameAr}`.toUpperCase(),
-            gradient: vis.gradient,
-            method: 'تسليم تلقائي فوري عبر المزوّد',
-            needId: vis.needId,
-            idLabel: vis.idLabel || 'أدخل معرّف اللاعب / الحساب (ID):',
-            isNumberService: false,
-            isComingSoon: false,
-            isFoxReload: true,
-            foxProductId: prod.id,
-            items: mappedItems
-          });
-        });
-
-        renderAllSections();
-        if (activeBrand && activeBrand.isFoxReload) {
-          const refreshedBrand = catalog.find(b => b.foxProductId === activeBrand.foxProductId);
-          if (refreshedBrand) {
-            activeBrand = refreshedBrand;
-            renderPackagesGrid(activeBrand);
-          }
+        if (products.length > 0) {
+          totalPackages = applyFoxProductsToCatalog(products);
+          try {
+            localStorage.setItem(FOX_LOCAL_BACKUP_KEY, JSON.stringify(products));
+          } catch (_) {}
         }
 
         if (statusEl) {
           statusEl.innerText = products.length > 0
-            ? `✅ تم جلب ${products.length} منتجاً (${totalPackages} باقة) وتحديث الأسعار النهائية.`
-            : '⚠️ لم تُرجع منتجات نشطة حالياً من FoxReload.';
+            ? `✅ البضاعة محدّثة تلقائياً (${products.length} منتج • ${totalPackages} باقة).`
+            : '⚠️ لا توجد تحديثات جديدة حالياً، البضاعة السابقة محفوظة.';
         }
         if (forceRefresh) {
-          showToast(products.length > 0 ? `تم تحديث ${products.length} منتجاً من الفوكس.` : 'تم فحص كتالوج الفوكس.');
+          showToast(products.length > 0 ? `تم تحديث ${products.length} منتجاً بنجاح.` : 'البضاعة محدّثة بالفعل.');
         }
       } catch (err) {
-        if (statusEl) statusEl.innerText = `❌ ${err.message || 'تعذر الجلب من الفوكس'}`;
-        if (forceRefresh) showToast(err.message || 'تعذر الجلب من الفوكس');
+        if (statusEl) statusEl.innerText = `❌ ${err.message || 'تعذر التحديث اللحظي'}`;
+        if (forceRefresh) showToast(err.message || 'تعذر التحديث اللحظي');
       }
     }
 
@@ -4601,7 +4642,8 @@
     if (numbersBrandRef) {
       setTimeout(() => prefetchNumberPricesForBrand(numbersBrandRef), 200);
     }
-    setTimeout(() => fetchFoxReloadPopularCatalog(false), 350);
+    hydrateFoxCatalogFromBackup();
+    setTimeout(() => fetchFoxReloadPopularCatalog(false), 150);
   </script>
 
   <script type="module">

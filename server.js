@@ -1243,6 +1243,10 @@ async function fetchFullFoxReloadCatalog(forceRefresh = false) {
     fetchedAt: new Date().toISOString()
   };
 
+  if (products.length === 0 && foxCatalogCache.data && Array.isArray(foxCatalogCache.data.products) && foxCatalogCache.data.products.length > 0) {
+    return foxCatalogCache.data;
+  }
+
   if (products.length > 0) {
     foxCatalogCache = {
       data: resultPayload,
