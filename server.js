@@ -19,22 +19,13 @@ const RESEND_FROM_EMAIL = String(process.env.RESEND_FROM_EMAIL || 'onboarding@re
 const FIVESIM_API_KEY = String(process.env.FIVESIM_API_KEY || '').trim();
 const FIVESIM_BASE_URL = String(process.env.FIVESIM_BASE_URL || 'https://5sim.net/v1').replace(/\/+$/, '');
 
-// FoxReload API Configuration (supports both RELOADFOX_* from Render and FOXRELOAD_* variable names)
-const FOXRELOAD_BASE_URL = String(
-  process.env.RELOADFOX_BASE_URL ||
-  process.env.FOXRELOAD_BASE_URL ||
-  'https://public-api.foxreload.com/api'
-).replace(/\/+$/, '');
+// FoxReload API Configuration (exact working setup from server_6.js)
 const FOXRELOAD_API_KEY = String(
   process.env.RELOADFOX_API_KEY ||
   process.env.FOXRELOAD_API_KEY ||
   ''
 ).trim();
-const FOXRELOAD_SECRET_KEY = String(
-  process.env.RELOADFOX_SECRET_KEY ||
-  process.env.FOXRELOAD_SECRET_KEY ||
-  ''
-).trim();
+const FOXRELOAD_BASE_URL = 'https://public-api.foxreload.com/api';
 
 // TRON / TRC20 USDT Configuration
 const TRONGRID_API_KEY = String(process.env.TRONGRID_API_KEY || '').trim();
@@ -61,11 +52,17 @@ const FIREBASE_PUBLIC_CONFIG = {
 };
 
 // ==========================================
-// 2. In-Memory Stores (OTP & Used TxIDs)
+// 2. In-Memory Stores (OTP, Locks & Cache)
 // ==========================================
 const otpStore = new Map(); // email -> { codeHash, expiresAt, attempts }
 const usedTxIds = new Set(); // txid -> true
-const foxCatalogCache = { products: [], fetchedAt: 0 };
+const userLocks = new Set(); // uid -> true
+
+let foxCatalogCache = {
+  data: null,
+  expiresAt: 0
+};
+const FOX_CATALOG_TTL_MS = 10 * 60 * 1000;
 
 // ==========================================
 // 3. Helper Functions
@@ -107,7 +104,11 @@ function verifyAdminToken(token) {
 }
 
 function isValidAdminRequest(req) {
-  const token = String(req.headers['x-admin-token'] || '').trim();
+  const token = String(
+    req.headers['x-admin-token'] ||
+    req.headers['authorization']?.replace(/^Bearer\s+/i, '') ||
+    ''
+  ).trim();
   return Boolean(verifyAdminToken(token));
 }
 
@@ -390,120 +391,55 @@ async function fivesimFetch(path, method = 'GET', body = null) {
 }
 
 // ==========================================
-// 4. FoxReload Helper Functions
+// 4. FoxReload Helper Functions (Exact Working Logic from server_6.js)
 // ==========================================
-const FOXRELOAD_CANDIDATE_BASES = Array.from(new Set([
-  FOXRELOAD_BASE_URL,
-  'https://public-api.foxreload.com/api'
-].filter(Boolean)));
-
-function buildFoxReloadHeaders(extraPath = '') {
-  const headers = {
-    Accept: 'application/json',
+function buildFoxReloadHeaders(extra = {}) {
+  return {
+    'X-API-Key': FOXRELOAD_API_KEY,
     'X-Language': 'en',
-    'X-Currency': 'usd'
+    'X-Currency': 'usd',
+    'Accept': 'application/json',
+    ...extra
   };
-  if (FOXRELOAD_API_KEY) {
-    // FoxReload Public API authenticates strictly via X-API-Key
-    headers['X-API-Key'] = FOXRELOAD_API_KEY;
-  }
-  if (FOXRELOAD_SECRET_KEY) {
-    const ts = String(Date.now());
-    const sig = crypto
-      .createHmac('sha256', FOXRELOAD_SECRET_KEY)
-      .update(`${ts}:${extraPath}`)
-      .digest('hex');
-    headers['X-Timestamp'] = ts;
-    headers['X-Signature'] = sig;
-  }
-  return headers;
 }
 
-async function foxReloadFetchSingle(baseUrl, endpointPath, method = 'GET', payload = null, timeoutMs = 12000) {
-  const cleanPath = endpointPath.startsWith('/') ? endpointPath : `/${endpointPath}`;
-  const headers = buildFoxReloadHeaders(cleanPath);
-  const opts = {
-    method,
-    headers,
-    signal: AbortSignal.timeout(timeoutMs)
-  };
-  if (payload && method !== 'GET') {
-    headers['Content-Type'] = 'application/json';
-    opts.body = JSON.stringify(payload);
+async function callFoxReloadApi(pathStr, options = {}) {
+  if (!FOXRELOAD_API_KEY) {
+    const err = new Error('مفتاح RELOADFOX_API_KEY غير مضبوط في متغيرات البيئة على Render');
+    err.statusCode = 500;
+    throw err;
   }
-  const resp = await fetch(`${baseUrl}${cleanPath}`, opts);
-  const text = await resp.text().catch(() => '');
-  let data = null;
-  try {
-    data = JSON.parse(text);
-  } catch (_) {
-    data = { raw: text };
-  }
-  if (!resp.ok) {
-    const errMsg = data?.message || data?.detail || data?.error || text || `FoxReload HTTP ${resp.status}`;
-    const err = new Error(String(errMsg));
-    err.statusCode = resp.status;
-    err.code = data?.code || '';
+  const cleanPath = pathStr.startsWith('/') ? pathStr : `/${pathStr}`;
+  const res = await fetch(`${FOXRELOAD_BASE_URL}${cleanPath}`, {
+    method: options.method || 'GET',
+    headers: buildFoxReloadHeaders(options.headers || {}),
+    body: options.body ? JSON.stringify(options.body) : undefined
+  });
+  const text = await res.text();
+  let data = {};
+  try { data = JSON.parse(text); } catch (_) { data = { raw: text }; }
+  if (!res.ok) {
+    const err = new Error(data?.message || data?.error || `فشل طلب FoxReload (${res.status})`);
+    err.statusCode = res.status || 502;
+    err.raw = data;
     throw err;
   }
   return data;
 }
 
-async function foxReloadFetch(endpointPath, method = 'GET', payload = null, fallbackPaths = []) {
-  if (!FOXRELOAD_API_KEY && !FOXRELOAD_SECRET_KEY) {
-    throw new Error('لم يتم ضبط بيانات اعتماد FoxReload API على السيرفر (RELOADFOX_API_KEY).');
+function extractFoxArray(payload, depth = 0) {
+  if (!payload || depth > 4) return [];
+  if (Array.isArray(payload)) return payload;
+  const keys = ['data', 'items', 'products', 'categories', 'results', 'list', 'records'];
+  for (const k of keys) {
+    if (Array.isArray(payload[k]) && payload[k].length > 0) return payload[k];
   }
-  const pathsToTry = [endpointPath, ...(Array.isArray(fallbackPaths) ? fallbackPaths : [])];
-  let lastErr = null;
-
-  for (const baseUrl of FOXRELOAD_CANDIDATE_BASES) {
-    for (const p of pathsToTry) {
-      try {
-        return await foxReloadFetchSingle(baseUrl, p, method, payload);
-      } catch (err) {
-        lastErr = err;
-        const isNotFound = err?.statusCode === 404 || String(err?.code || '').toUpperCase() === 'NOT_FOUND';
-        if (!isNotFound && method !== 'GET') {
-          throw err;
-        }
-      }
-    }
-  }
-
-  throw lastErr || new Error('تعذر الاتصال بمزود FoxReload.');
-}
-
-function extractFoxBalanceValue(rawData) {
-  const root = rawData?.data ?? rawData ?? {};
-  if (Array.isArray(root) && root.length > 0) {
-    const usdRow = root.find(r => String(r?.currency || r?.code || r?.currencyCode || '').toLowerCase() === 'usd') || root[0];
-    const bal = Number(usdRow?.balance ?? usdRow?.available ?? usdRow?.availableBalance ?? usdRow?.amount ?? usdRow?.credit ?? 0);
-    const currency = String(usdRow?.currency || usdRow?.code || usdRow?.currencyCode || 'USD').trim().toUpperCase();
-    return { balance: Number.isFinite(bal) ? bal : 0, currency };
-  }
-  if (Array.isArray(root?.balances) && root.balances.length > 0) {
-    const usdRow = root.balances.find(r => String(r?.currency || r?.code || '').toLowerCase() === 'usd') || root.balances[0];
-    const bal = Number(usdRow?.balance ?? usdRow?.available ?? usdRow?.amount ?? 0);
-    const currency = String(usdRow?.currency || usdRow?.code || 'USD').trim().toUpperCase();
-    return { balance: Number.isFinite(bal) ? bal : 0, currency };
-  }
-  const bal = Number(root?.balance ?? root?.usd_balance ?? root?.available ?? root?.availableBalance ?? root?.amount ?? root?.credit ?? root?.wallet?.balance ?? rawData?.balance ?? 0);
-  const currency = String(root?.currency || rawData?.currency || 'USD').trim().toUpperCase();
-  return { balance: Number.isFinite(bal) ? bal : 0, currency };
-}
-
-function extractAnyFoxArray(raw, depth = 0) {
-  if (!raw || depth > 4) return [];
-  if (Array.isArray(raw)) return raw;
-  for (const k of ['products', 'items', 'data', 'categories', 'results', 'list', 'records']) {
-    if (Array.isArray(raw[k]) && raw[k].length) return raw[k];
-  }
-  if (typeof raw === 'object') {
-    for (const v of Object.values(raw)) {
-      if (Array.isArray(v) && v.length && typeof v[0] === 'object') return v;
+  if (typeof payload === 'object') {
+    for (const v of Object.values(payload)) {
+      if (Array.isArray(v) && v.length > 0 && typeof v[0] === 'object') return v;
       if (v && typeof v === 'object') {
-        const sub = extractAnyFoxArray(v, depth + 1);
-        if (sub.length) return sub;
+        const sub = extractFoxArray(v, depth + 1);
+        if (sub.length > 0) return sub;
       }
     }
   }
@@ -515,84 +451,202 @@ function isTestFoxEntry(name, id = '', category = '') {
   return /\btest\s*orders?\b|\btest\b|اختبار|تجريب/.test(hay);
 }
 
-function normalizeFoxProductsList(rawData, fallbackCategoryName = '') {
-  const list = extractAnyFoxArray(rawData);
+function normalizeFoxProductItem(raw, fallbackCategory = '') {
+  if (!raw || typeof raw !== 'object') return null;
+  const id = String(raw.id || raw.product_id || raw.productId || raw.slug || '').trim();
+  const title = String(raw.name || raw.title || raw.product_name || raw.productName || raw.label || '').trim();
+  if (!id && !title) return null;
 
-  return list
-    .map((p, idx) => {
-      if (!p || typeof p !== 'object') return null;
-      const id = String(p?.id ?? p?.product_id ?? p?.productId ?? p?.code ?? p?.slug ?? `fox_${idx + 1}`).trim();
-      const name = String(p?.name || p?.title || p?.product_name || p?.productName || p?.label || '').trim();
-      if (!name) return null;
-      const category = String(
-        p?.category?.name || p?.categoryName || p?.category_name || p?.category || p?.type || p?.group || fallbackCategoryName || 'digital'
-      ).trim();
+  const categoryName = String(
+    raw.category?.name || raw.categoryName || raw.category_name || raw.category || fallbackCategory || ''
+  ).trim();
 
-      if (isTestFoxEntry(name, id, category)) return null;
+  if (isTestFoxEntry(title, id, categoryName)) return null;
 
-      const image = String(
-        p?.image || p?.image_url || p?.imageUrl || p?.img || p?.icon || p?.icon_url || p?.iconUrl ||
-        p?.thumbnail || p?.thumb || p?.logo || p?.logoUrl || p?.cover ||
-        (Array.isArray(p?.images) && p.images[0] ? (typeof p.images[0] === 'string' ? p.images[0] : (p.images[0].url || p.images[0].src || '')) : '') ||
-        p?.category?.image || p?.category?.icon || ''
-      ).trim();
+  const imageUrl = String(
+    raw.image || raw.imageUrl || raw.image_url || raw.icon || raw.logo || raw.thumbnail || ''
+  ).trim();
 
-      const rawItems = Array.isArray(p?.items)
-        ? p.items
-        : (Array.isArray(p?.packages)
-          ? p.packages
-          : (Array.isArray(p?.denominations)
-            ? p.denominations
-            : (Array.isArray(p?.variants) ? p.variants : (Array.isArray(p?.skus) ? p.skus : []))));
+  const subItemsRaw = Array.isArray(raw.items) ? raw.items : (Array.isArray(raw.packages) ? raw.packages : (Array.isArray(raw.denominations) ? raw.denominations : []));
+  const packages = [];
 
-      let items = rawItems
-        .map((it, iIdx) => {
-          if (!it || typeof it !== 'object') return null;
-          const itemName = String(it?.name || it?.title || it?.label || `${name} - باقة ${iIdx + 1}`).trim();
-          const itemId = String(it?.id ?? it?.item_id ?? it?.itemId ?? it?.code ?? `${id}_item_${iIdx + 1}`).trim();
-          if (isTestFoxEntry(itemName, itemId, category)) return null;
-          const price = Number(it?.price ?? it?.cost ?? it?.amount ?? it?.basePrice ?? it?.unitPrice ?? it?.unit_price ?? it?.wholesale_price ?? 0);
-          if (!Number.isFinite(price) || price <= 0) return null;
-          return {
-            id: itemId,
-            name: itemName,
-            price,
-            requiresPlayerId: Boolean(it?.requiresPlayerId || it?.needId || p?.requiresPlayerId || p?.fields?.length),
-            inputLabel: String(it?.inputLabel || p?.inputLabel || '')
-          };
-        })
-        .filter(Boolean);
+  if (subItemsRaw.length > 0) {
+    for (const sub of subItemsRaw) {
+      if (!sub || typeof sub !== 'object') continue;
+      const pkgId = String(sub.id || sub.itemId || sub.item_id || sub.product_id || id).trim();
+      const pkgTitle = String(sub.name || sub.title || sub.label || title).trim();
+      if (isTestFoxEntry(pkgTitle, pkgId, categoryName)) continue;
+      const costVal = Number(sub.price ?? sub.cost ?? sub.amount ?? sub.unitPrice ?? sub.unit_price ?? sub.salePrice ?? 0);
+      if (pkgTitle && Number.isFinite(costVal) && costVal > 0) {
+        packages.push({
+          id: pkgId,
+          itemId: pkgId,
+          name: pkgTitle,
+          title: pkgTitle,
+          price: Number(costVal.toFixed(4)),
+          basePrice: Number(costVal.toFixed(4)),
+          requiresPlayerId: Boolean(sub.requiresPlayerId || sub.needId || raw.requiresPlayerId || raw.fields?.length),
+          inputLabel: String(sub.inputLabel || raw.inputLabel || '')
+        });
+      }
+    }
+  }
 
-      if (!items.length) {
-        const singlePrice = Number(p?.price ?? p?.cost ?? p?.amount ?? p?.minPrice ?? p?.min_price ?? p?.unitPrice ?? p?.wholesale_price ?? 0);
-        if (Number.isFinite(singlePrice) && singlePrice > 0) {
-          items = [{
-            id,
-            name,
-            price: singlePrice,
-            requiresPlayerId: Boolean(p?.requiresPlayerId || p?.needId || p?.fields?.length),
-            inputLabel: String(p?.inputLabel || '')
-          }];
-        } else {
-          return null;
+  if (packages.length === 0) {
+    const singleCost = Number(raw.price ?? raw.cost ?? raw.amount ?? raw.minPrice ?? raw.min_price ?? raw.unitPrice ?? 0);
+    if (Number.isFinite(singleCost) && singleCost > 0) {
+      packages.push({
+        id: id || title,
+        itemId: id || title,
+        name: title,
+        title: title,
+        price: Number(singleCost.toFixed(4)),
+        basePrice: Number(singleCost.toFixed(4)),
+        requiresPlayerId: Boolean(raw.requiresPlayerId || raw.needId || raw.fields?.length),
+        inputLabel: String(raw.inputLabel || '')
+      });
+    }
+  }
+
+  return {
+    id: id || title,
+    name: title || id,
+    title: title || id,
+    category: categoryName,
+    image: imageUrl,
+    imageUrl,
+    items: packages,
+    packages
+  };
+}
+
+async function fetchFullFoxReloadCatalog(forceRefresh = false) {
+  if (!forceRefresh && foxCatalogCache.data && foxCatalogCache.expiresAt > Date.now()) {
+    return foxCatalogCache.data;
+  }
+
+  const allProductsMap = new Map();
+  const categoriesList = [];
+
+  // 1. Fetch categories and any category products
+  const catData = await callFoxReloadApi('/categories/?limit=100').catch(() => null);
+  const rawCats = catData ? extractFoxArray(catData) : [];
+  for (const c of rawCats) {
+    if (!c || typeof c !== 'object') continue;
+    const cId = String(c.id || c.slug || '').trim();
+    const cName = String(c.name || c.title || '').trim();
+    if (isTestFoxEntry(cName, cId)) continue;
+    if (cName) categoriesList.push({ id: cId, name: cName });
+
+    // If category embeds products directly
+    const embedded = extractFoxArray(c);
+    for (const p of embedded) {
+      const norm = normalizeFoxProductItem(p, cName);
+      if (norm && !allProductsMap.has(norm.id)) {
+        allProductsMap.set(norm.id, norm);
+      }
+    }
+
+    // Also try fetching products by category id if supported
+    if (cId) {
+      const catProds = await callFoxReloadApi(`/categories/${encodeURIComponent(cId)}/products?limit=100`).catch(() => null);
+      if (catProds) {
+        const cRows = extractFoxArray(catProds);
+        for (const p of cRows) {
+          const norm = normalizeFoxProductItem(p, cName);
+          if (norm && !allProductsMap.has(norm.id)) {
+            allProductsMap.set(norm.id, norm);
+          }
         }
       }
+    }
+  }
 
-      return { id, name, category, image, items };
-    })
-    .filter(Boolean);
+  // 2. Fetch paginated products list if supported (up to 10 pages)
+  for (let page = 1; page <= 10; page++) {
+    const prodPage = await callFoxReloadApi(`/products/?limit=100&page=${page}`).catch(() => null);
+    if (!prodPage) break;
+    const rows = extractFoxArray(prodPage);
+    if (!rows.length) break;
+    let addedInPage = 0;
+    for (const p of rows) {
+      const norm = normalizeFoxProductItem(p);
+      if (norm && !allProductsMap.has(norm.id)) {
+        allProductsMap.set(norm.id, norm);
+        addedInPage += 1;
+      }
+    }
+    if (addedInPage === 0 || rows.length < 100) break;
+  }
+
+  // 3. Broad keyword sweep to ensure every popular & high-demand game/card/live-app/social/subscription is captured
+  const sweepTerms = [
+    'pubg', 'free fire', 'roblox', 'mobile legends', 'mlbb', 'fifa', 'fc mobile', 'call of duty', 'cod',
+    'jawaker', 'clash', 'lords', 'valorant', 'genshin', 'fortnite', 'minecraft', 'brawl stars', 'efootball',
+    'steam', 'playstation', 'psn', 'xbox', 'nintendo', 'roblox card',
+    'google play', 'itunes', 'apple', 'razer', 'amazon', 'mastercard', 'visa', 'noon', 'shein', 'talabat',
+    'netflix', 'shahid', 'spotify', 'youtube', 'chatgpt', 'canva', 'osn', 'disney', 'iptv', 'anghami',
+    'tiktok', 'bigo', 'yalla', 'ludo', 'likee', 'tango', 'poppo', 'soulchill', 'azar', 'hago', 'imo',
+    'instagram', 'telegram', 'facebook', 'snapchat', 'twitter', 'discord', 'followers', 'views', 'likes'
+  ];
+
+  for (const term of sweepTerms) {
+    const sData = await callFoxReloadApi(`/products/search?query=${encodeURIComponent(term)}&limit=50`).catch(() => null);
+    if (!sData) continue;
+    const rows = extractFoxArray(sData);
+    for (const p of rows) {
+      const norm = normalizeFoxProductItem(p);
+      if (norm && !allProductsMap.has(norm.id)) {
+        allProductsMap.set(norm.id, norm);
+      }
+    }
+  }
+
+  // Enrich products missing package prices via /products/:id (up to 60 items)
+  const enrichTargets = [...allProductsMap.values()].filter(p => p.packages.length === 0).slice(0, 60);
+  await Promise.all(enrichTargets.map(async (prod) => {
+    try {
+      const detail = await callFoxReloadApi(`/products/${encodeURIComponent(prod.id)}`);
+      const detailObj = detail?.data || detail;
+      const enriched = normalizeFoxProductItem(detailObj, prod.category);
+      if (enriched && enriched.packages.length > 0) {
+        allProductsMap.set(prod.id, {
+          ...prod,
+          image: prod.image || enriched.image,
+          imageUrl: prod.imageUrl || enriched.imageUrl,
+          items: enriched.items,
+          packages: enriched.packages
+        });
+      }
+    } catch (_) {}
+  }));
+
+  const products = [...allProductsMap.values()].filter(p => p.packages.length > 0);
+  const resultPayload = {
+    categories: categoriesList,
+    products,
+    fetchedAt: new Date().toISOString()
+  };
+
+  if (products.length > 0) {
+    foxCatalogCache = {
+      data: resultPayload,
+      expiresAt: Date.now() + FOX_CATALOG_TTL_MS
+    };
+  }
+
+  return resultPayload;
 }
 
 // ==========================================
-// 5. Routes
+// 5. General & Admin Auth Routes
 // ==========================================
+app.get('/', (req, res) => {
+  res.json({ ok: true, service: 'haya-story-api', status: 'running' });
+});
+
 app.get('/health', (req, res) => {
-  res.json({
-    ok: true,
-    service: 'haya-story-api',
-    foxConfigured: Boolean(FOXRELOAD_API_KEY),
-    time: new Date().toISOString()
-  });
+  res.json({ ok: true, service: 'haya-story-api', time: new Date().toISOString() });
 });
 
 app.get('/api/config/public', (req, res) => {
@@ -660,278 +714,289 @@ app.post('/api/admin/auth/verify-otp', (req, res) => {
 });
 
 // ==========================================
-// 6. FoxReload API Routes
+// 6. FoxReload API Routes (Restored Working Routes + Frontend Compatibility)
 // ==========================================
 app.get('/api/foxreload/balance', async (req, res) => {
   try {
-    const data = await foxReloadFetch('/access/me/balances/', 'GET', null, ['/access/me/balances', '/balance', '/user/balance']);
-    const extracted = extractFoxBalanceValue(data);
-    return res.json({ ok: true, balance: extracted.balance, currency: extracted.currency });
+    const data = await callFoxReloadApi('/access/me/balances/');
+    const root = data?.data || data || {};
+    let balance = null;
+    let currency = 'USD';
+
+    if (Array.isArray(root) && root.length > 0) {
+      const usdRow = root.find(b => String(b.currency || b.code || '').toUpperCase() === 'USD') || root[0];
+      balance = Number(usdRow?.balance ?? usdRow?.available ?? usdRow?.amount ?? 0);
+      currency = String(usdRow?.currency || usdRow?.code || 'USD').toUpperCase();
+    } else if (typeof root === 'object') {
+      const rawBal = root.balance ?? root.usd_balance ?? root.available ?? root.amount ?? root.wallet?.balance;
+      if (rawBal !== undefined && rawBal !== null) {
+        balance = Number(rawBal);
+      }
+      if (root.currency) currency = String(root.currency).toUpperCase();
+    }
+
+    return res.json({
+      ok: true,
+      balance: Number.isFinite(balance) ? balance : null,
+      currency,
+      data
+    });
   } catch (err) {
-    console.error('[FoxReload Balance Error]', err?.statusCode, err?.message);
-    return res.status(502).json({ ok: false, error: err.message || 'تعذر جلب رصيد FoxReload.' });
+    console.error('Error in /api/foxreload/balance:', err);
+    return res.status(err.statusCode || 500).json({ ok: false, error: err.message });
   }
 });
 
 app.get('/api/foxreload/catalog', async (req, res) => {
   try {
-    const forceRefresh = req.query?.refresh === '1' || req.query?.refresh === 'true' || req.query?.popular === '1';
-    const isFresh = !forceRefresh && foxCatalogCache.products.length > 0 && (Date.now() - foxCatalogCache.fetchedAt) < 10 * 60 * 1000;
-    const page = Math.max(1, Number(req.query?.page || 1) || 1);
-    const limit = Math.min(200, Math.max(1, Number(req.query?.limit || 40) || 40));
+    const force = req.query?.refresh === '1' || req.query?.refresh === 'true' || req.query?.popular === '1';
+    const catalogData = await fetchFullFoxReloadCatalog(force);
+    const allProducts = catalogData.products || [];
+
     const hasPaginationParams = req.query?.page !== undefined || req.query?.limit !== undefined;
-
-    let products = foxCatalogCache.products;
-    if (!isFresh || !products.length) {
-      const mergedMap = new Map();
-
-      // 1) Try direct products list
-      const directData = await foxReloadFetch(
-        '/products/?limit=100',
-        'GET',
-        null,
-        ['/products?limit=100', '/products/', '/products', '/catalog/products']
-      ).catch(() => null);
-
-      for (const item of normalizeFoxProductsList(directData)) {
-        if (!mergedMap.has(item.id)) mergedMap.set(item.id, item);
-      }
-
-      // 2) Also fetch categories & category products (FoxReload organizes catalog under /categories/)
-      const catData = await foxReloadFetch('/categories/?limit=100', 'GET', null, ['/categories?limit=100', '/categories']).catch(() => null);
-      if (catData) {
-        const rawEntries = extractAnyFoxArray(catData).filter(c => {
-          const cName = String(c?.name || c?.title || c?.label || '').trim();
-          const cId = String(c?.id ?? c?.category_id ?? c?.slug ?? '').trim();
-          return cName && !isTestFoxEntry(cName, cId);
-        }).slice(0, 30);
-
-        const catalogDeadline = Date.now() + 20000;
-        for (const c of rawEntries) {
-          if (Date.now() > catalogDeadline) break;
-          const cid = c?.id ?? c?.category_id ?? c?.slug;
-          const cname = String(c?.name || c?.title || c?.label || '').trim();
-          if (!cid) continue;
-
-          // Check if category object already embeds products
-          for (const emb of normalizeFoxProductsList(c, cname)) {
-            if (!mergedMap.has(emb.id)) mergedMap.set(emb.id, emb);
-          }
-
-          const cProdsRaw = await foxReloadFetch(
-            `/categories/${encodeURIComponent(String(cid))}/products?limit=100`,
-            'GET',
-            null,
-            [
-              `/categories/${encodeURIComponent(String(cid))}`,
-              `/products/?category=${encodeURIComponent(String(cid))}&limit=100`,
-              `/products?category_id=${encodeURIComponent(String(cid))}&limit=100`
-            ]
-          ).catch(() => null);
-
-          let cNorm = normalizeFoxProductsList(cProdsRaw, cname);
-
-          // If products inside category lack nested priced items, fetch product details in parallel batches
-          if (!cNorm.length && cProdsRaw) {
-            const subItems = extractAnyFoxArray(cProdsRaw).filter(sp => {
-              const spId = sp?.id ?? sp?.product_id ?? sp?.code;
-              const spName = String(sp?.name || sp?.title || '').trim();
-              return spId && !isTestFoxEntry(spName, String(spId), cname);
-            }).slice(0, 30);
-
-            await Promise.all(subItems.map(async (sp) => {
-              if (Date.now() > catalogDeadline) return;
-              const spId = sp?.id ?? sp?.product_id ?? sp?.code;
-              const detailRaw = await foxReloadFetch(
-                `/products/${encodeURIComponent(String(spId))}`,
-                'GET',
-                null,
-                [`/products/${encodeURIComponent(String(spId))}/items`, `/products/${encodeURIComponent(String(spId))}/packages`]
-              ).catch(() => null);
-              if (detailRaw) {
-                const detailNorm = normalizeFoxProductsList({ products: [detailRaw?.product || detailRaw?.data || detailRaw] }, cname);
-                for (const dn of detailNorm) {
-                  if (!mergedMap.has(dn.id)) mergedMap.set(dn.id, dn);
-                }
-              }
-            }));
-          } else {
-            for (const cn of cNorm) {
-              if (!mergedMap.has(cn.id)) mergedMap.set(cn.id, cn);
-            }
-          }
-        }
-      }
-
-      products = Array.from(mergedMap.values());
-
-      if (products.length) {
-        foxCatalogCache.products = products;
-        foxCatalogCache.fetchedAt = Date.now();
-      }
-    }
-
     if (hasPaginationParams) {
-      const total = products.length;
+      const page = Math.max(1, Number(req.query?.page || 1) || 1);
+      const limit = Math.min(200, Math.max(1, Number(req.query?.limit || 40) || 40));
+      const total = allProducts.length;
       const totalPages = Math.max(1, Math.ceil(total / limit));
       const startIdx = (page - 1) * limit;
-      const chunk = products.slice(startIdx, startIdx + limit);
+      const chunk = allProducts.slice(startIdx, startIdx + limit);
       return res.json({
         ok: true,
-        products: chunk,
+        count: chunk.length,
+        total,
         page,
         limit,
-        total,
         totalPages,
-        hasMore: page < totalPages
+        hasMore: page < totalPages,
+        categories: catalogData.categories,
+        products: chunk,
+        fetchedAt: catalogData.fetchedAt
       });
     }
 
-    return res.json({ ok: true, products, total: products.length });
+    return res.json({
+      ok: true,
+      count: allProducts.length,
+      total: allProducts.length,
+      categories: catalogData.categories,
+      products: allProducts,
+      fetchedAt: catalogData.fetchedAt
+    });
   } catch (err) {
-    console.error('[FoxReload Catalog Error]', err?.statusCode, err?.message);
-    if (foxCatalogCache.products.length) {
-      return res.json({ ok: true, products: foxCatalogCache.products, stale: true });
-    }
-    return res.status(502).json({ ok: false, error: err.message || 'تعذر جلب منتجات FoxReload.' });
+    console.error('Error in /api/foxreload/catalog:', err);
+    return res.status(err.statusCode || 500).json({ ok: false, error: err.message });
+  }
+});
+
+app.get('/api/foxreload/categories', async (req, res) => {
+  try {
+    const limitVal = Math.min(100, Math.max(1, Number(req.query?.limit || 50) || 50));
+    const data = await callFoxReloadApi(`/categories/?limit=${limitVal}`);
+    return res.json({ ok: true, data });
+  } catch (err) {
+    console.error('Error in /api/foxreload/categories:', err);
+    return res.status(err.statusCode || 500).json({ ok: false, error: err.message });
   }
 });
 
 app.get('/api/foxreload/search', async (req, res) => {
   try {
     const q = String(req.query?.query || req.query?.q || '').trim();
-    const limitVal = Math.min(50, Math.max(1, Number(req.query?.limit || 25) || 25));
+    const limitVal = Math.min(50, Math.max(1, Number(req.query?.limit || 20) || 20));
     if (q.length < 2) {
-      return res.status(400).json({ ok: false, error: 'أدخل حرفين على الأقل للبحث.' });
+      return res.status(400).json({ ok: false, error: 'أدخل حرفين على الأقل للبحث في منتجات FoxReload.' });
     }
-    const data = await foxReloadFetch(
-      `/products/search?query=${encodeURIComponent(q)}&limit=${limitVal}`,
-      'GET',
-      null,
-      [`/products?search=${encodeURIComponent(q)}&limit=${limitVal}`]
-    );
-    const products = normalizeFoxProductsList(data);
-    return res.json({ ok: true, products, total: products.length });
+    const data = await callFoxReloadApi(`/products/search?query=${encodeURIComponent(q)}&limit=${limitVal}`);
+    return res.json({ ok: true, data });
   } catch (err) {
-    return res.status(502).json({ ok: false, error: err.message || 'تعذر البحث في منتجات FoxReload.' });
+    console.error('Error in /api/foxreload/search:', err);
+    return res.status(err.statusCode || 500).json({ ok: false, error: err.message });
   }
 });
 
-app.get('/api/foxreload/product/:productId', async (req, res) => {
+async function handleFoxProductDetails(req, res) {
   try {
     const productId = String(req.params.productId || '').trim();
-    if (!productId) {
-      return res.status(400).json({ ok: false, error: 'معرّف المنتج مطلوب.' });
+    if (!productId || productId.length > 100) {
+      return res.status(400).json({ ok: false, error: 'معرّف المنتج غير صالح.' });
     }
-    const data = await foxReloadFetch(`/products/${encodeURIComponent(productId)}`, 'GET');
+    const data = await callFoxReloadApi(`/products/${encodeURIComponent(productId)}`);
     const rawProd = data?.product || data?.data || data;
-    const normalizedArr = normalizeFoxProductsList({ products: [rawProd] });
-    const product = normalizedArr[0] || rawProd;
-    return res.json({ ok: true, product });
+    const normalized = normalizeFoxProductItem(rawProd);
+    return res.json({ ok: true, product: normalized || rawProd, data });
   } catch (err) {
-    return res.status(502).json({ ok: false, error: err.message || 'تعذر جلب تفاصيل المنتج من FoxReload.' });
+    console.error('Error in /api/foxreload/products/:productId:', err);
+    return res.status(err.statusCode || 500).json({ ok: false, error: err.message });
   }
-});
+}
+
+app.get('/api/foxreload/products/:productId', handleFoxProductDetails);
+app.get('/api/foxreload/product/:productId', handleFoxProductDetails);
 
 app.post('/api/foxreload/order', async (req, res) => {
+  let authUser = null;
   try {
-    const authUser = await verifyFirebaseUserFromRequest(req);
+    authUser = await verifyFirebaseUserFromRequest(req);
     if (!authUser) {
       return res.status(401).json({ ok: false, error: 'يجب تسجيل الدخول لإتمام الشراء.' });
     }
+    if (userLocks.has(authUser.uid)) {
+      return res.status(409).json({ ok: false, error: 'يوجد طلب قيد التنفيذ لحسابك حالياً.' });
+    }
+    userLocks.add(authUser.uid);
 
     const productId = String(req.body?.productId || '').trim();
     const itemId = String(req.body?.itemId || productId || '').trim();
-    const playerId = String(req.body?.playerId || req.body?.account || '').trim();
     const quantity = Math.max(1, Math.min(50, parseInt(req.body?.quantity || 1, 10) || 1));
-    const quotedPrice = Number(req.body?.quotedPrice ?? req.body?.finalPrice);
-
-    if (!productId || !itemId) {
-      return res.status(400).json({ ok: false, error: 'بيانات الباقة غير مكتملة.' });
-    }
-
-    const prodData = await foxReloadFetch(`/products/${encodeURIComponent(productId)}`, 'GET');
-    const rawProd = prodData?.product || prodData?.data || prodData;
-    const normalizedProd = normalizeFoxProductsList({ products: [rawProd] })[0];
-    const matchedItem = normalizedProd?.items?.find(i => String(i.id) === itemId) || normalizedProd?.items?.[0];
-
-    if (!matchedItem || !Number.isFinite(Number(matchedItem.price)) || Number(matchedItem.price) <= 0) {
-      return res.status(400).json({ ok: false, error: 'الباقة المحددة غير متوفرة حالياً لدى المزوّد.' });
-    }
+    const quotedSellPrice = Number(req.body?.quotedPrice ?? req.body?.finalPrice ?? req.body?.expectedPrice ?? 0);
+    const playerId = String(req.body?.playerId || req.body?.account || '').trim();
 
     const storeCfg = await getStoreConfigFromFirestore();
-    const marginPercent = Number(storeCfg?.numbersMarginPercent ?? 0);
-    const liveUnitSellPrice = applyNumberProfitMarginServer(Number(matchedItem.price), marginPercent);
-    const liveSellPrice = Number((liveUnitSellPrice * quantity).toFixed(2));
+    const marginPercent = Math.max(0, Math.min(500, Number(req.body?.marginPercent ?? storeCfg?.numbersMarginPercent ?? 0) || 0));
 
-    if (Number.isFinite(quotedPrice) && quotedPrice > 0 && Math.abs(liveSellPrice - quotedPrice) > 0.009) {
-      return res.status(409).json({
-        ok: false,
-        priceChanged: true,
-        latestSellPrice: liveSellPrice,
-        error: 'تم تحديث السعر، يرجى إعادة المحاولة لتأكيد السعر.'
-      });
+    if (!itemId) {
+      return res.status(400).json({ ok: false, error: 'معرّف الباقة (itemId) مطلوب.' });
+    }
+
+    // Live price verification directly from FoxReload before charging or ordering
+    let liveBaseCost = null;
+    if (productId) {
+      try {
+        const liveDetail = await callFoxReloadApi(`/products/${encodeURIComponent(productId)}`);
+        const detailObj = liveDetail?.data || liveDetail;
+        const normProd = normalizeFoxProductItem(detailObj);
+        if (normProd && Array.isArray(normProd.packages)) {
+          const matchedPkg = normProd.packages.find(p => String(p.itemId) === itemId) || normProd.packages[0];
+          if (matchedPkg && Number.isFinite(matchedPkg.basePrice) && matchedPkg.basePrice > 0) {
+            liveBaseCost = matchedPkg.basePrice;
+          }
+        }
+      } catch (_) {}
+    }
+
+    if (liveBaseCost === null) {
+      const freshCat = await fetchFullFoxReloadCatalog(true).catch(() => null);
+      if (freshCat && Array.isArray(freshCat.products)) {
+        for (const p of freshCat.products) {
+          const matchedPkg = (p.packages || []).find(pkg => String(pkg.itemId) === itemId);
+          if (matchedPkg && Number.isFinite(matchedPkg.basePrice) && matchedPkg.basePrice > 0) {
+            liveBaseCost = matchedPkg.basePrice;
+            break;
+          }
+        }
+      }
+    }
+
+    let finalSellPrice = quotedSellPrice;
+    if (liveBaseCost !== null && liveBaseCost > 0) {
+      const liveUnitSell = Number((liveBaseCost * (1 + marginPercent / 100)).toFixed(2));
+      const liveTotalSell = Number((liveUnitSell * quantity).toFixed(2));
+      if (Number.isFinite(quotedSellPrice) && quotedSellPrice > 0 && Math.abs(liveTotalSell - quotedSellPrice) > 0.009) {
+        return res.status(409).json({
+          ok: false,
+          priceChanged: true,
+          updatedPrice: liveTotalSell,
+          latestSellPrice: liveTotalSell,
+          liveBaseCost,
+          error: `تم تحديث السعر لحظياً من المزوّد إلى ${liveTotalSell.toFixed(2)}$، يرجى تأكيد السعر الجديد.`
+        });
+      }
+      finalSellPrice = liveTotalSell;
+    }
+
+    if (!Number.isFinite(finalSellPrice) || finalSellPrice <= 0) {
+      return res.status(400).json({ ok: false, error: 'السعر النهائي غير صالح.' });
+    }
+
+    // Ensure our own FoxReload wallet balance can cover the live cost
+    if (liveBaseCost !== null && liveBaseCost > 0) {
+      const foxBalData = await callFoxReloadApi('/access/me/balances/').catch(() => null);
+      const bRoot = foxBalData?.data || foxBalData || {};
+      let foxAvailable = null;
+      if (Array.isArray(bRoot) && bRoot.length > 0) {
+        const usdRow = bRoot.find(b => String(b.currency || b.code || '').toUpperCase() === 'USD') || bRoot[0];
+        foxAvailable = Number(usdRow?.balance ?? usdRow?.available ?? usdRow?.amount ?? 0);
+      } else if (typeof bRoot === 'object') {
+        const rawB = bRoot.balance ?? bRoot.usd_balance ?? bRoot.available ?? bRoot.amount ?? bRoot.wallet?.balance;
+        if (rawB !== undefined && rawB !== null) foxAvailable = Number(rawB);
+      }
+      if (foxAvailable !== null && Number.isFinite(foxAvailable) && foxAvailable < liveBaseCost * quantity) {
+        return res.status(503).json({
+          ok: false,
+          error: 'الخدمة قيد التحديث حالياً، يرجى المحاولة بعد قليل.'
+        });
+      }
     }
 
     const userDoc = await getFirestoreUserDoc(authUser.uid, authUser.idToken);
-    const currentBal = Number(userDoc?.balance ?? 0);
-    if (currentBal < liveSellPrice) {
-      return res.status(400).json({ ok: false, error: 'رصيدك الحالي غير كافٍ لإتمام هذا الطلب.' });
+    const currentBalance = userDoc ? Number(userDoc.balance ?? 0) : 0;
+    if (!Number.isFinite(currentBalance) || currentBalance < finalSellPrice) {
+      return res.status(402).json({
+        ok: false,
+        error: `رصيدك الحالي (${currentBalance.toFixed(2)}$) أقل من السعر النهائي (${finalSellPrice.toFixed(2)}$).`
+      });
     }
 
-    // FoxReload Public API expects { items: [{ itemId, quantity, ... }] } followed by POST /orders/:orderId/pay
-    const orderItemPayload = {
-      itemId: String(matchedItem.id || itemId),
-      quantity
-    };
+    const orderItemPayload = { itemId, quantity };
     if (playerId) {
       orderItemPayload.playerId = playerId;
       orderItemPayload.account = playerId;
     }
 
-    const execResp = await foxReloadFetch('/orders', 'POST', {
-      items: [orderItemPayload],
-      reference: `haya_${authUser.uid}_${Date.now()}`
+    const createdOrder = await callFoxReloadApi('/orders', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: {
+        items: [orderItemPayload]
+      }
     });
 
-    const orderId = String(execResp?.id || execResp?.data?.id || execResp?.order_id || execResp?.orderId || '').trim();
+    const orderId = String(
+      createdOrder?.id || createdOrder?.data?.id || createdOrder?.orderId || ''
+    ).trim();
 
-    let payResp = null;
+    let payResult = null;
     if (orderId) {
-      payResp = await foxReloadFetch(`/orders/${encodeURIComponent(orderId)}/pay`, 'POST', {
-        paymentProvider: null
-      }).catch(() => null);
+      payResult = await callFoxReloadApi(`/orders/${encodeURIComponent(orderId)}/pay`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: { paymentProvider: null }
+      });
     }
 
-    const finalOrderData = payResp?.data || payResp || execResp?.data || execResp || {};
-
-    const newBalance = Number((currentBal - liveSellPrice).toFixed(2));
+    const newBalance = Number((currentBalance - finalSellPrice).toFixed(2));
     await updateFirestoreUserBalance(authUser.uid, newBalance, authUser.idToken);
 
+    const orderDetails = orderId
+      ? await callFoxReloadApi(`/orders/${encodeURIComponent(orderId)}/`).catch(() => payResult)
+      : payResult;
+
+    const finalObj = orderDetails?.data || orderDetails || payResult?.data || payResult || {};
     const deliveryData = String(
-      finalOrderData?.delivery ||
-      finalOrderData?.pin ||
-      finalOrderData?.code ||
-      finalOrderData?.voucher ||
-      finalOrderData?.message ||
-      'تم تنفيذ الطلب تلقائياً'
+      finalObj?.delivery || finalObj?.pin || finalObj?.code || finalObj?.voucher || finalObj?.message || 'تم تنفيذ الطلب تلقائياً'
     ).trim();
 
     return res.json({
       ok: true,
-      orderId: orderId || `fox_ord_${Date.now()}`,
+      orderId,
       deliveryData,
-      chargedPrice: liveSellPrice,
-      newBalance
+      chargedAmount: finalSellPrice,
+      chargedPrice: finalSellPrice,
+      newBalance,
+      order: orderDetails,
+      raw: { createdOrder, payResult }
     });
   } catch (err) {
-    console.error('[FoxReload Order Error]', err?.statusCode, err?.message);
-    return res.status(502).json({ ok: false, error: err.message || 'تعذر تنفيذ الطلب عبر FoxReload.' });
+    console.error('Error in /api/foxreload/order:', err);
+    return res.status(err.statusCode || 500).json({ ok: false, error: err.message });
+  } finally {
+    if (authUser?.uid) userLocks.delete(authUser.uid);
   }
 });
 
 // ==========================================
-// 7. 5SIM Routes
+// 7. 5SIM Routes (Untouched from server_5.js)
 // ==========================================
 app.get('/5sim/balance', async (req, res) => {
   try {
@@ -1151,7 +1216,7 @@ app.post('/api/5sim/cancel/:id', async (req, res) => {
 });
 
 // ==========================================
-// 8. Automatic USDT (TRC20) Top-Up Verification
+// 8. Automatic USDT (TRC20) Top-Up Verification (Untouched from server_5.js)
 // ==========================================
 app.post('/api/topup/usdt/verify', async (req, res) => {
   try {
