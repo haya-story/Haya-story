@@ -1022,7 +1022,87 @@ let foxCatalogCache = {
   data: null,
   expiresAt: 0
 };
-const FOX_CATALOG_TTL_MS = 10 * 60 * 1000;
+const FOX_CATALOG_TTL_MS = 15 * 60 * 1000;
+
+let foxBatchAccumulator = {
+  productsMap: new Map(),
+  categoriesList: [],
+  categoriesLoaded: false,
+  updatedAt: 0
+};
+
+const FOX_SERVER_AR_SYNONYMS = [
+  { re: /pubg/i, ar: 'ببجي موبايل شدات' },
+  { re: /free\s*fire/i, ar: 'فري فاير جواهر' },
+  { re: /roblox/i, ar: 'روبلوكس روبوكس' },
+  { re: /mobile\s*legends|mlbb/i, ar: 'موبايل ليجند' },
+  { re: /bigo/i, ar: 'بيجو لايف' },
+  { re: /tiktok/i, ar: 'تيك توك عملات متابعين' },
+  { re: /yalla\s*ludo/i, ar: 'يلا لودو' },
+  { re: /yalla/i, ar: 'يلا لايف' },
+  { re: /tango/i, ar: 'تانجو' },
+  { re: /poppo/i, ar: 'بوبو لايف' },
+  { re: /likee/i, ar: 'لايكي' },
+  { re: /soulchill/i, ar: 'سول شيل' },
+  { re: /azar/i, ar: 'أزار' },
+  { re: /hago/i, ar: 'هاجو' },
+  { re: /imo/i, ar: 'إيمو' },
+  { re: /jawaker/i, ar: 'جواكر توكنز' },
+  { re: /clash\s*of\s*clans/i, ar: 'كلاش أوف كلانس' },
+  { re: /clash\s*royale/i, ar: 'كلاش رويال' },
+  { re: /brawl\s*stars/i, ar: 'براول ستارز' },
+  { re: /lords\s*mobile/i, ar: 'لوردس موبايل' },
+  { re: /call\s*of\s*duty|cod/i, ar: 'كول أوف ديوتي' },
+  { re: /fc\s*mobile|fifa/i, ar: 'فيفا كرة القدم' },
+  { re: /efootball/i, ar: 'إي فوتبول بيس' },
+  { re: /valorant/i, ar: 'فالورانت' },
+  { re: /genshin/i, ar: 'قنشن إمباكت' },
+  { re: /fortnite/i, ar: 'فورتنايت' },
+  { re: /minecraft/i, ar: 'ماين كرافت' },
+  { re: /google\s*play/i, ar: 'بطاقات جوجل بلاي غوغل' },
+  { re: /itunes|apple/i, ar: 'بطاقات آيتونز أبل' },
+  { re: /playstation|psn/i, ar: 'بطاقات بلايستيشن' },
+  { re: /xbox/i, ar: 'إكسبوكس' },
+  { re: /nintendo/i, ar: 'نينتندو' },
+  { re: /steam/i, ar: 'بطاقات ستيم' },
+  { re: /razer/i, ar: 'بطاقات ريزر جولد' },
+  { re: /amazon/i, ar: 'بطاقات أمازون' },
+  { re: /paypal/i, ar: 'باي بال' },
+  { re: /mastercard/i, ar: 'ماستركارد' },
+  { re: /visa/i, ar: 'فيزا' },
+  { re: /netflix/i, ar: 'اشتراك نتفليكس' },
+  { re: /shahid/i, ar: 'اشتراك شاهد' },
+  { re: /spotify/i, ar: 'اشتراك سبوتيفاي' },
+  { re: /youtube/i, ar: 'يوتيوب بريميوم' },
+  { re: /chatgpt|openai/i, ar: 'شات جي بي تي' },
+  { re: /canva/i, ar: 'كانفا' },
+  { re: /osn/i, ar: 'اشتراك أو إس إن' },
+  { re: /disney/i, ar: 'ديزني بلس' },
+  { re: /anghami/i, ar: 'أنغامي' },
+  { re: /iptv/i, ar: 'اشتراك قنوات IPTV' },
+  { re: /instagram/i, ar: 'إنستغرام متابعين لايكات' },
+  { re: /telegram/i, ar: 'تيليجرام نجوم أعضاء' },
+  { re: /facebook/i, ar: 'فيسبوك متابعين' },
+  { re: /snapchat/i, ar: 'سناب شات' },
+  { re: /twitter|\bx\b/i, ar: 'تويتر إكس' },
+  { re: /discord/i, ar: 'ديسكورد نيترو' },
+  { re: /noon/i, ar: 'بطاقات نون' },
+  { re: /shein/i, ar: 'بطاقات شي إن' },
+  { re: /talabat/i, ar: 'طلبات' },
+  { re: /free\s*fire|pubg|game|games/i, ar: 'ألعاب شحن' },
+  { re: /card|gift/i, ar: 'بطاقات هدايا رقمية' },
+  { re: /live|chat|voice/i, ar: 'تطبيقات دردشة وبث مباشر' },
+  { re: /follower|view|like|social/i, ar: 'خدمات سوشيال ميديا' }
+];
+
+function buildFoxSearchKeywords(title, categoryName, packages) {
+  const combined = `${title} ${categoryName} ${(packages || []).map(p => p.title).join(' ')}`;
+  const arTags = [];
+  for (const rule of FOX_SERVER_AR_SYNONYMS) {
+    if (rule.re.test(combined)) arTags.push(rule.ar);
+  }
+  return arTags.join(' | ');
+}
 
 function buildFoxReloadHeaders(extra = {}) {
   return {
@@ -1041,21 +1121,28 @@ async function callFoxReloadApi(pathStr, options = {}) {
     throw err;
   }
   const cleanPath = pathStr.startsWith('/') ? pathStr : `/${pathStr}`;
-  const res = await fetch(`${FOXRELOAD_BASE_URL}${cleanPath}`, {
-    method: options.method || 'GET',
-    headers: buildFoxReloadHeaders(options.headers || {}),
-    body: options.body ? JSON.stringify(options.body) : undefined
-  });
-  const text = await res.text();
-  let data = {};
-  try { data = JSON.parse(text); } catch (_) { data = { raw: text }; }
-  if (!res.ok) {
-    const err = new Error(data?.message || data?.error || `فشل طلب FoxReload (${res.status})`);
-    err.statusCode = res.status || 502;
-    err.raw = data;
-    throw err;
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), options.timeoutMs || 14000);
+  try {
+    const res = await fetch(`${FOXRELOAD_BASE_URL}${cleanPath}`, {
+      method: options.method || 'GET',
+      headers: buildFoxReloadHeaders(options.headers || {}),
+      body: options.body ? JSON.stringify(options.body) : undefined,
+      signal: controller.signal
+    });
+    const text = await res.text();
+    let data = {};
+    try { data = JSON.parse(text); } catch (_) { data = { raw: text }; }
+    if (!res.ok) {
+      const err = new Error(data?.message || data?.error || `فشل طلب FoxReload (${res.status})`);
+      err.statusCode = res.status || 502;
+      err.raw = data;
+      throw err;
+    }
+    return data;
+  } finally {
+    clearTimeout(timeoutId);
   }
-  return data;
 }
 
 function extractFoxArray(payload, depth = 0) {
@@ -1129,12 +1216,198 @@ function normalizeFoxProductItem(raw, fallbackCategory = '') {
     }
   }
 
+  const finalTitle = title || id;
   return {
     id: id || title,
-    title: title || id,
+    title: finalTitle,
     category: categoryName,
+    arKeywords: buildFoxSearchKeywords(finalTitle, categoryName, packages),
     imageUrl,
     packages
+  };
+}
+
+const FOX_SWEEP_TERMS = [
+  'pubg', 'free fire', 'roblox', 'mobile legends', 'mlbb', 'fifa', 'fc mobile', 'call of duty', 'cod',
+  'jawaker', 'clash', 'lords', 'valorant', 'genshin', 'fortnite', 'minecraft', 'brawl stars', 'efootball',
+  'steam', 'playstation', 'psn', 'xbox', 'nintendo', 'roblox card',
+  'google play', 'itunes', 'apple', 'razer', 'amazon', 'paypal', 'mastercard', 'visa', 'noon', 'shein', 'talabat',
+  'netflix', 'shahid', 'spotify', 'youtube', 'chatgpt', 'canva', 'osn', 'disney', 'iptv', 'anghami',
+  'tiktok', 'bigo', 'yalla', 'ludo', 'likee', 'tango', 'poppo', 'soulchill', 'azar', 'hago', 'imo',
+  'instagram', 'telegram', 'facebook', 'snapchat', 'twitter', 'discord', 'followers', 'views', 'likes'
+];
+
+// Build incremental batch plan across all provider categories, pages, and sweep keywords
+function buildFoxBatchSteps() {
+  const steps = [{ type: 'categories_init' }];
+  if (Array.isArray(foxBatchAccumulator.categoriesList)) {
+    foxBatchAccumulator.categoriesList.forEach(c => {
+      if (c && c.id) steps.push({ type: 'category_products', catId: c.id, catName: c.name });
+    });
+  }
+  for (let page = 1; page <= 12; page++) {
+    steps.push({ type: 'products_page', page });
+  }
+  for (let i = 0; i < FOX_SWEEP_TERMS.length; i += 4) {
+    steps.push({ type: 'sweep_terms', terms: FOX_SWEEP_TERMS.slice(i, i + 4) });
+  }
+  steps.push({ type: 'enrich_missing' });
+  return steps;
+}
+
+async function fetchFoxCatalogBatch(cursor = 0, batchSize = 3, reset = false) {
+  if (reset) {
+    foxBatchAccumulator = {
+      productsMap: new Map(),
+      categoriesList: [],
+      categoriesLoaded: false,
+      updatedAt: Date.now()
+    };
+  }
+
+  const safeBatchSize = Math.min(6, Math.max(1, Number(batchSize) || 3));
+  let idx = Math.max(0, Number(cursor) || 0);
+  let steps = buildFoxBatchSteps();
+  const batchProductsMap = new Map();
+
+  const upsertProduct = async (norm) => {
+    if (!norm) return;
+    if (norm.packages.length === 0 && norm.id) {
+      try {
+        const detail = await callFoxReloadApi(`/products/${encodeURIComponent(norm.id)}`, { timeoutMs: 8000 });
+        const detailObj = detail?.data || detail;
+        const enriched = normalizeFoxProductItem(detailObj, norm.category);
+        if (enriched && enriched.packages.length > 0) {
+          norm = {
+            ...norm,
+            imageUrl: norm.imageUrl || enriched.imageUrl,
+            packages: enriched.packages,
+            arKeywords: buildFoxSearchKeywords(norm.title, norm.category, enriched.packages)
+          };
+        }
+      } catch (_) {}
+    }
+    if (norm.packages.length > 0) {
+      foxBatchAccumulator.productsMap.set(norm.id, norm);
+      batchProductsMap.set(norm.id, norm);
+    } else if (!foxBatchAccumulator.productsMap.has(norm.id)) {
+      foxBatchAccumulator.productsMap.set(norm.id, norm);
+    }
+  };
+
+  let executed = 0;
+  let earlyStopPages = false;
+
+  while (idx < steps.length && executed < safeBatchSize) {
+    const step = steps[idx];
+    idx += 1;
+    executed += 1;
+
+    if (step.type === 'categories_init') {
+      const catData = await callFoxReloadApi('/categories/?limit=100').catch(() => null);
+      const rawCats = catData ? extractFoxArray(catData) : [];
+      const newCats = [];
+      for (const c of rawCats) {
+        if (!c || typeof c !== 'object') continue;
+        const cId = String(c.id || c.slug || '').trim();
+        const cName = String(c.name || c.title || '').trim();
+        if (cName) newCats.push({ id: cId, name: cName });
+        const embedded = extractFoxArray(c);
+        for (const p of embedded) {
+          const norm = normalizeFoxProductItem(p, cName);
+          if (norm) await upsertProduct(norm);
+        }
+      }
+      if (newCats.length > 0) {
+        foxBatchAccumulator.categoriesList = newCats;
+        foxBatchAccumulator.categoriesLoaded = true;
+        steps = buildFoxBatchSteps();
+      }
+    } else if (step.type === 'category_products') {
+      const catProds = await callFoxReloadApi(`/categories/${encodeURIComponent(step.catId)}/products?limit=100`).catch(() => null);
+      if (catProds) {
+        const cRows = extractFoxArray(catProds);
+        for (const p of cRows) {
+          const norm = normalizeFoxProductItem(p, step.catName);
+          if (norm) await upsertProduct(norm);
+        }
+      }
+    } else if (step.type === 'products_page') {
+      if (earlyStopPages) continue;
+      const prodPage = await callFoxReloadApi(`/products/?limit=100&page=${step.page}`).catch(() => null);
+      const rows = prodPage ? extractFoxArray(prodPage) : [];
+      if (!rows.length) {
+        earlyStopPages = true;
+        while (idx < steps.length && steps[idx].type === 'products_page') {
+          idx += 1;
+        }
+      } else {
+        for (const p of rows) {
+          const norm = normalizeFoxProductItem(p);
+          if (norm) await upsertProduct(norm);
+        }
+        if (rows.length < 100) {
+          earlyStopPages = true;
+          while (idx < steps.length && steps[idx].type === 'products_page') {
+            idx += 1;
+          }
+        }
+      }
+    } else if (step.type === 'sweep_terms') {
+      for (const term of step.terms) {
+        const sData = await callFoxReloadApi(`/products/search?query=${encodeURIComponent(term)}&limit=50`).catch(() => null);
+        if (!sData) continue;
+        const rows = extractFoxArray(sData);
+        for (const p of rows) {
+          const norm = normalizeFoxProductItem(p);
+          if (norm) await upsertProduct(norm);
+        }
+      }
+    } else if (step.type === 'enrich_missing') {
+      const missing = [...foxBatchAccumulator.productsMap.values()].filter(p => !p.packages || p.packages.length === 0).slice(0, 25);
+      await Promise.all(missing.map(async (prod) => {
+        try {
+          const detail = await callFoxReloadApi(`/products/${encodeURIComponent(prod.id)}`, { timeoutMs: 8000 });
+          const detailObj = detail?.data || detail;
+          const enriched = normalizeFoxProductItem(detailObj, prod.category);
+          if (enriched && enriched.packages.length > 0) {
+            const merged = {
+              ...prod,
+              imageUrl: prod.imageUrl || enriched.imageUrl,
+              packages: enriched.packages,
+              arKeywords: buildFoxSearchKeywords(prod.title, prod.category, enriched.packages)
+            };
+            foxBatchAccumulator.productsMap.set(prod.id, merged);
+            batchProductsMap.set(prod.id, merged);
+          }
+        } catch (_) {}
+      }));
+    }
+  }
+
+  foxBatchAccumulator.updatedAt = Date.now();
+  const validAllProducts = [...foxBatchAccumulator.productsMap.values()].filter(p => Array.isArray(p.packages) && p.packages.length > 0);
+  const done = idx >= steps.length;
+
+  if (validAllProducts.length > 0) {
+    foxCatalogCache = {
+      data: {
+        categories: foxBatchAccumulator.categoriesList,
+        products: validAllProducts,
+        fetchedAt: new Date().toISOString()
+      },
+      expiresAt: Date.now() + FOX_CATALOG_TTL_MS
+    };
+  }
+
+  return {
+    batchProducts: [...batchProductsMap.values()],
+    totalCount: validAllProducts.length,
+    categories: foxBatchAccumulator.categoriesList,
+    cursor: idx,
+    totalSteps: steps.length,
+    done,
+    fetchedAt: new Date().toISOString()
   };
 }
 
@@ -1143,102 +1416,20 @@ async function fetchFullFoxReloadCatalog(forceRefresh = false) {
     return foxCatalogCache.data;
   }
 
-  const allProductsMap = new Map();
-  const categoriesList = [];
-
-  // 1. Fetch categories and any category products
-  const catData = await callFoxReloadApi('/categories/?limit=100').catch(() => null);
-  const rawCats = catData ? extractFoxArray(catData) : [];
-  for (const c of rawCats) {
-    if (!c || typeof c !== 'object') continue;
-    const cId = String(c.id || c.slug || '').trim();
-    const cName = String(c.name || c.title || '').trim();
-    if (cName) categoriesList.push({ id: cId, name: cName });
-
-    // If category embeds products directly
-    const embedded = extractFoxArray(c);
-    for (const p of embedded) {
-      const norm = normalizeFoxProductItem(p, cName);
-      if (norm && !allProductsMap.has(norm.id)) {
-        allProductsMap.set(norm.id, norm);
-      }
-    }
-
-    // Also try fetching products by category id if supported
-    if (cId) {
-      const catProds = await callFoxReloadApi(`/categories/${encodeURIComponent(cId)}/products?limit=100`).catch(() => null);
-      if (catProds) {
-        const cRows = extractFoxArray(catProds);
-        for (const p of cRows) {
-          const norm = normalizeFoxProductItem(p, cName);
-          if (norm && !allProductsMap.has(norm.id)) {
-            allProductsMap.set(norm.id, norm);
-          }
-        }
-      }
-    }
+  let cursor = 0;
+  let isFirst = true;
+  let guard = 0;
+  while (guard < 40) {
+    guard += 1;
+    const stepRes = await fetchFoxCatalogBatch(cursor, 5, isFirst);
+    isFirst = false;
+    cursor = stepRes.cursor;
+    if (stepRes.done) break;
   }
 
-  // 2. Fetch paginated products list if supported (up to 10 pages)
-  for (let page = 1; page <= 10; page++) {
-    const prodPage = await callFoxReloadApi(`/products/?limit=100&page=${page}`).catch(() => null);
-    if (!prodPage) break;
-    const rows = extractFoxArray(prodPage);
-    if (!rows.length) break;
-    let addedInPage = 0;
-    for (const p of rows) {
-      const norm = normalizeFoxProductItem(p);
-      if (norm && !allProductsMap.has(norm.id)) {
-        allProductsMap.set(norm.id, norm);
-        addedInPage += 1;
-      }
-    }
-    if (addedInPage === 0 || rows.length < 100) break;
-  }
-
-  // 3. Broad keyword sweep to ensure every popular & high-demand game/card/live-app/social/subscription is captured
-  const sweepTerms = [
-    'pubg', 'free fire', 'roblox', 'mobile legends', 'mlbb', 'fifa', 'fc mobile', 'call of duty', 'cod',
-    'jawaker', 'clash', 'lords', 'valorant', 'genshin', 'fortnite', 'minecraft', 'brawl stars', 'efootball',
-    'steam', 'playstation', 'psn', 'xbox', 'nintendo', 'roblox card',
-    'google play', 'itunes', 'apple', 'razer', 'amazon', 'mastercard', 'visa', 'noon', 'shein', 'talabat',
-    'netflix', 'shahid', 'spotify', 'youtube', 'chatgpt', 'canva', 'osn', 'disney', 'iptv', 'anghami',
-    'tiktok', 'bigo', 'yalla', 'ludo', 'likee', 'tango', 'poppo', 'soulchill', 'azar', 'hago', 'imo',
-    'instagram', 'telegram', 'facebook', 'snapchat', 'twitter', 'discord', 'followers', 'views', 'likes'
-  ];
-
-  for (const term of sweepTerms) {
-    const sData = await callFoxReloadApi(`/products/search?query=${encodeURIComponent(term)}&limit=50`).catch(() => null);
-    if (!sData) continue;
-    const rows = extractFoxArray(sData);
-    for (const p of rows) {
-      const norm = normalizeFoxProductItem(p);
-      if (norm && !allProductsMap.has(norm.id)) {
-        allProductsMap.set(norm.id, norm);
-      }
-    }
-  }
-
-  // Enrich products missing package prices via /products/:id (up to 60 items)
-  const enrichTargets = [...allProductsMap.values()].filter(p => p.packages.length === 0).slice(0, 60);
-  await Promise.all(enrichTargets.map(async (prod) => {
-    try {
-      const detail = await callFoxReloadApi(`/products/${encodeURIComponent(prod.id)}`);
-      const detailObj = detail?.data || detail;
-      const enriched = normalizeFoxProductItem(detailObj, prod.category);
-      if (enriched && enriched.packages.length > 0) {
-        allProductsMap.set(prod.id, {
-          ...prod,
-          imageUrl: prod.imageUrl || enriched.imageUrl,
-          packages: enriched.packages
-        });
-      }
-    } catch (_) {}
-  }));
-
-  const products = [...allProductsMap.values()].filter(p => p.packages.length > 0);
+  const products = [...foxBatchAccumulator.productsMap.values()].filter(p => p.packages.length > 0);
   const resultPayload = {
-    categories: categoriesList,
+    categories: foxBatchAccumulator.categoriesList,
     products,
     fetchedAt: new Date().toISOString()
   };
@@ -1290,6 +1481,23 @@ app.get('/api/foxreload/balance', requireAdminAuth, async (req, res) => {
     });
   } catch (err) {
     console.error('Error in /api/foxreload/balance:', err);
+    return res.status(err.statusCode || 500).json({ ok: false, error: err.message });
+  }
+});
+
+// Incremental batch endpoint for free-tier hosting reliability
+app.get('/api/foxreload/catalog-batch', async (req, res) => {
+  try {
+    const cursor = Math.max(0, Number(req.query?.cursor || 0) || 0);
+    const batchSize = Math.min(6, Math.max(1, Number(req.query?.batchSize || 3) || 3));
+    const reset = req.query?.reset === '1' || req.query?.reset === 'true';
+    const batchResult = await fetchFoxCatalogBatch(cursor, batchSize, reset);
+    return res.json({
+      ok: true,
+      ...batchResult
+    });
+  } catch (err) {
+    console.error('Error in /api/foxreload/catalog-batch:', err);
     return res.status(err.statusCode || 500).json({ ok: false, error: err.message });
   }
 });
@@ -1347,7 +1555,8 @@ app.get('/api/foxreload/search', async (req, res) => {
       return res.status(400).json({ ok: false, error: 'أدخل حرفين على الأقل للبحث في منتجات FoxReload.' });
     }
     const data = await callFoxReloadApi(`/products/search?query=${encodeURIComponent(q)}&limit=${limitVal}`);
-    return res.json({ ok: true, data });
+    const normalizedItems = extractFoxArray(data).map(p => normalizeFoxProductItem(p)).filter(Boolean);
+    return res.json({ ok: true, data, normalizedItems });
   } catch (err) {
     console.error('Error in /api/foxreload/search:', err);
     return res.status(err.statusCode || 500).json({ ok: false, error: err.message });

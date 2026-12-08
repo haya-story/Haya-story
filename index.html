@@ -1382,7 +1382,7 @@
                 <button type="button" class="copy-mini-btn" onclick="hayaAdminSyncFullFoxCatalog(true)">جلب وتحديث الكتالوج الآن</button>
               </div>
               <div id="hayaFoxCatalogSyncStatus" style="font-size:0.75rem; color:#93c5fd; margin-bottom:0.45rem;">جارٍ تجهيز الكتالوج الكامل...</div>
-              <input type="text" id="hayaFoxSearchInput" class="admin-mini-input" oninput="hayaRenderFoxSearchResults()" placeholder="ابحث في كامل كتالوج المزود (مثال: amazon، google play، pubg، free fire، jawaker...)" />
+              <input type="text" id="hayaFoxSearchInput" class="admin-mini-input" oninput="hayaRenderFoxSearchResults()" placeholder="ابحث بالعربي أو الإنجليزي في كامل كتالوج المزود (مثال: ببجي، pubg، جوجل بلاي، google play، فري فاير، نتفليكس...)" />
 
               <label style="font-size:0.76rem; color:#fbbf24; display:block; margin-bottom:0.25rem;">اختر القسم الفرعي المستهدف للإضافة:</label>
               <select id="hayaTargetSubForAdd" class="admin-mini-select"></select>
@@ -6438,48 +6438,118 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
       };
 
-      // Prevent auto-dumping entire provider catalog on page load; instead cache full catalog for search & auto-refresh approved items
+      // Incremental batch fetching & caching for provider catalog (resilient on free-tier hosting)
+      let hayaFoxBatchSyncInProgress = false;
+
       fetchFoxReloadPopularCatalog = async function (forceRefresh = false) {
+        if (hayaFoxBatchSyncInProgress) return;
+        const stEl = document.getElementById('hayaFoxCatalogSyncStatus');
+
         try {
           const cachedRaw = localStorage.getItem(HAYA_FULL_FOX_CACHE_KEY);
-          if (!forceRefresh && cachedRaw) {
+          if (cachedRaw) {
             const parsed = JSON.parse(cachedRaw);
-            if (parsed && Array.isArray(parsed.products) && parsed.products.length > 0 && (Date.now() - Number(parsed.savedAt || 0) < HAYA_FULL_FOX_TTL)) {
+            if (parsed && Array.isArray(parsed.products) && parsed.products.length > 0) {
               hayaFullFoxProducts = parsed.products;
               hayaUpdateApprovedPricesFromFox(parsed.products);
               hayaRenderFoxSearchResults();
-              const stEl = document.getElementById('hayaFoxCatalogSyncStatus');
-              if (stEl) stEl.innerText = `✅ الكتالوج محفوظ وجاهز للبحث (${hayaFullFoxProducts.length} منتج).`;
-              return;
+              if (!forceRefresh && (Date.now() - Number(parsed.savedAt || 0) < HAYA_FULL_FOX_TTL)) {
+                if (stEl) stEl.innerText = `✅ الكتالوج محفوظ وجاهز للبحث (${hayaFullFoxProducts.length} منتج).`;
+                return;
+              }
             }
           }
 
-          const stEl = document.getElementById('hayaFoxCatalogSyncStatus');
-          if (stEl) stEl.innerText = '⏳ جارٍ جلب وتحديث الكتالوج والأسعار تلقائياً...';
+          hayaFoxBatchSyncInProgress = true;
+          const productsMap = new Map(
+            (!forceRefresh && Array.isArray(hayaFullFoxProducts))
+              ? hayaFullFoxProducts.map(p => [String(p.id), p])
+              : []
+          );
 
-          const url = `${API_BASE_URL}/api/foxreload/catalog${forceRefresh ? '?refresh=1' : ''}`;
-          const res = await fetch(url);
-          const json = await res.json().catch(() => ({}));
-          if (!res.ok || !json.ok || !Array.isArray(json.products)) return;
+          let cursor = 0;
+          let isFirst = true;
+          let done = false;
+          let guard = 0;
 
-          hayaFullFoxProducts = json.products;
-          try {
-            localStorage.setItem(HAYA_FULL_FOX_CACHE_KEY, JSON.stringify({
-              savedAt: Date.now(),
-              products: json.products
-            }));
-          } catch (_) {}
+          while (!done && guard < 45) {
+            guard += 1;
+            if (stEl) {
+              stEl.innerText = `⏳ جارٍ جلب وتحديث الكتالوج على دفعات... (دفعة ${guard} • ${productsMap.size} منتج محفوظ)`;
+            }
 
-          hayaUpdateApprovedPricesFromFox(json.products);
-          hayaRenderFoxSearchResults();
+            const url = `${API_BASE_URL}/api/foxreload/catalog-batch?cursor=${cursor}&batchSize=3${isFirst ? '&reset=1' : ''}`;
+            isFirst = false;
+
+            let json = null;
+            let attempt = 0;
+            while (attempt < 2 && !json) {
+              attempt += 1;
+              try {
+                const res = await fetch(url);
+                const parsedJson = await res.json().catch(() => ({}));
+                if (res.ok && parsedJson.ok) {
+                  json = parsedJson;
+                }
+              } catch (_) {}
+              if (!json && attempt < 2) {
+                await new Promise(r => setTimeout(r, 900));
+              }
+            }
+
+            if (!json) {
+              // Fallback to single endpoint if batch endpoint failed temporarily
+              if (productsMap.size === 0) {
+                const fbRes = await fetch(`${API_BASE_URL}/api/foxreload/catalog${forceRefresh ? '?refresh=1' : ''}`).catch(() => null);
+                const fbJson = fbRes ? await fbRes.json().catch(() => ({})) : {};
+                if (fbRes && fbRes.ok && fbJson.ok && Array.isArray(fbJson.products)) {
+                  fbJson.products.forEach(p => productsMap.set(String(p.id), p));
+                }
+              }
+              break;
+            }
+
+            const batchItems = Array.isArray(json.batchProducts) ? json.batchProducts : [];
+            for (const item of batchItems) {
+              if (item && item.id) {
+                productsMap.set(String(item.id), item);
+              }
+            }
+
+            const currentList = [...productsMap.values()];
+            if (currentList.length > 0) {
+              hayaFullFoxProducts = currentList;
+              try {
+                localStorage.setItem(HAYA_FULL_FOX_CACHE_KEY, JSON.stringify({
+                  savedAt: Date.now(),
+                  products: currentList
+                }));
+              } catch (_) {}
+              hayaUpdateApprovedPricesFromFox(currentList);
+              hayaRenderFoxSearchResults();
+            }
+
+            cursor = Number(json.cursor || 0);
+            done = Boolean(json.done);
+
+            if (!done) {
+              await new Promise(r => setTimeout(r, 220));
+            }
+          }
 
           if (stEl) {
-            stEl.innerText = `✅ تم تحديث الكتالوج تلقائياً (${json.products.length} منتج متاح للبحث).`;
+            stEl.innerText = `✅ تم تحديث الكتالوج بالكامل على دفعات (${hayaFullFoxProducts.length} منتج متاح للبحث بالعربي والإنجليزي).`;
           }
           if (forceRefresh && typeof showToast === 'function') {
-            showToast(`تم تحديث الكتالوج (${json.products.length} منتج).`);
+            showToast(`تم تحديث الكتالوج (${hayaFullFoxProducts.length} منتج).`);
           }
-        } catch (_) {}
+        } catch (_) {
+          if (stEl && hayaFullFoxProducts.length > 0) {
+            stEl.innerText = `⚠️ تم حفظ ${hayaFullFoxProducts.length} منتج من آخر دفعة وجاهز للبحث.`;
+          }
+        } finally {
+          hayaFoxBatchSyncInProgress = false;
+        }
       };
 
       function hayaUpdateApprovedPricesFromFox(foxProducts) {
@@ -6644,30 +6714,154 @@
         showToast(`تمت إضافة القسم الفرعي "${name}" بنجاح.`);
       };
 
+      const HAYA_AR_EN_SEARCH_SYNONYMS = [
+        ['ببجي', 'بوبجي', 'شدات', 'pubg', 'uc'],
+        ['فري فاير', 'فريفاير', 'جواهر', 'free fire', 'freefire', 'diamonds'],
+        ['روبلوكس', 'روبوكس', 'roblox', 'robux'],
+        ['موبايل ليجند', 'موبايل ليجندز', 'mobile legends', 'mlbb'],
+        ['بيجو', 'بيجو لايف', 'bigo'],
+        ['تيك توك', 'تيكتوك', 'tiktok'],
+        ['يلا لودو', 'لودو', 'yalla ludo', 'ludo'],
+        ['يلا لايف', 'يلا', 'yalla'],
+        ['تانجو', 'تانغو', 'tango'],
+        ['بوبو', 'بوبو لايف', 'poppo'],
+        ['لايكي', 'likee'],
+        ['سول شيل', 'soulchill'],
+        ['أزار', 'ازار', 'azar'],
+        ['هاجو', 'hago'],
+        ['إيمو', 'ايمو', 'imo'],
+        ['جواكر', 'توكنز', 'jawaker'],
+        ['كلاش أوف كلانس', 'كلاش اوف كلانس', 'كلاش', 'clash of clans', 'clash'],
+        ['كلاش رويال', 'clash royale'],
+        ['براول ستارز', 'brawl stars'],
+        ['لوردس موبايل', 'لوردس', 'lords mobile'],
+        ['كول أوف ديوتي', 'كول اوف ديوتي', 'كود', 'call of duty', 'cod'],
+        ['فيفا', 'كرة القدم', 'fc mobile', 'fifa'],
+        ['إي فوتبول', 'اي فوتبول', 'بيس', 'efootball', 'pes'],
+        ['فالورانت', 'valorant'],
+        ['قنشن', 'قنشن إمباكت', 'جينشن', 'genshin'],
+        ['فورتنايت', 'fortnite'],
+        ['ماين كرافت', 'ماينكرافت', 'minecraft'],
+        ['جوجل بلاي', 'غوغل بلاي', 'جوجل', 'غوغل', 'google play'],
+        ['آيتونز', 'ايتونز', 'أبل', 'ابل', 'itunes', 'apple'],
+        ['بلايستيشن', 'بلاي ستيشن', 'سوني', 'playstation', 'psn'],
+        ['إكسبوكس', 'اكسبوكس', 'اكس بوكس', 'xbox'],
+        ['نينتندو', 'nintendo'],
+        ['ستيم', 'steam'],
+        ['ريزر', 'ريزر جولد', 'razer'],
+        ['أمازون', 'امازون', 'amazon'],
+        ['باي بال', 'بايبال', 'paypal'],
+        ['ماستركارد', 'ماستر كارد', 'mastercard'],
+        ['فيزا', 'visa'],
+        ['نتفليكس', 'نتفلكس', 'netflix'],
+        ['شاهد', 'shahid'],
+        ['سبوتيفاي', 'spotify'],
+        ['يوتيوب', 'youtube'],
+        ['شات جي بي تي', 'تشات جي بي تي', 'chatgpt', 'openai'],
+        ['كانفا', 'canva'],
+        ['ديزني', 'ديزني بلس', 'disney'],
+        ['أنغامي', 'انغامي', 'anghami'],
+        ['إنستغرام', 'انستغرام', 'انستقرام', 'instagram'],
+        ['تيليجرام', 'تليجرام', 'تيلغرام', 'telegram'],
+        ['فيسبوك', 'فيس بوك', 'facebook'],
+        ['سناب شات', 'سناب', 'snapchat'],
+        ['تويتر', 'إكس', 'twitter'],
+        ['ديسكورد', 'discord'],
+        ['نون', 'noon'],
+        ['شي إن', 'شي ان', 'shein'],
+        ['طلبات', 'talabat'],
+        ['عالمي', 'global', 'worldwide'],
+        ['أمريكي', 'امريكي', 'usa', 'us'],
+        ['سعودي', 'saudi', 'ksa'],
+        ['إماراتي', 'اماراتي', 'uae'],
+        ['تركي', 'turkey', 'tr'],
+        ['أوروبي', 'اوروبي', 'europe', 'eu'],
+        ['مصري', 'egypt'],
+        ['كويتي', 'kuwait'],
+        ['قطري', 'qatar'],
+        ['أردني', 'اردني', 'jordan'],
+        ['عراقي', 'iraq'],
+        ['لبناني', 'lebanon'],
+        ['بطاقات', 'بطاقة', 'card', 'cards', 'gift'],
+        ['اشتراك', 'اشتراكات', 'subscription'],
+        ['متابعين', 'مشاهدات', 'لايكات', 'followers', 'views', 'likes']
+      ];
+
+      function normalizeArabicSearchText(str) {
+        return String(str || '')
+          .toLowerCase()
+          .replace(/[أإآ]/g, 'ا')
+          .replace(/ى/g, 'ي')
+          .replace(/ؤ/g, 'ء')
+          .replace(/ئ/g, 'ء')
+          .replace(/ة/g, 'ه')
+          .replace(/[ً-ٰٟ]/g, '')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
+      function expandBilingualQueryTerms(rawQuery) {
+        const normQ = normalizeArabicSearchText(rawQuery);
+        if (!normQ) return [];
+        const terms = new Set([normQ]);
+        for (const group of HAYA_AR_EN_SEARCH_SYNONYMS) {
+          const normGroup = group.map(g => normalizeArabicSearchText(g));
+          if (normGroup.some(g => g.includes(normQ) || normQ.includes(g))) {
+            normGroup.forEach(g => terms.add(g));
+          }
+        }
+        return [...terms];
+      }
+
+      function buildProductSearchCorpus(prod) {
+        const titleEn = String(prod.title || '');
+        const titleAr = typeof translateFoxBrandTitleAr === 'function' ? translateFoxBrandTitleAr(titleEn) : titleEn;
+        const catEn = String(prod.category || '');
+        const catAr = typeof translateFoxBrandTitleAr === 'function' ? translateFoxBrandTitleAr(catEn) : catEn;
+        const serverAr = String(prod.arKeywords || '');
+        const pkgsText = (prod.packages || []).map(pk => {
+          const pkEn = String(pk.title || '');
+          const pkAr = typeof translateFoxPackageNameAr === 'function' ? translateFoxPackageNameAr(pkEn, titleAr) : pkEn;
+          return `${pkEn} ${pkAr}`;
+        }).join(' ');
+        return {
+          titleAr,
+          corpus: normalizeArabicSearchText(`${titleEn} ${titleAr} ${catEn} ${catAr} ${serverAr} ${pkgsText}`)
+        };
+      }
+
       window.hayaRenderFoxSearchResults = function () {
         const box = document.getElementById('hayaFoxSearchResultsList');
         if (!box) return;
-        const q = String(document.getElementById('hayaFoxSearchInput')?.value || '').trim().toLowerCase();
+        const rawQ = String(document.getElementById('hayaFoxSearchInput')?.value || '').trim();
+        const expandedTerms = expandBilingualQueryTerms(rawQ);
+        const queryTokens = normalizeArabicSearchText(rawQ).split(' ').filter(Boolean);
 
         const matches = hayaFullFoxProducts.filter(p => {
-          if (!q) return true;
-          const t = String(p.title || '').toLowerCase();
-          const c = String(p.category || '').toLowerCase();
-          const pkMatch = (p.packages || []).some(pk => String(pk.title || '').toLowerCase().includes(q));
-          return t.includes(q) || c.includes(q) || pkMatch;
-        }).slice(0, 35);
+          if (!rawQ) return true;
+          const { corpus } = buildProductSearchCorpus(p);
+          if (expandedTerms.some(term => corpus.includes(term))) return true;
+          if (queryTokens.length > 1 && queryTokens.every(tok => {
+            const tokTerms = expandBilingualQueryTerms(tok);
+            return tokTerms.some(tt => corpus.includes(tt));
+          })) return true;
+          return false;
+        }).slice(0, 60);
 
         if (!matches.length) {
-          box.innerHTML = `<div style="font-size:0.78rem; color:#94a3b8; padding:0.4rem;">لا توجد نتائج مطابقة في الكتالوج الحالي. جرّب كلمة أخرى أو اضغط "جلب وتحديث الكتالوج الآن".</div>`;
+          box.innerHTML = `<div style="font-size:0.78rem; color:#94a3b8; padding:0.4rem;">لا توجد نتائج مطابقة في الكتالوج الحالي. جرّب كلمة أخرى بالعربي أو الإنجليزي أو اضغط "جلب وتحديث الكتالوج الآن".</div>`;
           return;
         }
 
         box.innerHTML = matches.map((prod, idx) => {
           const pkgCount = Array.isArray(prod.packages) ? prod.packages.length : 0;
+          const arTitle = typeof translateFoxBrandTitleAr === 'function' ? translateFoxBrandTitleAr(prod.title) : prod.title;
+          const showSubTitle = arTitle && arTitle !== prod.title;
           return `
             <div class="haya-list-item">
               <div style="flex:1; min-width:160px;">
-                <strong style="color:#fff;">${prod.title}</strong>
+                <strong style="color:#fff;">${showSubTitle ? arTitle : prod.title}</strong>
+                ${showSubTitle ? `<div style="font-size:0.71rem; color:#cbd5e1;">${prod.title}</div>` : ''}
                 <div style="font-size:0.72rem; color:#94a3b8;">${pkgCount} باقة • ${prod.category || 'متنوع'}</div>
               </div>
               <button type="button" class="haya-btn-sm haya-btn-add" onclick="hayaAddFoxProductToStore('${String(prod.id).replace(/'/g, "\'")}', ${idx})">إضافة للقسم</button>
