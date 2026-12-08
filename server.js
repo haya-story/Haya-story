@@ -1336,6 +1336,53 @@ app.post('/api/admin/providers/catalog', requireAdminAuth, async (req, res) => {
 // =========================================================================
 // تحديث دوري تلقائي لأسعار المنتجات المستوردة من المزودين في الخلفية (كل 5 دقائق)
 // =========================================================================
+
+// حفظ الكتالوج الديناميكي والأقسام والصور والباقات مباشرة في Firebase Firestore
+app.post('/api/admin/dynamic-catalog/save', requireAdminAuth, async (req, res) => {
+  try {
+    const idToken = String(req.headers['x-firebase-token'] || '').trim();
+    const providers = Array.isArray(req.body?.providers) ? req.body.providers : [];
+    const categories = Array.isArray(req.body?.categories) ? req.body.categories : [];
+    const subCategories = Array.isArray(req.body?.subCategories) ? req.body.subCategories : [];
+    const packages = Array.isArray(req.body?.packages) ? req.body.packages : [];
+    const updatedAtIso = String(req.body?.updatedAtIso || new Date().toISOString());
+
+    const payload = {
+      providers,
+      categories,
+      subCategories,
+      packages,
+      updatedAtIso
+    };
+
+    const saved = await upsertFirestoreDoc(
+      'settings',
+      'dynamic_catalog',
+      payload,
+      ['providers', 'categories', 'subCategories', 'packages', 'updatedAtIso'],
+      idToken,
+      false
+    );
+
+    return res.json({
+      ok: true,
+      counts: {
+        providers: providers.length,
+        categories: categories.length,
+        subCategories: subCategories.length,
+        packages: packages.length
+      },
+      savedAt: updatedAtIso,
+      data: saved || payload
+    });
+  } catch (err) {
+    return res.status(err.statusCode || 500).json({
+      ok: false,
+      error: err.message || 'تعذر حفظ بيانات الكتالوج في قاعدة البيانات.'
+    });
+  }
+});
+
 async function syncAllDynamicCatalogPricesInBackground() {
   try {
     const dynDoc = await getFirestoreDoc('settings', 'dynamic_catalog');
@@ -1370,24 +1417,38 @@ async function syncAllDynamicCatalogPricesInBackground() {
         const prodObj = json?.data && typeof json.data === 'object' && !Array.isArray(json.data) ? json.data : json;
 
         const liveBasePrice = extractProductPriceUsd(prodObj);
-        if (liveBasePrice > 0 && Math.abs(Number(pkg.basePrice || 0) - liveBasePrice) > 0.0001) {
-          pkg.basePrice = liveBasePrice;
-          anyChanged = true;
-        }
-
         const isActiveRemote = prodObj?.active !== undefined
           ? Boolean(prodObj.active)
           : prodObj?.in_stock !== undefined
             ? Boolean(prodObj.in_stock)
             : String(prodObj?.status || 'active').toLowerCase() !== 'inactive';
 
+        if (liveBasePrice > 0) {
+          if (Math.abs(Number(pkg.basePrice || 0) - liveBasePrice) > 0.0001) {
+            pkg.basePrice = liveBasePrice;
+            anyChanged = true;
+          }
+          if (isActiveRemote && (pkg.autoPausedByPriceZero || pkg.autoPausedBySource)) {
+            pkg.active = true;
+            pkg.autoPausedByPriceZero = false;
+            pkg.autoPausedBySource = false;
+            anyChanged = true;
+          }
+        } else {
+          if (Number(pkg.basePrice || 0) !== 0) {
+            pkg.basePrice = 0;
+            anyChanged = true;
+          }
+          if (pkg.active !== false) {
+            pkg.active = false;
+            pkg.autoPausedByPriceZero = true;
+            anyChanged = true;
+          }
+        }
+
         if (!isActiveRemote && pkg.active !== false) {
           pkg.active = false;
           pkg.autoPausedBySource = true;
-          anyChanged = true;
-        } else if (isActiveRemote && pkg.autoPausedBySource) {
-          pkg.active = true;
-          pkg.autoPausedBySource = false;
           anyChanged = true;
         }
       } catch (_) {}
@@ -1405,7 +1466,7 @@ async function syncAllDynamicCatalogPricesInBackground() {
         '',
         true
       );
-      console.log('[AUTO PRICE SYNC] تم تحديث أسعار/حالة الباقات المستوردة في الخلفية.');
+      console.log('[AUTO PRICE SYNC] تم تحديث أسعار وحالة توفر الباقات المستوردة في الخلفية.');
     }
   } catch (err) {
     console.warn('[AUTO PRICE SYNC WARN]', err?.message || err);

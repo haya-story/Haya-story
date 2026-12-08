@@ -4025,15 +4025,39 @@
 
     async function persistDynamicStoreConfig() {
       const payload = {
-        providers: window.__hayaDynamicProviders,
-        categories: window.__hayaDynamicCategories,
-        subCategories: window.__hayaDynamicSubCategories,
-        packages: window.__hayaDynamicPackages,
+        providers: Array.isArray(window.__hayaDynamicProviders) ? window.__hayaDynamicProviders : [],
+        categories: Array.isArray(window.__hayaDynamicCategories) ? window.__hayaDynamicCategories : [],
+        subCategories: Array.isArray(window.__hayaDynamicSubCategories) ? window.__hayaDynamicSubCategories : [],
+        packages: Array.isArray(window.__hayaDynamicPackages) ? window.__hayaDynamicPackages : [],
         updatedAtIso: new Date().toISOString()
       };
+
+      let savedOk = false;
       if (typeof window.__hayaSaveDynamicCatalogToDb === 'function') {
-        await window.__hayaSaveDynamicCatalogToDb(payload);
+        savedOk = await window.__hayaSaveDynamicCatalogToDb(payload);
       }
+
+      if (!savedOk) {
+        const headers = { 'Content-Type': 'application/json' };
+        const adminToken = typeof getStoredAdminToken === 'function' ? getStoredAdminToken() : (window.__hayaAdminToken || '');
+        if (adminToken) headers['X-Admin-Token'] = adminToken;
+        if (typeof window.__hayaGetAuthHeaders === 'function') {
+          const authH = await window.__hayaGetAuthHeaders().catch(() => ({}));
+          if (authH.Authorization) {
+            headers['X-Firebase-Token'] = authH.Authorization.replace(/^Bearer\s+/i, '');
+          }
+        }
+        const res = await fetch(`${API_BASE_URL}/api/admin/dynamic-catalog/save`, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify(payload)
+        });
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok || !json.ok) {
+          throw new Error(json.error || 'فشل حفظ البيانات في قاعدة البيانات Firebase Firestore.');
+        }
+      }
+
       renderDynamicStorefront();
       renderAdminDynamicProvidersUI();
       renderAdminCategoriesTree();
@@ -4326,43 +4350,21 @@
       const subNeedsZone = inferSubCategoryNeedsZone(targetSubObj);
       const selectedIds = new Set(checkedBoxes.map(cb => String(cb.value)));
       const toImportItems = buf.items.filter(item => selectedIds.has(String(item.externalId)));
-      let added = 0;
 
-      showToast(`جارٍ استيراد ${toImportItems.length} باقة والتحقق من حقول الإدخال...`);
-      const adminToken = getStoredAdminToken();
+      let added = 0;
+      let skipped = 0;
 
       for (const item of toImportItems) {
         const existsAlready = window.__hayaDynamicPackages.some(
           p => p.subCategoryId === targetSubCatId && p.providerId === providerId && String(p.externalId) === String(item.externalId)
         );
-        if (existsAlready) continue;
-
-        let extractedFields = Array.isArray(item.inputFields) ? [...item.inputFields] : [];
-
-        // جلب تفاصيل المنتج الفردي GET /api/products/<id> لاستخراج حقوله بدقة (لأن البحث قد لا يُرجع fields)
-        if (extractedFields.length === 0 && adminToken) {
-          try {
-            const detRes = await fetch(`${API_BASE_URL}/api/admin/providers/product-details`, {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-                'X-Admin-Token': adminToken
-              },
-              body: JSON.stringify({
-                baseUrl: prov.baseUrl,
-                authType: prov.authType,
-                envVarName: prov.envVarName,
-                externalId: String(item.externalId)
-              })
-            });
-            const detJson = await detRes.json().catch(() => ({}));
-            if (detRes.ok && detJson.ok && Array.isArray(detJson.inputFields) && detJson.inputFields.length > 0) {
-              extractedFields = detJson.inputFields;
-            }
-          } catch (_) {}
+        if (existsAlready) {
+          skipped += 1;
+          continue;
         }
 
-        // إذا لم يُرجع المزود حقولاً ولكن القسم الفرعي نوع تسليمه شحن فوري عبر ID، نفرض حقل Player ID إجبارياً
+        const extractedFields = Array.isArray(item.inputFields) ? [...item.inputFields] : [];
+
         if (extractedFields.length === 0 && subForcesDirectId) {
           extractedFields.push({
             key: 'player_id',
@@ -4380,6 +4382,9 @@
           }
         }
 
+        const rawPrice = Number(item.basePrice || 0);
+        const isAvailablePrice = Number.isFinite(rawPrice) && rawPrice > 0;
+
         window.__hayaDynamicPackages.push({
           id: generateLocalId('pkg'),
           subCategoryId: targetSubCatId,
@@ -4387,9 +4392,10 @@
           externalId: String(item.externalId),
           title: item.name,
           subText: item.subCategory || item.category || 'تسليم فوري',
-          basePrice: Number(item.basePrice || 0),
-          providerCurrency: 'USD',
-          active: item.active !== false,
+          basePrice: isAvailablePrice ? rawPrice : 0,
+          providerCurrency: prov.currency || 'USD',
+          active: item.active !== false && isAvailablePrice,
+          autoPausedByPriceZero: !isAvailablePrice,
           requiresPlayerId: extractedFields.length > 0 || Boolean(item.requiresPlayerId),
           idLabel: extractedFields[0]?.label || item.idLabel || 'معرّف اللاعب / الحساب (Player ID)',
           inputFields: extractedFields,
@@ -4399,8 +4405,18 @@
         added += 1;
       }
 
-      await persistDynamicStoreConfig();
-      showToast(`تم استيراد ${added} باقة بنجاح إلى القسم المختار.`);
+      if (added === 0) {
+        showToast(skipped > 0 ? 'جميع الباقات المحددة مستوردة مسبقاً في هذا القسم.' : 'لم يتم العثور على باقات جديدة للاستيراد.');
+        return;
+      }
+
+      try {
+        await persistDynamicStoreConfig();
+        checkedBoxes.forEach(cb => { cb.checked = false; });
+        showToast(`✅ تم استيراد وحفظ ${added} باقة في قاعدة البيانات بنجاح!`);
+      } catch (err) {
+        showToast(`⚠️ تعذر الحفظ في قاعدة البيانات: ${err.message || 'خطأ غير متوقع'}`);
+      }
     };
 
     function renderAdminDynamicProvidersUI() {
@@ -4926,7 +4942,7 @@
             </div>
             <div class="brands-grid">
               ${childSubs.map(sub => {
-                const activePkgsCount = pkgs.filter(p => p.subCategoryId === sub.id && p.active !== false).length;
+                const activePkgsCount = pkgs.filter(p => p.subCategoryId === sub.id && p.active !== false && Number(p.basePrice || 0) > 0 && computeDynamicPackageFinalUsd(p) > 0).length;
                 const imgHtml = sub.imageUrl
                   ? `<img src="${sub.imageUrl}" alt="${sub.name}" width="84" height="84" style="opacity:1;" onload="if(this.parentElement)this.parentElement.classList.add('loaded')" />`
                   : `<span>${sub.name.slice(0, 10)}</span>`;
@@ -4953,7 +4969,7 @@
     window.openDynamicSubCategory = function (subCatId) {
       const sub = (window.__hayaDynamicSubCategories || []).find(s => s.id === subCatId);
       if (!sub) return;
-      const subPkgs = (window.__hayaDynamicPackages || []).filter(p => p.subCategoryId === sub.id && p.active !== false);
+      const subPkgs = (window.__hayaDynamicPackages || []).filter(p => p.subCategoryId === sub.id && p.active !== false && Number(p.basePrice || 0) > 0 && computeDynamicPackageFinalUsd(p) > 0);
 
       activeBrand = {
         id: sub.id,
@@ -5258,8 +5274,10 @@
     window.__hayaSaveDynamicCatalogToDb = async function (payload) {
       try {
         await setDoc(doc(db, "settings", "dynamic_catalog"), payload, { merge: true });
+        return true;
       } catch (err) {
-        showToast("تم التحديث محلياً، وتعذر المزامنة مع القاعدة: " + (err.message || ""));
+        console.warn("Firestore client write fallback to server:", err?.message || err);
+        return false;
       }
     };
 
