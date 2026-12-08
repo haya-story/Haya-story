@@ -1263,6 +1263,14 @@
               <select id="subCatParentSelect" class="admin-mini-select"></select>
               <input type="text" id="subCatNameInput" class="admin-mini-input" placeholder="اسم القسم الفرعي / التطبيق (مثال: ببجي موبايل)" />
               <input type="text" id="subCatDescInput" class="admin-mini-input" placeholder="وصف طريقة التسليم (مثال: شحن فوري عبر ID)" />
+              <div class="admin-inline-grid" style="margin-bottom:0.45rem;">
+                <select id="subCatMarginTypeInput" class="admin-mini-select" style="margin-bottom:0;">
+                  <option value="inherit">هامش الربح: وراثة من القسم الرئيسي / المزود</option>
+                  <option value="percent">هامش مخصص للقسم الفرعي: نسبة مئوية (%)</option>
+                  <option value="fixed">هامش مخصص للقسم الفرعي: مبلغ ثابت ($)</option>
+                </select>
+                <input type="number" id="subCatMarginValInput" class="admin-mini-input" style="margin-bottom:0;" step="0.01" value="0" placeholder="قيمة الهامش" />
+              </div>
               <label style="font-size:0.75rem; color:#cbd5e1; display:block; margin-bottom:0.25rem;">صورة القسم الفرعي / التطبيق (يدوية بالكامل):</label>
               <input type="file" id="subCatImageFileInput" class="admin-mini-input" accept="image/*" />
               <input type="text" id="subCatImageUrlInput" class="admin-mini-input" placeholder="أو رابط صورة مباشر (https://...)" />
@@ -1426,6 +1434,8 @@
         </div>
       </div>
 
+      <div id="mDynamicFieldsBox" style="display:none;"></div>
+      <div id="mDynPriceAlertBox" class="price-update-alert" style="display:none; margin-bottom:0.65rem;"></div>
       <div id="mIdBox">
         <label id="mIdLabel">معرّف اللاعب (Player ID):</label>
         <input type="text" id="mPlayerId" placeholder="اكتب رقم الـ ID هنا بدقة..." />
@@ -3988,6 +3998,9 @@
       if (pkg.customMarginType && pkg.customMarginType !== 'inherit') {
         marginType = pkg.customMarginType;
         marginVal = Number(pkg.customMarginVal || 0);
+      } else if (subCat && subCat.marginType && subCat.marginType !== 'inherit') {
+        marginType = subCat.marginType;
+        marginVal = Number(subCat.marginVal || 0);
       } else if (mainCat && mainCat.marginType && mainCat.marginType !== 'inherit') {
         marginType = mainCat.marginType;
         marginVal = Number(mainCat.marginVal || 0);
@@ -4180,11 +4193,24 @@
       renderAdminDynamicProvidersUI();
     };
 
-    window.adminFetchProviderCatalog = async function (providerId) {
+    window.adminFetchProviderCatalog = async function (providerId, opts = {}) {
       const prov = window.__hayaDynamicProviders.find(p => p.id === providerId);
       if (!prov) return;
 
-      providerCatalogBuffers[providerId] = { loading: true, items: [] };
+      const prevBuf = providerCatalogBuffers[providerId] || {};
+      const searchQuery = opts.searchQuery !== undefined
+        ? String(opts.searchQuery || '').trim()
+        : String(document.getElementById(`catalogSearchInput_${providerId}`)?.value || '').trim();
+      const categoryId = opts.categoryId !== undefined
+        ? String(opts.categoryId || '').trim()
+        : String(document.getElementById(`catalogCategoryFilter_${providerId}`)?.value || '').trim();
+
+      providerCatalogBuffers[providerId] = {
+        ...prevBuf,
+        loading: true,
+        searchQuery,
+        selectedCategoryId: categoryId
+      };
       renderAdminDynamicProvidersUI();
 
       try {
@@ -4198,7 +4224,9 @@
             baseUrl: prov.baseUrl,
             catalogPath: prov.catalogPath,
             authType: prov.authType,
-            envVarName: prov.envVarName
+            envVarName: prov.envVarName,
+            searchQuery,
+            categoryId
           })
         });
         const json = await res.json().catch(() => ({}));
@@ -4206,9 +4234,16 @@
           throw new Error(json.error || 'فشل جلب كتالوج المنتجات من المزود.');
         }
 
+        const mergedCategories = Array.isArray(json.categories) && json.categories.length > 0
+          ? json.categories
+          : (Array.isArray(prevBuf.categories) ? prevBuf.categories : []);
+
         providerCatalogBuffers[providerId] = {
           loading: false,
           items: json.items,
+          categories: mergedCategories,
+          searchQuery,
+          selectedCategoryId: categoryId,
           fetchedAt: new Date().toLocaleTimeString()
         };
 
@@ -4222,6 +4257,11 @@
             if (remoteItem.basePrice > 0 && pkg.basePrice !== remoteItem.basePrice) {
               pkg.basePrice = remoteItem.basePrice;
               updatedCount += 1;
+            }
+            if (Array.isArray(remoteItem.inputFields) && remoteItem.inputFields.length > 0) {
+              pkg.inputFields = remoteItem.inputFields;
+              pkg.requiresPlayerId = true;
+              pkg.idLabel = remoteItem.inputFields[0].label || pkg.idLabel;
             }
             if (remoteItem.active === false && pkg.active !== false) {
               pkg.active = false;
@@ -4240,12 +4280,15 @@
           await persistDynamicStoreConfig();
           showToast(`تمت مزامنة الكتالوج: تحديث ${updatedCount} سعر وإيقاف ${disabledCount} باقة متوقفة من المصدر.`);
         } else {
-          showToast(`تم جلب ${json.items.length} منتج من كتالوج ${prov.name}.`);
+          showToast(`تم جلب ${json.items.length} منتج فعلي من كتالوج ${prov.name}.`);
         }
       } catch (err) {
         providerCatalogBuffers[providerId] = {
+          ...prevBuf,
           loading: false,
           items: [],
+          searchQuery,
+          selectedCategoryId: categoryId,
           error: err.message || 'تعذر جلب الكتالوج'
         };
         showToast(err.message || 'تعذر جلب الكتالوج');
@@ -4283,6 +4326,7 @@
         );
         if (existsAlready) return;
 
+        const extractedFields = Array.isArray(item.inputFields) ? item.inputFields : [];
         window.__hayaDynamicPackages.push({
           id: generateLocalId('pkg'),
           subCategoryId: targetSubCatId,
@@ -4291,10 +4335,11 @@
           title: item.name,
           subText: item.subCategory || item.category || 'تسليم فوري',
           basePrice: Number(item.basePrice || 0),
-          providerCurrency: prov.currency || 'USD',
+          providerCurrency: 'USD',
           active: item.active !== false,
-          requiresPlayerId: Boolean(item.requiresPlayerId),
-          idLabel: item.idLabel || 'معرّف الحساب / Player ID',
+          requiresPlayerId: extractedFields.length > 0 || Boolean(item.requiresPlayerId),
+          idLabel: extractedFields[0]?.label || item.idLabel || 'معرّف الحساب / Player ID',
+          inputFields: extractedFields,
           customMarginType: 'inherit',
           customMarginVal: 0
         });
@@ -4356,14 +4401,12 @@
       }).join('');
 
       let catalogTreeHtml = '';
-      if (catBuf.loading) {
-        catalogTreeHtml = `<div style="color:#93c5fd; font-size:0.82rem; padding:0.6rem;">جارٍ سحب وتصنيف كتالوج المنتجات من ${prov.name}...</div>`;
-      } else if (catBuf.error) {
-        catalogTreeHtml = `<div class="provider-alert-low">${catBuf.error}</div>`;
-      } else if (Array.isArray(catBuf.items) && catBuf.items.length > 0) {
-        // تجميع المنتجات حسب التصنيف ثم التصنيف الفرعي
+      const hasCatalogPanel = catBuf.loading || catBuf.error || Array.isArray(catBuf.items) || (Array.isArray(catBuf.categories) && catBuf.categories.length > 0);
+      if (hasCatalogPanel) {
+        const remoteCats = Array.isArray(catBuf.categories) ? catBuf.categories : [];
+        const itemsArr = Array.isArray(catBuf.items) ? catBuf.items : [];
         const grouped = {};
-        catBuf.items.forEach(item => {
+        itemsArr.forEach(item => {
           const catKey = item.category || 'تصنيف عام';
           const subKey = item.subCategory ? ` — ${item.subCategory}` : '';
           const fullGroup = `${catKey}${subKey}`;
@@ -4373,35 +4416,61 @@
 
         catalogTreeHtml = `
           <div style="background:#070b15; border:1px solid #2d3b59; border-radius:10px; padding:0.75rem; margin-top:0.7rem;">
-            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.6rem;">
-              <strong style="color:#34d399; font-size:0.84rem;">كتالوج ${prov.name} (${catBuf.items.length} منتج مقسّم حسب الفئات):</strong>
-              <div style="display:flex; gap:0.45rem; align-items:center; flex-wrap:wrap;">
-                <select id="importTargetSubCat_${prov.id}" class="admin-mini-select" style="margin-bottom:0; min-width:210px;">
-                  ${subCatsOptions || '<option value="">أنشئ قسماً فرعياً أولاً بالأسفل</option>'}
+            <div style="display:flex; gap:0.45rem; flex-wrap:wrap; margin-bottom:0.65rem; align-items:center;">
+              <input type="text" id="catalogSearchInput_${prov.id}" class="admin-mini-input" style="margin-bottom:0; flex:1; min-width:190px;" value="${String(catBuf.searchQuery || '').replace(/"/g, '&quot;')}" placeholder="ابحث باسم المنتج الفعلي (مثال: PUBG, Free Fire, iTunes)..." onkeydown="if(event.key==='Enter'){event.preventDefault();adminFetchProviderCatalog('${prov.id}');}" />
+              ${remoteCats.length ? `
+                <select id="catalogCategoryFilter_${prov.id}" class="admin-mini-select" style="margin-bottom:0; min-width:170px;" onchange="adminFetchProviderCatalog('${prov.id}', { searchQuery: '', categoryId: this.value })">
+                  <option value="">-- تصفية حسب فئة المزود --</option>
+                  ${remoteCats.map(rc => `<option value="${String(rc.id).replace(/"/g, '&quot;')}" ${String(catBuf.selectedCategoryId) === String(rc.id) ? 'selected' : ''}>${rc.name}</option>`).join('')}
                 </select>
-                <button type="button" class="buy-btn" style="padding:0.45rem 0.85rem; width:auto;" onclick="adminImportSelectedCatalogItems('${prov.id}')">استيراد المحدد فقط</button>
-              </div>
+              ` : ''}
+              <button type="button" class="btn-balance-buy" style="padding:0.45rem 0.8rem; font-size:0.78rem;" onclick="adminFetchProviderCatalog('${prov.id}')">بحث / جلب البضائع</button>
             </div>
-            ${Object.entries(grouped).map(([groupName, items], gIdx) => `
-              <div class="catalog-tree-group">
-                <div class="catalog-tree-head" onclick="document.getElementById('catGrp_${prov.id}_${gIdx}').style.display = document.getElementById('catGrp_${prov.id}_${gIdx}').style.display === 'none' ? 'block' : 'none'">
-                  <span>📁 ${groupName} (${items.length} باقة)</span>
-                  <span style="font-size:0.74rem; color:#93c5fd;">فتح / طي ▾</span>
-                </div>
-                <div class="catalog-tree-body" id="catGrp_${prov.id}_${gIdx}">
-                  ${items.map(it => `
-                    <label class="catalog-pkg-row" style="cursor:pointer;">
-                      <span style="display:flex; align-items:center; gap:0.45rem;">
-                        <input type="checkbox" class="cat-import-chk-${prov.id}" value="${String(it.externalId).replace(/"/g, '&quot;')}" />
-                        <span style="color:#fff; font-weight:700;">${it.name}</span>
-                        ${!it.active ? '<span class="pkg-inactive-badge">متوقف من المصدر</span>' : ''}
-                      </span>
-                      <span style="color:#fbbf24; font-weight:800;">${Number(it.basePrice || 0).toFixed(3)} ${prov.currency || 'USD'}</span>
-                    </label>
-                  `).join('')}
+
+            ${catBuf.loading ? `<div style="color:#93c5fd; font-size:0.82rem; padding:0.5rem;">جارٍ سحب البضائع الفعلية من ${prov.name} (بالعربي والدولار)...</div>` : ''}
+            ${catBuf.error ? `<div class="provider-alert-low">${catBuf.error}</div>` : ''}
+
+            ${!catBuf.loading && !catBuf.error && itemsArr.length === 0 ? `
+              <div style="color:#fbbf24; font-size:0.8rem; padding:0.45rem;">لم تظهر بضائع في هذه الفئة؛ اكتب اسم اللعبة أو البطاقة في خانة البحث أعلاه (مثل PUBG أو Free Fire) واضغط بحث.</div>
+            ` : ''}
+
+            ${!catBuf.loading && itemsArr.length > 0 ? `
+              <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.6rem;">
+                <strong style="color:#34d399; font-size:0.84rem;">البضائع الفعلية المتوفرة (${itemsArr.length} منتج بالدولار):</strong>
+                <div style="display:flex; gap:0.45rem; align-items:center; flex-wrap:wrap;">
+                  <select id="importTargetSubCat_${prov.id}" class="admin-mini-select" style="margin-bottom:0; min-width:210px;">
+                    ${subCatsOptions || '<option value="">أنشئ قسماً فرعياً أولاً بالأسفل</option>'}
+                  </select>
+                  <button type="button" class="buy-btn" style="padding:0.45rem 0.85rem; width:auto;" onclick="adminImportSelectedCatalogItems('${prov.id}')">استيراد المحدد فقط</button>
                 </div>
               </div>
-            `).join('')}
+              ${Object.entries(grouped).map(([groupName, items], gIdx) => `
+                <div class="catalog-tree-group">
+                  <div class="catalog-tree-head" onclick="document.getElementById('catGrp_${prov.id}_${gIdx}').style.display = document.getElementById('catGrp_${prov.id}_${gIdx}').style.display === 'none' ? 'block' : 'none'">
+                    <span>📁 ${groupName} (${items.length} باقة)</span>
+                    <span style="font-size:0.74rem; color:#93c5fd;">فتح / طي ▾</span>
+                  </div>
+                  <div class="catalog-tree-body" id="catGrp_${prov.id}_${gIdx}">
+                    ${items.map(it => {
+                      const fieldsHint = Array.isArray(it.inputFields) && it.inputFields.length
+                        ? ` <span style="font-size:0.7rem; color:#93c5fd;">[${it.inputFields.map(f => f.key).join(', ')}]</span>`
+                        : '';
+                      return `
+                        <label class="catalog-pkg-row" style="cursor:pointer;">
+                          <span style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
+                            <input type="checkbox" class="cat-import-chk-${prov.id}" value="${String(it.externalId).replace(/"/g, '&quot;')}" />
+                            <span style="color:#fff; font-weight:700;">${it.name}</span>
+                            ${fieldsHint}
+                            ${!it.active ? '<span class="pkg-inactive-badge">متوقف من المصدر</span>' : ''}
+                          </span>
+                          <span style="color:#fbbf24; font-weight:800;">${Number(it.basePrice || 0).toFixed(3)} USD</span>
+                        </label>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              `).join('')}
+            ` : ''}
           </div>
         `;
       }
@@ -4542,6 +4611,8 @@
       document.getElementById('editSubCatIdInput').value = '';
       document.getElementById('subCatNameInput').value = '';
       document.getElementById('subCatDescInput').value = '';
+      if (document.getElementById('subCatMarginTypeInput')) document.getElementById('subCatMarginTypeInput').value = 'inherit';
+      if (document.getElementById('subCatMarginValInput')) document.getElementById('subCatMarginValInput').value = '0';
       document.getElementById('subCatImageFileInput').value = '';
       document.getElementById('subCatImageUrlInput').value = '';
     };
@@ -4553,6 +4624,8 @@
       document.getElementById('subCatParentSelect').value = sub.categoryId;
       document.getElementById('subCatNameInput').value = sub.name || '';
       document.getElementById('subCatDescInput').value = sub.description || '';
+      if (document.getElementById('subCatMarginTypeInput')) document.getElementById('subCatMarginTypeInput').value = sub.marginType || 'inherit';
+      if (document.getElementById('subCatMarginValInput')) document.getElementById('subCatMarginValInput').value = String(sub.marginVal ?? 0);
       document.getElementById('subCatImageUrlInput').value = sub.imageUrl && !sub.imageUrl.startsWith('data:') ? sub.imageUrl : '';
       showToast(`وضع تعديل القسم الفرعي: ${sub.name}`);
     };
@@ -4562,6 +4635,8 @@
       const categoryId = String(document.getElementById('subCatParentSelect')?.value || '').trim();
       const name = String(document.getElementById('subCatNameInput')?.value || '').trim();
       const description = String(document.getElementById('subCatDescInput')?.value || '').trim();
+      const marginType = String(document.getElementById('subCatMarginTypeInput')?.value || 'inherit');
+      const marginVal = Number(document.getElementById('subCatMarginValInput')?.value || 0);
       const urlInput = String(document.getElementById('subCatImageUrlInput')?.value || '').trim();
       const fileInput = document.getElementById('subCatImageFileInput')?.files?.[0] || null;
 
@@ -4585,6 +4660,8 @@
           existing.categoryId = categoryId;
           existing.name = name;
           existing.description = description;
+          existing.marginType = marginType;
+          existing.marginVal = Number.isFinite(marginVal) ? marginVal : 0;
           if (imageUrl) existing.imageUrl = imageUrl;
         }
       } else {
@@ -4593,13 +4670,15 @@
           categoryId,
           name,
           description: description || 'تسليم فوري ومباشر',
+          marginType,
+          marginVal: Number.isFinite(marginVal) ? marginVal : 0,
           imageUrl: imageUrl || ''
         });
       }
 
       resetSubCategoryForm();
       await persistDynamicStoreConfig();
-      showToast('تم حفظ القسم الفرعي وصورته بنجاح.');
+      showToast('تم حفظ القسم الفرعي وهامش الربح وصورته بنجاح.');
     };
 
     window.adminDeleteSubCategory = async function (subId) {
@@ -4858,11 +4937,20 @@
       const finalPrice = computeDynamicPackageFinalUsd(pk);
       const priceStr = `${finalPrice.toFixed(2)}$`;
 
+      const dynFields = Array.isArray(pk.inputFields) && pk.inputFields.length > 0
+        ? pk.inputFields
+        : (pk.requiresPlayerId ? [{
+            key: 'player_id',
+            label: pk.idLabel || 'معرّف الحساب / Player ID',
+            placeholder: 'أدخل رقم الـ ID هنا بدقة...',
+            required: true
+          }] : []);
+
       activeBrand = {
         id: sub?.id || pk.subCategoryId,
         name: sub?.name || 'قسم رقمي',
-        needId: Boolean(pk.requiresPlayerId),
-        idLabel: pk.idLabel || 'معرّف الحساب / Player ID',
+        needId: dynFields.length > 0,
+        idLabel: dynFields[0]?.label || 'معرّف الحساب / Player ID',
         isDynamicSubCategory: true
       };
       activePackage = {
@@ -4871,12 +4959,26 @@
         price: priceStr,
         quotedFinalPrice: finalPrice,
         isDynamicPackage: true,
-        dynamicPkgRef: pk
+        dynamicPkgRef: pk,
+        dynamicFieldsSpec: dynFields
       };
 
       setPriceRefreshAlert(false);
       setCountryUnavailableAlert(false);
       document.getElementById('mCountryBox').style.display = 'none';
+      if (document.getElementById('mDynamicFieldsBox')) {
+        document.getElementById('mDynamicFieldsBox').style.display = 'none';
+        document.getElementById('mDynamicFieldsBox').innerHTML = '';
+      }
+      if (document.getElementById('mDynPriceAlertBox')) {
+        document.getElementById('mDynPriceAlertBox').style.display = 'none';
+      }
+      const dynAlert = document.getElementById('mDynPriceAlertBox');
+      if (dynAlert) {
+        dynAlert.style.display = 'none';
+        dynAlert.innerText = '';
+      }
+
       document.getElementById('mTitle').innerText = `تأكيد الطلب — ${activeBrand.name}`;
       document.getElementById('mPkgName').innerText = `الباقة: ${pk.title} — السعر النهائي: ${priceStr}`;
 
@@ -4887,12 +4989,20 @@
       }
 
       const idBox = document.getElementById('mIdBox');
-      if (pk.requiresPlayerId) {
-        idBox.style.display = 'block';
-        document.getElementById('mIdLabel').innerText = pk.idLabel || 'معرّف الحساب / Player ID:';
-        document.getElementById('mPlayerId').value = '';
-      } else {
-        idBox.style.display = 'none';
+      const dynFieldsBox = document.getElementById('mDynamicFieldsBox');
+      idBox.style.display = 'none';
+
+      if (dynFields.length > 0 && dynFieldsBox) {
+        dynFieldsBox.style.display = 'block';
+        dynFieldsBox.innerHTML = dynFields.map((f, idx) => `
+          <div style="margin-bottom:0.55rem;">
+            <label for="mDynInput_${idx}">${f.label}${f.required !== false ? ' *' : ''}:</label>
+            <input type="text" id="mDynInput_${idx}" data-field-key="${String(f.key).replace(/"/g, '&quot;')}" data-field-label="${String(f.label).replace(/"/g, '&quot;')}" data-required="${f.required !== false ? '1' : '0'}" placeholder="${String(f.placeholder || `أدخل ${f.label}...`).replace(/"/g, '&quot;')}" />
+          </div>
+        `).join('');
+      } else if (dynFieldsBox) {
+        dynFieldsBox.style.display = 'none';
+        dynFieldsBox.innerHTML = '';
       }
 
       document.getElementById('orderModal').style.display = 'flex';
@@ -5444,16 +5554,24 @@
       const pid = document.getElementById("mPlayerId").value.trim() || null;
       if (activePackage.isDynamicPackage && activePackage.dynamicPkgRef) {
         const dynPkg = activePackage.dynamicPkgRef;
-        const dynPrice = computeDynamicPackageFinalUsd(dynPkg);
-        const dynProvider = (window.__hayaDynamicProviders || []).find(p => p.id === dynPkg.providerId);
-        if (!dynProvider) {
-          showToast("المزود المرتبط بهذه الباقة غير متوفر حالياً.");
-          return;
+        const dynPrice = Number(activePackage.quotedFinalPrice || computeDynamicPackageFinalUsd(dynPkg));
+
+        const collectedFields = {};
+        const dynInputs = Array.from(document.querySelectorAll('#mDynamicFieldsBox input[data-field-key]'));
+        for (const inp of dynInputs) {
+          const k = inp.getAttribute('data-field-key');
+          const lbl = inp.getAttribute('data-field-label') || k;
+          const isReq = inp.getAttribute('data-required') === '1';
+          const val = String(inp.value || '').trim();
+          if (isReq && !val) {
+            showToast(`يرجى إدخال ${lbl} المطلوب.`);
+            inp.focus();
+            return;
+          }
+          if (val) collectedFields[k] = val;
         }
-        if (dynPkg.requiresPlayerId && !pid) {
-          showToast("يرجى إدخال معرّف الحساب / Player ID المطلوب.");
-          return;
-        }
+
+        const primaryAccountVal = collectedFields.player_id || Object.values(collectedFields)[0] || pid || null;
 
         const buyBtn = document.getElementById("mBalanceBuyBtn");
         if (buyBtn) buyBtn.disabled = true;
@@ -5476,33 +5594,45 @@
               Authorization: `Bearer ${idToken}`
             },
             body: JSON.stringify({
-              provider: {
-                baseUrl: dynProvider.baseUrl,
-                orderPath: dynProvider.orderPath,
-                authType: dynProvider.authType,
-                envVarName: dynProvider.envVarName
-              },
-              product: {
-                externalId: dynPkg.externalId,
-                title: dynPkg.title
-              },
-              playerId: pid,
-              sellPrice: dynPrice
+              packageId: dynPkg.id,
+              displayedSellPrice: dynPrice,
+              fields: collectedFields,
+              playerId: primaryAccountVal
             })
           });
 
           const orderJson = await orderRes.json().catch(() => ({}));
-          if (!orderRes.ok || !orderJson.ok) {
-            throw new Error(orderJson.error || "تعذر تنفيذ الطلب من المزود حالياً.");
+
+          if (orderJson.priceUpdated && Number.isFinite(Number(orderJson.newSellPrice))) {
+            const updatedSell = Number(orderJson.newSellPrice);
+            activePackage.quotedFinalPrice = updatedSell;
+            activePackage.price = `${updatedSell.toFixed(2)}$`;
+            document.getElementById("mPkgName").innerText = `الباقة: ${dynPkg.title} — السعر النهائي المحدّث: ${updatedSell.toFixed(2)}$`;
+            const alertBox = document.getElementById("mDynPriceAlertBox");
+            if (alertBox) {
+              alertBox.innerText = orderJson.error || `تم تحديث السعر إلى ${updatedSell.toFixed(2)}$، اضغط "شراء من الرصيد" مجدداً للتأكيد.`;
+              alertBox.style.display = "block";
+            }
+            if (activeBrand?.isDynamicSubCategory && activeBrand?.id) {
+              openDynamicSubCategory(activeBrand.id);
+              document.getElementById("orderModal").style.display = "flex";
+            }
+            showToast(`تم تحديث السعر إلى ${updatedSell.toFixed(2)}$ قبل الخصم.`);
+            return;
           }
 
+          if (!orderRes.ok || !orderJson.ok) {
+            throw new Error(orderJson.error || "تعذر تنفيذ الطلب حالياً، يرجى المحاولة مرة أخرى.");
+          }
+
+          const finalCharged = Number(orderJson.chargedPrice || dynPrice);
           if (Number.isFinite(Number(orderJson.newBalance))) {
             document.getElementById("navBalanceVal").innerText = Number(orderJson.newBalance).toFixed(2);
           }
 
           const deliveryInfo = orderJson.serialOrPin
             ? `الكود / البطاقة: ${orderJson.serialOrPin}`
-            : (pid ? `تم التنفيذ للحساب: ${pid}` : "تم تنفيذ الطلب بنجاح");
+            : (primaryAccountVal ? `تم الشحن للحساب: ${primaryAccountVal}` : "تم تنفيذ الطلب بنجاح");
 
           await addDoc(collection(db, "orders"), {
             userId: user.uid,
@@ -5511,17 +5641,27 @@
             brandId: activeBrand.id,
             brandName: activeBrand.name,
             packageTitle: dynPkg.title,
-            price: dynPrice,
-            playerId: pid,
-            providerId: dynProvider.id,
-            providerOrderId: orderJson.providerOrderId || "",
+            price: finalCharged,
+            playerId: primaryAccountVal,
+            externalOrderRef: orderJson.orderRef || "",
+            serialOrPin: orderJson.serialOrPin || "",
             deliveryData: deliveryInfo,
             status: "completed",
             createdAt: new Date().toISOString()
           });
 
-          showToast(orderJson.serialOrPin ? `تم الشراء بنجاح! الكود: ${orderJson.serialOrPin}` : "تم تنفيذ طلبك بنجاح!");
           closeModal();
+
+          if (orderJson.serialOrPin) {
+            alert(`تم تنفيذ طلبك بنجاح!
+
+الكود / البطاقة الرقمية:
+${orderJson.serialOrPin}
+
+(تم حفظ الكود في سجل طلباتك أيضاً)`);
+          } else {
+            showToast("تم تنفيذ طلبك وشحن الباقة بنجاح!");
+          }
         } catch (err) {
           showToast(err.message || "تعذر إتمام عملية الشراء.");
         } finally {
@@ -6071,6 +6211,7 @@
               <div style="font-size:0.78rem; color:#94a3b8;">${o.deliveryData || ""}</div>
             </div>
             <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
+              ${o.serialOrPin ? `<button type="button" class="copy-mini-btn" onclick="navigator.clipboard?.writeText('${String(o.serialOrPin).replace(/'/g, "\'")}');showToast('تم نسخ الكود!');">نسخ الكود</button>` : ""}
               ${isSmsOrder ? `<button type="button" class="copy-mini-btn" onclick="openExistingSmsOrder('${o.activationId || o.id}', '${safePhone}', '${safeCode}', '${safeTitle}', '${safeCountry}', ${Number(o.price || 0)}, ${isRefunded})">فتح الرقم والكود</button>` : ""}
               ${formatOrderStatusText(o.status || "pending")}
             </div>
