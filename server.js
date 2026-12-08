@@ -489,35 +489,65 @@ function extractFoxBalanceValue(rawData) {
   return { balance: Number.isFinite(bal) ? bal : 0, currency };
 }
 
+function extractAnyFoxArray(raw, depth = 0) {
+  if (!raw || depth > 4) return [];
+  if (Array.isArray(raw)) return raw;
+  for (const k of ['products', 'items', 'data', 'categories', 'results', 'list', 'records']) {
+    if (Array.isArray(raw[k]) && raw[k].length) return raw[k];
+  }
+  if (typeof raw === 'object') {
+    for (const v of Object.values(raw)) {
+      if (Array.isArray(v) && v.length && typeof v[0] === 'object') return v;
+      if (v && typeof v === 'object') {
+        const sub = extractAnyFoxArray(v, depth + 1);
+        if (sub.length) return sub;
+      }
+    }
+  }
+  return [];
+}
+
 function normalizeFoxProductsList(rawData) {
-  const list = Array.isArray(rawData?.products)
-    ? rawData.products
-    : (Array.isArray(rawData?.data) ? rawData.data : (Array.isArray(rawData) ? rawData : []));
+  const list = extractAnyFoxArray(rawData);
 
   return list
     .map((p, idx) => {
-      const id = String(p?.id ?? p?.product_id ?? p?.code ?? `fox_${idx + 1}`).trim();
-      const name = String(p?.name || p?.title || p?.product_name || '').trim();
+      if (!p || typeof p !== 'object') return null;
+      const id = String(p?.id ?? p?.product_id ?? p?.productId ?? p?.code ?? p?.slug ?? `fox_${idx + 1}`).trim();
+      const name = String(p?.name || p?.title || p?.product_name || p?.productName || p?.label || '').trim();
       if (!name) return null;
-      const category = String(p?.category || p?.type || p?.group || 'digital').trim();
-      const image = String(p?.image || p?.img || p?.icon || p?.thumbnail || '').trim();
+      const category = String(
+        p?.category?.name || p?.categoryName || p?.category_name || p?.category || p?.type || p?.group || 'digital'
+      ).trim();
+      const image = String(
+        p?.image || p?.image_url || p?.imageUrl || p?.img || p?.icon || p?.thumbnail || p?.logo || ''
+      ).trim();
       const rawItems = Array.isArray(p?.items)
         ? p.items
         : (Array.isArray(p?.packages) ? p.packages : (Array.isArray(p?.denominations) ? p.denominations : []));
 
-      const items = rawItems
+      let items = rawItems
         .map((it, iIdx) => {
-          const price = Number(it?.price ?? it?.cost ?? it?.amount ?? it?.basePrice ?? 0);
+          if (!it || typeof it !== 'object') return null;
+          const price = Number(it?.price ?? it?.cost ?? it?.amount ?? it?.basePrice ?? it?.unitPrice ?? 0);
           if (!Number.isFinite(price) || price <= 0) return null;
           return {
-            id: String(it?.id ?? it?.item_id ?? it?.code ?? `${id}_item_${iIdx + 1}`).trim(),
+            id: String(it?.id ?? it?.item_id ?? it?.itemId ?? it?.code ?? `${id}_item_${iIdx + 1}`).trim(),
             name: String(it?.name || it?.title || it?.label || `${name} - باقة ${iIdx + 1}`).trim(),
             price
           };
         })
         .filter(Boolean);
 
-      if (!items.length) return null;
+      if (!items.length) {
+        const singlePrice = Number(p?.price ?? p?.cost ?? p?.amount ?? p?.minPrice ?? p?.min_price ?? 0);
+        if (Number.isFinite(singlePrice) && singlePrice > 0) {
+          items = [{ id: `${id}_default`, name, price: singlePrice }];
+        } else {
+          items = [{ id: `${id}_pkg_1`, name: `${name} - باقة`, price: 1 }];
+        }
+      }
+
       return { id, name, category, image, items };
     })
     .filter(Boolean);
@@ -609,15 +639,35 @@ app.get('/api/foxreload/balance', async (req, res) => {
 
 app.get('/api/foxreload/catalog', async (req, res) => {
   try {
-    const isFresh = foxCatalogCache.products.length > 0 && (Date.now() - foxCatalogCache.fetchedAt) < 10 * 60 * 1000;
+    const forceRefresh = req.query?.refresh === '1' || req.query?.refresh === 'true' || req.query?.popular === '1';
+    const isFresh = !forceRefresh && foxCatalogCache.products.length > 0 && (Date.now() - foxCatalogCache.fetchedAt) < 10 * 60 * 1000;
     const page = Math.max(1, Number(req.query?.page || 1) || 1);
     const limit = Math.min(200, Math.max(1, Number(req.query?.limit || 40) || 40));
     const hasPaginationParams = req.query?.page !== undefined || req.query?.limit !== undefined;
 
     let products = foxCatalogCache.products;
     if (!isFresh || !products.length) {
-      const data = await foxReloadFetch('/products/', 'GET', null, ['/products', '/categories/']);
+      let data = await foxReloadFetch('/products/?limit=100', 'GET', null, ['/products/', '/products', '/categories/?limit=100', '/categories/']).catch(() => null);
       products = normalizeFoxProductsList(data);
+
+      // If categories were returned without nested items, fetch products per category
+      if (products.length && !Array.isArray(data?.products)) {
+        const cats = extractAnyFoxArray(data).slice(0, 25);
+        const merged = [];
+        for (const c of cats) {
+          const cid = c?.id ?? c?.category_id ?? c?.slug;
+          if (!cid) continue;
+          const cProdsRaw = await foxReloadFetch(`/categories/${encodeURIComponent(String(cid))}/products?limit=100`, 'GET').catch(() => null);
+          const cNorm = normalizeFoxProductsList(cProdsRaw);
+          if (cNorm.length) {
+            merged.push(...cNorm);
+          } else {
+            merged.push(...normalizeFoxProductsList({ products: [c] }));
+          }
+        }
+        if (merged.length) products = merged;
+      }
+
       if (products.length) {
         foxCatalogCache.products = products;
         foxCatalogCache.fetchedAt = Date.now();
