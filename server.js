@@ -780,7 +780,7 @@ function buildProviderAuthHeaders(authType, apiKey) {
   const headers = {
     Accept: 'application/json',
     'Content-Type': 'application/json',
-    'X-Language': 'ar',
+    'X-Language': 'en',
     'X-Currency': 'usd'
   };
   const mode = String(authType || 'bearer').toLowerCase();
