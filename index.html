@@ -890,6 +890,142 @@
       text-align: center; padding: 1.3rem 1rem; border-top: 1px solid var(--border);
       color: var(--muted); font-size: 0.82rem; background: var(--surface);
     }
+  
+    /* === إضافات لوحة التحكم المتكاملة (المزودين، الأقسام، استيراد الكتالوج) === */
+    .admin-master-box {
+      margin-top: 1.1rem;
+      background: var(--card);
+      border: 1px solid rgba(59, 130, 246, 0.45);
+      border-radius: 14px;
+      padding: 1rem;
+    }
+    .admin-master-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      padding-bottom: 0.65rem;
+      margin-bottom: 0.85rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .admin-master-header h4 {
+      color: #60a5fa;
+      font-size: 1.02rem;
+      margin: 0;
+    }
+    .provider-tabs-bar {
+      display: flex;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.85rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .provider-tab-btn {
+      background: #0b101d;
+      border: 1px solid #2d3b59;
+      color: #cbd5e1;
+      padding: 0.45rem 0.85rem;
+      border-radius: 9px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .provider-tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .provider-status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      background: #10b981;
+    }
+    .provider-status-dot.low {
+      background: #ef4444;
+    }
+    .provider-workspace {
+      background: #0b101d;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 0.9rem;
+    }
+    .catalog-tree-group {
+      background: #070b15;
+      border: 1px solid #25334f;
+      border-radius: 10px;
+      margin-bottom: 0.65rem;
+      overflow: hidden;
+    }
+    .catalog-tree-head {
+      background: #0f172a;
+      padding: 0.55rem 0.8rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: #fbbf24;
+    }
+    .catalog-tree-body {
+      padding: 0.6rem 0.8rem;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+    .catalog-pkg-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.42rem 0.5rem;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      font-size: 0.79rem;
+    }
+    .catalog-pkg-row:last-child {
+      border-bottom: none;
+    }
+    .cat-tree-card {
+      background: #0b101d;
+      border: 1px solid #25334f;
+      border-radius: 10px;
+      padding: 0.7rem;
+      margin-bottom: 0.65rem;
+    }
+    .cat-thumb-preview {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      object-fit: cover;
+      background: #1e293b;
+      border: 1px solid rgba(255,255,255,0.2);
+      flex-shrink: 0;
+    }
+    .pkg-inactive-badge {
+      display: inline-block;
+      background: rgba(239, 68, 68, 0.18);
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      color: #fca5a5;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 0.12rem 0.5rem;
+      border-radius: 999px;
+    }
+    .dynamic-section-block {
+      margin-bottom: 1.8rem;
+    }
+    .admin-inline-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.55rem;
+    }
+
   </style>
 </head>
 <body>
@@ -1049,6 +1185,97 @@
           </div>
         </div>
 
+
+        <!-- 1. إدارة المزودين الخارجيين واستيراد الكتالوج (معزولة بالكامل عن 5sim) -->
+        <div class="admin-master-box" id="adminDynamicProvidersSection">
+          <div class="admin-master-header">
+            <h4>1. إدارة المزودين الخارجيين واستيراد الكتالوج (API Providers)</h4>
+            <span style="font-size:0.76rem; color:#93c5fd;">مفاتيح الربط تُقرأ من متغيرات البيئة في Render فقط (_API_KEY)</span>
+          </div>
+
+          <div class="admin-inline-grid" style="margin-bottom:0.65rem;">
+            <input type="text" id="newProviderNameInput" class="admin-mini-input" style="margin-bottom:0;" placeholder="اسم المزود (مثال: ReloadFox)" />
+            <input type="text" id="newProviderUrlInput" class="admin-mini-input" style="margin-bottom:0;" placeholder="رابط الـ API الأساسي (https://api.example.com)" />
+            <input type="text" id="newProviderEnvVarInput" class="admin-mini-input" style="margin-bottom:0; direction:ltr;" placeholder="اسم المتغير (مثال: RELOADFOX_API_KEY)" />
+            <select id="newProviderAuthTypeInput" class="admin-mini-select" style="margin-bottom:0;">
+              <option value="bearer">نوع المصادقة: Bearer Token</option>
+              <option value="x-api-key">Header: X-API-Key</option>
+              <option value="api-token">Header: api-token</option>
+              <option value="query">Query Param (?api_key=...)</option>
+            </select>
+          </div>
+          <div class="admin-inline-grid" style="margin-bottom:0.65rem;">
+            <input type="text" id="newProviderCatalogPathInput" class="admin-mini-input" style="margin-bottom:0; direction:ltr;" value="/products" placeholder="مسار الكتالوج (مثال: /products)" />
+            <input type="text" id="newProviderBalancePathInput" class="admin-mini-input" style="margin-bottom:0; direction:ltr;" value="/balance" placeholder="مسار الرصيد (مثال: /balance)" />
+            <input type="text" id="newProviderOrderPathInput" class="admin-mini-input" style="margin-bottom:0; direction:ltr;" value="/order" placeholder="مسار الطلب (مثال: /order)" />
+            <select id="newProviderCurrencyInput" class="admin-mini-select" style="margin-bottom:0;">
+              <option value="USD">عملة المزود: دولار ($)</option>
+              <option value="SYP">عملة المزود: ليرة سورية (ل.س)</option>
+            </select>
+          </div>
+          <div class="admin-inline-grid" style="margin-bottom:0.75rem;">
+            <select id="newProviderMarginTypeInput" class="admin-mini-select" style="margin-bottom:0;">
+              <option value="percent">هامش الربح: نسبة مئوية (%)</option>
+              <option value="fixed">هامش الربح: مبلغ ثابت ($)</option>
+            </select>
+            <input type="number" id="newProviderMarginValInput" class="admin-mini-input" style="margin-bottom:0;" step="0.01" min="0" value="10" placeholder="قيمة هامش الربح" />
+            <input type="number" id="newProviderLowBalInput" class="admin-mini-input" style="margin-bottom:0;" step="0.1" min="0" value="5" placeholder="حد تنبيه انخفاض الرصيد ($)" />
+            <button type="button" class="buy-btn" onclick="adminAddDynamicProvider()">+ إضافة وحفظ المزود</button>
+          </div>
+
+          <div class="provider-tabs-bar" id="dynamicProvidersTabsBar"></div>
+          <div id="dynamicProviderWorkspaceContainer"></div>
+        </div>
+
+        <!-- 2. إدارة الأقسام الرئيسية والأقسام الفرعية والصور والباقات وتبديل المزود -->
+        <div class="admin-master-box" id="adminDynamicCategoriesSection">
+          <div class="admin-master-header">
+            <h4>2. إدارة الأقسام الرئيسية والفرعية والصور والمنتجات المستوردة</h4>
+            <span style="font-size:0.76rem; color:#fcd34d;">تحكم كامل بالأقسام والصور اليدوية وتبديل مزود أي باقة</span>
+          </div>
+
+          <div class="admin-grid-2" style="margin-top:0; margin-bottom:0.85rem;">
+            <div class="admin-card-sub">
+              <h4>إضافة / تعديل قسم رئيسي</h4>
+              <input type="hidden" id="editMainCatIdInput" value="" />
+              <input type="text" id="mainCatNameInput" class="admin-mini-input" placeholder="اسم القسم الرئيسي (مثال: شحن الألعاب المباشر)" />
+              <input type="text" id="mainCatSubtitleInput" class="admin-mini-input" placeholder="وصف مختصر للقسم (اختياري)" />
+              <div class="admin-inline-grid" style="margin-bottom:0.55rem;">
+                <select id="mainCatMarginTypeInput" class="admin-mini-select" style="margin-bottom:0;">
+                  <option value="inherit">هامش ربح القسم: حسب المزود</option>
+                  <option value="percent">نسبة مئوية خاصة بالقسم (%)</option>
+                  <option value="fixed">مبلغ ثابت خاص بالقسم ($)</option>
+                </select>
+                <input type="number" id="mainCatMarginValInput" class="admin-mini-input" style="margin-bottom:0;" step="0.01" min="0" value="0" placeholder="قيمة الهامش" />
+              </div>
+              <label style="font-size:0.75rem; color:#cbd5e1; display:block; margin-bottom:0.25rem;">صورة القسم الرئيسي (رفع من الجهاز أو رابط):</label>
+              <input type="file" id="mainCatImageFileInput" class="admin-mini-input" accept="image/*" />
+              <input type="text" id="mainCatImageUrlInput" class="admin-mini-input" placeholder="أو رابط صورة مباشر (https://...)" />
+              <div style="display:flex; gap:0.45rem;">
+                <button type="button" class="buy-btn" onclick="adminSaveMainCategory()">حفظ القسم الرئيسي</button>
+                <button type="button" class="btn-cancel" style="padding:0.45rem 0.75rem;" onclick="resetMainCategoryForm()">إلغاء التعديل</button>
+              </div>
+            </div>
+
+            <div class="admin-card-sub">
+              <h4>إضافة / تعديل قسم فرعي / تطبيق / لعبة</h4>
+              <input type="hidden" id="editSubCatIdInput" value="" />
+              <select id="subCatParentSelect" class="admin-mini-select"></select>
+              <input type="text" id="subCatNameInput" class="admin-mini-input" placeholder="اسم القسم الفرعي / التطبيق (مثال: ببجي موبايل)" />
+              <input type="text" id="subCatDescInput" class="admin-mini-input" placeholder="وصف طريقة التسليم (مثال: شحن فوري عبر ID)" />
+              <label style="font-size:0.75rem; color:#cbd5e1; display:block; margin-bottom:0.25rem;">صورة القسم الفرعي / التطبيق (يدوية بالكامل):</label>
+              <input type="file" id="subCatImageFileInput" class="admin-mini-input" accept="image/*" />
+              <input type="text" id="subCatImageUrlInput" class="admin-mini-input" placeholder="أو رابط صورة مباشر (https://...)" />
+              <div style="display:flex; gap:0.45rem;">
+                <button type="button" class="buy-btn" onclick="adminSaveSubCategory()">حفظ القسم الفرعي</button>
+                <button type="button" class="btn-cancel" style="padding:0.45rem 0.75rem;" onclick="resetSubCategoryForm()">إلغاء التعديل</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="adminCategoriesTreeContainer"></div>
+        </div>
+
         <div class="users-admin-box">
           <div class="users-admin-head">
             <h4>سجل مشتريات الزبائن (<span id="adminOrdersCount">0</span>)</h4>
@@ -1103,6 +1330,8 @@
         </div>
         <a href="https://wa.me/16073712916?text=مرحباً،%20أرغب%20بحجز%20المساحة%20الإعلانية%20الوسطى" target="_blank" class="ad-mid-btn" id="midAdBtn">تواصل للإعلان</a>
       </div>
+
+      <div id="dynamicStorefrontSections"></div>
 
       <div id="sec-game" class="section-block">
         <div class="section-head">
@@ -3688,7 +3917,988 @@
       document.getElementById('topupModal').style.display = 'none';
     }
 
-    initPwaSupport();
+
+    // =========================================================================
+    // [جديد] نظام إدارة المزودين الخارجيين والأقسام والكتالوج (معزول عن 5sim)
+    // =========================================================================
+    const ENV_VAR_STRICT_REGEX = /^[A-Z0-9_]+_API_KEY$/;
+    window.__hayaDynamicProviders = [];
+    window.__hayaDynamicCategories = [];
+    window.__hayaDynamicSubCategories = [];
+    window.__hayaDynamicPackages = [];
+    let selectedAdminProviderId = '';
+    let providerCatalogBuffers = {};
+    let providerBalanceStatus = {};
+
+    function generateLocalId(prefix) {
+      return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    }
+
+    function fileToCompressedDataUrl(file, maxDim = 320, quality = 0.82) {
+      return new Promise((resolve, reject) => {
+        if (!file) return resolve('');
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) {
+                h = Math.round((h * maxDim) / w);
+                w = maxDim;
+              } else {
+                w = Math.round((w * maxDim) / h);
+                h = maxDim;
+              }
+            }
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/webp', quality));
+          };
+          img.onerror = () => reject(new Error('تعذر قراءة الصورة المختارة.'));
+          img.src = ev.target.result;
+        };
+        reader.onerror = () => reject(new Error('فشل تحميل ملف الصورة.'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function computeDynamicPackageFinalUsd(pkg) {
+      if (!pkg) return 0;
+      const provider = window.__hayaDynamicProviders.find(p => p.id === pkg.providerId);
+      const subCat = window.__hayaDynamicSubCategories.find(s => s.id === pkg.subCategoryId);
+      const mainCat = subCat ? window.__hayaDynamicCategories.find(c => c.id === subCat.categoryId) : null;
+
+      let baseUsd = Number(pkg.basePrice || 0);
+      if (!Number.isFinite(baseUsd) || baseUsd <= 0) return 0;
+
+      const provCurrency = String(pkg.providerCurrency || provider?.currency || 'USD').toUpperCase();
+      if (provCurrency === 'SYP') {
+        const rate = Number(window.__hayaExchangeRate || 11000);
+        baseUsd = rate > 0 ? (baseUsd / rate) : baseUsd;
+      }
+
+      let marginType = 'percent';
+      let marginVal = 0;
+
+      if (pkg.customMarginType && pkg.customMarginType !== 'inherit') {
+        marginType = pkg.customMarginType;
+        marginVal = Number(pkg.customMarginVal || 0);
+      } else if (mainCat && mainCat.marginType && mainCat.marginType !== 'inherit') {
+        marginType = mainCat.marginType;
+        marginVal = Number(mainCat.marginVal || 0);
+      } else if (provider) {
+        marginType = provider.marginType || 'percent';
+        marginVal = Number(provider.marginVal || 0);
+      }
+
+      let finalUsd = baseUsd;
+      if (marginType === 'fixed') {
+        finalUsd = baseUsd + marginVal;
+      } else {
+        finalUsd = baseUsd * (1 + marginVal / 100);
+      }
+      return Number(finalUsd.toFixed(2));
+    }
+
+    async function persistDynamicStoreConfig() {
+      const payload = {
+        providers: window.__hayaDynamicProviders,
+        categories: window.__hayaDynamicCategories,
+        subCategories: window.__hayaDynamicSubCategories,
+        packages: window.__hayaDynamicPackages,
+        updatedAtIso: new Date().toISOString()
+      };
+      if (typeof window.__hayaSaveDynamicCatalogToDb === 'function') {
+        await window.__hayaSaveDynamicCatalogToDb(payload);
+      }
+      renderDynamicStorefront();
+      renderAdminDynamicProvidersUI();
+      renderAdminCategoriesTree();
+    }
+
+    window.adminAddDynamicProvider = async function () {
+      const name = String(document.getElementById('newProviderNameInput')?.value || '').trim();
+      const baseUrl = String(document.getElementById('newProviderUrlInput')?.value || '').trim().replace(/\/+$/, '');
+      const envVarName = String(document.getElementById('newProviderEnvVarInput')?.value || '').trim().toUpperCase();
+      const authType = String(document.getElementById('newProviderAuthTypeInput')?.value || 'bearer').trim();
+      const catalogPath = String(document.getElementById('newProviderCatalogPathInput')?.value || '/products').trim();
+      const balancePath = String(document.getElementById('newProviderBalancePathInput')?.value || '/balance').trim();
+      const orderPath = String(document.getElementById('newProviderOrderPathInput')?.value || '/order').trim();
+      const currency = String(document.getElementById('newProviderCurrencyInput')?.value || 'USD').trim();
+      const marginType = String(document.getElementById('newProviderMarginTypeInput')?.value || 'percent').trim();
+      const marginVal = Number(document.getElementById('newProviderMarginValInput')?.value || 0);
+      const lowBalanceThreshold = Number(document.getElementById('newProviderLowBalInput')?.value || 5);
+
+      if (!name || !baseUrl || !envVarName) {
+        showToast('يرجى إدخال اسم المزود ورابط الـ API واسم المتغير.');
+        return;
+      }
+      if (!/^https?:\/\//i.test(baseUrl)) {
+        showToast('يجب أن يبدأ رابط الـ API بـ https:// أو http://');
+        return;
+      }
+      if (!ENV_VAR_STRICT_REGEX.test(envVarName)) {
+        showToast('قيد أمني: يجب أن ينتهي اسم المتغير بـ _API_KEY (مثال: RELOADFOX_API_KEY).');
+        return;
+      }
+
+      const newProv = {
+        id: generateLocalId('prov'),
+        name,
+        baseUrl,
+        envVarName,
+        authType,
+        catalogPath,
+        balancePath,
+        orderPath,
+        currency,
+        marginType,
+        marginVal: Number.isFinite(marginVal) && marginVal >= 0 ? marginVal : 0,
+        lowBalanceThreshold: Number.isFinite(lowBalanceThreshold) && lowBalanceThreshold >= 0 ? lowBalanceThreshold : 5,
+        createdAtIso: new Date().toISOString()
+      };
+
+      window.__hayaDynamicProviders.push(newProv);
+      selectedAdminProviderId = newProv.id;
+
+      document.getElementById('newProviderNameInput').value = '';
+      document.getElementById('newProviderUrlInput').value = '';
+      document.getElementById('newProviderEnvVarInput').value = '';
+
+      await persistDynamicStoreConfig();
+      showToast(`تمت إضافة المزود (${name}) بنجاح.`);
+      adminCheckProviderEnvAndBalance(newProv.id);
+    };
+
+    window.adminDeleteDynamicProvider = async function (providerId) {
+      const prov = window.__hayaDynamicProviders.find(p => p.id === providerId);
+      if (!prov) return;
+      window.__hayaDynamicProviders = window.__hayaDynamicProviders.filter(p => p.id !== providerId);
+      if (selectedAdminProviderId === providerId) {
+        selectedAdminProviderId = window.__hayaDynamicProviders[0]?.id || '';
+      }
+      await persistDynamicStoreConfig();
+      showToast(`تم حذف المزود (${prov.name}).`);
+    };
+
+    window.selectAdminProviderTab = function (providerId) {
+      selectedAdminProviderId = providerId;
+      renderAdminDynamicProvidersUI();
+    };
+
+    window.adminUpdateProviderSettings = async function (providerId) {
+      const prov = window.__hayaDynamicProviders.find(p => p.id === providerId);
+      if (!prov) return;
+      const urlVal = String(document.getElementById(`provEditUrl_${providerId}`)?.value || '').trim().replace(/\/+$/, '');
+      const envVal = String(document.getElementById(`provEditEnv_${providerId}`)?.value || '').trim().toUpperCase();
+      const marginType = String(document.getElementById(`provEditMarginType_${providerId}`)?.value || 'percent');
+      const marginVal = Number(document.getElementById(`provEditMarginVal_${providerId}`)?.value || 0);
+      const lowBal = Number(document.getElementById(`provEditLowBal_${providerId}`)?.value || 5);
+      const currency = String(document.getElementById(`provEditCurrency_${providerId}`)?.value || 'USD');
+
+      if (!ENV_VAR_STRICT_REGEX.test(envVal)) {
+        showToast('قيد أمني: يجب أن ينتهي اسم المتغير بـ _API_KEY فقط.');
+        return;
+      }
+      if (!/^https?:\/\//i.test(urlVal)) {
+        showToast('رابط API غير صالح.');
+        return;
+      }
+
+      prov.baseUrl = urlVal;
+      prov.envVarName = envVal;
+      prov.marginType = marginType;
+      prov.marginVal = Number.isFinite(marginVal) && marginVal >= 0 ? marginVal : 0;
+      prov.lowBalanceThreshold = Number.isFinite(lowBal) && lowBal >= 0 ? lowBal : 5;
+      prov.currency = currency;
+
+      await persistDynamicStoreConfig();
+      showToast(`تم حفظ إعدادات المزود (${prov.name}).`);
+    };
+
+    window.adminCheckProviderEnvAndBalance = async function (providerId) {
+      const prov = window.__hayaDynamicProviders.find(p => p.id === providerId);
+      if (!prov) return;
+      providerBalanceStatus[providerId] = { loading: true };
+      renderAdminDynamicProvidersUI();
+
+      try {
+        const headers = { 'Content-Type': 'application/json' };
+        if (window.__hayaAdminToken) headers['X-Admin-Token'] = window.__hayaAdminToken;
+
+        const envRes = await fetch(`${API_BASE_URL}/api/admin/providers/check-env`, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({ envVarName: prov.envVarName })
+        });
+        const envJson = await envRes.json().catch(() => ({}));
+        if (!envRes.ok || !envJson.configured) {
+          providerBalanceStatus[providerId] = {
+            loading: false,
+            error: envJson.error || envJson.message || `المتغير ${prov.envVarName} غير مضبوط على Render`
+          };
+          renderAdminDynamicProvidersUI();
+          return;
+        }
+
+        const balRes = await fetch(`${API_BASE_URL}/api/admin/providers/balance`, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({
+            baseUrl: prov.baseUrl,
+            balancePath: prov.balancePath,
+            authType: prov.authType,
+            envVarName: prov.envVarName
+          })
+        });
+        const balJson = await balRes.json().catch(() => ({}));
+        if (!balRes.ok) {
+          providerBalanceStatus[providerId] = {
+            loading: false,
+            envOk: true,
+            error: balJson.error || 'تعذر قراءة الرصيد من المزود'
+          };
+        } else {
+          providerBalanceStatus[providerId] = {
+            loading: false,
+            envOk: true,
+            balance: balJson.balance,
+            currency: balJson.currency || prov.currency || 'USD'
+          };
+        }
+      } catch (err) {
+        providerBalanceStatus[providerId] = {
+          loading: false,
+          error: err.message || 'خطأ في الاتصال بالخادم'
+        };
+      }
+      renderAdminDynamicProvidersUI();
+    };
+
+    window.adminFetchProviderCatalog = async function (providerId) {
+      const prov = window.__hayaDynamicProviders.find(p => p.id === providerId);
+      if (!prov) return;
+
+      providerCatalogBuffers[providerId] = { loading: true, items: [] };
+      renderAdminDynamicProvidersUI();
+
+      try {
+        const headers = { 'Content-Type': 'application/json' };
+        if (window.__hayaAdminToken) headers['X-Admin-Token'] = window.__hayaAdminToken;
+
+        const res = await fetch(`${API_BASE_URL}/api/admin/providers/catalog`, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({
+            baseUrl: prov.baseUrl,
+            catalogPath: prov.catalogPath,
+            authType: prov.authType,
+            envVarName: prov.envVarName
+          })
+        });
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok || !Array.isArray(json.items)) {
+          throw new Error(json.error || 'فشل جلب كتالوج المنتجات من المزود.');
+        }
+
+        providerCatalogBuffers[providerId] = {
+          loading: false,
+          items: json.items,
+          fetchedAt: new Date().toLocaleTimeString()
+        };
+
+        // تحديث أسعار وحالة الباقات المستوردة مسبقاً من هذا المزود تلقائياً
+        let updatedCount = 0;
+        let disabledCount = 0;
+        const mapByExtId = new Map(json.items.map(it => [String(it.externalId), it]));
+        window.__hayaDynamicPackages.forEach(pkg => {
+          if (pkg.providerId === providerId && mapByExtId.has(String(pkg.externalId))) {
+            const remoteItem = mapByExtId.get(String(pkg.externalId));
+            if (remoteItem.basePrice > 0 && pkg.basePrice !== remoteItem.basePrice) {
+              pkg.basePrice = remoteItem.basePrice;
+              updatedCount += 1;
+            }
+            if (remoteItem.active === false && pkg.active !== false) {
+              pkg.active = false;
+              disabledCount += 1;
+            } else if (remoteItem.active === true && pkg.autoPausedBySource) {
+              pkg.active = true;
+              pkg.autoPausedBySource = false;
+            }
+            if (remoteItem.active === false) {
+              pkg.autoPausedBySource = true;
+            }
+          }
+        });
+
+        if (updatedCount > 0 || disabledCount > 0) {
+          await persistDynamicStoreConfig();
+          showToast(`تمت مزامنة الكتالوج: تحديث ${updatedCount} سعر وإيقاف ${disabledCount} باقة متوقفة من المصدر.`);
+        } else {
+          showToast(`تم جلب ${json.items.length} منتج من كتالوج ${prov.name}.`);
+        }
+      } catch (err) {
+        providerCatalogBuffers[providerId] = {
+          loading: false,
+          items: [],
+          error: err.message || 'تعذر جلب الكتالوج'
+        };
+        showToast(err.message || 'تعذر جلب الكتالوج');
+      }
+      renderAdminDynamicProvidersUI();
+    };
+
+    window.adminImportSelectedCatalogItems = async function (providerId) {
+      const prov = window.__hayaDynamicProviders.find(p => p.id === providerId);
+      const buf = providerCatalogBuffers[providerId];
+      const targetSubCatId = String(document.getElementById(`importTargetSubCat_${providerId}`)?.value || '').trim();
+
+      if (!prov || !buf || !Array.isArray(buf.items)) {
+        showToast('افتح كتالوج المزود أولاً.');
+        return;
+      }
+      if (!targetSubCatId) {
+        showToast('يرجى إنشاء قسم فرعي أولاً واختياره لاستيراد الباقات إليه.');
+        return;
+      }
+
+      const checkedBoxes = Array.from(document.querySelectorAll(`.cat-import-chk-${providerId}:checked`));
+      if (!checkedBoxes.length) {
+        showToast('حدد باقة واحدة على الأقل للاستيراد.');
+        return;
+      }
+
+      const selectedIds = new Set(checkedBoxes.map(cb => String(cb.value)));
+      let added = 0;
+
+      buf.items.forEach(item => {
+        if (!selectedIds.has(String(item.externalId))) return;
+        const existsAlready = window.__hayaDynamicPackages.some(
+          p => p.subCategoryId === targetSubCatId && p.providerId === providerId && String(p.externalId) === String(item.externalId)
+        );
+        if (existsAlready) return;
+
+        window.__hayaDynamicPackages.push({
+          id: generateLocalId('pkg'),
+          subCategoryId: targetSubCatId,
+          providerId: providerId,
+          externalId: String(item.externalId),
+          title: item.name,
+          subText: item.subCategory || item.category || 'تسليم فوري',
+          basePrice: Number(item.basePrice || 0),
+          providerCurrency: prov.currency || 'USD',
+          active: item.active !== false,
+          requiresPlayerId: Boolean(item.requiresPlayerId),
+          idLabel: item.idLabel || 'معرّف الحساب / Player ID',
+          customMarginType: 'inherit',
+          customMarginVal: 0
+        });
+        added += 1;
+      });
+
+      await persistDynamicStoreConfig();
+      showToast(`تم استيراد ${added} باقة بنجاح إلى القسم المختار.`);
+    };
+
+    function renderAdminDynamicProvidersUI() {
+      const tabsBar = document.getElementById('dynamicProvidersTabsBar');
+      const workspace = document.getElementById('dynamicProviderWorkspaceContainer');
+      if (!tabsBar || !workspace) return;
+
+      const providers = window.__hayaDynamicProviders || [];
+      if (!providers.length) {
+        tabsBar.innerHTML = `<span style="font-size:0.8rem; color:#94a3b8;">لم يتم إضافة أي مزود خارجي بعد. أضف أول مزود من النموذج أعلاه.</span>`;
+        workspace.innerHTML = '';
+        return;
+      }
+
+      if (!selectedAdminProviderId || !providers.some(p => p.id === selectedAdminProviderId)) {
+        selectedAdminProviderId = providers[0].id;
+      }
+
+      tabsBar.innerHTML = providers.map(p => {
+        const st = providerBalanceStatus[p.id];
+        const isLow = st && Number.isFinite(Number(st.balance)) && Number(st.balance) <= Number(p.lowBalanceThreshold || 5);
+        return `
+          <button type="button" class="provider-tab-btn ${p.id === selectedAdminProviderId ? 'active' : ''}" onclick="selectAdminProviderTab('${p.id}')">
+            <span class="provider-status-dot ${isLow ? 'low' : ''}"></span>
+            <span>${p.name}</span>
+          </button>
+        `;
+      }).join('');
+
+      const prov = providers.find(p => p.id === selectedAdminProviderId);
+      if (!prov) return;
+
+      const st = providerBalanceStatus[prov.id] || {};
+      const balNum = Number(st.balance);
+      const isLow = Number.isFinite(balNum) && balNum <= Number(prov.lowBalanceThreshold || 5);
+      let balanceHtml = `<span style="color:#94a3b8;">اضغط "فحص الرصيد والمتغير" للتحقق من الاتصال</span>`;
+      if (st.loading) {
+        balanceHtml = `<span style="color:#93c5fd;">جارٍ فحص المتغير والرصيد من السيرفر...</span>`;
+      } else if (st.error) {
+        balanceHtml = `<div class="provider-alert-low">⚠️ ${st.error}</div>`;
+      } else if (Number.isFinite(balNum)) {
+        balanceHtml = isLow
+          ? `<div class="provider-alert-low">⚠️ تنبيه انخفاض الرصيد: ${balNum.toFixed(2)} ${st.currency || prov.currency} (الحد الأدنى: ${prov.lowBalanceThreshold})</div>`
+          : `<div class="provider-alert-ok">✅ المتغير (${prov.envVarName}) مفعل — الرصيد الحالي: ${balNum.toFixed(2)} ${st.currency || prov.currency}</div>`;
+      }
+
+      const catBuf = providerCatalogBuffers[prov.id] || {};
+      const subCatsOptions = (window.__hayaDynamicSubCategories || []).map(sc => {
+        const mc = (window.__hayaDynamicCategories || []).find(c => c.id === sc.categoryId);
+        return `<option value="${sc.id}">${mc ? mc.name + ' ← ' : ''}${sc.name}</option>`;
+      }).join('');
+
+      let catalogTreeHtml = '';
+      if (catBuf.loading) {
+        catalogTreeHtml = `<div style="color:#93c5fd; font-size:0.82rem; padding:0.6rem;">جارٍ سحب وتصنيف كتالوج المنتجات من ${prov.name}...</div>`;
+      } else if (catBuf.error) {
+        catalogTreeHtml = `<div class="provider-alert-low">${catBuf.error}</div>`;
+      } else if (Array.isArray(catBuf.items) && catBuf.items.length > 0) {
+        // تجميع المنتجات حسب التصنيف ثم التصنيف الفرعي
+        const grouped = {};
+        catBuf.items.forEach(item => {
+          const catKey = item.category || 'تصنيف عام';
+          const subKey = item.subCategory ? ` — ${item.subCategory}` : '';
+          const fullGroup = `${catKey}${subKey}`;
+          if (!grouped[fullGroup]) grouped[fullGroup] = [];
+          grouped[fullGroup].push(item);
+        });
+
+        catalogTreeHtml = `
+          <div style="background:#070b15; border:1px solid #2d3b59; border-radius:10px; padding:0.75rem; margin-top:0.7rem;">
+            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.6rem;">
+              <strong style="color:#34d399; font-size:0.84rem;">كتالوج ${prov.name} (${catBuf.items.length} منتج مقسّم حسب الفئات):</strong>
+              <div style="display:flex; gap:0.45rem; align-items:center; flex-wrap:wrap;">
+                <select id="importTargetSubCat_${prov.id}" class="admin-mini-select" style="margin-bottom:0; min-width:210px;">
+                  ${subCatsOptions || '<option value="">أنشئ قسماً فرعياً أولاً بالأسفل</option>'}
+                </select>
+                <button type="button" class="buy-btn" style="padding:0.45rem 0.85rem; width:auto;" onclick="adminImportSelectedCatalogItems('${prov.id}')">استيراد المحدد فقط</button>
+              </div>
+            </div>
+            ${Object.entries(grouped).map(([groupName, items], gIdx) => `
+              <div class="catalog-tree-group">
+                <div class="catalog-tree-head" onclick="document.getElementById('catGrp_${prov.id}_${gIdx}').style.display = document.getElementById('catGrp_${prov.id}_${gIdx}').style.display === 'none' ? 'block' : 'none'">
+                  <span>📁 ${groupName} (${items.length} باقة)</span>
+                  <span style="font-size:0.74rem; color:#93c5fd;">فتح / طي ▾</span>
+                </div>
+                <div class="catalog-tree-body" id="catGrp_${prov.id}_${gIdx}">
+                  ${items.map(it => `
+                    <label class="catalog-pkg-row" style="cursor:pointer;">
+                      <span style="display:flex; align-items:center; gap:0.45rem;">
+                        <input type="checkbox" class="cat-import-chk-${prov.id}" value="${String(it.externalId).replace(/"/g, '&quot;')}" />
+                        <span style="color:#fff; font-weight:700;">${it.name}</span>
+                        ${!it.active ? '<span class="pkg-inactive-badge">متوقف من المصدر</span>' : ''}
+                      </span>
+                      <span style="color:#fbbf24; font-weight:800;">${Number(it.basePrice || 0).toFixed(3)} ${prov.currency || 'USD'}</span>
+                    </label>
+                  `).join('')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      workspace.innerHTML = `
+        <div class="provider-workspace">
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.65rem;">
+            <strong style="color:#fbbf24; font-size:0.95rem;">إدارة المزود: ${prov.name}</strong>
+            <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+              <button type="button" class="copy-mini-btn" onclick="adminCheckProviderEnvAndBalance('${prov.id}')">فحص الرصيد والمتغير</button>
+              <button type="button" class="btn-balance-buy" style="padding:0.38rem 0.75rem; font-size:0.78rem;" onclick="adminFetchProviderCatalog('${prov.id}')">فتح واستعراض الكتالوج</button>
+              <button type="button" class="wallet-del-btn" onclick="adminDeleteDynamicProvider('${prov.id}')">حذف المزود</button>
+            </div>
+          </div>
+
+          <div style="margin-bottom:0.7rem;">${balanceHtml}</div>
+
+          <div class="admin-inline-grid" style="margin-bottom:0.55rem;">
+            <div>
+              <label style="font-size:0.73rem; color:#94a3b8;">رابط API:</label>
+              <input type="text" id="provEditUrl_${prov.id}" class="admin-mini-input" style="margin-bottom:0; direction:ltr;" value="${prov.baseUrl}" />
+            </div>
+            <div>
+              <label style="font-size:0.73rem; color:#94a3b8;">اسم المتغير في Render (_API_KEY):</label>
+              <input type="text" id="provEditEnv_${prov.id}" class="admin-mini-input" style="margin-bottom:0; direction:ltr;" value="${prov.envVarName}" />
+            </div>
+            <div>
+              <label style="font-size:0.73rem; color:#94a3b8;">عملة المزود:</label>
+              <select id="provEditCurrency_${prov.id}" class="admin-mini-select" style="margin-bottom:0;">
+                <option value="USD" ${prov.currency === 'USD' ? 'selected' : ''}>USD ($)</option>
+                <option value="SYP" ${prov.currency === 'SYP' ? 'selected' : ''}>SYP (ل.س)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="admin-inline-grid">
+            <div>
+              <label style="font-size:0.73rem; color:#94a3b8;">نوع هامش الربح:</label>
+              <select id="provEditMarginType_${prov.id}" class="admin-mini-select" style="margin-bottom:0;">
+                <option value="percent" ${prov.marginType === 'percent' ? 'selected' : ''}>نسبة مئوية (%)</option>
+                <option value="fixed" ${prov.marginType === 'fixed' ? 'selected' : ''}>مبلغ ثابت ($)</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:0.73rem; color:#94a3b8;">قيمة هامش الربح:</label>
+              <input type="number" id="provEditMarginVal_${prov.id}" class="admin-mini-input" style="margin-bottom:0;" step="0.01" value="${prov.marginVal ?? 0}" />
+            </div>
+            <div>
+              <label style="font-size:0.73rem; color:#94a3b8;">حد تنبيه انخفاض الرصيد:</label>
+              <input type="number" id="provEditLowBal_${prov.id}" class="admin-mini-input" style="margin-bottom:0;" step="0.1" value="${prov.lowBalanceThreshold ?? 5}" />
+            </div>
+            <div style="display:flex; align-items:flex-end;">
+              <button type="button" class="buy-btn" style="padding:0.52rem;" onclick="adminUpdateProviderSettings('${prov.id}')">حفظ تعديلات المزود</button>
+            </div>
+          </div>
+
+          ${catalogTreeHtml}
+        </div>
+      `;
+    }
+
+    window.resetMainCategoryForm = function () {
+      document.getElementById('editMainCatIdInput').value = '';
+      document.getElementById('mainCatNameInput').value = '';
+      document.getElementById('mainCatSubtitleInput').value = '';
+      document.getElementById('mainCatMarginTypeInput').value = 'inherit';
+      document.getElementById('mainCatMarginValInput').value = '0';
+      document.getElementById('mainCatImageFileInput').value = '';
+      document.getElementById('mainCatImageUrlInput').value = '';
+    };
+
+    window.adminEditMainCategory = function (catId) {
+      const cat = window.__hayaDynamicCategories.find(c => c.id === catId);
+      if (!cat) return;
+      document.getElementById('editMainCatIdInput').value = cat.id;
+      document.getElementById('mainCatNameInput').value = cat.name || '';
+      document.getElementById('mainCatSubtitleInput').value = cat.subtitle || '';
+      document.getElementById('mainCatMarginTypeInput').value = cat.marginType || 'inherit';
+      document.getElementById('mainCatMarginValInput').value = String(cat.marginVal ?? 0);
+      document.getElementById('mainCatImageUrlInput').value = cat.imageUrl && !cat.imageUrl.startsWith('data:') ? cat.imageUrl : '';
+      showToast(`وضع تعديل القسم الرئيسي: ${cat.name}`);
+    };
+
+    window.adminSaveMainCategory = async function () {
+      const editId = String(document.getElementById('editMainCatIdInput')?.value || '').trim();
+      const name = String(document.getElementById('mainCatNameInput')?.value || '').trim();
+      const subtitle = String(document.getElementById('mainCatSubtitleInput')?.value || '').trim();
+      const marginType = String(document.getElementById('mainCatMarginTypeInput')?.value || 'inherit');
+      const marginVal = Number(document.getElementById('mainCatMarginValInput')?.value || 0);
+      const urlInput = String(document.getElementById('mainCatImageUrlInput')?.value || '').trim();
+      const fileInput = document.getElementById('mainCatImageFileInput')?.files?.[0] || null;
+
+      if (!name) {
+        showToast('أدخل اسم القسم الرئيسي.');
+        return;
+      }
+
+      let imageUrl = urlInput;
+      if (fileInput) {
+        imageUrl = await fileToCompressedDataUrl(fileInput, 360, 0.84);
+      }
+
+      if (editId) {
+        const existing = window.__hayaDynamicCategories.find(c => c.id === editId);
+        if (existing) {
+          existing.name = name;
+          existing.subtitle = subtitle;
+          existing.marginType = marginType;
+          existing.marginVal = Number.isFinite(marginVal) ? marginVal : 0;
+          if (imageUrl) existing.imageUrl = imageUrl;
+        }
+      } else {
+        window.__hayaDynamicCategories.push({
+          id: generateLocalId('mcat'),
+          name,
+          subtitle: subtitle || 'متوفر للشحن المباشر',
+          marginType,
+          marginVal: Number.isFinite(marginVal) ? marginVal : 0,
+          imageUrl: imageUrl || ''
+        });
+      }
+
+      resetMainCategoryForm();
+      await persistDynamicStoreConfig();
+      showToast('تم حفظ القسم الرئيسي بنجاح.');
+    };
+
+    window.adminDeleteMainCategory = async function (catId) {
+      window.__hayaDynamicCategories = window.__hayaDynamicCategories.filter(c => c.id !== catId);
+      const removedSubIds = new Set(window.__hayaDynamicSubCategories.filter(s => s.categoryId === catId).map(s => s.id));
+      window.__hayaDynamicSubCategories = window.__hayaDynamicSubCategories.filter(s => s.categoryId !== catId);
+      window.__hayaDynamicPackages = window.__hayaDynamicPackages.filter(p => !removedSubIds.has(p.subCategoryId));
+      await persistDynamicStoreConfig();
+      showToast('تم حذف القسم الرئيسي والأقسام الفرعية التابعة له.');
+    };
+
+    window.resetSubCategoryForm = function () {
+      document.getElementById('editSubCatIdInput').value = '';
+      document.getElementById('subCatNameInput').value = '';
+      document.getElementById('subCatDescInput').value = '';
+      document.getElementById('subCatImageFileInput').value = '';
+      document.getElementById('subCatImageUrlInput').value = '';
+    };
+
+    window.adminEditSubCategory = function (subId) {
+      const sub = window.__hayaDynamicSubCategories.find(s => s.id === subId);
+      if (!sub) return;
+      document.getElementById('editSubCatIdInput').value = sub.id;
+      document.getElementById('subCatParentSelect').value = sub.categoryId;
+      document.getElementById('subCatNameInput').value = sub.name || '';
+      document.getElementById('subCatDescInput').value = sub.description || '';
+      document.getElementById('subCatImageUrlInput').value = sub.imageUrl && !sub.imageUrl.startsWith('data:') ? sub.imageUrl : '';
+      showToast(`وضع تعديل القسم الفرعي: ${sub.name}`);
+    };
+
+    window.adminSaveSubCategory = async function () {
+      const editId = String(document.getElementById('editSubCatIdInput')?.value || '').trim();
+      const categoryId = String(document.getElementById('subCatParentSelect')?.value || '').trim();
+      const name = String(document.getElementById('subCatNameInput')?.value || '').trim();
+      const description = String(document.getElementById('subCatDescInput')?.value || '').trim();
+      const urlInput = String(document.getElementById('subCatImageUrlInput')?.value || '').trim();
+      const fileInput = document.getElementById('subCatImageFileInput')?.files?.[0] || null;
+
+      if (!categoryId) {
+        showToast('أنشئ قسماً رئيسياً أولاً ثم اختره.');
+        return;
+      }
+      if (!name) {
+        showToast('أدخل اسم القسم الفرعي / التطبيق.');
+        return;
+      }
+
+      let imageUrl = urlInput;
+      if (fileInput) {
+        imageUrl = await fileToCompressedDataUrl(fileInput, 320, 0.84);
+      }
+
+      if (editId) {
+        const existing = window.__hayaDynamicSubCategories.find(s => s.id === editId);
+        if (existing) {
+          existing.categoryId = categoryId;
+          existing.name = name;
+          existing.description = description;
+          if (imageUrl) existing.imageUrl = imageUrl;
+        }
+      } else {
+        window.__hayaDynamicSubCategories.push({
+          id: generateLocalId('scat'),
+          categoryId,
+          name,
+          description: description || 'تسليم فوري ومباشر',
+          imageUrl: imageUrl || ''
+        });
+      }
+
+      resetSubCategoryForm();
+      await persistDynamicStoreConfig();
+      showToast('تم حفظ القسم الفرعي وصورته بنجاح.');
+    };
+
+    window.adminDeleteSubCategory = async function (subId) {
+      window.__hayaDynamicSubCategories = window.__hayaDynamicSubCategories.filter(s => s.id !== subId);
+      window.__hayaDynamicPackages = window.__hayaDynamicPackages.filter(p => p.subCategoryId !== subId);
+      await persistDynamicStoreConfig();
+      showToast('تم حذف القسم الفرعي والباقات بداخله.');
+    };
+
+    window.adminUploadSubCatImageInline = async function (subId, inputEl) {
+      const file = inputEl?.files?.[0];
+      if (!file) return;
+      const sub = window.__hayaDynamicSubCategories.find(s => s.id === subId);
+      if (!sub) return;
+      sub.imageUrl = await fileToCompressedDataUrl(file, 320, 0.84);
+      await persistDynamicStoreConfig();
+      showToast(`تم تحديث صورة (${sub.name}) بنجاح.`);
+    };
+
+    window.adminSwitchPackageProvider = async function (pkgId, newProviderId) {
+      const pkg = window.__hayaDynamicPackages.find(p => p.id === pkgId);
+      const prov = window.__hayaDynamicProviders.find(p => p.id === newProviderId);
+      if (!pkg || !prov) return;
+      pkg.providerId = prov.id;
+      pkg.providerCurrency = prov.currency || 'USD';
+      await persistDynamicStoreConfig();
+      showToast(`تم تحويل ربط الباقة (${pkg.title}) إلى المزود (${prov.name}).`);
+    };
+
+    window.adminToggleDynamicPackageActive = async function (pkgId) {
+      const pkg = window.__hayaDynamicPackages.find(p => p.id === pkgId);
+      if (!pkg) return;
+      pkg.active = pkg.active === false ? true : false;
+      pkg.autoPausedBySource = false;
+      await persistDynamicStoreConfig();
+      showToast(pkg.active ? 'تم تفعيل الباقة.' : 'تم إيقاف الباقة مؤقتاً.');
+    };
+
+    window.adminDeleteDynamicPackage = async function (pkgId) {
+      window.__hayaDynamicPackages = window.__hayaDynamicPackages.filter(p => p.id !== pkgId);
+      await persistDynamicStoreConfig();
+      showToast('تم حذف الباقة.');
+    };
+
+    function renderAdminCategoriesTree() {
+      const parentSel = document.getElementById('subCatParentSelect');
+      const treeBox = document.getElementById('adminCategoriesTreeContainer');
+      const cats = window.__hayaDynamicCategories || [];
+      const subCats = window.__hayaDynamicSubCategories || [];
+      const pkgs = window.__hayaDynamicPackages || [];
+      const providers = window.__hayaDynamicProviders || [];
+
+      if (parentSel) {
+        parentSel.innerHTML = cats.length
+          ? cats.map(c => `<option value="${c.id}">${c.name}</option>`).join('')
+          : `<option value="">-- أضف قسماً رئيسياً أولاً --</option>`;
+      }
+
+      if (!treeBox) return;
+      if (!cats.length) {
+        treeBox.innerHTML = `<div style="font-size:0.8rem; color:#94a3b8;">لا توجد أقسام مضافة بعد.</div>`;
+        return;
+      }
+
+      treeBox.innerHTML = cats.map(cat => {
+        const childSubs = subCats.filter(s => s.categoryId === cat.id);
+        return `
+          <div class="cat-tree-card">
+            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.55rem;">
+              <div style="display:flex; align-items:center; gap:0.6rem;">
+                ${cat.imageUrl ? `<img src="${cat.imageUrl}" class="cat-thumb-preview" alt="${cat.name}" />` : `<div class="cat-thumb-preview" style="display:flex;align-items:center;justify-content:center;font-size:0.7rem;color:#93c5fd;">قسم</div>`}
+                <div>
+                  <strong style="color:#fff; font-size:0.92rem;">${cat.name}</strong>
+                  <div style="font-size:0.74rem; color:#94a3b8;">${cat.subtitle || ''}</div>
+                </div>
+              </div>
+              <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+                <button type="button" class="copy-mini-btn" onclick="adminEditMainCategory('${cat.id}')">تعديل / صورة</button>
+                <button type="button" class="wallet-del-btn" onclick="adminDeleteMainCategory('${cat.id}')">حذف القسم</button>
+              </div>
+            </div>
+
+            ${childSubs.length ? childSubs.map(sub => {
+              const subPkgs = pkgs.filter(p => p.subCategoryId === sub.id);
+              return `
+                <div style="background:#070b15; border:1px solid #1e293b; border-radius:9px; padding:0.6rem; margin-top:0.5rem;">
+                  <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.5rem;">
+                    <div style="display:flex; align-items:center; gap:0.55rem;">
+                      ${sub.imageUrl ? `<img src="${sub.imageUrl}" class="cat-thumb-preview" style="width:36px;height:36px;" alt="${sub.name}" />` : `<div class="cat-thumb-preview" style="width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-size:0.65rem;color:#fbbf24;">فرعي</div>`}
+                      <div>
+                        <strong style="color:#fbbf24; font-size:0.85rem;">${sub.name}</strong>
+                        <span style="font-size:0.73rem; color:#94a3b8;"> (${subPkgs.length} باقة)</span>
+                      </div>
+                    </div>
+                    <div style="display:flex; gap:0.35rem; flex-wrap:wrap; align-items:center;">
+                      <label class="copy-mini-btn" style="cursor:pointer; background:#0284c7;">
+                        تغيير الصورة
+                        <input type="file" accept="image/*" style="display:none;" onchange="adminUploadSubCatImageInline('${sub.id}', this)" />
+                      </label>
+                      <button type="button" class="copy-mini-btn" onclick="adminEditSubCategory('${sub.id}')">تعديل</button>
+                      <button type="button" class="wallet-del-btn" onclick="adminDeleteSubCategory('${sub.id}')">حذف</button>
+                    </div>
+                  </div>
+
+                  ${subPkgs.length ? `
+                    <div style="margin-top:0.5rem; padding-top:0.4rem; border-top:1px solid rgba(255,255,255,0.07);">
+                      ${subPkgs.map(pk => {
+                        const sellUsd = computeDynamicPackageFinalUsd(pk);
+                        return `
+                          <div class="catalog-pkg-row" style="flex-wrap:wrap;">
+                            <div>
+                              <strong style="color:#e2e8f0;">${pk.title}</strong>
+                              <span style="color:#34d399; font-weight:800;"> — البيع: ${sellUsd.toFixed(2)}$</span>
+                              <span style="color:#94a3b8; font-size:0.72rem;"> (المصدر: ${Number(pk.basePrice || 0).toFixed(2)})</span>
+                              ${pk.active === false ? '<span class="pkg-inactive-badge">متوقفة</span>' : ''}
+                            </div>
+                            <div style="display:flex; gap:0.35rem; align-items:center; flex-wrap:wrap;">
+                              <select class="admin-mini-select" style="margin-bottom:0; padding:0.25rem 0.45rem; font-size:0.74rem; width:auto;" onchange="adminSwitchPackageProvider('${pk.id}', this.value)" title="تبديل مزود هذه الباقة">
+                                ${providers.map(pr => `<option value="${pr.id}" ${pr.id === pk.providerId ? 'selected' : ''}>مزود: ${pr.name}</option>`).join('')}
+                              </select>
+                              <button type="button" class="btn-approve-mini" onclick="adminToggleDynamicPackageActive('${pk.id}')">${pk.active === false ? 'تفعيل' : 'إيقاف'}</button>
+                              <button type="button" class="wallet-del-btn" onclick="adminDeleteDynamicPackage('${pk.id}')">حذف</button>
+                            </div>
+                          </div>
+                        `;
+                      }).join('')}
+                    </div>
+                  ` : ''}
+                </div>
+              `;
+            }).join('') : `<div style="font-size:0.75rem; color:#64748b;">لا توجد أقسام فرعية داخل هذا القسم بعد.</div>`}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderDynamicStorefront() {
+      const container = document.getElementById('dynamicStorefrontSections');
+      if (!container) return;
+      const cats = window.__hayaDynamicCategories || [];
+      const subCats = window.__hayaDynamicSubCategories || [];
+      const pkgs = window.__hayaDynamicPackages || [];
+
+      if (!cats.length) {
+        container.innerHTML = '';
+        return;
+      }
+
+      container.innerHTML = cats.map(cat => {
+        const childSubs = subCats.filter(s => s.categoryId === cat.id);
+        if (!childSubs.length) return '';
+
+        return `
+          <div class="section-block dynamic-section-block">
+            <div class="section-head">
+              <h3>${cat.name}</h3>
+              <span>${cat.subtitle || 'متوفر للشحن المباشر'}</span>
+            </div>
+            <div class="brands-grid">
+              ${childSubs.map(sub => {
+                const activePkgsCount = pkgs.filter(p => p.subCategoryId === sub.id && p.active !== false).length;
+                const imgHtml = sub.imageUrl
+                  ? `<img src="${sub.imageUrl}" alt="${sub.name}" width="84" height="84" style="opacity:1;" onload="if(this.parentElement)this.parentElement.classList.add('loaded')" />`
+                  : `<span>${sub.name.slice(0, 10)}</span>`;
+                return `
+                  <div class="brand-card" onclick="openDynamicSubCategory('${sub.id}')">
+                    <div class="brand-cover" style="background: linear-gradient(135deg, #1e3a8a 0%, #0f766e 100%);">
+                      <div class="app-icon-wrap loaded">
+                        ${imgHtml}
+                      </div>
+                    </div>
+                    <div class="brand-info">
+                      <h4>${sub.name}</h4>
+                      <span>${activePkgsCount} باقة متوفرة</span>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.openDynamicSubCategory = function (subCatId) {
+      const sub = (window.__hayaDynamicSubCategories || []).find(s => s.id === subCatId);
+      if (!sub) return;
+      const subPkgs = (window.__hayaDynamicPackages || []).filter(p => p.subCategoryId === sub.id && p.active !== false);
+
+      activeBrand = {
+        id: sub.id,
+        name: sub.name,
+        method: sub.description || 'تسليم فوري ومباشر',
+        isDynamicSubCategory: true,
+        needId: false
+      };
+      activeNumberServicePkg = null;
+
+      document.getElementById('homeView').style.display = 'none';
+      document.getElementById('categoryView').style.display = 'block';
+      document.getElementById('countryToolbar').style.display = 'none';
+
+      document.getElementById('catImgBox').innerHTML = sub.imageUrl
+        ? `<img src="${sub.imageUrl}" alt="${sub.name}" />`
+        : `<span>${sub.name.slice(0, 6)}</span>`;
+      document.getElementById('catTitle').innerText = `قسم ${sub.name}`;
+      document.getElementById('catSubtitle').innerText = sub.description || 'اختر الباقة المطلوبة';
+
+      const pkgGrid = document.getElementById('packagesGrid');
+      if (!subPkgs.length) {
+        pkgGrid.innerHTML = `
+          <div class="pkg-card" style="grid-column:1/-1;">
+            <div class="pkg-body">
+              <div>
+                <h4>لا توجد باقات مفعّلة حالياً في هذا القسم</h4>
+                <div class="pkg-sub">يرجى العودة لاحقاً أو اختيار قسم آخر</div>
+              </div>
+              <button class="buy-btn" onclick="goHome()">➜ العودة للأقسام الرئيسية</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      pkgGrid.innerHTML = subPkgs.map(pk => {
+        const finalPrice = computeDynamicPackageFinalUsd(pk);
+        const priceStr = `${finalPrice.toFixed(2)}$`;
+        const iconHtml = sub.imageUrl
+          ? `<img src="${sub.imageUrl}" alt="${sub.name}" />`
+          : `<span>${sub.name.slice(0, 8)}</span>`;
+
+        return `
+          <div class="pkg-card">
+            <div class="pkg-cover" style="background: linear-gradient(135deg, #172554 0%, #0d9488 100%);">
+              <span class="pkg-badge">${sub.name}</span>
+              <div class="pkg-icon-box">${iconHtml}</div>
+            </div>
+            <div class="pkg-body">
+              <div>
+                <h4><span>${pk.title}</span></h4>
+                <div class="pkg-sub">${pk.subText || 'تسليم فوري'}</div>
+                <div class="pkg-price">السعر النهائي: ${priceStr}</div>
+              </div>
+              <button class="buy-btn" onclick="openDynamicPackageOrderModal('${pk.id}')">شراء الآن</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.openDynamicPackageOrderModal = function (pkgId) {
+      const pk = (window.__hayaDynamicPackages || []).find(p => p.id === pkgId);
+      if (!pk) return;
+      const sub = (window.__hayaDynamicSubCategories || []).find(s => s.id === pk.subCategoryId);
+      const finalPrice = computeDynamicPackageFinalUsd(pk);
+      const priceStr = `${finalPrice.toFixed(2)}$`;
+
+      activeBrand = {
+        id: sub?.id || pk.subCategoryId,
+        name: sub?.name || 'قسم رقمي',
+        needId: Boolean(pk.requiresPlayerId),
+        idLabel: pk.idLabel || 'معرّف الحساب / Player ID',
+        isDynamicSubCategory: true
+      };
+      activePackage = {
+        id: pk.id,
+        title: pk.title,
+        price: priceStr,
+        quotedFinalPrice: finalPrice,
+        isDynamicPackage: true,
+        dynamicPkgRef: pk
+      };
+
+      setPriceRefreshAlert(false);
+      setCountryUnavailableAlert(false);
+      document.getElementById('mCountryBox').style.display = 'none';
+      document.getElementById('mTitle').innerText = `تأكيد الطلب — ${activeBrand.name}`;
+      document.getElementById('mPkgName').innerText = `الباقة: ${pk.title} — السعر النهائي: ${priceStr}`;
+
+      const buyBtn = document.getElementById('mBalanceBuyBtn');
+      if (buyBtn) {
+        buyBtn.disabled = false;
+        buyBtn.innerText = 'شراء من الرصيد';
+      }
+
+      const idBox = document.getElementById('mIdBox');
+      if (pk.requiresPlayerId) {
+        idBox.style.display = 'block';
+        document.getElementById('mIdLabel').innerText = pk.idLabel || 'معرّف الحساب / Player ID:';
+        document.getElementById('mPlayerId').value = '';
+      } else {
+        idBox.style.display = 'none';
+      }
+
+      document.getElementById('orderModal').style.display = 'flex';
+    };
+
+        initPwaSupport();
     hydrateLocalPricesCacheOnBoot();
     renderAllSections();
     renderAdsOnStorefront();
@@ -3814,6 +5024,29 @@
     }, () => {
       syncMarginUI();
     });
+
+    onSnapshot(doc(db, "settings", "dynamic_catalog"), (snap) => {
+      if (snap.exists()) {
+        const d = snap.data() || {};
+        window.__hayaDynamicProviders = Array.isArray(d.providers) ? d.providers : [];
+        window.__hayaDynamicCategories = Array.isArray(d.categories) ? d.categories : [];
+        window.__hayaDynamicSubCategories = Array.isArray(d.subCategories) ? d.subCategories : [];
+        window.__hayaDynamicPackages = Array.isArray(d.packages) ? d.packages : [];
+      }
+      renderDynamicStorefront();
+      renderAdminDynamicProvidersUI();
+      renderAdminCategoriesTree();
+    }, () => {
+      renderDynamicStorefront();
+    });
+
+    window.__hayaSaveDynamicCatalogToDb = async function (payload) {
+      try {
+        await setDoc(doc(db, "settings", "dynamic_catalog"), payload, { merge: true });
+      } catch (err) {
+        showToast("تم التحديث محلياً، وتعذر المزامنة مع القاعدة: " + (err.message || ""));
+      }
+    };
 
     onSnapshot(doc(db, "settings", "ads"), (snap) => {
       if (snap.exists()) {
@@ -4209,6 +5442,94 @@
 
       setPriceRefreshAlert(false);
       const pid = document.getElementById("mPlayerId").value.trim() || null;
+      if (activePackage.isDynamicPackage && activePackage.dynamicPkgRef) {
+        const dynPkg = activePackage.dynamicPkgRef;
+        const dynPrice = computeDynamicPackageFinalUsd(dynPkg);
+        const dynProvider = (window.__hayaDynamicProviders || []).find(p => p.id === dynPkg.providerId);
+        if (!dynProvider) {
+          showToast("المزود المرتبط بهذه الباقة غير متوفر حالياً.");
+          return;
+        }
+        if (dynPkg.requiresPlayerId && !pid) {
+          showToast("يرجى إدخال معرّف الحساب / Player ID المطلوب.");
+          return;
+        }
+
+        const buyBtn = document.getElementById("mBalanceBuyBtn");
+        if (buyBtn) buyBtn.disabled = true;
+
+        try {
+          const user = auth.currentUser;
+          if (!user) throw new Error("يرجى تسجيل الدخول أولاً.");
+          const idToken = await user.getIdToken(false);
+          const userRef = doc(db, "users", user.uid);
+          const userSnap = await getDoc(userRef);
+          const currentBal = userSnap.exists() ? Number(userSnap.data()?.balance || 0) : 0;
+          if (currentBal < dynPrice) {
+            throw new Error(`رصيدك الحالي (${currentBal.toFixed(2)}$) أقل من سعر الباقة (${dynPrice.toFixed(2)}$).`);
+          }
+
+          const orderRes = await fetch(`${API_BASE_URL}/api/providers/order`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${idToken}`
+            },
+            body: JSON.stringify({
+              provider: {
+                baseUrl: dynProvider.baseUrl,
+                orderPath: dynProvider.orderPath,
+                authType: dynProvider.authType,
+                envVarName: dynProvider.envVarName
+              },
+              product: {
+                externalId: dynPkg.externalId,
+                title: dynPkg.title
+              },
+              playerId: pid,
+              sellPrice: dynPrice
+            })
+          });
+
+          const orderJson = await orderRes.json().catch(() => ({}));
+          if (!orderRes.ok || !orderJson.ok) {
+            throw new Error(orderJson.error || "تعذر تنفيذ الطلب من المزود حالياً.");
+          }
+
+          if (Number.isFinite(Number(orderJson.newBalance))) {
+            document.getElementById("navBalanceVal").innerText = Number(orderJson.newBalance).toFixed(2);
+          }
+
+          const deliveryInfo = orderJson.serialOrPin
+            ? `الكود / البطاقة: ${orderJson.serialOrPin}`
+            : (pid ? `تم التنفيذ للحساب: ${pid}` : "تم تنفيذ الطلب بنجاح");
+
+          await addDoc(collection(db, "orders"), {
+            userId: user.uid,
+            userEmail: user.email || "",
+            userName: user.displayName || "",
+            brandId: activeBrand.id,
+            brandName: activeBrand.name,
+            packageTitle: dynPkg.title,
+            price: dynPrice,
+            playerId: pid,
+            providerId: dynProvider.id,
+            providerOrderId: orderJson.providerOrderId || "",
+            deliveryData: deliveryInfo,
+            status: "completed",
+            createdAt: new Date().toISOString()
+          });
+
+          showToast(orderJson.serialOrPin ? `تم الشراء بنجاح! الكود: ${orderJson.serialOrPin}` : "تم تنفيذ طلبك بنجاح!");
+          closeModal();
+        } catch (err) {
+          showToast(err.message || "تعذر إتمام عملية الشراء.");
+        } finally {
+          if (buyBtn) buyBtn.disabled = false;
+        }
+        return;
+      }
+
       const verifiedPrice = getVerifiedCatalogPrice(activeBrand.id, activePackage.title);
       if (verifiedPrice === null || verifiedPrice <= 0) {
         showToast("تم تحديث السعر، يرجى إعادة المحاولة لتأكيد السعر.");

@@ -6,7 +6,7 @@ const app = express();
 const PORT = process.env.PORT || 10000;
 
 app.use(cors());
-app.use(express.json({ limit: '64kb' }));
+app.use(express.json({ limit: '5mb' }));
 
 // متغيرات البيئة من Render
 const RESEND_API_KEY = (process.env.RESEND_API_KEY || '').trim();
@@ -755,6 +755,356 @@ async function handleCancelFiveSimOrder(req, res) {
   } finally {
     if (authUser?.uid) userLocks.delete(authUser.uid);
   }
+}
+
+// =========================================================================
+// [جديد] مسارات المزودين الخارجيين (Dynamic Providers) - معزولة تماماً عن 5sim
+// قيد أمني صارم: السماح بقراءة متغيرات البيئة التي تنتهي بـ _API_KEY فقط
+// =========================================================================
+const ENV_API_KEY_PATTERN = /^[A-Z0-9_]+_API_KEY$/;
+
+function resolveProviderApiKeyFromEnv(varName) {
+  const cleanName = String(varName || '').trim().toUpperCase();
+  if (!ENV_API_KEY_PATTERN.test(cleanName)) {
+    const err = new Error('قيد أمني: يُسمح فقط بأسماء المتغيرات التي تنتهي بـ _API_KEY (أحرف كبيرة وأرقام و _).');
+    err.statusCode = 400;
+    throw err;
+  }
+  const secretVal = String(process.env[cleanName] || '').trim();
+  return { cleanName, exists: Boolean(secretVal), secretVal };
+}
+
+function buildProviderAuthHeaders(authType, apiKey) {
+  const headers = {
+    Accept: 'application/json',
+    'Content-Type': 'application/json'
+  };
+  const mode = String(authType || 'bearer').toLowerCase();
+  if (mode === 'x-api-key') {
+    headers['X-API-Key'] = apiKey;
+  } else if (mode === 'api-token') {
+    headers['api-token'] = apiKey;
+  } else if (mode === 'query') {
+    // يتم تمريره في الرابط عند الطلب
+  } else {
+    headers['Authorization'] = `Bearer ${apiKey}`;
+  }
+  return headers;
+}
+
+function appendQueryApiKeyIfNeeded(rawUrl, authType, apiKey) {
+  const mode = String(authType || 'bearer').toLowerCase();
+  if (mode !== 'query') return rawUrl;
+  const u = new URL(rawUrl);
+  if (!u.searchParams.has('api_key') && !u.searchParams.has('token')) {
+    u.searchParams.set('api_key', apiKey);
+  }
+  return u.toString();
+}
+
+function validateSafeExternalUrl(rawUrl) {
+  const parsed = new URL(String(rawUrl || '').trim());
+  if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+    throw new Error('رابط API غير صالح.');
+  }
+  const host = parsed.hostname.toLowerCase();
+  if (
+    host === 'localhost' ||
+    host === '127.0.0.1' ||
+    host === '0.0.0.0' ||
+    host.startsWith('10.') ||
+    host.startsWith('192.168.') ||
+    host.startsWith('169.254.')
+  ) {
+    throw new Error('عنوان الخادم غير مسموح به أمنياً.');
+  }
+  return parsed.toString().replace(/\/+$/, '');
+}
+
+// فحص وجود متغير البيئة بدون كشف قيمته
+app.post('/api/admin/providers/check-env', requireAdminAuth, (req, res) => {
+  try {
+    const { cleanName, exists } = resolveProviderApiKeyFromEnv(req.body?.envVarName);
+    return res.json({
+      ok: true,
+      envVarName: cleanName,
+      configured: exists,
+      message: exists
+        ? `المتغير ${cleanName} موجود ومضبوط على السيرفر.`
+        : `المتغير ${cleanName} غير موجود حالياً في إعدادات Environment Variables على Render.`
+    });
+  } catch (err) {
+    return res.status(err.statusCode || 400).json({ ok: false, error: err.message });
+  }
+});
+
+// فحص رصيد المزود الديناميكي من السيرفر مباشرة
+app.post('/api/admin/providers/balance', requireAdminAuth, async (req, res) => {
+  try {
+    const baseUrl = validateSafeExternalUrl(req.body?.baseUrl);
+    const balancePath = String(req.body?.balancePath || '/balance').trim();
+    const authType = String(req.body?.authType || 'bearer').trim();
+    const { cleanName, exists, secretVal } = resolveProviderApiKeyFromEnv(req.body?.envVarName);
+
+    if (!exists) {
+      return res.status(400).json({
+        ok: false,
+        error: `متغير البيئة ${cleanName} غير مضبوط على Render.`
+      });
+    }
+
+    const fullPath = balancePath.startsWith('http')
+      ? balancePath
+      : `${baseUrl}${balancePath.startsWith('/') ? '' : '/'}${balancePath}`;
+    const targetUrl = appendQueryApiKeyIfNeeded(fullPath, authType, secretVal);
+
+    const response = await fetch(targetUrl, {
+      headers: buildProviderAuthHeaders(authType, secretVal)
+    });
+    const text = await response.text();
+    let data = {};
+    try { data = JSON.parse(text); } catch (_) { data = { raw: text }; }
+
+    if (!response.ok) {
+      return res.status(response.status || 502).json({
+        ok: false,
+        error: data?.message || data?.error || `فشل جلب الرصيد من المزود (${response.status})`
+      });
+    }
+
+    const extractedBalance = Number(
+      data?.balance ??
+      data?.data?.balance ??
+      data?.user?.balance ??
+      data?.wallet?.balance ??
+      data?.credit ??
+      NaN
+    );
+
+    return res.json({
+      ok: true,
+      balance: Number.isFinite(extractedBalance) ? extractedBalance : null,
+      currency: data?.currency || data?.data?.currency || 'USD',
+      raw: data
+    });
+  } catch (err) {
+    return res.status(err.statusCode || 500).json({
+      ok: false,
+      error: err.message || 'تعذر الاتصال بالمزود لجلب الرصيد.'
+    });
+  }
+});
+
+// جلب وتنظيم كتالوج المزود الديناميكي حسب التصنيفات
+app.post('/api/admin/providers/catalog', requireAdminAuth, async (req, res) => {
+  try {
+    const baseUrl = validateSafeExternalUrl(req.body?.baseUrl);
+    const catalogPath = String(req.body?.catalogPath || '/products').trim();
+    const authType = String(req.body?.authType || 'bearer').trim();
+    const { cleanName, exists, secretVal } = resolveProviderApiKeyFromEnv(req.body?.envVarName);
+
+    if (!exists) {
+      return res.status(400).json({
+        ok: false,
+        error: `متغير البيئة ${cleanName} غير مضبوط على Render.`
+      });
+    }
+
+    const fullPath = catalogPath.startsWith('http')
+      ? catalogPath
+      : `${baseUrl}${catalogPath.startsWith('/') ? '' : '/'}${catalogPath}`;
+    const targetUrl = appendQueryApiKeyIfNeeded(fullPath, authType, secretVal);
+
+    const response = await fetch(targetUrl, {
+      headers: buildProviderAuthHeaders(authType, secretVal)
+    });
+    const text = await response.text();
+    let rawJson = {};
+    try { rawJson = JSON.parse(text); } catch (_) { rawJson = {}; }
+
+    if (!response.ok) {
+      return res.status(response.status || 502).json({
+        ok: false,
+        error: rawJson?.message || rawJson?.error || `فشل جلب الكتالوج من المزود (${response.status})`
+      });
+    }
+
+    const itemsList = Array.isArray(rawJson)
+      ? rawJson
+      : Array.isArray(rawJson?.data)
+        ? rawJson.data
+        : Array.isArray(rawJson?.products)
+          ? rawJson.products
+          : Array.isArray(rawJson?.items)
+            ? rawJson.items
+            : Array.isArray(rawJson?.services)
+              ? rawJson.services
+              : [];
+
+    const normalizedItems = itemsList.map((item, idx) => {
+      const id = String(item?.id ?? item?.product_id ?? item?.service ?? item?.code ?? `item_${idx}`);
+      const name = String(item?.name ?? item?.title ?? item?.product_name ?? item?.service_name ?? `منتج ${idx + 1}`).trim();
+      const category = String(
+        item?.category ??
+        item?.category_name ??
+        item?.group ??
+        item?.type ??
+        item?.brand ??
+        'تصنيف عام'
+      ).trim();
+      const subCategory = String(
+        item?.sub_category ??
+        item?.subcategory ??
+        item?.game ??
+        item?.app ??
+        item?.brand ??
+        ''
+      ).trim();
+      const price = Number(
+        item?.price ??
+        item?.cost ??
+        item?.rate ??
+        item?.amount ??
+        item?.sell_price ??
+        0
+      );
+      const activeFlag = item?.active !== undefined
+        ? Boolean(item.active)
+        : item?.available !== undefined
+          ? Boolean(item.available)
+          : String(item?.status || 'active').toLowerCase() !== 'inactive';
+      const requiresPlayerId = Boolean(
+        item?.requires_id ??
+        item?.need_id ??
+        item?.player_id ??
+        (Array.isArray(item?.fields) && item.fields.length > 0)
+      );
+      const idLabel = String(item?.id_label ?? item?.field_label ?? 'معرّف الحساب / Player ID').trim();
+
+      return {
+        externalId: id,
+        name,
+        category,
+        subCategory,
+        basePrice: Number.isFinite(price) && price > 0 ? price : 0,
+        active: activeFlag,
+        requiresPlayerId,
+        idLabel
+      };
+    });
+
+    return res.json({
+      ok: true,
+      total: normalizedItems.length,
+      items: normalizedItems
+    });
+  } catch (err) {
+    return res.status(err.statusCode || 500).json({
+      ok: false,
+      error: err.message || 'تعذر جلب كتالوج المزود.'
+    });
+  }
+});
+
+// تنفيذ طلب شراء منتج رقمي مستورد عبر المزود الديناميكي المربوط بالباقة
+app.post('/api/providers/order', buyLimiterSafeWrapper, async (req, res) => {
+  let authUser = null;
+  try {
+    authUser = await verifyFirebaseUserToken(req);
+    if (userLocks.has(authUser.uid)) {
+      return res.status(409).json({ ok: false, error: 'يوجد طلب قيد التنفيذ لحسابك حالياً، انتظر لحظة.' });
+    }
+    userLocks.add(authUser.uid);
+
+    const providerConfig = req.body?.provider || {};
+    const productPayload = req.body?.product || {};
+    const playerId = String(req.body?.playerId || '').trim();
+    const expectedSellPrice = Number(req.body?.sellPrice || 0);
+
+    if (!Number.isFinite(expectedSellPrice) || expectedSellPrice <= 0) {
+      return res.status(400).json({ ok: false, error: 'سعر الباقة غير صالح.' });
+    }
+
+    const userDoc = await getFirestoreDoc('users', authUser.uid, authUser.idToken);
+    const currentBalance = userDoc ? Number(userDoc.balance ?? 0) : 0;
+    if (!Number.isFinite(currentBalance) || currentBalance < expectedSellPrice) {
+      return res.status(402).json({
+        ok: false,
+        error: `رصيدك الحالي (${currentBalance.toFixed(2)}$) أقل من سعر الباقة (${expectedSellPrice.toFixed(2)}$).`
+      });
+    }
+
+    const baseUrl = validateSafeExternalUrl(providerConfig.baseUrl);
+    const orderPath = String(providerConfig.orderPath || '/order').trim();
+    const authType = String(providerConfig.authType || 'bearer').trim();
+    const { cleanName, exists, secretVal } = resolveProviderApiKeyFromEnv(providerConfig.envVarName);
+
+    if (!exists) {
+      return res.status(500).json({
+        ok: false,
+        error: `مزود الخدمة غير مفعّل على السيرفر (${cleanName}).`
+      });
+    }
+
+    const fullPath = orderPath.startsWith('http')
+      ? orderPath
+      : `${baseUrl}${orderPath.startsWith('/') ? '' : '/'}${orderPath}`;
+    const targetUrl = appendQueryApiKeyIfNeeded(fullPath, authType, secretVal);
+
+    const providerResp = await fetch(targetUrl, {
+      method: 'POST',
+      headers: buildProviderAuthHeaders(authType, secretVal),
+      body: JSON.stringify({
+        product_id: productPayload.externalId,
+        service: productPayload.externalId,
+        quantity: 1,
+        player_id: playerId || undefined,
+        account: playerId || undefined
+      })
+    });
+
+    const respText = await providerResp.text();
+    let respData = {};
+    try { respData = JSON.parse(respText); } catch (_) { respData = { raw: respText }; }
+
+    if (!providerResp.ok || respData?.ok === false || respData?.status === 'error') {
+      return res.status(providerResp.status === 400 ? 400 : 502).json({
+        ok: false,
+        error: respData?.message || respData?.error || 'تعذر تنفيذ الطلب من المزود حالياً.'
+      });
+    }
+
+    const newBalance = Number((currentBalance - expectedSellPrice).toFixed(4));
+    await upsertFirestoreDoc('users', authUser.uid, {
+      uid: authUser.uid,
+      email: userDoc?.email || authUser.email || '',
+      name: userDoc?.name || (authUser.email ? authUser.email.split('@')[0] : 'مستخدم'),
+      balance: newBalance
+    }, ['uid', 'email', 'name', 'balance'], authUser.idToken, true);
+
+    const providerOrderId = String(respData?.order_id ?? respData?.id ?? respData?.data?.id ?? '');
+    const serialOrPin = String(respData?.code ?? respData?.pin ?? respData?.serial ?? respData?.data?.code ?? '').trim();
+
+    return res.json({
+      ok: true,
+      providerOrderId,
+      serialOrPin,
+      newBalance,
+      data: respData
+    });
+  } catch (err) {
+    console.error('Error in /api/providers/order:', err);
+    return res.status(err.statusCode || 500).json({
+      ok: false,
+      error: err.message || 'حدث خطأ أثناء تنفيذ الطلب عبر المزود.'
+    });
+  } finally {
+    if (authUser?.uid) userLocks.delete(authUser.uid);
+  }
+});
+
+function buyLimiterSafeWrapper(req, res, next) {
+  return buyLimiter(req, res, next);
 }
 
 app.get('/', (req, res) => {
