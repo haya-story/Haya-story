@@ -3556,7 +3556,20 @@
       const pkgGrid = document.getElementById('packagesGrid');
       const isSoonBrand = Boolean(brand.isComingSoon);
 
-      pkgGrid.innerHTML = brand.items.map(item => {
+      const sortedItems = [...(brand.items || [])].sort((a, b) => {
+        const isNum = Boolean(brand.isNumberService);
+        const priceA = isNum
+          ? applyNumberProfitMargin(getLowestBasePriceForProduct(a.productCode) ?? Number(a.fallbackBasePrice || 0.25))
+          : parsePriceNum(a.price);
+        const priceB = isNum
+          ? applyNumberProfitMargin(getLowestBasePriceForProduct(b.productCode) ?? Number(b.fallbackBasePrice || 0.25))
+          : parsePriceNum(b.price);
+        const diff = priceA - priceB;
+        if (Math.abs(diff) > 0.000001) return diff;
+        return String(a.title || '').localeCompare(String(b.title || ''), 'ar', { numeric: true });
+      });
+
+      pkgGrid.innerHTML = sortedItems.map(item => {
         const isNum = Boolean(brand.isNumberService);
         const lowestBase = isNum
           ? (getLowestBasePriceForProduct(item.productCode) ?? Number(item.fallbackBasePrice || 0.25))
@@ -5072,7 +5085,13 @@
     window.openDynamicSubCategory = function (subCatId) {
       const sub = (window.__hayaDynamicSubCategories || []).find(s => s.id === subCatId);
       if (!sub) return;
-      const subPkgs = (window.__hayaDynamicPackages || []).filter(p => p.subCategoryId === sub.id && p.active !== false && Number(p.basePrice || 0) > 0 && computeDynamicPackageFinalUsd(p) > 0);
+      const subPkgs = (window.__hayaDynamicPackages || [])
+        .filter(p => p.subCategoryId === sub.id && p.active !== false && Number(p.basePrice || 0) > 0 && computeDynamicPackageFinalUsd(p) > 0)
+        .sort((a, b) => {
+          const diff = computeDynamicPackageFinalUsd(a) - computeDynamicPackageFinalUsd(b);
+          if (Math.abs(diff) > 0.000001) return diff;
+          return String(a.title || '').localeCompare(String(b.title || ''), 'ar', { numeric: true });
+        });
 
       activeBrand = {
         id: sub.id,
