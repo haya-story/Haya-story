@@ -19,16 +19,29 @@ const RESEND_FROM_EMAIL = String(process.env.RESEND_FROM_EMAIL || 'onboarding@re
 const FIVESIM_API_KEY = String(process.env.FIVESIM_API_KEY || '').trim();
 const FIVESIM_BASE_URL = String(process.env.FIVESIM_BASE_URL || 'https://5sim.net/v1').replace(/\/+$/, '');
 
-// FoxReload API Configuration
-const FOXRELOAD_BASE_URL = String(process.env.FOXRELOAD_BASE_URL || 'https://api.foxreload.com/v1').replace(/\/+$/, '');
-const FOXRELOAD_API_KEY = String(process.env.FOXRELOAD_API_KEY || '').trim();
-const FOXRELOAD_SECRET_KEY = String(process.env.FOXRELOAD_SECRET_KEY || '').trim();
+// FoxReload API Configuration (supports both FOXRELOAD_* and RELOADFOX_* variable names)
+const FOXRELOAD_BASE_URL = String(
+  process.env.FOXRELOAD_BASE_URL ||
+  process.env.RELOADFOX_BASE_URL ||
+  'https://api.foxreload.com/v1'
+).replace(/\/+$/, '');
+const FOXRELOAD_API_KEY = String(
+  process.env.FOXRELOAD_API_KEY ||
+  process.env.RELOADFOX_API_KEY ||
+  ''
+).trim();
+const FOXRELOAD_SECRET_KEY = String(
+  process.env.FOXRELOAD_SECRET_KEY ||
+  process.env.RELOADFOX_SECRET_KEY ||
+  ''
+).trim();
 
 // TRON / TRC20 USDT Configuration
 const TRONGRID_API_KEY = String(process.env.TRONGRID_API_KEY || '').trim();
 const TRONGRID_BASE_URL = String(process.env.TRONGRID_BASE_URL || 'https://api.trongrid.io').replace(/\/+$/, '');
 const EXPECTED_USDT_TRC20_ADDRESS = String(
   process.env.USDT_TRC20_ADDRESS ||
+  process.env.USDT_TRC20_WALLET ||
   process.env.TRON_WALLET_ADDRESS ||
   'TXQEeZHZXs14NjJPbKbLq6c7b6eNACQiXG'
 ).trim();
