@@ -1338,14 +1338,46 @@ app.post('/api/admin/providers/catalog', requireAdminAuth, async (req, res) => {
 // =========================================================================
 
 // حفظ الكتالوج الديناميكي والأقسام والصور والباقات مباشرة في Firebase Firestore
+// مع توحيد وتحديث الباقات ذات نفس product_id (externalId) داخل نفس القسم الفرعي تلقائياً
 app.post('/api/admin/dynamic-catalog/save', requireAdminAuth, async (req, res) => {
   try {
     const idToken = String(req.headers['x-firebase-token'] || '').trim();
     const providers = Array.isArray(req.body?.providers) ? req.body.providers : [];
     const categories = Array.isArray(req.body?.categories) ? req.body.categories : [];
     const subCategories = Array.isArray(req.body?.subCategories) ? req.body.subCategories : [];
-    const packages = Array.isArray(req.body?.packages) ? req.body.packages : [];
+    const incomingPackages = Array.isArray(req.body?.packages) ? req.body.packages : [];
     const updatedAtIso = String(req.body?.updatedAtIso || new Date().toISOString());
+
+    const existingCatalogDoc = await getFirestoreDoc('settings', 'dynamic_catalog', idToken).catch(() => null);
+    const existingPackages = Array.isArray(existingCatalogDoc?.packages) ? existingCatalogDoc.packages : [];
+    const existingBySubAndProduct = new Map();
+    for (const ep of existingPackages) {
+      const subKey = String(ep?.subCategoryId || '').trim();
+      const prodKey = String(ep?.externalId ?? ep?.product_id ?? '').trim();
+      if (subKey && prodKey && !existingBySubAndProduct.has(`${subKey}::${prodKey}`)) {
+        existingBySubAndProduct.set(`${subKey}::${prodKey}`, ep);
+      }
+    }
+
+    const packages = incomingPackages.map((pkg) => {
+      const subKey = String(pkg?.subCategoryId || '').trim();
+      const prodKey = String(pkg?.externalId ?? pkg?.product_id ?? '').trim();
+      if (!subKey || !prodKey) return pkg;
+      const matchedExisting = existingBySubAndProduct.get(`${subKey}::${prodKey}`);
+      if (matchedExisting && matchedExisting.id) {
+        return {
+          ...matchedExisting,
+          ...pkg,
+          id: matchedExisting.id,
+          externalId: prodKey,
+          updatedAtIso
+        };
+      }
+      return {
+        ...pkg,
+        externalId: prodKey
+      };
+    });
 
     const payload = {
       providers,
@@ -1379,6 +1411,111 @@ app.post('/api/admin/dynamic-catalog/save', requireAdminAuth, async (req, res) =
     return res.status(err.statusCode || 500).json({
       ok: false,
       error: err.message || 'تعذر حفظ بيانات الكتالوج في قاعدة البيانات.'
+    });
+  }
+});
+
+
+// استيراد / تحديث باقات المزود في قسم فرعي محدد (UPDATE إذا كان product_id موجوداً في نفس القسم الفرعي، وإلا INSERT)
+app.post('/api/admin/providers/import-packages', requireAdminAuth, async (req, res) => {
+  try {
+    const idToken = String(req.headers['x-firebase-token'] || '').trim();
+    const providerId = String(req.body?.providerId || '').trim();
+    const subCategoryId = String(req.body?.subCategoryId || '').trim();
+    const items = Array.isArray(req.body?.items) ? req.body.items : [];
+
+    if (!providerId || !subCategoryId || items.length === 0) {
+      return res.status(400).json({ ok: false, error: 'بيانات المزود أو القسم الفرعي أو الباقات غير مكتملة.' });
+    }
+
+    const dynDoc = await getFirestoreDoc('settings', 'dynamic_catalog', idToken);
+    if (!dynDoc) {
+      return res.status(404).json({ ok: false, error: 'ملف الكتالوج غير موجود في قاعدة البيانات.' });
+    }
+
+    const providers = Array.isArray(dynDoc.providers) ? dynDoc.providers : [];
+    const categories = Array.isArray(dynDoc.categories) ? dynDoc.categories : [];
+    const subCategories = Array.isArray(dynDoc.subCategories) ? dynDoc.subCategories : [];
+    const packages = Array.isArray(dynDoc.packages) ? dynDoc.packages : [];
+
+    const prov = providers.find(p => String(p.id) === providerId);
+    if (!prov) {
+      return res.status(404).json({ ok: false, error: 'المزود المحدد غير موجود.' });
+    }
+
+    let inserted = 0;
+    let updated = 0;
+    const nowIso = new Date().toISOString();
+
+    for (const item of items) {
+      const productId = String(item?.externalId ?? item?.product_id ?? item?.id ?? '').trim();
+      if (!productId) continue;
+
+      const rawPrice = Number(item?.basePrice ?? item?.price ?? 0);
+      const isAvailablePrice = Number.isFinite(rawPrice) && rawPrice > 0;
+      const extractedFields = Array.isArray(item?.inputFields) ? item.inputFields : [];
+
+      const existingMatches = packages.filter(
+        p => String(p.subCategoryId) === subCategoryId && String(p.externalId ?? p.product_id ?? '').trim() === productId
+      );
+
+      if (existingMatches.length > 0) {
+        for (const existingPkg of existingMatches) {
+          existingPkg.providerId = providerId;
+          existingPkg.title = String(item?.name || item?.title || existingPkg.title || '').trim();
+          existingPkg.subText = String(item?.subCategory || item?.category || existingPkg.subText || 'تسليم فوري').trim();
+          existingPkg.basePrice = isAvailablePrice ? rawPrice : 0;
+          existingPkg.providerCurrency = prov.currency || 'USD';
+          existingPkg.active = item?.active !== false && isAvailablePrice;
+          existingPkg.autoPausedByPriceZero = !isAvailablePrice;
+          existingPkg.requiresPlayerId = extractedFields.length > 0 || Boolean(item?.requiresPlayerId);
+          existingPkg.idLabel = extractedFields[0]?.label || item?.idLabel || existingPkg.idLabel || 'معرّف الحساب / Player ID';
+          existingPkg.inputFields = extractedFields;
+          existingPkg.updatedAtIso = nowIso;
+        }
+        updated += 1;
+      } else {
+        packages.push({
+          id: `pkg_${Date.now()}_${crypto.randomBytes(3).toString('hex')}`,
+          subCategoryId,
+          providerId,
+          externalId: productId,
+          title: String(item?.name || item?.title || `منتج ${productId}`).trim(),
+          subText: String(item?.subCategory || item?.category || 'تسليم فوري').trim(),
+          basePrice: isAvailablePrice ? rawPrice : 0,
+          providerCurrency: prov.currency || 'USD',
+          active: item?.active !== false && isAvailablePrice,
+          autoPausedByPriceZero: !isAvailablePrice,
+          requiresPlayerId: extractedFields.length > 0 || Boolean(item?.requiresPlayerId),
+          idLabel: extractedFields[0]?.label || item?.idLabel || 'معرّف الحساب / Player ID',
+          inputFields: extractedFields,
+          customMarginType: 'inherit',
+          customMarginVal: 0,
+          createdAtIso: nowIso
+        });
+        inserted += 1;
+      }
+    }
+
+    await upsertFirestoreDoc(
+      'settings',
+      'dynamic_catalog',
+      { providers, categories, subCategories, packages, updatedAtIso: nowIso },
+      ['providers', 'categories', 'subCategories', 'packages', 'updatedAtIso'],
+      idToken,
+      false
+    );
+
+    return res.json({
+      ok: true,
+      inserted,
+      updated,
+      packages
+    });
+  } catch (err) {
+    return res.status(err.statusCode || 500).json({
+      ok: false,
+      error: err.message || 'تعذر تنفيذ عملية الاستيراد والتحديث.'
     });
   }
 });

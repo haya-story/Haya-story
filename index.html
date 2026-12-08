@@ -1315,9 +1315,6 @@
       <div class="quick-tabs">
         <button class="tab-pill active" onclick="switchSectionView('all', this)">القسم الرئيسي</button>
         <button class="tab-pill" onclick="openBrand('numbers')">أرقام التفعيل (20 خدمة)</button>
-        <button class="tab-pill" onclick="switchSectionView('game', this)">قسم الألعاب (انتظرونا قريباً)</button>
-        <button class="tab-pill" onclick="switchSectionView('card', this)">البطاقات العالمية (انتظرونا قريباً)</button>
-        <button class="tab-pill" onclick="switchSectionView('app', this)">التطبيقات والباقات (انتظرونا قريباً)</button>
       </div>
 
       <div id="searchResultsSection" class="section-block" style="display: none;">
@@ -1345,30 +1342,6 @@
       </div>
 
       <div id="dynamicStorefrontSections"></div>
-
-      <div id="sec-game" class="section-block">
-        <div class="section-head">
-          <h3>شحن الألعاب المباشر — انتظرونا قريباً</h3>
-          <span>جاري تجهيز وربط المزوّد — انتظرونا قريباً</span>
-        </div>
-        <div class="brands-grid" id="grid-game"></div>
-      </div>
-
-      <div id="sec-card" class="section-block">
-        <div class="section-head">
-          <h3>البطاقات الرقمية والمتاجر العالمية — انتظرونا قريباً</h3>
-          <span>جاري تجهيز وربط المزوّد — انتظرونا قريباً</span>
-        </div>
-        <div class="brands-grid" id="grid-card"></div>
-      </div>
-
-      <div id="sec-app" class="section-block">
-        <div class="section-head">
-          <h3>التطبيقات والاشتراكات الرقمية — انتظرونا قريباً</h3>
-          <span>جاري تجهيز وربط المزوّد — انتظرونا قريباً</span>
-        </div>
-        <div class="brands-grid" id="grid-app"></div>
-      </div>
 
       <div id="myOrdersSection" class="section-block" style="display:none;">
         <div class="section-head">
@@ -3341,9 +3314,6 @@
       if (numGrid) {
         numGrid.innerHTML = catalog.filter(b => b.cat === 'numbers').map((b, i) => createCardHTML(b, i)).join('');
       }
-      document.getElementById('grid-game').innerHTML = catalog.filter(b => b.cat === 'game').map((b, i) => createCardHTML(b, i + 1)).join('');
-      document.getElementById('grid-card').innerHTML = catalog.filter(b => b.cat === 'card').map((b, i) => createCardHTML(b, i + 10)).join('');
-      document.getElementById('grid-app').innerHTML = catalog.filter(b => b.cat === 'app').map((b, i) => createCardHTML(b, i + 15)).join('');
       applyCachedImagesToDom();
     }
 
@@ -3354,25 +3324,13 @@
       document.getElementById('searchResultsSection').style.display = 'none';
 
       const secNum = document.getElementById('sec-numbers-priority');
-      const secGame = document.getElementById('sec-game');
-      const secCard = document.getElementById('sec-card');
-      const secApp = document.getElementById('sec-app');
+      const dynSec = document.getElementById('dynamicStorefrontSections');
       const midAd = document.getElementById('midAd');
       const midAllowed = Boolean((window.__hayaAdsConfig || DEFAULT_ADS_CONFIG).midVisible);
 
-      if (cat === 'all') {
-        if (secNum) secNum.style.display = 'block';
-        secGame.style.display = 'block';
-        secCard.style.display = 'block';
-        secApp.style.display = 'block';
-        midAd.style.display = midAllowed ? 'flex' : 'none';
-      } else {
-        if (secNum) secNum.style.display = 'none';
-        secGame.style.display = (cat === 'game') ? 'block' : 'none';
-        secCard.style.display = (cat === 'card') ? 'block' : 'none';
-        secApp.style.display = (cat === 'app') ? 'block' : 'none';
-        midAd.style.display = 'none';
-      }
+      if (secNum) secNum.style.display = 'block';
+      if (dynSec) dynSec.style.display = 'block';
+      if (midAd) midAd.style.display = midAllowed ? 'flex' : 'none';
       applyCachedImagesToDom();
     }
 
@@ -3380,38 +3338,65 @@
       const q = document.getElementById('searchInput').value.toLowerCase().trim();
       const resSec = document.getElementById('searchResultsSection');
       const secNum = document.getElementById('sec-numbers-priority');
-      const secGame = document.getElementById('sec-game');
-      const secCard = document.getElementById('sec-card');
-      const secApp = document.getElementById('sec-app');
+      const dynSec = document.getElementById('dynamicStorefrontSections');
       const midAd = document.getElementById('midAd');
 
       if (!q) {
         resSec.style.display = 'none';
         if (secNum) secNum.style.display = 'block';
-        secGame.style.display = 'block';
-        secCard.style.display = 'block';
-        secApp.style.display = 'block';
-        midAd.style.display = (window.__hayaAdsConfig || DEFAULT_ADS_CONFIG).midVisible ? 'flex' : 'none';
+        if (dynSec) dynSec.style.display = 'block';
+        if (midAd) midAd.style.display = (window.__hayaAdsConfig || DEFAULT_ADS_CONFIG).midVisible ? 'flex' : 'none';
         return;
       }
 
       document.getElementById('homeView').style.display = 'block';
       document.getElementById('categoryView').style.display = 'none';
       if (secNum) secNum.style.display = 'none';
-      secGame.style.display = 'none';
-      secCard.style.display = 'none';
-      secApp.style.display = 'none';
-      midAd.style.display = 'none';
+      if (dynSec) dynSec.style.display = 'none';
+      if (midAd) midAd.style.display = 'none';
       resSec.style.display = 'block';
 
-      const filtered = catalog.filter(b =>
-        b.name.toLowerCase().includes(q) ||
-        b.en.toLowerCase().includes(q) ||
-        b.items.some(i => i.title.toLowerCase().includes(q) || i.sub.toLowerCase().includes(q))
+      const filteredNumbers = catalog.filter(b =>
+        !b.isComingSoon && (
+          b.name.toLowerCase().includes(q) ||
+          b.en.toLowerCase().includes(q) ||
+          b.items.some(i => i.title.toLowerCase().includes(q) || i.sub.toLowerCase().includes(q))
+        )
       );
 
-      document.getElementById('searchCount').innerText = `${filtered.length} نتيجة`;
-      document.getElementById('searchGrid').innerHTML = filtered.map((b, i) => createCardHTML(b, i)).join('');
+      const dynSubs = window.__hayaDynamicSubCategories || [];
+      const dynPkgs = window.__hayaDynamicPackages || [];
+      const filteredDynSubs = dynSubs.filter(sub => {
+        const subMatch = String(sub.name || '').toLowerCase().includes(q) || String(sub.description || '').toLowerCase().includes(q);
+        const pkgMatch = dynPkgs.some(p => p.subCategoryId === sub.id && p.active !== false && String(p.title || '').toLowerCase().includes(q));
+        return subMatch || pkgMatch;
+      });
+
+      const totalCount = filteredNumbers.length + filteredDynSubs.length;
+      document.getElementById('searchCount').innerText = `${totalCount} نتيجة`;
+
+      const numHtml = filteredNumbers.map((b, i) => createCardHTML(b, i)).join('');
+      const dynHtml = filteredDynSubs.map(sub => {
+        const activePkgsCount = dynPkgs.filter(p => p.subCategoryId === sub.id && p.active !== false && Number(p.basePrice || 0) > 0 && computeDynamicPackageFinalUsd(p) > 0).length;
+        const imgHtml = sub.imageUrl
+          ? `<img src="${sub.imageUrl}" alt="${sub.name}" width="84" height="84" style="opacity:1;" onload="if(this.parentElement)this.parentElement.classList.add('loaded')" />`
+          : `<span>${sub.name.slice(0, 10)}</span>`;
+        return `
+          <div class="brand-card" onclick="openDynamicSubCategory('${sub.id}')">
+            <div class="brand-cover" style="background: linear-gradient(135deg, #1e3a8a 0%, #0f766e 100%);">
+              <div class="app-icon-wrap loaded">
+                ${imgHtml}
+              </div>
+            </div>
+            <div class="brand-info">
+              <h4>${sub.name}</h4>
+              <span>${activePkgsCount} باقة متوفرة</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('searchGrid').innerHTML = numHtml + dynHtml;
       applyCachedImagesToDom();
     }
 
@@ -3651,9 +3636,8 @@
       document.getElementById('searchResultsSection').style.display = 'none';
       const secNum = document.getElementById('sec-numbers-priority');
       if (secNum) secNum.style.display = 'block';
-      document.getElementById('sec-game').style.display = 'block';
-      document.getElementById('sec-card').style.display = 'block';
-      document.getElementById('sec-app').style.display = 'block';
+      const dynSec = document.getElementById('dynamicStorefrontSections');
+      if (dynSec) dynSec.style.display = 'block';
       renderAdsOnStorefront();
       applyCachedImagesToDom();
     }
@@ -4352,17 +4336,9 @@
       const toImportItems = buf.items.filter(item => selectedIds.has(String(item.externalId)));
 
       let added = 0;
-      let skipped = 0;
+      let updated = 0;
 
       for (const item of toImportItems) {
-        const existsAlready = window.__hayaDynamicPackages.some(
-          p => p.subCategoryId === targetSubCatId && p.providerId === providerId && String(p.externalId) === String(item.externalId)
-        );
-        if (existsAlready) {
-          skipped += 1;
-          continue;
-        }
-
         const extractedFields = Array.isArray(item.inputFields) ? [...item.inputFields] : [];
 
         if (extractedFields.length === 0 && subForcesDirectId) {
@@ -4384,12 +4360,35 @@
 
         const rawPrice = Number(item.basePrice || 0);
         const isAvailablePrice = Number.isFinite(rawPrice) && rawPrice > 0;
+        const targetExtId = String(item.externalId).trim();
+
+        const matchingExisting = window.__hayaDynamicPackages.filter(
+          p => p.subCategoryId === targetSubCatId && String(p.externalId || '').trim() === targetExtId
+        );
+
+        if (matchingExisting.length > 0) {
+          for (const existingPkg of matchingExisting) {
+            existingPkg.providerId = providerId;
+            existingPkg.title = item.name;
+            existingPkg.subText = item.subCategory || item.category || existingPkg.subText || 'تسليم فوري';
+            existingPkg.basePrice = isAvailablePrice ? rawPrice : 0;
+            existingPkg.providerCurrency = prov.currency || 'USD';
+            existingPkg.active = item.active !== false && isAvailablePrice;
+            existingPkg.autoPausedByPriceZero = !isAvailablePrice;
+            existingPkg.requiresPlayerId = extractedFields.length > 0 || Boolean(item.requiresPlayerId);
+            existingPkg.idLabel = extractedFields[0]?.label || item.idLabel || existingPkg.idLabel || 'معرّف اللاعب / الحساب (Player ID)';
+            existingPkg.inputFields = extractedFields;
+            existingPkg.updatedAtIso = new Date().toISOString();
+          }
+          updated += 1;
+          continue;
+        }
 
         window.__hayaDynamicPackages.push({
           id: generateLocalId('pkg'),
           subCategoryId: targetSubCatId,
           providerId: providerId,
-          externalId: String(item.externalId),
+          externalId: targetExtId,
           title: item.name,
           subText: item.subCategory || item.category || 'تسليم فوري',
           basePrice: isAvailablePrice ? rawPrice : 0,
@@ -4405,15 +4404,18 @@
         added += 1;
       }
 
-      if (added === 0) {
-        showToast(skipped > 0 ? 'جميع الباقات المحددة مستوردة مسبقاً في هذا القسم.' : 'لم يتم العثور على باقات جديدة للاستيراد.');
+      if (added === 0 && updated === 0) {
+        showToast('لم يتم العثور على باقات صالحة للاستيراد أو التحديث.');
         return;
       }
 
       try {
         await persistDynamicStoreConfig();
         checkedBoxes.forEach(cb => { cb.checked = false; });
-        showToast(`✅ تم استيراد وحفظ ${added} باقة في قاعدة البيانات بنجاح!`);
+        const summaryParts = [];
+        if (added > 0) summaryParts.push(`إضافة ${added} باقة جديدة`);
+        if (updated > 0) summaryParts.push(`تحديث ${updated} باقة موجودة مسبقاً`);
+        showToast(`✅ تم بنجاح: ${summaryParts.join(' و ')} وحفظها في قاعدة البيانات!`);
       } catch (err) {
         showToast(`⚠️ تعذر الحفظ في قاعدة البيانات: ${err.message || 'خطأ غير متوقع'}`);
       }
@@ -4888,26 +4890,40 @@
 
                   ${subPkgs.length ? `
                     <div style="margin-top:0.5rem; padding-top:0.4rem; border-top:1px solid rgba(255,255,255,0.07);">
-                      ${subPkgs.map(pk => {
-                        const sellUsd = computeDynamicPackageFinalUsd(pk);
-                        return `
-                          <div class="catalog-pkg-row" style="flex-wrap:wrap;">
-                            <div>
-                              <strong style="color:#e2e8f0;">${pk.title}</strong>
-                              <span style="color:#34d399; font-weight:800;"> — البيع: ${sellUsd.toFixed(2)}$</span>
-                              <span style="color:#94a3b8; font-size:0.72rem;"> (المصدر: ${Number(pk.basePrice || 0).toFixed(2)})</span>
-                              ${pk.active === false ? '<span class="pkg-inactive-badge">متوقفة</span>' : ''}
+                      ${(() => {
+                        const extIdCounts = {};
+                        const titleCounts = {};
+                        subPkgs.forEach(item => {
+                          const extKey = String(item.externalId || '').trim();
+                          const tKey = String(item.title || '').trim().toLowerCase();
+                          if (extKey) extIdCounts[extKey] = (extIdCounts[extKey] || 0) + 1;
+                          if (tKey) titleCounts[tKey] = (titleCounts[tKey] || 0) + 1;
+                        });
+                        return subPkgs.map(pk => {
+                          const sellUsd = computeDynamicPackageFinalUsd(pk);
+                          const extKey = String(pk.externalId || '').trim();
+                          const tKey = String(pk.title || '').trim().toLowerCase();
+                          const isDuplicate = (extKey && extIdCounts[extKey] > 1) || (tKey && titleCounts[tKey] > 1);
+                          return `
+                            <div class="catalog-pkg-row" style="flex-wrap:wrap;">
+                              <div>
+                                <strong style="color:#e2e8f0;">${pk.title}</strong>
+                                ${isDuplicate ? '<span class="soon-pill" style="margin-top:0; margin-right:6px; padding:0.08rem 0.48rem; font-size:0.68rem;">مكررة</span>' : ''}
+                                <span style="color:#34d399; font-weight:800;"> — البيع: ${sellUsd.toFixed(2)}$</span>
+                                <span style="color:#94a3b8; font-size:0.72rem;"> (المصدر: ${Number(pk.basePrice || 0).toFixed(2)} | ID: ${extKey || '-'})</span>
+                                ${pk.active === false ? '<span class="pkg-inactive-badge">متوقفة</span>' : ''}
+                              </div>
+                              <div style="display:flex; gap:0.35rem; align-items:center; flex-wrap:wrap;">
+                                <select class="admin-mini-select" style="margin-bottom:0; padding:0.25rem 0.45rem; font-size:0.74rem; width:auto;" onchange="adminSwitchPackageProvider('${pk.id}', this.value)" title="تبديل مزود هذه الباقة">
+                                  ${providers.map(pr => `<option value="${pr.id}" ${pr.id === pk.providerId ? 'selected' : ''}>مزود: ${pr.name}</option>`).join('')}
+                                </select>
+                                <button type="button" class="btn-approve-mini" onclick="adminToggleDynamicPackageActive('${pk.id}')">${pk.active === false ? 'تفعيل' : 'إيقاف'}</button>
+                                <button type="button" class="wallet-del-btn" onclick="adminDeleteDynamicPackage('${pk.id}')">حذف</button>
+                              </div>
                             </div>
-                            <div style="display:flex; gap:0.35rem; align-items:center; flex-wrap:wrap;">
-                              <select class="admin-mini-select" style="margin-bottom:0; padding:0.25rem 0.45rem; font-size:0.74rem; width:auto;" onchange="adminSwitchPackageProvider('${pk.id}', this.value)" title="تبديل مزود هذه الباقة">
-                                ${providers.map(pr => `<option value="${pr.id}" ${pr.id === pk.providerId ? 'selected' : ''}>مزود: ${pr.name}</option>`).join('')}
-                              </select>
-                              <button type="button" class="btn-approve-mini" onclick="adminToggleDynamicPackageActive('${pk.id}')">${pk.active === false ? 'تفعيل' : 'إيقاف'}</button>
-                              <button type="button" class="wallet-del-btn" onclick="adminDeleteDynamicPackage('${pk.id}')">حذف</button>
-                            </div>
-                          </div>
-                        `;
-                      }).join('')}
+                          `;
+                        }).join('');
+                      })()}
                     </div>
                   ` : ''}
                 </div>
