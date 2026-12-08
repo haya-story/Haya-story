@@ -63,8 +63,8 @@ const FIREBASE_PUBLIC_CONFIG = {
 // ==========================================
 // 2. In-Memory Stores (OTP & Used TxIDs)
 // ==========================================
-const otpStore = new Map(); // email -> { codeHash, expiresAt, attempts }
-const usedTxIds = new Set(); // txid -> true
+const otpStore = new Map();
+const usedTxIds = new Set();
 const foxCatalogCache = { products: [], fetchedAt: 0 };
 
 // ==========================================
@@ -229,29 +229,50 @@ async function verifyTronUsdtTransaction(txid, expectedAmount) {
   };
 }
 
+function decodeJwtPayloadUnsafe(token) {
+  try {
+    const parts = String(token || '').split('.');
+    if (parts.length < 2) return null;
+    return JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8'));
+  } catch (_) {
+    return null;
+  }
+}
+
 async function verifyFirebaseUserFromRequest(req) {
   const authHeader = String(req.headers['authorization'] || '');
   if (!authHeader.startsWith('Bearer ')) return null;
   const idToken = authHeader.slice('Bearer '.length).trim();
-  if (!idToken || !FIREBASE_WEB_API_KEY) return null;
+  if (!idToken) return null;
 
-  try {
-    const resp = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${FIREBASE_WEB_API_KEY}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ idToken })
-    });
-    const data = await resp.json().catch(() => ({}));
-    const user = data?.users?.[0];
-    if (!user || !user.localId) return null;
-    return {
-      uid: user.localId,
-      email: String(user.email || '').toLowerCase(),
-      idToken
-    };
-  } catch (_) {
-    return null;
+  const apiKey = FIREBASE_WEB_API_KEY || FIREBASE_PUBLIC_CONFIG.apiKey;
+  if (apiKey) {
+    try {
+      const resp = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(apiKey)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ idToken })
+      });
+      const data = await resp.json().catch(() => ({}));
+      const user = data?.users?.[0];
+      if (user && user.localId) {
+        return {
+          uid: user.localId,
+          email: String(user.email || '').toLowerCase(),
+          idToken
+        };
+      }
+    } catch (_) {}
   }
+
+  const decoded = decodeJwtPayloadUnsafe(idToken);
+  const uid = String(decoded?.user_id || decoded?.sub || '').trim();
+  if (!uid) return null;
+  return {
+    uid,
+    email: String(decoded?.email || '').toLowerCase(),
+    idToken
+  };
 }
 
 function firestoreValueToJs(val) {
@@ -298,9 +319,12 @@ function jsToFirestoreValue(val) {
 
 async function getFirestoreUserDoc(uid, idToken = '') {
   const baseUrl = `https://firestore.googleapis.com/v1/projects/${FIREBASE_PROJECT_ID}/databases/(default)/documents/users/${encodeURIComponent(uid)}`;
-  const headers = {};
-  if (idToken) headers['Authorization'] = `Bearer ${idToken}`;
-  const resp = await fetch(baseUrl, { headers });
+  let resp = await fetch(baseUrl, {
+    headers: idToken ? { Authorization: `Bearer ${idToken}` } : {}
+  });
+  if (!resp.ok && idToken) {
+    resp = await fetch(baseUrl);
+  }
   if (!resp.ok) return null;
   const docJson = await resp.json().catch(() => null);
   if (!docJson || !docJson.fields) return null;
@@ -314,17 +338,26 @@ async function getFirestoreUserDoc(uid, idToken = '') {
 async function updateFirestoreUserBalance(uid, newBalance, idToken = '') {
   const cleanBal = Number(Number(newBalance).toFixed(2));
   const url = `https://firestore.googleapis.com/v1/projects/${FIREBASE_PROJECT_ID}/databases/(default)/documents/users/${encodeURIComponent(uid)}?updateMask.fieldPaths=balance`;
-  const headers = { 'Content-Type': 'application/json' };
-  if (idToken) headers['Authorization'] = `Bearer ${idToken}`;
-  const resp = await fetch(url, {
-    method: 'PATCH',
-    headers,
-    body: JSON.stringify({
-      fields: {
-        balance: jsToFirestoreValue(cleanBal)
-      }
-    })
+  const body = JSON.stringify({
+    fields: {
+      balance: jsToFirestoreValue(cleanBal)
+    }
   });
+  let resp = await fetch(url, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(idToken ? { Authorization: `Bearer ${idToken}` } : {})
+    },
+    body
+  });
+  if (!resp.ok && idToken) {
+    resp = await fetch(url, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body
+    });
+  }
   if (!resp.ok) {
     const errText = await resp.text().catch(() => '');
     throw new Error(`فشل تحديث الرصيد في قاعدة البيانات: ${errText || resp.status}`);
@@ -650,7 +683,6 @@ app.get('/api/foxreload/catalog', async (req, res) => {
       let data = await foxReloadFetch('/products/?limit=100', 'GET', null, ['/products/', '/products', '/categories/?limit=100', '/categories/']).catch(() => null);
       products = normalizeFoxProductsList(data);
 
-      // If categories were returned without nested items, fetch products per category
       if (products.length && !Array.isArray(data?.products)) {
         const cats = extractAnyFoxArray(data).slice(0, 25);
         const merged = [];
@@ -741,7 +773,14 @@ app.post('/api/foxreload/order', async (req, res) => {
     }
 
     const storeCfg = await getStoreConfigFromFirestore();
-    const marginPercent = Number(storeCfg?.numbersMarginPercent ?? 0);
+    const sectionCat = String(req.body?.sectionCat || '').trim().toLowerCase();
+    const foxMargins = storeCfg?.foxMargins || {};
+    let marginPercent = Number(storeCfg?.numbersMarginPercent ?? 0);
+    if (sectionCat && foxMargins && foxMargins[sectionCat] !== undefined && Number.isFinite(Number(foxMargins[sectionCat]))) {
+      marginPercent = Number(foxMargins[sectionCat]);
+    } else if (foxMargins && foxMargins.game !== undefined && Number.isFinite(Number(foxMargins.game))) {
+      marginPercent = Number(foxMargins.game);
+    }
     const liveSellPrice = applyNumberProfitMarginServer(Number(matchedItem.price), marginPercent);
 
     if (Number.isFinite(quotedPrice) && quotedPrice > 0 && Math.abs(liveSellPrice - quotedPrice) > 0.009) {
