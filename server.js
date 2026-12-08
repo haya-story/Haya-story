@@ -392,10 +392,22 @@ async function fivesimFetch(path, method = 'GET', body = null) {
 // ==========================================
 // 4. FoxReload Helper Functions
 // ==========================================
+const FOXRELOAD_CANDIDATE_BASES = Array.from(new Set([
+  String(
+    process.env.FOXRELOAD_BASE_URL ||
+    process.env.RELOADFOX_BASE_URL ||
+    'https://public-api.foxreload.com/api'
+  ).replace(/\/+$/, ''),
+  'https://public-api.foxreload.com/api',
+  'https://api.foxreload.com/v1'
+].filter(Boolean)));
+
 function buildFoxReloadHeaders(extraPath = '') {
   const headers = {
     Accept: 'application/json',
-    'Content-Type': 'application/json'
+    'Content-Type': 'application/json',
+    'X-Language': 'en',
+    'X-Currency': 'usd'
   };
   if (FOXRELOAD_API_KEY) {
     headers['Authorization'] = `Bearer ${FOXRELOAD_API_KEY}`;
@@ -413,10 +425,7 @@ function buildFoxReloadHeaders(extraPath = '') {
   return headers;
 }
 
-async function foxReloadFetch(endpointPath, method = 'GET', payload = null) {
-  if (!FOXRELOAD_API_KEY && !FOXRELOAD_SECRET_KEY) {
-    throw new Error('لم يتم ضبط بيانات اعتماد FoxReload API على السيرفر.');
-  }
+async function foxReloadFetchSingle(baseUrl, endpointPath, method = 'GET', payload = null) {
   const cleanPath = endpointPath.startsWith('/') ? endpointPath : `/${endpointPath}`;
   const opts = {
     method,
@@ -425,7 +434,7 @@ async function foxReloadFetch(endpointPath, method = 'GET', payload = null) {
   if (payload && method !== 'GET') {
     opts.body = JSON.stringify(payload);
   }
-  const resp = await fetch(`${FOXRELOAD_BASE_URL}${cleanPath}`, opts);
+  const resp = await fetch(`${baseUrl}${cleanPath}`, opts);
   const text = await resp.text().catch(() => '');
   let data = null;
   try {
@@ -434,12 +443,50 @@ async function foxReloadFetch(endpointPath, method = 'GET', payload = null) {
     data = { raw: text };
   }
   if (!resp.ok) {
-    const errMsg = data?.message || data?.error || text || `FoxReload HTTP ${resp.status}`;
+    const errMsg = data?.message || data?.detail || data?.error || text || `FoxReload HTTP ${resp.status}`;
     const err = new Error(String(errMsg));
     err.statusCode = resp.status;
+    err.code = data?.code || '';
     throw err;
   }
   return data;
+}
+
+async function foxReloadFetch(endpointPath, method = 'GET', payload = null, fallbackPaths = []) {
+  if (!FOXRELOAD_API_KEY && !FOXRELOAD_SECRET_KEY) {
+    throw new Error('لم يتم ضبط بيانات اعتماد FoxReload API على السيرفر.');
+  }
+  const pathsToTry = [endpointPath, ...(Array.isArray(fallbackPaths) ? fallbackPaths : [])];
+  let lastErr = null;
+
+  for (const baseUrl of FOXRELOAD_CANDIDATE_BASES) {
+    for (const p of pathsToTry) {
+      try {
+        return await foxReloadFetchSingle(baseUrl, p, method, payload);
+      } catch (err) {
+        lastErr = err;
+        const isNotFound = err?.statusCode === 404 || String(err?.code || '').toUpperCase() === 'NOT_FOUND';
+        if (!isNotFound && method !== 'GET') {
+          throw err;
+        }
+      }
+    }
+  }
+
+  throw lastErr || new Error('تعذر الاتصال بمزود FoxReload.');
+}
+
+function extractFoxBalanceValue(rawData) {
+  const root = rawData?.data ?? rawData ?? {};
+  if (Array.isArray(root) && root.length > 0) {
+    const usdRow = root.find(r => String(r?.currency || '').toLowerCase() === 'usd') || root[0];
+    const bal = Number(usdRow?.balance ?? usdRow?.available ?? usdRow?.amount ?? usdRow?.credit ?? 0);
+    const currency = String(usdRow?.currency || 'USD').trim().toUpperCase();
+    return { balance: Number.isFinite(bal) ? bal : 0, currency };
+  }
+  const bal = Number(root?.balance ?? root?.available ?? root?.amount ?? root?.credit ?? rawData?.balance ?? 0);
+  const currency = String(root?.currency || rawData?.currency || 'USD').trim().toUpperCase();
+  return { balance: Number.isFinite(bal) ? bal : 0, currency };
 }
 
 function normalizeFoxProductsList(rawData) {
@@ -552,10 +599,9 @@ app.post('/api/admin/auth/verify-otp', (req, res) => {
 // ==========================================
 app.get('/api/foxreload/balance', async (req, res) => {
   try {
-    const data = await foxReloadFetch('/balance', 'GET');
-    const bal = Number(data?.balance ?? data?.data?.balance ?? data?.credit ?? 0);
-    const currency = String(data?.currency || data?.data?.currency || 'USD').trim();
-    return res.json({ ok: true, balance: Number.isFinite(bal) ? bal : 0, currency });
+    const data = await foxReloadFetch('/access/me/balances/', 'GET', null, ['/balance', '/user/balance']);
+    const extracted = extractFoxBalanceValue(data);
+    return res.json({ ok: true, balance: extracted.balance, currency: extracted.currency });
   } catch (err) {
     return res.status(502).json({ ok: false, error: err.message || 'تعذر جلب رصيد FoxReload.' });
   }
@@ -570,7 +616,7 @@ app.get('/api/foxreload/catalog', async (req, res) => {
 
     let products = foxCatalogCache.products;
     if (!isFresh || !products.length) {
-      const data = await foxReloadFetch('/products', 'GET');
+      const data = await foxReloadFetch('/products/', 'GET', null, ['/products', '/categories/']);
       products = normalizeFoxProductsList(data);
       if (products.length) {
         foxCatalogCache.products = products;
