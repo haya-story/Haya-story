@@ -1365,10 +1365,13 @@ app.post('/api/admin/dynamic-catalog/save', requireAdminAuth, async (req, res) =
       if (!subKey || !prodKey) return pkg;
       const matchedExisting = existingBySubAndProduct.get(`${subKey}::${prodKey}`);
       if (matchedExisting && matchedExisting.id) {
+        const preserveCustomName = matchedExisting.customTitleEdited && !pkg.customTitleEdited;
         return {
           ...matchedExisting,
           ...pkg,
           id: matchedExisting.id,
+          title: preserveCustomName ? matchedExisting.title : pkg.title,
+          customTitleEdited: Boolean(pkg.customTitleEdited || matchedExisting.customTitleEdited),
           externalId: prodKey,
           updatedAtIso
         };
@@ -1462,7 +1465,9 @@ app.post('/api/admin/providers/import-packages', requireAdminAuth, async (req, r
       if (existingMatches.length > 0) {
         for (const existingPkg of existingMatches) {
           existingPkg.providerId = providerId;
-          existingPkg.title = String(item?.name || item?.title || existingPkg.title || '').trim();
+          if (!existingPkg.customTitleEdited) {
+            existingPkg.title = String(item?.name || item?.title || existingPkg.title || '').trim();
+          }
           existingPkg.subText = String(item?.subCategory || item?.category || existingPkg.subText || 'تسليم فوري').trim();
           existingPkg.basePrice = isAvailablePrice ? rawPrice : 0;
           existingPkg.providerCurrency = prov.currency || 'USD';

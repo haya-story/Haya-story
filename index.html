@@ -4267,6 +4267,9 @@
         window.__hayaDynamicPackages.forEach(pkg => {
           if (pkg.providerId === providerId && mapByExtId.has(String(pkg.externalId))) {
             const remoteItem = mapByExtId.get(String(pkg.externalId));
+            if (!pkg.customTitleEdited && remoteItem.name && pkg.title !== remoteItem.name) {
+              pkg.title = remoteItem.name;
+            }
             if (remoteItem.basePrice > 0 && pkg.basePrice !== remoteItem.basePrice) {
               pkg.basePrice = remoteItem.basePrice;
               updatedCount += 1;
@@ -4369,7 +4372,9 @@
         if (matchingExisting.length > 0) {
           for (const existingPkg of matchingExisting) {
             existingPkg.providerId = providerId;
-            existingPkg.title = item.name;
+            if (!existingPkg.customTitleEdited) {
+              existingPkg.title = item.name;
+            }
             existingPkg.subText = item.subCategory || item.category || existingPkg.subText || 'تسليم فوري';
             existingPkg.basePrice = isAvailablePrice ? rawPrice : 0;
             existingPkg.providerCurrency = prov.currency || 'USD';
@@ -4827,6 +4832,86 @@
       showToast('تم حذف الباقة.');
     };
 
+    window.adminDeduplicateSubCatPackages = async function (subId) {
+      const subPkgs = (window.__hayaDynamicPackages || []).filter(p => p.subCategoryId === subId);
+      if (subPkgs.length < 2) {
+        showToast('لا توجد باقات مكررة في هذا القسم الفرعي.');
+        return;
+      }
+
+      const groups = new Map();
+      subPkgs.forEach((pk, idx) => {
+        const extKey = String(pk.externalId || '').trim();
+        const titleKey = String(pk.title || '').trim().toLowerCase();
+        const groupKey = extKey ? `ext:${extKey}` : `title:${titleKey || idx}`;
+        if (!groups.has(groupKey)) groups.set(groupKey, []);
+        groups.get(groupKey).push({ pk, idx });
+      });
+
+      const idsToKeep = new Set();
+      let removedCount = 0;
+
+      groups.forEach((entries) => {
+        if (entries.length === 1) {
+          idsToKeep.add(entries[0].pk.id);
+          return;
+        }
+        // ترتيب الأولوية: 1) المفعّلة وسعرها > 0  2) سعرها > 0  3) المفعّلة  4) الاسم المعدّل يدوياً
+        entries.sort((a, b) => {
+          const aPrice = Number(a.pk.basePrice || 0);
+          const bPrice = Number(b.pk.basePrice || 0);
+          const aActivePaid = (a.pk.active !== false && aPrice > 0) ? 1 : 0;
+          const bActivePaid = (b.pk.active !== false && bPrice > 0) ? 1 : 0;
+          if (bActivePaid !== aActivePaid) return bActivePaid - aActivePaid;
+
+          const aPaid = aPrice > 0 ? 1 : 0;
+          const bPaid = bPrice > 0 ? 1 : 0;
+          if (bPaid !== aPaid) return bPaid - aPaid;
+
+          const aActive = a.pk.active !== false ? 1 : 0;
+          const bActive = b.pk.active !== false ? 1 : 0;
+          if (bActive !== aActive) return bActive - aActive;
+
+          const aCustom = a.pk.customTitleEdited ? 1 : 0;
+          const bCustom = b.pk.customTitleEdited ? 1 : 0;
+          if (bCustom !== aCustom) return bCustom - aCustom;
+
+          return a.idx - b.idx;
+        });
+
+        idsToKeep.add(entries[0].pk.id);
+        removedCount += entries.length - 1;
+      });
+
+      if (removedCount === 0) {
+        showToast('لا توجد نسخ مكررة لحذفها.');
+        return;
+      }
+
+      window.__hayaDynamicPackages = (window.__hayaDynamicPackages || []).filter(
+        p => p.subCategoryId !== subId || idsToKeep.has(p.id)
+      );
+      await persistDynamicStoreConfig();
+      showToast(`✅ تم حذف ${removedCount} باقة مكررة والإبقاء على النسخة الأفضل.`);
+    };
+
+    window.adminRenameDynamicPackage = async function (pkgId) {
+      const pk = (window.__hayaDynamicPackages || []).find(p => p.id === pkgId);
+      if (!pk) return;
+      const newName = prompt('أدخل الاسم العربي الجديد للباقة:', pk.title || '');
+      if (newName === null) return;
+      const cleanName = String(newName).trim();
+      if (!cleanName) {
+        showToast('لا يمكن ترك اسم الباقة فارغاً.');
+        return;
+      }
+      pk.title = cleanName;
+      pk.customTitleEdited = true;
+      pk.updatedAtIso = new Date().toISOString();
+      await persistDynamicStoreConfig();
+      showToast(`✅ تم حفظ الاسم العربي: ${cleanName}`);
+    };
+
     function renderAdminCategoriesTree() {
       const parentSel = document.getElementById('subCatParentSelect');
       const treeBox = document.getElementById('adminCategoriesTreeContainer');
@@ -4878,6 +4963,7 @@
                       </div>
                     </div>
                     <div style="display:flex; gap:0.35rem; flex-wrap:wrap; align-items:center;">
+                      ${subPkgs.length > 1 ? `<button type="button" class="copy-mini-btn" style="background:#d97706; color:#090d16;" onclick="adminDeduplicateSubCatPackages('${sub.id}')" title="حذف الباقات المكررة والإبقاء على نسخة واحدة مفعّلة">🧹 حذف المكرر تلقائياً</button>` : ''}
                       <label class="copy-mini-btn" style="cursor:pointer; background:#0284c7;">
                         تغيير الصورة
                         <input type="file" accept="image/*" style="display:none;" onchange="adminUploadSubCatImageInline('${sub.id}', this)" />
@@ -4914,6 +5000,7 @@
                                 ${pk.active === false ? '<span class="pkg-inactive-badge">متوقفة</span>' : ''}
                               </div>
                               <div style="display:flex; gap:0.35rem; align-items:center; flex-wrap:wrap;">
+                                <button type="button" class="copy-mini-btn" style="background:#0284c7; padding:0.25rem 0.55rem; font-size:0.74rem;" onclick="adminRenameDynamicPackage('${pk.id}')" title="تعديل اسم الباقة للعربي">✏️ تعديل الاسم</button>
                                 <select class="admin-mini-select" style="margin-bottom:0; padding:0.25rem 0.45rem; font-size:0.74rem; width:auto;" onchange="adminSwitchPackageProvider('${pk.id}', this.value)" title="تبديل مزود هذه الباقة">
                                   ${providers.map(pr => `<option value="${pr.id}" ${pr.id === pk.providerId ? 'selected' : ''}>مزود: ${pr.name}</option>`).join('')}
                                 </select>
