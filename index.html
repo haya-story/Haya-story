@@ -1262,6 +1262,11 @@
               <input type="hidden" id="editSubCatIdInput" value="" />
               <select id="subCatParentSelect" class="admin-mini-select"></select>
               <input type="text" id="subCatNameInput" class="admin-mini-input" placeholder="اسم القسم الفرعي / التطبيق (مثال: ببجي موبايل)" />
+              <select id="subCatDeliveryTypeInput" class="admin-mini-select">
+                <option value="direct_id">نوع التسليم: شحن فوري عبر ID (يتطلب إدخال Player ID للزبون)</option>
+                <option value="voucher_code">نوع التسليم: كود / بطاقة رقمية (بدون إدخال ID)</option>
+                <option value="auto">نوع التسليم: تلقائي حسب حقول المزود</option>
+              </select>
               <input type="text" id="subCatDescInput" class="admin-mini-input" placeholder="وصف طريقة التسليم (مثال: شحن فوري عبر ID)" />
               <div class="admin-inline-grid" style="margin-bottom:0.45rem;">
                 <select id="subCatMarginTypeInput" class="admin-mini-select" style="margin-bottom:0;">
@@ -4316,17 +4321,65 @@
         return;
       }
 
+      const targetSubObj = (window.__hayaDynamicSubCategories || []).find(s => s.id === targetSubCatId) || null;
+      const subForcesDirectId = inferSubCategoryIsDirectId(targetSubObj);
+      const subNeedsZone = inferSubCategoryNeedsZone(targetSubObj);
       const selectedIds = new Set(checkedBoxes.map(cb => String(cb.value)));
+      const toImportItems = buf.items.filter(item => selectedIds.has(String(item.externalId)));
       let added = 0;
 
-      buf.items.forEach(item => {
-        if (!selectedIds.has(String(item.externalId))) return;
+      showToast(`جارٍ استيراد ${toImportItems.length} باقة والتحقق من حقول الإدخال...`);
+      const adminToken = getStoredAdminToken();
+
+      for (const item of toImportItems) {
         const existsAlready = window.__hayaDynamicPackages.some(
           p => p.subCategoryId === targetSubCatId && p.providerId === providerId && String(p.externalId) === String(item.externalId)
         );
-        if (existsAlready) return;
+        if (existsAlready) continue;
 
-        const extractedFields = Array.isArray(item.inputFields) ? item.inputFields : [];
+        let extractedFields = Array.isArray(item.inputFields) ? [...item.inputFields] : [];
+
+        // جلب تفاصيل المنتج الفردي GET /api/products/<id> لاستخراج حقوله بدقة (لأن البحث قد لا يُرجع fields)
+        if (extractedFields.length === 0 && adminToken) {
+          try {
+            const detRes = await fetch(`${API_BASE_URL}/api/admin/providers/product-details`, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'X-Admin-Token': adminToken
+              },
+              body: JSON.stringify({
+                baseUrl: prov.baseUrl,
+                authType: prov.authType,
+                envVarName: prov.envVarName,
+                externalId: String(item.externalId)
+              })
+            });
+            const detJson = await detRes.json().catch(() => ({}));
+            if (detRes.ok && detJson.ok && Array.isArray(detJson.inputFields) && detJson.inputFields.length > 0) {
+              extractedFields = detJson.inputFields;
+            }
+          } catch (_) {}
+        }
+
+        // إذا لم يُرجع المزود حقولاً ولكن القسم الفرعي نوع تسليمه شحن فوري عبر ID، نفرض حقل Player ID إجبارياً
+        if (extractedFields.length === 0 && subForcesDirectId) {
+          extractedFields.push({
+            key: 'player_id',
+            label: 'معرّف اللاعب / الحساب (Player ID)',
+            placeholder: 'أدخل رقم الـ ID هنا بدقة...',
+            required: true
+          });
+          if (subNeedsZone) {
+            extractedFields.push({
+              key: 'zone_id',
+              label: 'رقم السيرفر (Zone ID)',
+              placeholder: 'أدخل Zone ID...',
+              required: true
+            });
+          }
+        }
+
         window.__hayaDynamicPackages.push({
           id: generateLocalId('pkg'),
           subCategoryId: targetSubCatId,
@@ -4338,13 +4391,13 @@
           providerCurrency: 'USD',
           active: item.active !== false,
           requiresPlayerId: extractedFields.length > 0 || Boolean(item.requiresPlayerId),
-          idLabel: extractedFields[0]?.label || item.idLabel || 'معرّف الحساب / Player ID',
+          idLabel: extractedFields[0]?.label || item.idLabel || 'معرّف اللاعب / الحساب (Player ID)',
           inputFields: extractedFields,
           customMarginType: 'inherit',
           customMarginVal: 0
         });
         added += 1;
-      });
+      }
 
       await persistDynamicStoreConfig();
       showToast(`تم استيراد ${added} باقة بنجاح إلى القسم المختار.`);
@@ -4607,9 +4660,24 @@
       showToast('تم حذف القسم الرئيسي والأقسام الفرعية التابعة له.');
     };
 
+    function inferSubCategoryIsDirectId(sub) {
+      if (!sub) return false;
+      if (sub.deliveryType === 'direct_id') return true;
+      if (sub.deliveryType === 'voucher_code') return false;
+      const blob = `${sub.name || ''} ${sub.description || ''}`.toLowerCase();
+      return /(pubg|ببجي|بوبجي|شدات|free\s*fire|فري\s*فاير|جواهر|mobile\s*legends|موبايل\s*ليجند|jawaker|جواكر|yalla\s*ludo|يلا\s*لودو|bigo|بيجو|likee|لايكي|tiktok|تيك\s*توك|genshin|قنشن|valorant|فالورانت|call\s*of\s*duty|كود\s*موبايل|efootball|بيس|fifa|فيفا|fc\s*mobile|roblox|روبلوكس|شحن\s*فوري|عبر\s*id|بالايدي)/i.test(blob);
+    }
+
+    function inferSubCategoryNeedsZone(sub) {
+      if (!sub) return false;
+      const blob = `${sub.name || ''} ${sub.description || ''}`.toLowerCase();
+      return /(mobile\s*legends|موبايل\s*ليجند|genshin|قنشن)/i.test(blob);
+    }
+
     window.resetSubCategoryForm = function () {
       document.getElementById('editSubCatIdInput').value = '';
       document.getElementById('subCatNameInput').value = '';
+      if (document.getElementById('subCatDeliveryTypeInput')) document.getElementById('subCatDeliveryTypeInput').value = 'direct_id';
       document.getElementById('subCatDescInput').value = '';
       if (document.getElementById('subCatMarginTypeInput')) document.getElementById('subCatMarginTypeInput').value = 'inherit';
       if (document.getElementById('subCatMarginValInput')) document.getElementById('subCatMarginValInput').value = '0';
@@ -4623,6 +4691,9 @@
       document.getElementById('editSubCatIdInput').value = sub.id;
       document.getElementById('subCatParentSelect').value = sub.categoryId;
       document.getElementById('subCatNameInput').value = sub.name || '';
+      if (document.getElementById('subCatDeliveryTypeInput')) {
+        document.getElementById('subCatDeliveryTypeInput').value = sub.deliveryType || (inferSubCategoryIsDirectId(sub) ? 'direct_id' : 'auto');
+      }
       document.getElementById('subCatDescInput').value = sub.description || '';
       if (document.getElementById('subCatMarginTypeInput')) document.getElementById('subCatMarginTypeInput').value = sub.marginType || 'inherit';
       if (document.getElementById('subCatMarginValInput')) document.getElementById('subCatMarginValInput').value = String(sub.marginVal ?? 0);
@@ -4634,6 +4705,7 @@
       const editId = String(document.getElementById('editSubCatIdInput')?.value || '').trim();
       const categoryId = String(document.getElementById('subCatParentSelect')?.value || '').trim();
       const name = String(document.getElementById('subCatNameInput')?.value || '').trim();
+      const deliveryType = String(document.getElementById('subCatDeliveryTypeInput')?.value || 'direct_id').trim();
       const description = String(document.getElementById('subCatDescInput')?.value || '').trim();
       const marginType = String(document.getElementById('subCatMarginTypeInput')?.value || 'inherit');
       const marginVal = Number(document.getElementById('subCatMarginValInput')?.value || 0);
@@ -4659,6 +4731,7 @@
         if (existing) {
           existing.categoryId = categoryId;
           existing.name = name;
+          existing.deliveryType = deliveryType;
           existing.description = description;
           existing.marginType = marginType;
           existing.marginVal = Number.isFinite(marginVal) ? marginVal : 0;
@@ -4669,7 +4742,8 @@
           id: generateLocalId('scat'),
           categoryId,
           name,
-          description: description || 'تسليم فوري ومباشر',
+          deliveryType,
+          description: description || (deliveryType === 'direct_id' ? 'شحن فوري عبر ID' : 'تسليم فوري ومباشر'),
           marginType,
           marginVal: Number.isFinite(marginVal) ? marginVal : 0,
           imageUrl: imageUrl || ''
@@ -4679,6 +4753,18 @@
       resetSubCategoryForm();
       await persistDynamicStoreConfig();
       showToast('تم حفظ القسم الفرعي وهامش الربح وصورته بنجاح.');
+    };
+
+
+    window.adminToggleSubCatDirectId = async function (subId) {
+      const sub = window.__hayaDynamicSubCategories.find(s => s.id === subId);
+      if (!sub) return;
+      const currentlyDirect = inferSubCategoryIsDirectId(sub);
+      sub.deliveryType = currentlyDirect ? 'voucher_code' : 'direct_id';
+      await persistDynamicStoreConfig();
+      showToast(sub.deliveryType === 'direct_id'
+        ? `تم تفعيل إدخال Player ID إجبارياً لجميع باقات (${sub.name}).`
+        : `تم تحويل (${sub.name}) إلى تسليم كود/بطاقة بدون ID.`);
     };
 
     window.adminDeleteSubCategory = async function (subId) {
@@ -4778,6 +4864,7 @@
                         تغيير الصورة
                         <input type="file" accept="image/*" style="display:none;" onchange="adminUploadSubCatImageInline('${sub.id}', this)" />
                       </label>
+                      <button type="button" class="copy-mini-btn" style="background:${inferSubCategoryIsDirectId(sub) ? '#059669' : '#475569'};" onclick="adminToggleSubCatDirectId('${sub.id}')" title="تبديل إلزامية إدخال Player ID لباقات هذا القسم">${inferSubCategoryIsDirectId(sub) ? '✅ شحن عبر ID' : '🎟️ بدون ID'}</button>
                       <button type="button" class="copy-mini-btn" onclick="adminEditSubCategory('${sub.id}')">تعديل</button>
                       <button type="button" class="wallet-del-btn" onclick="adminDeleteSubCategory('${sub.id}')">حذف</button>
                     </div>
@@ -4937,14 +5024,32 @@
       const finalPrice = computeDynamicPackageFinalUsd(pk);
       const priceStr = `${finalPrice.toFixed(2)}$`;
 
-      const dynFields = Array.isArray(pk.inputFields) && pk.inputFields.length > 0
-        ? pk.inputFields
+      let dynFields = Array.isArray(pk.inputFields) && pk.inputFields.length > 0
+        ? [...pk.inputFields]
         : (pk.requiresPlayerId ? [{
             key: 'player_id',
-            label: pk.idLabel || 'معرّف الحساب / Player ID',
+            label: pk.idLabel || 'معرّف اللاعب / الحساب (Player ID)',
             placeholder: 'أدخل رقم الـ ID هنا بدقة...',
             required: true
           }] : []);
+
+      // إذا كانت الباقة مستوردة سابقاً بدون حقول ولكن القسم الفرعي شحن فوري عبر ID (مثل ببجي موبايل)، نظهر مربع Player ID إجبارياً
+      if (dynFields.length === 0 && (inferSubCategoryIsDirectId(sub) || inferSubCategoryIsDirectId({ name: pk.title, description: pk.subText }))) {
+        dynFields.push({
+          key: 'player_id',
+          label: pk.idLabel || 'معرّف اللاعب / الحساب (Player ID)',
+          placeholder: 'أدخل رقم الـ ID هنا بدقة...',
+          required: true
+        });
+        if (inferSubCategoryNeedsZone(sub) || inferSubCategoryNeedsZone({ name: pk.title, description: pk.subText })) {
+          dynFields.push({
+            key: 'zone_id',
+            label: 'رقم السيرفر (Zone ID)',
+            placeholder: 'أدخل Zone ID...',
+            required: true
+          });
+        }
+      }
 
       activeBrand = {
         id: sub?.id || pk.subCategoryId,

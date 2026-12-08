@@ -824,6 +824,65 @@ function validateSafeExternalUrl(rawUrl) {
   return parsed.toString().replace(/\/+$/, '');
 }
 
+
+function inferDefaultFieldsFromProductMeta(item) {
+  const rawType = String(item?.type || item?.delivery_type || item?.deliveryType || '').toLowerCase();
+  const textBlob = [
+    item?.name,
+    item?.name_ar,
+    item?.title,
+    item?.title_ar,
+    item?.category,
+    item?.category_name,
+    item?.category_name_ar,
+    item?.sub_category,
+    item?.sub_category_ar,
+    item?.game,
+    item?.app,
+    item?.brand
+  ]
+    .map(v => (v && typeof v === 'object' ? `${v.ar || ''} ${v.en || ''}` : String(v || '')))
+    .join(' ')
+    .toLowerCase();
+
+  // If clearly voucher/giftcard/code only and not direct topup, skip auto-forcing unless specified
+  const isCodeCard =
+    rawType.includes('card') ||
+    rawType.includes('voucher') ||
+    rawType.includes('pin') ||
+    rawType.includes('serial') ||
+    /\b(gift\s*card|voucher|itunes|google\s*play|playstation\s*store|xbox\s*card|steam\s*wallet|بطاقة|قسيمة|أكواد|كود)\b/i.test(textBlob);
+
+  const isDirectTopupGameOrApp =
+    rawType.includes('topup') ||
+    rawType.includes('direct') ||
+    rawType.includes('id') ||
+    /(pubg|ببجي|بوبجي|شدات|uc\b|free\s*fire|فري\s*فاير|جواهر|mobile\s*legends|موبايل\s*ليجند|jawaker|جواكر|yalla\s*ludo|يلا\s*لودو|bigo|بيجو|likee|لايكي|tiktok|تيك\s*توك|genshin|قنشن|valorant|فالورانت|call\s*of\s*duty|كود\s*موبايل|efootball|بيس|fifa|فيفا|fc\s*mobile|roblox|روبلوكس|شحن\s*فوري|عبر\s*id|بالايدي)/i.test(textBlob);
+
+  const needsZone =
+    Boolean(item?.zone_id || item?.requires_zone || item?.need_zone || item?.server_id) ||
+    /(mobile\s*legends|موبايل\s*ليجند|genshin|قنشن)/i.test(textBlob);
+
+  const inferred = [];
+  if (isDirectTopupGameOrApp && !isCodeCard) {
+    inferred.push({
+      key: 'player_id',
+      label: String(item?.id_label || item?.field_label || 'معرّف الحساب / Player ID').trim(),
+      placeholder: 'أدخل رقم الـ ID هنا بدقة...',
+      required: true
+    });
+    if (needsZone) {
+      inferred.push({
+        key: 'zone_id',
+        label: String(item?.zone_label || 'رقم السيرفر / Zone ID').trim(),
+        placeholder: 'أدخل Zone ID...',
+        required: true
+      });
+    }
+  }
+  return inferred;
+}
+
 function extractDynamicInputFields(item) {
   const fields = [];
   const rawFields = Array.isArray(item?.fields)
@@ -877,14 +936,17 @@ function extractDynamicInputFields(item) {
         placeholder: 'أدخل رقم الـ ID هنا بدقة...',
         required: true
       });
-    }
-    if (item?.zone_id || item?.requires_zone || item?.need_zone || item?.server_id) {
-      fields.push({
-        key: 'zone_id',
-        label: String(item?.zone_label || 'رقم السيرفر / Zone ID').trim(),
-        placeholder: 'أدخل Zone ID...',
-        required: true
-      });
+      if (item?.zone_id || item?.requires_zone || item?.need_zone || item?.server_id) {
+        fields.push({
+          key: 'zone_id',
+          label: String(item?.zone_label || 'رقم السيرفر / Zone ID').trim(),
+          placeholder: 'أدخل Zone ID...',
+          required: true
+        });
+      }
+    } else {
+      const inferred = inferDefaultFieldsFromProductMeta(item);
+      fields.push(...inferred);
     }
   }
 
@@ -1122,6 +1184,66 @@ app.post('/api/admin/providers/balance', requireAdminAuth, async (req, res) => {
     return res.status(err.statusCode || 500).json({
       ok: false,
       error: err.message || 'تعذر الاتصال بالمزود لجلب الرصيد.'
+    });
+  }
+});
+
+
+// جلب تفاصيل وحقول منتج فردي من المزود (GET /api/products/<id>) لاستخراج fields بدقة
+app.post('/api/admin/providers/product-details', requireAdminAuth, async (req, res) => {
+  try {
+    const baseUrl = validateSafeExternalUrl(req.body?.baseUrl);
+    const authType = String(req.body?.authType || 'bearer').trim();
+    const externalId = String(req.body?.externalId || '').trim();
+    const { cleanName, exists, secretVal } = resolveProviderApiKeyFromEnv(req.body?.envVarName);
+
+    if (!externalId) {
+      return res.status(400).json({ ok: false, error: 'معرّف المنتج الخارجي مطلوب.' });
+    }
+    if (!exists) {
+      return res.status(400).json({ ok: false, error: `متغير البيئة ${cleanName} غير مضبوط على Render.` });
+    }
+
+    const headers = buildProviderAuthHeaders(authType, secretVal);
+    const prodUrl = appendQueryApiKeyIfNeeded(
+      `${baseUrl}/api/products/${encodeURIComponent(externalId)}`,
+      authType,
+      secretVal
+    );
+
+    const response = await fetch(prodUrl, { headers });
+    const text = await response.text();
+    let rawJson = {};
+    try { rawJson = JSON.parse(text); } catch (_) { rawJson = {}; }
+
+    if (!response.ok) {
+      const detail = rawJson?.message || rawJson?.error || text || '';
+      return res.status(response.status || 502).json({
+        ok: false,
+        error: `فشل جلب تفاصيل المنتج (${response.status})${detail ? `: ${detail}` : ''}`
+      });
+    }
+
+    const prodObj = rawJson?.data && typeof rawJson.data === 'object' && !Array.isArray(rawJson.data)
+      ? rawJson.data
+      : (rawJson?.product && typeof rawJson.product === 'object' ? rawJson.product : rawJson);
+
+    const inputFields = extractDynamicInputFields(prodObj);
+    const basePrice = extractProductPriceUsd(prodObj);
+
+    return res.json({
+      ok: true,
+      externalId,
+      basePrice,
+      inputFields,
+      requiresPlayerId: inputFields.length > 0,
+      idLabel: inputFields[0]?.label || 'معرّف الحساب / Player ID',
+      raw: prodObj
+    });
+  } catch (err) {
+    return res.status(err.statusCode || 500).json({
+      ok: false,
+      error: err.message || 'تعذر جلب تفاصيل المنتج من المزود.'
     });
   }
 });
@@ -1377,19 +1499,33 @@ app.post('/api/providers/order', buyLimiterSafeWrapper, async (req, res) => {
       }
 
       const fetchedLiveCost = extractProductPriceUsd(prodData);
+      const liveExtractedFields = extractDynamicInputFields(prodData);
+      let pkgChanged = false;
+
+      if (liveExtractedFields.length > 0 && (!Array.isArray(pkg.inputFields) || pkg.inputFields.length === 0)) {
+        pkg.inputFields = liveExtractedFields;
+        pkg.requiresPlayerId = true;
+        pkg.idLabel = liveExtractedFields[0]?.label || pkg.idLabel || 'معرّف الحساب / Player ID';
+        pkgChanged = true;
+      }
+
       if (fetchedLiveCost > 0) {
         liveBasePrice = fetchedLiveCost;
         if (Math.abs(Number(pkg.basePrice || 0) - fetchedLiveCost) > 0.0001) {
           pkg.basePrice = fetchedLiveCost;
-          await upsertFirestoreDoc(
-            'settings',
-            'dynamic_catalog',
-            { packages, updatedAtIso: new Date().toISOString() },
-            ['packages', 'updatedAtIso'],
-            authUser.idToken,
-            true
-          );
+          pkgChanged = true;
         }
+      }
+
+      if (pkgChanged) {
+        await upsertFirestoreDoc(
+          'settings',
+          'dynamic_catalog',
+          { packages, updatedAtIso: new Date().toISOString() },
+          ['packages', 'updatedAtIso'],
+          authUser.idToken,
+          true
+        );
       }
     }
 
@@ -1440,16 +1576,41 @@ app.post('/api/providers/order', buyLimiterSafeWrapper, async (req, res) => {
       const valStr = String(v ?? '').trim();
       if (valStr) sanitizedInputs[k] = valStr;
     }
-    if (fallbackPlayerId && !sanitizedInputs.player_id) {
-      sanitizedInputs.player_id = fallbackPlayerId;
+    if (fallbackPlayerId) {
+      if (!sanitizedInputs.player_id) sanitizedInputs.player_id = fallbackPlayerId;
+      if (!sanitizedInputs.playerId) sanitizedInputs.playerId = fallbackPlayerId;
     }
 
+    const isDirectDelivery =
+      subCat?.deliveryType === 'direct_id' ||
+      pkg.requiresPlayerId === true ||
+      (Array.isArray(pkg.inputFields) && pkg.inputFields.length > 0);
+
+    if (isDirectDelivery && Object.keys(sanitizedInputs).length === 0) {
+      return res.status(400).json({
+        ok: false,
+        error: 'يرجى إدخال معرّف الحساب / اللاعب (Player ID) المطلوب لإتمام عملية الشحن.'
+      });
+    }
+
+    const primaryIdVal = sanitizedInputs.player_id || sanitizedInputs.playerId || fallbackPlayerId || '';
     const orderBody = {
       productId: pkg.externalId,
       product_id: pkg.externalId,
       quantity: 1,
       ...sanitizedInputs
     };
+    if (primaryIdVal) {
+      orderBody.playerId = primaryIdVal;
+      orderBody.player_id = primaryIdVal;
+      orderBody.accountId = primaryIdVal;
+    }
+    if (sanitizedInputs.zone_id || sanitizedInputs.zoneId) {
+      const zVal = sanitizedInputs.zone_id || sanitizedInputs.zoneId;
+      orderBody.zoneId = zVal;
+      orderBody.zone_id = zVal;
+      orderBody.serverId = zVal;
+    }
     if (Object.keys(sanitizedInputs).length > 0) {
       orderBody.fields = sanitizedInputs;
       orderBody.inputs = sanitizedInputs;
