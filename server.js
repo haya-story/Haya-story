@@ -394,19 +394,17 @@ async function fivesimFetch(path, method = 'GET', body = null) {
 // ==========================================
 const FOXRELOAD_CANDIDATE_BASES = Array.from(new Set([
   FOXRELOAD_BASE_URL,
-  'https://public-api.foxreload.com/api',
-  'https://api.foxreload.com/v1'
+  'https://public-api.foxreload.com/api'
 ].filter(Boolean)));
 
 function buildFoxReloadHeaders(extraPath = '') {
   const headers = {
     Accept: 'application/json',
-    'Content-Type': 'application/json',
     'X-Language': 'en',
     'X-Currency': 'usd'
   };
   if (FOXRELOAD_API_KEY) {
-    headers['Authorization'] = `Bearer ${FOXRELOAD_API_KEY}`;
+    // FoxReload Public API authenticates strictly via X-API-Key
     headers['X-API-Key'] = FOXRELOAD_API_KEY;
   }
   if (FOXRELOAD_SECRET_KEY) {
@@ -421,14 +419,16 @@ function buildFoxReloadHeaders(extraPath = '') {
   return headers;
 }
 
-async function foxReloadFetchSingle(baseUrl, endpointPath, method = 'GET', payload = null, timeoutMs = 10000) {
+async function foxReloadFetchSingle(baseUrl, endpointPath, method = 'GET', payload = null, timeoutMs = 12000) {
   const cleanPath = endpointPath.startsWith('/') ? endpointPath : `/${endpointPath}`;
+  const headers = buildFoxReloadHeaders(cleanPath);
   const opts = {
     method,
-    headers: buildFoxReloadHeaders(cleanPath),
+    headers,
     signal: AbortSignal.timeout(timeoutMs)
   };
   if (payload && method !== 'GET') {
+    headers['Content-Type'] = 'application/json';
     opts.body = JSON.stringify(payload);
   }
   const resp = await fetch(`${baseUrl}${cleanPath}`, opts);
@@ -451,7 +451,7 @@ async function foxReloadFetchSingle(baseUrl, endpointPath, method = 'GET', paylo
 
 async function foxReloadFetch(endpointPath, method = 'GET', payload = null, fallbackPaths = []) {
   if (!FOXRELOAD_API_KEY && !FOXRELOAD_SECRET_KEY) {
-    throw new Error('لم يتم ضبط بيانات اعتماد FoxReload API على السيرفر.');
+    throw new Error('لم يتم ضبط بيانات اعتماد FoxReload API على السيرفر (RELOADFOX_API_KEY).');
   }
   const pathsToTry = [endpointPath, ...(Array.isArray(fallbackPaths) ? fallbackPaths : [])];
   let lastErr = null;
@@ -476,12 +476,18 @@ async function foxReloadFetch(endpointPath, method = 'GET', payload = null, fall
 function extractFoxBalanceValue(rawData) {
   const root = rawData?.data ?? rawData ?? {};
   if (Array.isArray(root) && root.length > 0) {
-    const usdRow = root.find(r => String(r?.currency || '').toLowerCase() === 'usd') || root[0];
-    const bal = Number(usdRow?.balance ?? usdRow?.available ?? usdRow?.amount ?? usdRow?.credit ?? 0);
-    const currency = String(usdRow?.currency || 'USD').trim().toUpperCase();
+    const usdRow = root.find(r => String(r?.currency || r?.code || r?.currencyCode || '').toLowerCase() === 'usd') || root[0];
+    const bal = Number(usdRow?.balance ?? usdRow?.available ?? usdRow?.availableBalance ?? usdRow?.amount ?? usdRow?.credit ?? 0);
+    const currency = String(usdRow?.currency || usdRow?.code || usdRow?.currencyCode || 'USD').trim().toUpperCase();
     return { balance: Number.isFinite(bal) ? bal : 0, currency };
   }
-  const bal = Number(root?.balance ?? root?.available ?? root?.amount ?? root?.credit ?? rawData?.balance ?? 0);
+  if (Array.isArray(root?.balances) && root.balances.length > 0) {
+    const usdRow = root.balances.find(r => String(r?.currency || r?.code || '').toLowerCase() === 'usd') || root.balances[0];
+    const bal = Number(usdRow?.balance ?? usdRow?.available ?? usdRow?.amount ?? 0);
+    const currency = String(usdRow?.currency || usdRow?.code || 'USD').trim().toUpperCase();
+    return { balance: Number.isFinite(bal) ? bal : 0, currency };
+  }
+  const bal = Number(root?.balance ?? root?.usd_balance ?? root?.available ?? root?.availableBalance ?? root?.amount ?? root?.credit ?? root?.wallet?.balance ?? rawData?.balance ?? 0);
   const currency = String(root?.currency || rawData?.currency || 'USD').trim().toUpperCase();
   return { balance: Number.isFinite(bal) ? bal : 0, currency };
 }
@@ -525,8 +531,12 @@ function normalizeFoxProductsList(rawData, fallbackCategoryName = '') {
       if (isTestFoxEntry(name, id, category)) return null;
 
       const image = String(
-        p?.image || p?.image_url || p?.imageUrl || p?.img || p?.icon || p?.thumbnail || p?.logo || ''
+        p?.image || p?.image_url || p?.imageUrl || p?.img || p?.icon || p?.icon_url || p?.iconUrl ||
+        p?.thumbnail || p?.thumb || p?.logo || p?.logoUrl || p?.cover ||
+        (Array.isArray(p?.images) && p.images[0] ? (typeof p.images[0] === 'string' ? p.images[0] : (p.images[0].url || p.images[0].src || '')) : '') ||
+        p?.category?.image || p?.category?.icon || ''
       ).trim();
+
       const rawItems = Array.isArray(p?.items)
         ? p.items
         : (Array.isArray(p?.packages)
@@ -541,22 +551,29 @@ function normalizeFoxProductsList(rawData, fallbackCategoryName = '') {
           const itemName = String(it?.name || it?.title || it?.label || `${name} - باقة ${iIdx + 1}`).trim();
           const itemId = String(it?.id ?? it?.item_id ?? it?.itemId ?? it?.code ?? `${id}_item_${iIdx + 1}`).trim();
           if (isTestFoxEntry(itemName, itemId, category)) return null;
-          const price = Number(it?.price ?? it?.cost ?? it?.amount ?? it?.basePrice ?? it?.unitPrice ?? it?.wholesale_price ?? 0);
+          const price = Number(it?.price ?? it?.cost ?? it?.amount ?? it?.basePrice ?? it?.unitPrice ?? it?.unit_price ?? it?.wholesale_price ?? 0);
           if (!Number.isFinite(price) || price <= 0) return null;
           return {
             id: itemId,
             name: itemName,
-            price
+            price,
+            requiresPlayerId: Boolean(it?.requiresPlayerId || it?.needId || p?.requiresPlayerId || p?.fields?.length),
+            inputLabel: String(it?.inputLabel || p?.inputLabel || '')
           };
         })
         .filter(Boolean);
 
       if (!items.length) {
-        const singlePrice = Number(p?.price ?? p?.cost ?? p?.amount ?? p?.wholesale_price ?? 0);
+        const singlePrice = Number(p?.price ?? p?.cost ?? p?.amount ?? p?.minPrice ?? p?.min_price ?? p?.unitPrice ?? p?.wholesale_price ?? 0);
         if (Number.isFinite(singlePrice) && singlePrice > 0) {
-          items = [{ id: `${id}_default`, name, price: singlePrice }];
+          items = [{
+            id,
+            name,
+            price: singlePrice,
+            requiresPlayerId: Boolean(p?.requiresPlayerId || p?.needId || p?.fields?.length),
+            inputLabel: String(p?.inputLabel || '')
+          }];
         } else {
-          // Do not fabricate fake $1 packages for top-level categories/containers
           return null;
         }
       }
@@ -570,7 +587,12 @@ function normalizeFoxProductsList(rawData, fallbackCategoryName = '') {
 // 5. Routes
 // ==========================================
 app.get('/health', (req, res) => {
-  res.json({ ok: true, service: 'haya-story-api', time: new Date().toISOString() });
+  res.json({
+    ok: true,
+    service: 'haya-story-api',
+    foxConfigured: Boolean(FOXRELOAD_API_KEY),
+    time: new Date().toISOString()
+  });
 });
 
 app.get('/api/config/public', (req, res) => {
@@ -642,10 +664,11 @@ app.post('/api/admin/auth/verify-otp', (req, res) => {
 // ==========================================
 app.get('/api/foxreload/balance', async (req, res) => {
   try {
-    const data = await foxReloadFetch('/access/me/balances/', 'GET', null, ['/balance', '/user/balance']);
+    const data = await foxReloadFetch('/access/me/balances/', 'GET', null, ['/access/me/balances', '/balance', '/user/balance']);
     const extracted = extractFoxBalanceValue(data);
     return res.json({ ok: true, balance: extracted.balance, currency: extracted.currency });
   } catch (err) {
+    console.error('[FoxReload Balance Error]', err?.statusCode, err?.message);
     return res.status(502).json({ ok: false, error: err.message || 'تعذر جلب رصيد FoxReload.' });
   }
 });
@@ -660,24 +683,29 @@ app.get('/api/foxreload/catalog', async (req, res) => {
 
     let products = foxCatalogCache.products;
     if (!isFresh || !products.length) {
-      let data = await foxReloadFetch(
-        '/products/?limit=200',
+      const mergedMap = new Map();
+
+      // 1) Try direct products list
+      const directData = await foxReloadFetch(
+        '/products/?limit=100',
         'GET',
         null,
-        ['/products/', '/products', '/catalog/products', '/items', '/categories/?limit=100', '/categories/']
+        ['/products?limit=100', '/products/', '/products', '/catalog/products']
       ).catch(() => null);
 
-      products = normalizeFoxProductsList(data);
+      for (const item of normalizeFoxProductsList(directData)) {
+        if (!mergedMap.has(item.id)) mergedMap.set(item.id, item);
+      }
 
-      // If top-level response returned categories/sections without real priced items, drill down per category
-      if (!products.length && data) {
-        const rawEntries = extractAnyFoxArray(data).filter(c => {
+      // 2) Also fetch categories & category products (FoxReload organizes catalog under /categories/)
+      const catData = await foxReloadFetch('/categories/?limit=100', 'GET', null, ['/categories?limit=100', '/categories']).catch(() => null);
+      if (catData) {
+        const rawEntries = extractAnyFoxArray(catData).filter(c => {
           const cName = String(c?.name || c?.title || c?.label || '').trim();
           const cId = String(c?.id ?? c?.category_id ?? c?.slug ?? '').trim();
           return cName && !isTestFoxEntry(cName, cId);
         }).slice(0, 30);
 
-        const merged = [];
         const catalogDeadline = Date.now() + 20000;
         for (const c of rawEntries) {
           if (Date.now() > catalogDeadline) break;
@@ -685,44 +713,57 @@ app.get('/api/foxreload/catalog', async (req, res) => {
           const cname = String(c?.name || c?.title || c?.label || '').trim();
           if (!cid) continue;
 
+          // Check if category object already embeds products
+          for (const emb of normalizeFoxProductsList(c, cname)) {
+            if (!mergedMap.has(emb.id)) mergedMap.set(emb.id, emb);
+          }
+
           const cProdsRaw = await foxReloadFetch(
-            `/categories/${encodeURIComponent(String(cid))}/products?limit=200`,
+            `/categories/${encodeURIComponent(String(cid))}/products?limit=100`,
             'GET',
             null,
             [
               `/categories/${encodeURIComponent(String(cid))}`,
-              `/products?category_id=${encodeURIComponent(String(cid))}&limit=200`,
-              `/products/?category=${encodeURIComponent(String(cid))}&limit=200`
+              `/products/?category=${encodeURIComponent(String(cid))}&limit=100`,
+              `/products?category_id=${encodeURIComponent(String(cid))}&limit=100`
             ]
           ).catch(() => null);
 
           let cNorm = normalizeFoxProductsList(cProdsRaw, cname);
 
-          // If products inside category still lack nested packages, inspect individual product details
+          // If products inside category lack nested priced items, fetch product details in parallel batches
           if (!cNorm.length && cProdsRaw) {
-            const subItems = extractAnyFoxArray(cProdsRaw).slice(0, 40);
-            for (const sp of subItems) {
-              if (Date.now() > catalogDeadline) break;
+            const subItems = extractAnyFoxArray(cProdsRaw).filter(sp => {
               const spId = sp?.id ?? sp?.product_id ?? sp?.code;
               const spName = String(sp?.name || sp?.title || '').trim();
-              if (!spId || isTestFoxEntry(spName, String(spId), cname)) continue;
+              return spId && !isTestFoxEntry(spName, String(spId), cname);
+            }).slice(0, 30);
+
+            await Promise.all(subItems.map(async (sp) => {
+              if (Date.now() > catalogDeadline) return;
+              const spId = sp?.id ?? sp?.product_id ?? sp?.code;
               const detailRaw = await foxReloadFetch(
                 `/products/${encodeURIComponent(String(spId))}`,
                 'GET',
                 null,
                 [`/products/${encodeURIComponent(String(spId))}/items`, `/products/${encodeURIComponent(String(spId))}/packages`]
               ).catch(() => null);
-              const detailNorm = normalizeFoxProductsList({ products: [detailRaw?.product || detailRaw?.data || detailRaw] }, cname);
-              if (detailNorm.length) cNorm.push(...detailNorm);
+              if (detailRaw) {
+                const detailNorm = normalizeFoxProductsList({ products: [detailRaw?.product || detailRaw?.data || detailRaw] }, cname);
+                for (const dn of detailNorm) {
+                  if (!mergedMap.has(dn.id)) mergedMap.set(dn.id, dn);
+                }
+              }
+            }));
+          } else {
+            for (const cn of cNorm) {
+              if (!mergedMap.has(cn.id)) mergedMap.set(cn.id, cn);
             }
           }
-
-          if (cNorm.length) {
-            merged.push(...cNorm);
-          }
         }
-        if (merged.length) products = merged;
       }
+
+      products = Array.from(mergedMap.values());
 
       if (products.length) {
         foxCatalogCache.products = products;
@@ -748,10 +789,31 @@ app.get('/api/foxreload/catalog', async (req, res) => {
 
     return res.json({ ok: true, products, total: products.length });
   } catch (err) {
+    console.error('[FoxReload Catalog Error]', err?.statusCode, err?.message);
     if (foxCatalogCache.products.length) {
       return res.json({ ok: true, products: foxCatalogCache.products, stale: true });
     }
     return res.status(502).json({ ok: false, error: err.message || 'تعذر جلب منتجات FoxReload.' });
+  }
+});
+
+app.get('/api/foxreload/search', async (req, res) => {
+  try {
+    const q = String(req.query?.query || req.query?.q || '').trim();
+    const limitVal = Math.min(50, Math.max(1, Number(req.query?.limit || 25) || 25));
+    if (q.length < 2) {
+      return res.status(400).json({ ok: false, error: 'أدخل حرفين على الأقل للبحث.' });
+    }
+    const data = await foxReloadFetch(
+      `/products/search?query=${encodeURIComponent(q)}&limit=${limitVal}`,
+      'GET',
+      null,
+      [`/products?search=${encodeURIComponent(q)}&limit=${limitVal}`]
+    );
+    const products = normalizeFoxProductsList(data);
+    return res.json({ ok: true, products, total: products.length });
+  } catch (err) {
+    return res.status(502).json({ ok: false, error: err.message || 'تعذر البحث في منتجات FoxReload.' });
   }
 });
 
@@ -779,9 +841,10 @@ app.post('/api/foxreload/order', async (req, res) => {
     }
 
     const productId = String(req.body?.productId || '').trim();
-    const itemId = String(req.body?.itemId || '').trim();
-    const playerId = String(req.body?.playerId || '').trim();
-    const quotedPrice = Number(req.body?.quotedPrice);
+    const itemId = String(req.body?.itemId || productId || '').trim();
+    const playerId = String(req.body?.playerId || req.body?.account || '').trim();
+    const quantity = Math.max(1, Math.min(50, parseInt(req.body?.quantity || 1, 10) || 1));
+    const quotedPrice = Number(req.body?.quotedPrice ?? req.body?.finalPrice);
 
     if (!productId || !itemId) {
       return res.status(400).json({ ok: false, error: 'بيانات الباقة غير مكتملة.' });
@@ -790,7 +853,7 @@ app.post('/api/foxreload/order', async (req, res) => {
     const prodData = await foxReloadFetch(`/products/${encodeURIComponent(productId)}`, 'GET');
     const rawProd = prodData?.product || prodData?.data || prodData;
     const normalizedProd = normalizeFoxProductsList({ products: [rawProd] })[0];
-    const matchedItem = normalizedProd?.items?.find(i => String(i.id) === itemId);
+    const matchedItem = normalizedProd?.items?.find(i => String(i.id) === itemId) || normalizedProd?.items?.[0];
 
     if (!matchedItem || !Number.isFinite(Number(matchedItem.price)) || Number(matchedItem.price) <= 0) {
       return res.status(400).json({ ok: false, error: 'الباقة المحددة غير متوفرة حالياً لدى المزوّد.' });
@@ -798,7 +861,8 @@ app.post('/api/foxreload/order', async (req, res) => {
 
     const storeCfg = await getStoreConfigFromFirestore();
     const marginPercent = Number(storeCfg?.numbersMarginPercent ?? 0);
-    const liveSellPrice = applyNumberProfitMarginServer(Number(matchedItem.price), marginPercent);
+    const liveUnitSellPrice = applyNumberProfitMarginServer(Number(matchedItem.price), marginPercent);
+    const liveSellPrice = Number((liveUnitSellPrice * quantity).toFixed(2));
 
     if (Number.isFinite(quotedPrice) && quotedPrice > 0 && Math.abs(liveSellPrice - quotedPrice) > 0.009) {
       return res.status(409).json({
@@ -815,28 +879,53 @@ app.post('/api/foxreload/order', async (req, res) => {
       return res.status(400).json({ ok: false, error: 'رصيدك الحالي غير كافٍ لإتمام هذا الطلب.' });
     }
 
+    // FoxReload Public API expects { items: [{ itemId, quantity, ... }] } followed by POST /orders/:orderId/pay
+    const orderItemPayload = {
+      itemId: String(matchedItem.id || itemId),
+      quantity
+    };
+    if (playerId) {
+      orderItemPayload.playerId = playerId;
+      orderItemPayload.account = playerId;
+    }
+
     const execResp = await foxReloadFetch('/orders', 'POST', {
-      product_id: productId,
-      item_id: itemId,
-      player_id: playerId,
-      account: playerId,
+      items: [orderItemPayload],
       reference: `haya_${authUser.uid}_${Date.now()}`
     });
+
+    const orderId = String(execResp?.id || execResp?.data?.id || execResp?.order_id || execResp?.orderId || '').trim();
+
+    let payResp = null;
+    if (orderId) {
+      payResp = await foxReloadFetch(`/orders/${encodeURIComponent(orderId)}/pay`, 'POST', {
+        paymentProvider: null
+      }).catch(() => null);
+    }
+
+    const finalOrderData = payResp?.data || payResp || execResp?.data || execResp || {};
 
     const newBalance = Number((currentBal - liveSellPrice).toFixed(2));
     await updateFirestoreUserBalance(authUser.uid, newBalance, authUser.idToken);
 
-    const orderId = String(execResp?.order_id || execResp?.id || execResp?.data?.id || `fox_ord_${Date.now()}`);
-    const deliveryData = String(execResp?.delivery || execResp?.pin || execResp?.code || execResp?.message || 'تم تنفيذ الطلب تلقائياً').trim();
+    const deliveryData = String(
+      finalOrderData?.delivery ||
+      finalOrderData?.pin ||
+      finalOrderData?.code ||
+      finalOrderData?.voucher ||
+      finalOrderData?.message ||
+      'تم تنفيذ الطلب تلقائياً'
+    ).trim();
 
     return res.json({
       ok: true,
-      orderId,
+      orderId: orderId || `fox_ord_${Date.now()}`,
       deliveryData,
       chargedPrice: liveSellPrice,
       newBalance
     });
   } catch (err) {
+    console.error('[FoxReload Order Error]', err?.statusCode, err?.message);
     return res.status(502).json({ ok: false, error: err.message || 'تعذر تنفيذ الطلب عبر FoxReload.' });
   }
 });
