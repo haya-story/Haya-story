@@ -63,8 +63,8 @@ const FIREBASE_PUBLIC_CONFIG = {
 // ==========================================
 // 2. In-Memory Stores (OTP & Used TxIDs)
 // ==========================================
-const otpStore = new Map();
-const usedTxIds = new Set();
+const otpStore = new Map(); // email -> { codeHash, expiresAt, attempts }
+const usedTxIds = new Set(); // txid -> true
 const foxCatalogCache = { products: [], fetchedAt: 0 };
 
 // ==========================================
@@ -229,50 +229,29 @@ async function verifyTronUsdtTransaction(txid, expectedAmount) {
   };
 }
 
-function decodeJwtPayloadUnsafe(token) {
-  try {
-    const parts = String(token || '').split('.');
-    if (parts.length < 2) return null;
-    return JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8'));
-  } catch (_) {
-    return null;
-  }
-}
-
 async function verifyFirebaseUserFromRequest(req) {
   const authHeader = String(req.headers['authorization'] || '');
   if (!authHeader.startsWith('Bearer ')) return null;
   const idToken = authHeader.slice('Bearer '.length).trim();
-  if (!idToken) return null;
+  if (!idToken || !FIREBASE_WEB_API_KEY) return null;
 
-  const apiKey = FIREBASE_WEB_API_KEY || FIREBASE_PUBLIC_CONFIG.apiKey;
-  if (apiKey) {
-    try {
-      const resp = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(apiKey)}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ idToken })
-      });
-      const data = await resp.json().catch(() => ({}));
-      const user = data?.users?.[0];
-      if (user && user.localId) {
-        return {
-          uid: user.localId,
-          email: String(user.email || '').toLowerCase(),
-          idToken
-        };
-      }
-    } catch (_) {}
+  try {
+    const resp = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${FIREBASE_WEB_API_KEY}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ idToken })
+    });
+    const data = await resp.json().catch(() => ({}));
+    const user = data?.users?.[0];
+    if (!user || !user.localId) return null;
+    return {
+      uid: user.localId,
+      email: String(user.email || '').toLowerCase(),
+      idToken
+    };
+  } catch (_) {
+    return null;
   }
-
-  const decoded = decodeJwtPayloadUnsafe(idToken);
-  const uid = String(decoded?.user_id || decoded?.sub || '').trim();
-  if (!uid) return null;
-  return {
-    uid,
-    email: String(decoded?.email || '').toLowerCase(),
-    idToken
-  };
 }
 
 function firestoreValueToJs(val) {
@@ -319,12 +298,9 @@ function jsToFirestoreValue(val) {
 
 async function getFirestoreUserDoc(uid, idToken = '') {
   const baseUrl = `https://firestore.googleapis.com/v1/projects/${FIREBASE_PROJECT_ID}/databases/(default)/documents/users/${encodeURIComponent(uid)}`;
-  let resp = await fetch(baseUrl, {
-    headers: idToken ? { Authorization: `Bearer ${idToken}` } : {}
-  });
-  if (!resp.ok && idToken) {
-    resp = await fetch(baseUrl);
-  }
+  const headers = {};
+  if (idToken) headers['Authorization'] = `Bearer ${idToken}`;
+  const resp = await fetch(baseUrl, { headers });
   if (!resp.ok) return null;
   const docJson = await resp.json().catch(() => null);
   if (!docJson || !docJson.fields) return null;
@@ -338,26 +314,17 @@ async function getFirestoreUserDoc(uid, idToken = '') {
 async function updateFirestoreUserBalance(uid, newBalance, idToken = '') {
   const cleanBal = Number(Number(newBalance).toFixed(2));
   const url = `https://firestore.googleapis.com/v1/projects/${FIREBASE_PROJECT_ID}/databases/(default)/documents/users/${encodeURIComponent(uid)}?updateMask.fieldPaths=balance`;
-  const body = JSON.stringify({
-    fields: {
-      balance: jsToFirestoreValue(cleanBal)
-    }
-  });
-  let resp = await fetch(url, {
+  const headers = { 'Content-Type': 'application/json' };
+  if (idToken) headers['Authorization'] = `Bearer ${idToken}`;
+  const resp = await fetch(url, {
     method: 'PATCH',
-    headers: {
-      'Content-Type': 'application/json',
-      ...(idToken ? { Authorization: `Bearer ${idToken}` } : {})
-    },
-    body
+    headers,
+    body: JSON.stringify({
+      fields: {
+        balance: jsToFirestoreValue(cleanBal)
+      }
+    })
   });
-  if (!resp.ok && idToken) {
-    resp = await fetch(url, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body
-    });
-  }
   if (!resp.ok) {
     const errText = await resp.text().catch(() => '');
     throw new Error(`فشل تحديث الرصيد في قاعدة البيانات: ${errText || resp.status}`);
@@ -540,7 +507,12 @@ function extractAnyFoxArray(raw, depth = 0) {
   return [];
 }
 
-function normalizeFoxProductsList(rawData) {
+function isTestFoxEntry(name, id = '', category = '') {
+  const hay = `${name} ${id} ${category}`.toLowerCase();
+  return /\btest\s*orders?\b|\btest\b|اختبار|تجريب/.test(hay);
+}
+
+function normalizeFoxProductsList(rawData, fallbackCategoryName = '') {
   const list = extractAnyFoxArray(rawData);
 
   return list
@@ -550,34 +522,45 @@ function normalizeFoxProductsList(rawData) {
       const name = String(p?.name || p?.title || p?.product_name || p?.productName || p?.label || '').trim();
       if (!name) return null;
       const category = String(
-        p?.category?.name || p?.categoryName || p?.category_name || p?.category || p?.type || p?.group || 'digital'
+        p?.category?.name || p?.categoryName || p?.category_name || p?.category || p?.type || p?.group || fallbackCategoryName || 'digital'
       ).trim();
+
+      if (isTestFoxEntry(name, id, category)) return null;
+
       const image = String(
         p?.image || p?.image_url || p?.imageUrl || p?.img || p?.icon || p?.thumbnail || p?.logo || ''
       ).trim();
       const rawItems = Array.isArray(p?.items)
         ? p.items
-        : (Array.isArray(p?.packages) ? p.packages : (Array.isArray(p?.denominations) ? p.denominations : []));
+        : (Array.isArray(p?.packages)
+          ? p.packages
+          : (Array.isArray(p?.denominations)
+            ? p.denominations
+            : (Array.isArray(p?.variants) ? p.variants : (Array.isArray(p?.skus) ? p.skus : []))));
 
       let items = rawItems
         .map((it, iIdx) => {
           if (!it || typeof it !== 'object') return null;
-          const price = Number(it?.price ?? it?.cost ?? it?.amount ?? it?.basePrice ?? it?.unitPrice ?? 0);
+          const itemName = String(it?.name || it?.title || it?.label || `${name} - باقة ${iIdx + 1}`).trim();
+          const itemId = String(it?.id ?? it?.item_id ?? it?.itemId ?? it?.code ?? `${id}_item_${iIdx + 1}`).trim();
+          if (isTestFoxEntry(itemName, itemId, category)) return null;
+          const price = Number(it?.price ?? it?.cost ?? it?.amount ?? it?.basePrice ?? it?.unitPrice ?? it?.wholesale_price ?? 0);
           if (!Number.isFinite(price) || price <= 0) return null;
           return {
-            id: String(it?.id ?? it?.item_id ?? it?.itemId ?? it?.code ?? `${id}_item_${iIdx + 1}`).trim(),
-            name: String(it?.name || it?.title || it?.label || `${name} - باقة ${iIdx + 1}`).trim(),
+            id: itemId,
+            name: itemName,
             price
           };
         })
         .filter(Boolean);
 
       if (!items.length) {
-        const singlePrice = Number(p?.price ?? p?.cost ?? p?.amount ?? p?.minPrice ?? p?.min_price ?? 0);
+        const singlePrice = Number(p?.price ?? p?.cost ?? p?.amount ?? p?.wholesale_price ?? 0);
         if (Number.isFinite(singlePrice) && singlePrice > 0) {
           items = [{ id: `${id}_default`, name, price: singlePrice }];
         } else {
-          items = [{ id: `${id}_pkg_1`, name: `${name} - باقة`, price: 1 }];
+          // Do not fabricate fake $1 packages for top-level categories/containers
+          return null;
         }
       }
 
@@ -680,21 +663,62 @@ app.get('/api/foxreload/catalog', async (req, res) => {
 
     let products = foxCatalogCache.products;
     if (!isFresh || !products.length) {
-      let data = await foxReloadFetch('/products/?limit=100', 'GET', null, ['/products/', '/products', '/categories/?limit=100', '/categories/']).catch(() => null);
+      let data = await foxReloadFetch(
+        '/products/?limit=200',
+        'GET',
+        null,
+        ['/products/', '/products', '/catalog/products', '/items', '/categories/?limit=100', '/categories/']
+      ).catch(() => null);
+
       products = normalizeFoxProductsList(data);
 
-      if (products.length && !Array.isArray(data?.products)) {
-        const cats = extractAnyFoxArray(data).slice(0, 25);
+      // If top-level response returned categories/sections without real priced items, drill down per category
+      if (!products.length && data) {
+        const rawEntries = extractAnyFoxArray(data).filter(c => {
+          const cName = String(c?.name || c?.title || c?.label || '').trim();
+          const cId = String(c?.id ?? c?.category_id ?? c?.slug ?? '').trim();
+          return cName && !isTestFoxEntry(cName, cId);
+        }).slice(0, 30);
+
         const merged = [];
-        for (const c of cats) {
+        for (const c of rawEntries) {
           const cid = c?.id ?? c?.category_id ?? c?.slug;
+          const cname = String(c?.name || c?.title || c?.label || '').trim();
           if (!cid) continue;
-          const cProdsRaw = await foxReloadFetch(`/categories/${encodeURIComponent(String(cid))}/products?limit=100`, 'GET').catch(() => null);
-          const cNorm = normalizeFoxProductsList(cProdsRaw);
+
+          const cProdsRaw = await foxReloadFetch(
+            `/categories/${encodeURIComponent(String(cid))}/products?limit=200`,
+            'GET',
+            null,
+            [
+              `/categories/${encodeURIComponent(String(cid))}`,
+              `/products?category_id=${encodeURIComponent(String(cid))}&limit=200`,
+              `/products/?category=${encodeURIComponent(String(cid))}&limit=200`
+            ]
+          ).catch(() => null);
+
+          let cNorm = normalizeFoxProductsList(cProdsRaw, cname);
+
+          // If products inside category still lack nested packages, inspect individual product details
+          if (!cNorm.length && cProdsRaw) {
+            const subItems = extractAnyFoxArray(cProdsRaw).slice(0, 40);
+            for (const sp of subItems) {
+              const spId = sp?.id ?? sp?.product_id ?? sp?.code;
+              const spName = String(sp?.name || sp?.title || '').trim();
+              if (!spId || isTestFoxEntry(spName, String(spId), cname)) continue;
+              const detailRaw = await foxReloadFetch(
+                `/products/${encodeURIComponent(String(spId))}`,
+                'GET',
+                null,
+                [`/products/${encodeURIComponent(String(spId))}/items`, `/products/${encodeURIComponent(String(spId))}/packages`]
+              ).catch(() => null);
+              const detailNorm = normalizeFoxProductsList({ products: [detailRaw?.product || detailRaw?.data || detailRaw] }, cname);
+              if (detailNorm.length) cNorm.push(...detailNorm);
+            }
+          }
+
           if (cNorm.length) {
             merged.push(...cNorm);
-          } else {
-            merged.push(...normalizeFoxProductsList({ products: [c] }));
           }
         }
         if (merged.length) products = merged;
@@ -773,14 +797,7 @@ app.post('/api/foxreload/order', async (req, res) => {
     }
 
     const storeCfg = await getStoreConfigFromFirestore();
-    const sectionCat = String(req.body?.sectionCat || '').trim().toLowerCase();
-    const foxMargins = storeCfg?.foxMargins || {};
-    let marginPercent = Number(storeCfg?.numbersMarginPercent ?? 0);
-    if (sectionCat && foxMargins && foxMargins[sectionCat] !== undefined && Number.isFinite(Number(foxMargins[sectionCat]))) {
-      marginPercent = Number(foxMargins[sectionCat]);
-    } else if (foxMargins && foxMargins.game !== undefined && Number.isFinite(Number(foxMargins.game))) {
-      marginPercent = Number(foxMargins.game);
-    }
+    const marginPercent = Number(storeCfg?.numbersMarginPercent ?? 0);
     const liveSellPrice = applyNumberProfitMarginServer(Number(matchedItem.price), marginPercent);
 
     if (Number.isFinite(quotedPrice) && quotedPrice > 0 && Math.abs(liveSellPrice - quotedPrice) > 0.009) {
