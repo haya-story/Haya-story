@@ -1400,7 +1400,17 @@
                 <button type="button" class="copy-mini-btn" onclick="hayaAdminSyncFullFoxCatalog(true)">سحب وتحديث الكتالوج على دفعات</button>
               </div>
               <div id="hayaFoxCatalogSyncStatus" style="font-size:0.75rem; color:#93c5fd; margin-bottom:0.45rem;">جارٍ تجهيز الكتالوج الكامل...</div>
+              <div style="background:rgba(15,23,42,0.55); border:1px solid rgba(148,163,184,0.2); border-radius:8px; padding:0.5rem 0.65rem; margin-bottom:0.55rem; font-size:0.74rem; color:#cbd5e1; line-height:1.55;">
+                <strong style="color:#38bdf8;">كيف تفتح الفئات وتختار ما تريد؟</strong><br/>
+                1. اختر <strong>القسم الفرعي المستهدف</strong> من القائمة أدناه (أو أنشئ قسماً فرعياً من اليمين).<br/>
+                2. ابحث أو صفِّ حسب الفئة، ثم اضغط <strong>«فتح الباقات»</strong> على أي منتج/فئة لاختيار أو إلغاء الباقات المطلوبة (✓).<br/>
+                3. اضغط <strong>«إضافة الباقات المحددة»</strong> ليُضاف مباشرة إلى واجهة المتجر.
+              </div>
               <input type="text" id="hayaFoxSearchInput" class="admin-mini-input" oninput="hayaRenderFoxSearchResults()" placeholder="ابحث بالعربي أو الإنجليزي في كامل الكتالوج (قسم، لعبة، تطبيق، خدمة، أو باقة...)" />
+              <label style="font-size:0.76rem; color:#93c5fd; display:block; margin-bottom:0.25rem;">تصفية حسب الفئة / التصنيف:</label>
+              <select id="hayaFoxCategoryFilter" class="admin-mini-select" onchange="hayaRenderFoxSearchResults()">
+                <option value="">كل الفئات والمنتجات</option>
+              </select>
 
               <label style="font-size:0.76rem; color:#fbbf24; display:block; margin-bottom:0.25rem;">اختر القسم الفرعي المستهدف للإضافة:</label>
               <select id="hayaTargetSubForAdd" class="admin-mini-select"></select>
@@ -6329,18 +6339,50 @@
       hayaRenderFoxSearchResults();
     };
 
+    let hayaExpandedProducts = new Set();
+
+    function hayaPopulateFoxCategoryFilter() {
+      const sel = document.getElementById('hayaFoxCategoryFilter');
+      if (!sel) return;
+      const prevVal = sel.value;
+      const cats = [...new Set(
+        hayaFoxFullCatalog
+          .map(p => String(p.category || '').trim())
+          .filter(Boolean)
+      )];
+      sel.innerHTML = `<option value="">كل الفئات والمنتجات (${hayaFoxFullCatalog.length})</option>` +
+        cats.map(c => `<option value="${c.replace(/"/g, '&quot;')}">${c}</option>`).join('');
+      if (prevVal && [...sel.options].some(o => o.value === prevVal)) {
+        sel.value = prevVal;
+      }
+    }
+
+    window.hayaToggleProductPackagesPanel = function (foxProductId) {
+      const key = String(foxProductId);
+      if (hayaExpandedProducts.has(key)) {
+        hayaExpandedProducts.delete(key);
+      } else {
+        hayaExpandedProducts.add(key);
+      }
+      hayaRenderFoxSearchResults();
+    };
+
     window.hayaRenderFoxSearchResults = function () {
+      hayaPopulateFoxCategoryFilter();
       const listEl = document.getElementById('hayaFoxSearchResultsList');
       if (!listEl) return;
 
       const q = String(document.getElementById('hayaFoxSearchInput')?.value || '').trim().toLowerCase();
-      const filtered = q
-        ? hayaFoxFullCatalog.filter(p =>
-            p.name.toLowerCase().includes(q) ||
-            p.category.toLowerCase().includes(q) ||
-            p.packages.some(pk => pk.name.toLowerCase().includes(q))
-          )
-        : hayaFoxFullCatalog;
+      const selectedCat = String(document.getElementById('hayaFoxCategoryFilter')?.value || '').trim();
+
+      const filtered = hayaFoxFullCatalog.filter(p => {
+        const matchesCat = !selectedCat || String(p.category || '').trim() === selectedCat;
+        const matchesQuery = !q ||
+          p.name.toLowerCase().includes(q) ||
+          p.category.toLowerCase().includes(q) ||
+          p.packages.some(pk => pk.name.toLowerCase().includes(q));
+        return matchesCat && matchesQuery;
+      });
 
       if (!filtered.length) {
         listEl.innerHTML = `<div style="color:#94a3b8; font-size:0.78rem; padding:0.5rem;">لا توجد نتائج مطابقة للبحث. اضغط "سحب وتحديث الكتالوج على دفعات" أو جرّب كلمة أخرى.</div>`;
@@ -6354,14 +6396,14 @@
             ? hayaSelectedPackagesByProduct[p.foxProductId]
             : p.packages.map(pk => String(pk.id))).map(String)
         );
-        const allSelected = p.packages.length > 0 && selectedSet.size === p.packages.length;
+        const isExpanded = hayaExpandedProducts.has(String(p.foxProductId)) || Boolean(q);
 
         const pkgRowsHtml = p.packages.map(pk => {
           const isChecked = selectedSet.has(String(pk.id));
           return `
             <div class="haya-pkg-row">
               <label style="display:flex; align-items:center; gap:0.4rem; margin:0; cursor:pointer; color:#e2e8f0; font-size:0.74rem; font-weight:600;">
-                <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="hayaTogglePackageSelection('${p.foxProductId.replace(/'/g, "\\'")}', '${String(pk.id).replace(/'/g, "\\'")}', this.checked)" />
+                <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="hayaTogglePackageSelection('${p.foxProductId.replace(/'/g, "\'")}', '${String(pk.id).replace(/'/g, "\'")}', this.checked)" />
                 <span>${pk.name}</span>
               </label>
               <span style="color:#fbbf24; font-weight:700; white-space:nowrap;">${Number(pk.price).toFixed(2)}$</span>
@@ -6376,14 +6418,17 @@
                 <div><strong style="color:#fff;">${p.name}</strong> <span style="color:#93c5fd; font-size:0.72rem;">(${p.category})</span></div>
                 <div style="color:#94a3b8; font-size:0.72rem;">محدد ${selectedSet.size} من أصل ${p.packages.length} باقة</div>
               </div>
-              <button type="button" class="haya-btn-sm haya-btn-add" onclick="hayaAddFoxProductToSelectedSub('${p.foxProductId.replace(/'/g, "\\'")}')">إضافة الباقات المحددة (${selectedSet.size})</button>
+              <div style="display:flex; gap:0.35rem; flex-wrap:wrap;">
+                <button type="button" class="haya-btn-sm haya-btn-edit" onclick="hayaToggleProductPackagesPanel('${p.foxProductId.replace(/'/g, "\'")}')">${isExpanded ? 'إخفاء الباقات' : 'فتح الباقات'}</button>
+                <button type="button" class="haya-btn-sm haya-btn-add" onclick="hayaAddFoxProductToSelectedSub('${p.foxProductId.replace(/'/g, "\'")}')">إضافة الباقات المحددة (${selectedSet.size})</button>
+              </div>
             </div>
-            <div class="haya-pkg-selector-box">
+            <div class="haya-pkg-selector-box" style="display:${isExpanded ? 'block' : 'none'};">
               <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.35rem; padding-bottom:0.25rem; border-bottom:1px solid rgba(148,163,184,0.16);">
                 <span style="font-size:0.71rem; color:#93c5fd; font-weight:700;">اختر الباقات المطلوبة فقط:</span>
                 <div style="display:flex; gap:0.35rem;">
-                  <button type="button" class="haya-btn-sm haya-btn-edit" style="padding:0.16rem 0.42rem; font-size:0.68rem;" onclick="hayaToggleAllProductPackages('${p.foxProductId.replace(/'/g, "\\'")}', true)">تحديد الكل</button>
-                  <button type="button" class="haya-btn-sm haya-btn-move" style="padding:0.16rem 0.42rem; font-size:0.68rem;" onclick="hayaToggleAllProductPackages('${p.foxProductId.replace(/'/g, "\\'")}', false)">إلغاء الكل</button>
+                  <button type="button" class="haya-btn-sm haya-btn-edit" style="padding:0.16rem 0.42rem; font-size:0.68rem;" onclick="hayaToggleAllProductPackages('${p.foxProductId.replace(/'/g, "\'")}', true)">تحديد الكل</button>
+                  <button type="button" class="haya-btn-sm haya-btn-move" style="padding:0.16rem 0.42rem; font-size:0.68rem;" onclick="hayaToggleAllProductPackages('${p.foxProductId.replace(/'/g, "\'")}', false)">إلغاء الكل</button>
                 </div>
               </div>
               ${pkgRowsHtml}
