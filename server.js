@@ -1,11 +1,105 @@
 const express = require('express');
 const cors = require('cors');
 const crypto = require('crypto');
+const admin = require('firebase-admin');
 
 const app = express();
 const PORT = process.env.PORT || 10000;
 
-app.use(cors());
+// =========================================================================
+// 1. تهيئة Firebase Admin SDK حصراً لصلاحيات القراءة والكتابة الآمنة من السيرفر
+// =========================================================================
+const FIREBASE_PROJECT_ID = (process.env.FIREBASE_PROJECT_ID || 'haya-story-store').trim();
+const FIREBASE_WEB_API_KEY = (process.env.FIREBASE_WEB_API_KEY || '').trim();
+const FIREBASE_SERVICE_ACCOUNT_RAW = (process.env.FIREBASE_SERVICE_ACCOUNT || '').trim();
+
+let firestoreDb = null;
+
+function initFirebaseAdmin() {
+  if (admin.apps.length > 0) {
+    firestoreDb = admin.firestore();
+    return firestoreDb;
+  }
+
+  if (!FIREBASE_SERVICE_ACCOUNT_RAW) {
+    console.warn('[FIREBASE ADMIN WARN] متغير البيئة FIREBASE_SERVICE_ACCOUNT غير مضبوط على Render!');
+    return null;
+  }
+
+  try {
+    let parsedCreds = null;
+    if (FIREBASE_SERVICE_ACCOUNT_RAW.startsWith('{')) {
+      parsedCreds = JSON.parse(FIREBASE_SERVICE_ACCOUNT_RAW);
+    } else {
+      const decoded = Buffer.from(FIREBASE_SERVICE_ACCOUNT_RAW, 'base64').toString('utf8');
+      parsedCreds = JSON.parse(decoded);
+    }
+
+    if (parsedCreds.private_key && typeof parsedCreds.private_key === 'string') {
+      parsedCreds.private_key = parsedCreds.private_key.replace(/\\n/g, '\n');
+    }
+
+    admin.initializeApp({
+      credential: admin.credential.cert(parsedCreds),
+      projectId: parsedCreds.project_id || FIREBASE_PROJECT_ID
+    });
+
+    firestoreDb = admin.firestore();
+    console.log('[FIREBASE ADMIN] تم الاتصال بنجاح بصلاحيات الأدمن الكاملة.');
+    return firestoreDb;
+  } catch (err) {
+    console.error('[FIREBASE ADMIN ERROR] فشل قراءة FIREBASE_SERVICE_ACCOUNT:', err.message);
+    return null;
+  }
+}
+
+initFirebaseAdmin();
+
+function requireFirestoreAdmin() {
+  if (!firestoreDb) {
+    initFirebaseAdmin();
+  }
+  if (!firestoreDb) {
+    const err = new Error('إعداد Firebase Admin (FIREBASE_SERVICE_ACCOUNT) غير مضبوط أو غير صالح على Render.');
+    err.statusCode = 500;
+    throw err;
+  }
+  return firestoreDb;
+}
+
+// =========================================================================
+// 2. تقييد CORS ليسمح بدومين موقعك الرسمي فقط (مع دعم ALLOWED_ORIGINS من Render)
+// =========================================================================
+const DEFAULT_ALLOWED_ORIGINS = [
+  'https://hayastory.com',
+  'https://www.hayastory.com',
+  'https://haya-story-store.web.app',
+  'https://haya-story-store.firebaseapp.com'
+];
+
+const envAllowedOrigins = String(process.env.ALLOWED_ORIGINS || '')
+  .split(',')
+  .map((o) => o.trim().replace(/\/+$/, ''))
+  .filter(Boolean);
+
+const ALLOWED_ORIGINS_SET = new Set(
+  envAllowedOrigins.length > 0 ? envAllowedOrigins : DEFAULT_ALLOWED_ORIGINS
+);
+
+app.use(cors({
+  origin(origin, callback) {
+    // السماح للطلبات بدون Origin (مثل فحوصات Render الصحية / السيرفر الداخلي)
+    if (!origin) return callback(null, true);
+    const cleanOrigin = String(origin).trim().replace(/\/+$/, '');
+    if (ALLOWED_ORIGINS_SET.has(cleanOrigin)) {
+      return callback(null, true);
+    }
+    return callback(new Error('غير مسموح بالوصول من هذا النطاق (CORS Policy).'), false);
+  },
+  methods: ['GET', 'POST', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-Admin-Token', 'X-Firebase-Token']
+}));
+
 app.use(express.json({ limit: '5mb' }));
 
 // متغيرات البيئة من Render
@@ -19,8 +113,6 @@ const TOKEN_SECRET = (process.env.TOKEN_SECRET || crypto.randomBytes(32).toStrin
 const USDT_TRC20_WALLET = (process.env.USDT_TRC20_WALLET || '').trim();
 const USDT_TRC20_CONTRACT = (process.env.USDT_TRC20_CONTRACT || 'TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t').trim();
 const TRONGRID_API_KEY = (process.env.TRONGRID_API_KEY || '').trim();
-const FIREBASE_PROJECT_ID = (process.env.FIREBASE_PROJECT_ID || 'haya-story-store').trim();
-const FIREBASE_WEB_API_KEY = (process.env.FIREBASE_WEB_API_KEY || '').trim();
 
 // تخزين مؤقت للرموز والجلسات والأسعار والمعاملات والأقفال
 const otpStore = new Map();
@@ -125,8 +217,28 @@ async function verifyFirebaseUserToken(req) {
     throw err;
   }
 
+  if (firestoreDb) {
+    try {
+      const decoded = await admin.auth().verifyIdToken(idToken, true);
+      if (!decoded || !decoded.uid) {
+        const err = new Error('انتهت صلاحية جلسة المستخدم أو الرمز غير صالح.');
+        err.statusCode = 401;
+        throw err;
+      }
+      return {
+        uid: String(decoded.uid),
+        email: String(decoded.email || '').trim().toLowerCase(),
+        idToken
+      };
+    } catch (verifyErr) {
+      const err = new Error('انتهت صلاحية جلسة المستخدم أو الرمز غير صالح.');
+      err.statusCode = 401;
+      throw err;
+    }
+  }
+
   if (!FIREBASE_WEB_API_KEY) {
-    const err = new Error('إعداد التحقق من المستخدم (FIREBASE_WEB_API_KEY) غير مضبوط على السيرفر.');
+    const err = new Error('إعداد التحقق من المستخدم غير مضبوط على السيرفر.');
     err.statusCode = 500;
     throw err;
   }
@@ -233,112 +345,41 @@ async function inspectTronUsdtTransaction(txId) {
   };
 }
 
-function toFirestoreValue(val) {
-  if (val === null || val === undefined) return { nullValue: null };
-  if (typeof val === 'boolean') return { booleanValue: val };
-  if (typeof val === 'number') return { doubleValue: val };
-  if (typeof val === 'string') return { stringValue: val };
-  if (Array.isArray(val)) {
-    return { arrayValue: { values: val.map(toFirestoreValue) } };
-  }
-  if (typeof val === 'object') {
-    const fields = {};
-    for (const [k, v] of Object.entries(val)) {
-      if (v !== undefined) fields[k] = toFirestoreValue(v);
-    }
-    return { mapValue: { fields } };
-  }
-  return { stringValue: String(val) };
+// =========================================================================
+// دوال Firestore عبر Firebase Admin SDK (بصلاحيات الأدمن الكاملة حصراً)
+// =========================================================================
+async function getFirestoreDoc(collectionName, docId, _idToken = '') {
+  const db = requireFirestoreAdmin();
+  const snap = await db.collection(collectionName).doc(String(docId)).get();
+  if (!snap.exists) return null;
+  return snap.data() || null;
 }
 
-function fromFirestoreValue(fv) {
-  if (!fv || typeof fv !== 'object') return null;
-  if ('stringValue' in fv) return fv.stringValue;
-  if ('doubleValue' in fv) return Number(fv.doubleValue);
-  if ('integerValue' in fv) return Number(fv.integerValue);
-  if ('booleanValue' in fv) return Boolean(fv.booleanValue);
-  if ('nullValue' in fv) return null;
-  if ('arrayValue' in fv) return (fv.arrayValue?.values || []).map(fromFirestoreValue);
-  if ('mapValue' in fv) {
-    const out = {};
-    for (const [k, v] of Object.entries(fv.mapValue?.fields || {})) {
-      out[k] = fromFirestoreValue(v);
-    }
-    return out;
-  }
-  return null;
-}
-
-function parseFirestoreDocFields(docJson) {
-  const out = {};
-  for (const [k, v] of Object.entries(docJson?.fields || {})) {
-    out[k] = fromFirestoreValue(v);
-  }
-  return out;
-}
-
-function buildFirestoreAuthHeaders(idToken = '') {
-  const h = { 'Content-Type': 'application/json' };
-  if (idToken) {
-    h['Authorization'] = `Bearer ${idToken}`;
-  }
-  return h;
-}
-
-async function getFirestoreDoc(collectionName, docId, idToken = '') {
-  const url = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(FIREBASE_PROJECT_ID)}/databases/(default)/documents/${encodeURIComponent(collectionName)}/${encodeURIComponent(docId)}`;
-  const res = await fetch(url, { headers: buildFirestoreAuthHeaders(idToken) });
-  if (res.status === 404) return null;
-  const json = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    console.warn(`[Firestore GET ${collectionName}/${docId}] status=${res.status}`, json?.error?.message || '');
-    return null;
-  }
-  return parseFirestoreDocFields(json);
-}
-
-async function upsertFirestoreDoc(collectionName, docId, fieldsObj, maskKeys = null, idToken = '', softFailOnPermission = false) {
+async function upsertFirestoreDoc(collectionName, docId, fieldsObj, maskKeys = null, _idToken = '', _softFail = false) {
+  const db = requireFirestoreAdmin();
   const keys = maskKeys || Object.keys(fieldsObj);
-  const updateMaskParams = keys.map((k) => `updateMask.fieldPaths=${encodeURIComponent(k)}`).join('&');
-  const baseUrl = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(FIREBASE_PROJECT_ID)}/databases/(default)/documents/${encodeURIComponent(collectionName)}/${encodeURIComponent(docId)}`;
-  const url = updateMaskParams ? `${baseUrl}?${updateMaskParams}` : baseUrl;
-
-  const res = await fetch(url, {
-    method: 'PATCH',
-    headers: buildFirestoreAuthHeaders(idToken),
-    body: JSON.stringify({
-      fields: Object.fromEntries(
-        keys.filter((k) => fieldsObj[k] !== undefined).map((k) => [k, toFirestoreValue(fieldsObj[k])])
-      )
-    })
-  });
-
-  const json = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    const msg = json?.error?.message || 'تعذر تحديث البيانات في قاعدة البيانات.';
-    if (softFailOnPermission && (res.status === 403 || msg.includes('Missing or insufficient permissions'))) {
-      console.warn(`[Firestore PATCH soft-skip ${collectionName}/${docId}]`, msg);
-      return null;
+  const cleanPayload = {};
+  for (const k of keys) {
+    if (fieldsObj[k] !== undefined) {
+      cleanPayload[k] = fieldsObj[k];
     }
-    const err = new Error(msg);
-    err.statusCode = 502;
-    throw err;
   }
-  return parseFirestoreDocFields(json);
+  const docRef = db.collection(collectionName).doc(String(docId));
+  await docRef.set(cleanPayload, { merge: true });
+  const updatedSnap = await docRef.get();
+  return updatedSnap.exists ? updatedSnap.data() : cleanPayload;
 }
 
-async function createFirestoreDoc(collectionName, fieldsObj, idToken = '') {
-  const url = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(FIREBASE_PROJECT_ID)}/databases/(default)/documents/${encodeURIComponent(collectionName)}`;
-  const res = await fetch(url, {
-    method: 'POST',
-    headers: buildFirestoreAuthHeaders(idToken),
-    body: JSON.stringify({
-      fields: Object.fromEntries(
-        Object.entries(fieldsObj).filter(([, v]) => v !== undefined).map(([k, v]) => [k, toFirestoreValue(v)])
-      )
-    })
-  });
-  return res.json().catch(() => ({}));
+async function createFirestoreDoc(collectionName, fieldsObj, _idToken = '') {
+  const db = requireFirestoreAdmin();
+  const cleanPayload = {};
+  for (const [k, v] of Object.entries(fieldsObj)) {
+    if (v !== undefined) {
+      cleanPayload[k] = v;
+    }
+  }
+  const addedRef = await db.collection(collectionName).add(cleanPayload);
+  return { id: addedRef.id, ...cleanPayload };
 }
 
 async function sendOtpEmailViaResend(toEmail, code) {
@@ -378,7 +419,7 @@ async function sendOtpEmailViaResend(toEmail, code) {
 }
 
 // =========================================================================
-// مسارات 5sim الحالية (محفوظة بالكامل دون أي تغيير أو مساس)
+// مسارات 5sim الحالية (محفوظة بالكامل دون أي تغيير أو مساس بالمنطق)
 // =========================================================================
 async function fetchFiveSimProfile() {
   if (!FIVESIM_API_KEY) {
@@ -538,7 +579,7 @@ async function handleBuyFiveSimNumber(req, res) {
     const product = sanitizeSlug(source.product, 'whatsapp');
     const operator = sanitizeSlug(source.operator, 'any');
 
-    const userDoc = await getFirestoreDoc('users', authUser.uid, authUser.idToken);
+    const userDoc = await getFirestoreDoc('users', authUser.uid);
     const currentBalance = userDoc ? Number(userDoc.balance ?? 0) : 0;
 
     console.log(`[BUY START] uid=${authUser.uid} email=${authUser.email} country=${country} product=${product} currentBalance=${currentBalance}`);
@@ -599,7 +640,7 @@ async function handleBuyFiveSimNumber(req, res) {
       email: userDoc?.email || authUser.email || '',
       name: userDoc?.name || (authUser.email ? authUser.email.split('@')[0] : 'مستخدم'),
       balance: newBalance
-    }, ['uid', 'email', 'name', 'balance'], authUser.idToken, true);
+    }, ['uid', 'email', 'name', 'balance']);
 
     const orderDocId = `${authUser.uid}_${String(data.id)}`;
     await upsertFirestoreDoc('number_orders', orderDocId, {
@@ -612,7 +653,7 @@ async function handleBuyFiveSimNumber(req, res) {
       price,
       status: data.status || 'PENDING',
       createdAtIso: new Date().toISOString()
-    }, null, authUser.idToken, true);
+    });
 
     console.log(`[BUY SUCCESS] uid=${authUser.uid} newBalance=${newBalance}`);
 
@@ -703,7 +744,7 @@ async function handleCancelFiveSimOrder(req, res) {
     }
 
     const orderDocId = `${authUser.uid}_${id}`;
-    const orderDoc = await getFirestoreDoc('number_orders', orderDocId, authUser.idToken);
+    const orderDoc = await getFirestoreDoc('number_orders', orderDocId);
     if (orderDoc && orderDoc.userId && orderDoc.userId !== authUser.uid) {
       return res.status(403).json({ ok: false, error: 'لا تملك صلاحية إلغاء هذا الطلب.' });
     }
@@ -727,12 +768,12 @@ async function handleCancelFiveSimOrder(req, res) {
     }
 
     const refundDocId = `${authUser.uid}_${id}`;
-    const refundDoc = await getFirestoreDoc('refunded_orders', refundDocId, authUser.idToken);
+    const refundDoc = await getFirestoreDoc('refunded_orders', refundDocId);
     const refundAmount = Number(orderDoc?.price || data?.price || 0);
     let newBalance = null;
 
     if (!refundDoc && Number.isFinite(refundAmount) && refundAmount > 0) {
-      const userDoc = await getFirestoreDoc('users', authUser.uid, authUser.idToken);
+      const userDoc = await getFirestoreDoc('users', authUser.uid);
       const currentBal = userDoc ? Number(userDoc.balance || 0) : 0;
       newBalance = Number((currentBal + refundAmount).toFixed(4));
 
@@ -741,14 +782,14 @@ async function handleCancelFiveSimOrder(req, res) {
         email: userDoc?.email || authUser.email || '',
         name: userDoc?.name || (authUser.email ? authUser.email.split('@')[0] : 'مستخدم'),
         balance: newBalance
-      }, ['uid', 'email', 'name', 'balance'], authUser.idToken, true);
+      }, ['uid', 'email', 'name', 'balance']);
 
       await upsertFirestoreDoc('refunded_orders', refundDocId, {
         orderId: id,
         userId: authUser.uid,
         amount: refundAmount,
         refundedAtIso: new Date().toISOString()
-      }, null, authUser.idToken, true);
+      });
     }
 
     return res.json({ ok: true, newBalance, data });
@@ -761,7 +802,7 @@ async function handleCancelFiveSimOrder(req, res) {
 }
 
 // =========================================================================
-// [محدّث] مسارات المزودين الخارجيين (ReloadFox وغيره) - معزولة تماماً عن 5sim
+// مسارات المزودين الخارجيين (ReloadFox وغيره) - معزولة تماماً عن 5sim
 // =========================================================================
 const ENV_API_KEY_PATTERN = /^[A-Z0-9_]+_API_KEY$/;
 
@@ -824,7 +865,6 @@ function validateSafeExternalUrl(rawUrl) {
   return parsed.toString().replace(/\/+$/, '');
 }
 
-
 function inferDefaultFieldsFromProductMeta(item) {
   const rawType = String(item?.type || item?.delivery_type || item?.deliveryType || '').toLowerCase();
   const textBlob = [
@@ -845,7 +885,6 @@ function inferDefaultFieldsFromProductMeta(item) {
     .join(' ')
     .toLowerCase();
 
-  // If clearly voucher/giftcard/code only and not direct topup, skip auto-forcing unless specified
   const isCodeCard =
     rawType.includes('card') ||
     rawType.includes('voucher') ||
@@ -1068,11 +1107,6 @@ function normalizeRemoteCatalogItems(rawJson) {
   });
 }
 
-// حساب السعر النهائي للباقة حسب أولوية الهوامش:
-// 1. هامش الباقة المخصص
-// 2. هامش القسم الفرعي (subCategory)
-// 3. هامش القسم الرئيسي (mainCategory)
-// 4. هامش المزود الافتراضي
 function computeSellPriceUsdServer({
   basePrice,
   providerCurrency = 'USD',
@@ -1130,7 +1164,7 @@ app.post('/api/admin/providers/check-env', requireAdminAuth, (req, res) => {
   }
 });
 
-// فحص رصيد المزود الديناميكي من السيرفر مباشرة
+// فحص رصيد المزود الديناميكي من السيرفر مباشرة (مع إزالة حقل البيانات الخام raw والاكتفاء بالرصيد الصافي)
 app.post('/api/admin/providers/balance', requireAdminAuth, async (req, res) => {
   try {
     const baseUrl = validateSafeExternalUrl(req.body?.baseUrl);
@@ -1155,10 +1189,10 @@ app.post('/api/admin/providers/balance', requireAdminAuth, async (req, res) => {
     });
     const text = await response.text();
     let data = {};
-    try { data = JSON.parse(text); } catch (_) { data = { raw: text }; }
+    try { data = JSON.parse(text); } catch (_) { data = {}; }
 
     if (!response.ok) {
-      const detail = data?.message || data?.error || text || '';
+      const detail = data?.message || data?.error || '';
       return res.status(response.status || 502).json({
         ok: false,
         error: `فشل جلب الرصيد من المزود (${response.status})${detail ? `: ${detail}` : ''}`
@@ -1177,8 +1211,7 @@ app.post('/api/admin/providers/balance', requireAdminAuth, async (req, res) => {
     return res.json({
       ok: true,
       balance: Number.isFinite(extractedBalance) ? extractedBalance : null,
-      currency: 'USD',
-      raw: data
+      currency: 'USD'
     });
   } catch (err) {
     return res.status(err.statusCode || 500).json({
@@ -1188,8 +1221,7 @@ app.post('/api/admin/providers/balance', requireAdminAuth, async (req, res) => {
   }
 });
 
-
-// جلب تفاصيل وحقول منتج فردي من المزود (GET /api/products/<id>) لاستخراج fields بدقة
+// جلب تفاصيل وحقول منتج فردي من المزود
 app.post('/api/admin/providers/product-details', requireAdminAuth, async (req, res) => {
   try {
     const baseUrl = validateSafeExternalUrl(req.body?.baseUrl);
@@ -1248,7 +1280,7 @@ app.post('/api/admin/providers/product-details', requireAdminAuth, async (req, r
   }
 });
 
-// جلب وتنظيم كتالوج المزود الديناميكي (مع دعم البحث المباشر /api/products/search و الفئات categoryId)
+// جلب وتنظيم كتالوج المزود الديناميكي
 app.post('/api/admin/providers/catalog', requireAdminAuth, async (req, res) => {
   try {
     const baseUrl = validateSafeExternalUrl(req.body?.baseUrl);
@@ -1295,7 +1327,6 @@ app.post('/api/admin/providers/catalog', requireAdminAuth, async (req, res) => {
 
     let normalizedItems = normalizeRemoteCatalogItems(rawJson);
 
-    // في حال أرجع المسار الرئيسي الفئات فقط بدون البضائع الفعلية ولم يُحدد بحث، نجلب عبر مسار البحث العام
     if (normalizedItems.length === 0 && !searchQuery && !categoryId) {
       const fallbackSearchUrl = appendQueryApiKeyIfNeeded(`${baseUrl}/api/products/search?query=&limit=50`, authType, secretVal);
       const searchRes = await fetch(fallbackSearchUrl, { headers }).catch(() => null);
@@ -1305,7 +1336,6 @@ app.post('/api/admin/providers/catalog', requireAdminAuth, async (req, res) => {
       }
     }
 
-    // استخراج الفئات الرئيسية المتوفرة في استجابة المزود لتسهيل التصفح داخل لوحة التحكم
     const rawCategories = Array.isArray(rawJson?.categories)
       ? rawJson.categories
       : Array.isArray(rawJson?.data?.categories)
@@ -1333,22 +1363,16 @@ app.post('/api/admin/providers/catalog', requireAdminAuth, async (req, res) => {
   }
 });
 
-// =========================================================================
-// تحديث دوري تلقائي لأسعار المنتجات المستوردة من المزودين في الخلفية (كل 5 دقائق)
-// =========================================================================
-
-// حفظ الكتالوج الديناميكي والأقسام والصور والباقات مباشرة في Firebase Firestore
-// مع توحيد وتحديث الباقات ذات نفس product_id (externalId) داخل نفس القسم الفرعي تلقائياً
+// حفظ الكتالوج الديناميكي والأقسام والصور والباقات مباشرة في Firebase Firestore بصلاحيات الأدمن الكاملة
 app.post('/api/admin/dynamic-catalog/save', requireAdminAuth, async (req, res) => {
   try {
-    const idToken = String(req.headers['x-firebase-token'] || '').trim();
     const providers = Array.isArray(req.body?.providers) ? req.body.providers : [];
     const categories = Array.isArray(req.body?.categories) ? req.body.categories : [];
     const subCategories = Array.isArray(req.body?.subCategories) ? req.body.subCategories : [];
     const incomingPackages = Array.isArray(req.body?.packages) ? req.body.packages : [];
     const updatedAtIso = String(req.body?.updatedAtIso || new Date().toISOString());
 
-    const existingCatalogDoc = await getFirestoreDoc('settings', 'dynamic_catalog', idToken).catch(() => null);
+    const existingCatalogDoc = await getFirestoreDoc('settings', 'dynamic_catalog').catch(() => null);
     const existingPackages = Array.isArray(existingCatalogDoc?.packages) ? existingCatalogDoc.packages : [];
     const existingBySubAndProduct = new Map();
     for (const ep of existingPackages) {
@@ -1394,9 +1418,7 @@ app.post('/api/admin/dynamic-catalog/save', requireAdminAuth, async (req, res) =
       'settings',
       'dynamic_catalog',
       payload,
-      ['providers', 'categories', 'subCategories', 'packages', 'updatedAtIso'],
-      idToken,
-      false
+      ['providers', 'categories', 'subCategories', 'packages', 'updatedAtIso']
     );
 
     return res.json({
@@ -1418,11 +1440,9 @@ app.post('/api/admin/dynamic-catalog/save', requireAdminAuth, async (req, res) =
   }
 });
 
-
-// استيراد / تحديث باقات المزود في قسم فرعي محدد (UPDATE إذا كان product_id موجوداً في نفس القسم الفرعي، وإلا INSERT)
+// استيراد / تحديث باقات المزود في قسم فرعي محدد بصلاحيات الأدمن الكاملة
 app.post('/api/admin/providers/import-packages', requireAdminAuth, async (req, res) => {
   try {
-    const idToken = String(req.headers['x-firebase-token'] || '').trim();
     const providerId = String(req.body?.providerId || '').trim();
     const subCategoryId = String(req.body?.subCategoryId || '').trim();
     const items = Array.isArray(req.body?.items) ? req.body.items : [];
@@ -1431,7 +1451,7 @@ app.post('/api/admin/providers/import-packages', requireAdminAuth, async (req, r
       return res.status(400).json({ ok: false, error: 'بيانات المزود أو القسم الفرعي أو الباقات غير مكتملة.' });
     }
 
-    const dynDoc = await getFirestoreDoc('settings', 'dynamic_catalog', idToken);
+    const dynDoc = await getFirestoreDoc('settings', 'dynamic_catalog');
     if (!dynDoc) {
       return res.status(404).json({ ok: false, error: 'ملف الكتالوج غير موجود في قاعدة البيانات.' });
     }
@@ -1506,9 +1526,7 @@ app.post('/api/admin/providers/import-packages', requireAdminAuth, async (req, r
       'settings',
       'dynamic_catalog',
       { providers, categories, subCategories, packages, updatedAtIso: nowIso },
-      ['providers', 'categories', 'subCategories', 'packages', 'updatedAtIso'],
-      idToken,
-      false
+      ['providers', 'categories', 'subCategories', 'packages', 'updatedAtIso']
     );
 
     return res.json({
@@ -1527,6 +1545,7 @@ app.post('/api/admin/providers/import-packages', requireAdminAuth, async (req, r
 
 async function syncAllDynamicCatalogPricesInBackground() {
   try {
+    if (!firestoreDb) return;
     const dynDoc = await getFirestoreDoc('settings', 'dynamic_catalog');
     if (!dynDoc) return;
 
@@ -1604,9 +1623,7 @@ async function syncAllDynamicCatalogPricesInBackground() {
           packages,
           updatedAtIso: new Date().toISOString()
         },
-        ['packages', 'updatedAtIso'],
-        '',
-        true
+        ['packages', 'updatedAtIso']
       );
       console.log('[AUTO PRICE SYNC] تم تحديث أسعار وحالة توفر الباقات المستوردة في الخلفية.');
     }
@@ -1619,10 +1636,7 @@ setInterval(syncAllDynamicCatalogPricesInBackground, 5 * 60 * 1000);
 setTimeout(syncAllDynamicCatalogPricesInBackground, 20 * 1000);
 
 // =========================================================================
-// تنفيذ طلب شراء منتج رقمي مستورد:
-// 1) السرية التامة: السيرفر يقرأ إعدادات المزود من Firestore داخلياً (بدون أي إشارة للمزود في المتصفح)
-// 2) فحص السعر اللحظي GET /api/products/<product_id> وإعادة حساب سعر البيع بالهامش ومقارنته بالسعر المعروض
-// 3) تنفيذ الشراء بخطوتين تلقائياً: POST /api/orders ثم POST /api/orders/<order_id>/pay مع {"paymentProvider": null}
+// تنفيذ طلب شراء منتج رقمي مستورد
 // =========================================================================
 app.post('/api/providers/order', buyLimiterSafeWrapper, async (req, res) => {
   let authUser = null;
@@ -1642,7 +1656,7 @@ app.post('/api/providers/order', buyLimiterSafeWrapper, async (req, res) => {
       return res.status(400).json({ ok: false, error: 'معرّف الباقة غير صالح.' });
     }
 
-    const dynDoc = await getFirestoreDoc('settings', 'dynamic_catalog', authUser.idToken);
+    const dynDoc = await getFirestoreDoc('settings', 'dynamic_catalog');
     if (!dynDoc) {
       return res.status(404).json({ ok: false, error: 'الباقة المطلوبة غير متوفرة حالياً.' });
     }
@@ -1665,7 +1679,7 @@ app.post('/api/providers/order', buyLimiterSafeWrapper, async (req, res) => {
     const subCat = subCategories.find(s => String(s.id) === String(pkg.subCategoryId)) || null;
     const mainCat = subCat ? (categories.find(c => String(c.id) === String(subCat.categoryId)) || null) : null;
 
-    const rateDoc = await getFirestoreDoc('settings', 'exchange_rate', authUser.idToken);
+    const rateDoc = await getFirestoreDoc('settings', 'exchange_rate');
     const exchangeRate = Number(rateDoc?.sypPerUsd || 11000);
 
     const { exists, secretVal } = resolveProviderApiKeyFromEnv(provider.envVarName);
@@ -1676,7 +1690,7 @@ app.post('/api/providers/order', buyLimiterSafeWrapper, async (req, res) => {
     const baseUrl = validateSafeExternalUrl(provider.baseUrl);
     const headers = buildProviderAuthHeaders(provider.authType, secretVal);
 
-    // 1. فحص السعر اللحظي من المزود قبل أي خصم (GET /api/products/<product_id>)
+    // 1. فحص السعر اللحظي من المزود قبل أي خصم
     let liveBasePrice = Number(pkg.basePrice || 0);
     const liveProductUrl = appendQueryApiKeyIfNeeded(
       `${baseUrl}/api/products/${encodeURIComponent(String(pkg.externalId))}`,
@@ -1725,14 +1739,11 @@ app.post('/api/providers/order', buyLimiterSafeWrapper, async (req, res) => {
           'settings',
           'dynamic_catalog',
           { packages, updatedAtIso: new Date().toISOString() },
-          ['packages', 'updatedAtIso'],
-          authUser.idToken,
-          true
+          ['packages', 'updatedAtIso']
         );
       }
     }
 
-    // إعادة حساب سعر البيع النهائي بالهامش المخصص للقسم/المزود
     const currentSellPrice = computeSellPriceUsdServer({
       basePrice: liveBasePrice,
       providerCurrency: pkg.providerCurrency || provider.currency || 'USD',
@@ -1747,7 +1758,6 @@ app.post('/api/providers/order', buyLimiterSafeWrapper, async (req, res) => {
       return res.status(400).json({ ok: false, error: 'تعذر احتساب سعر الباقة حالياً.' });
     }
 
-    // حماية إجبارية: مقارنة سعر البيع الجديد بعد الربح مع السعر المعروض للزبون
     if (Number.isFinite(displayedSellPrice) && displayedSellPrice > 0 && currentSellPrice > displayedSellPrice + 0.005) {
       return res.status(409).json({
         ok: false,
@@ -1757,7 +1767,7 @@ app.post('/api/providers/order', buyLimiterSafeWrapper, async (req, res) => {
       });
     }
 
-    const userDoc = await getFirestoreDoc('users', authUser.uid, authUser.idToken);
+    const userDoc = await getFirestoreDoc('users', authUser.uid);
     const currentBalance = userDoc ? Number(userDoc.balance ?? 0) : 0;
     if (!Number.isFinite(currentBalance) || currentBalance < currentSellPrice) {
       return res.status(402).json({
@@ -1766,8 +1776,7 @@ app.post('/api/providers/order', buyLimiterSafeWrapper, async (req, res) => {
       });
     }
 
-    // 2. إتمام الشراء بخطوتين تلقائياً:
-    // الخطوة الأولى: إنشاء الطلب POST /api/orders
+    // 2. إتمام الشراء بخطوتين تلقائياً
     const createOrderPath = String(provider.orderPath || '/api/orders').trim() || '/api/orders';
     const fullCreateUrl = createOrderPath.startsWith('http')
       ? createOrderPath
@@ -1852,7 +1861,6 @@ app.post('/api/providers/order', buyLimiterSafeWrapper, async (req, res) => {
       });
     }
 
-    // الخطوة الثانية: تأكيد الدفع فوراً POST /api/orders/<order_id>/pay مع {"paymentProvider": null}
     const payPath = `/api/orders/${encodeURIComponent(createdOrderId)}/pay`;
     const payUrl = appendQueryApiKeyIfNeeded(`${baseUrl}${payPath}`, provider.authType, secretVal);
 
@@ -1872,16 +1880,15 @@ app.post('/api/providers/order', buyLimiterSafeWrapper, async (req, res) => {
       });
     }
 
-    // خصم الرصيد بعد نجاح الخطوتين
+    // خصم الرصيد بصلاحيات الأدمن الكاملة حصراً بعد نجاح الخطوتين
     const newBalance = Number((currentBalance - currentSellPrice).toFixed(4));
     await upsertFirestoreDoc('users', authUser.uid, {
       uid: authUser.uid,
       email: userDoc?.email || authUser.email || '',
       name: userDoc?.name || (authUser.email ? authUser.email.split('@')[0] : 'مستخدم'),
       balance: newBalance
-    }, ['uid', 'email', 'name', 'balance'], authUser.idToken, true);
+    }, ['uid', 'email', 'name', 'balance']);
 
-    // استخراج كود البطاقة (code / serial / pin) إن وُجد
     const cardItem = Array.isArray(payData?.cards) ? payData.cards[0]
       : Array.isArray(payData?.data?.cards) ? payData.data.cards[0]
       : Array.isArray(payData?.codes) ? payData.codes[0]
@@ -1905,7 +1912,6 @@ app.post('/api/providers/order', buyLimiterSafeWrapper, async (req, res) => {
 
     const executionStatus = String(payData?.status || payData?.data?.status || 'completed').trim();
 
-    // استجابة نظيفة تماماً للزبون خالية من أي إشارة أو اسم لأي مزود خارجي
     return res.json({
       ok: true,
       orderRef: createdOrderId,
@@ -1969,7 +1975,7 @@ app.post(
       userLocks.add(authUser.uid);
       lockedUserId = authUser.uid;
 
-      const existingLedger = await getFirestoreDoc('used_usdt_txids', txId, authUser.idToken);
+      const existingLedger = await getFirestoreDoc('used_usdt_txids', txId);
       if (existingLedger) {
         usedTxIds.add(txId);
         return res.status(409).json({ ok: false, error: 'معرف المعاملة (TxID) مسجل مسبقاً ولا يمكن استخدامه مرة أخرى.' });
@@ -1985,7 +1991,7 @@ app.post(
       }
 
       const creditedAmount = Number(txInfo.actualAmount.toFixed(2));
-      const currentUserDoc = await getFirestoreDoc('users', authUser.uid, authUser.idToken);
+      const currentUserDoc = await getFirestoreDoc('users', authUser.uid);
       const currentBal = currentUserDoc ? Number(currentUserDoc.balance || 0) : 0;
       const newBalance = Number((currentBal + creditedAmount).toFixed(2));
 
@@ -1994,7 +2000,7 @@ app.post(
         email: currentUserDoc?.email || authUser.email || '',
         name: currentUserDoc?.name || (authUser.email ? authUser.email.split('@')[0] : 'مستخدم'),
         balance: newBalance
-      }, ['uid', 'email', 'name', 'balance'], authUser.idToken);
+      }, ['uid', 'email', 'name', 'balance']);
 
       await upsertFirestoreDoc('used_usdt_txids', txId, {
         txId,
@@ -2004,7 +2010,7 @@ app.post(
         fromAddress: txInfo.fromAddress,
         amount: creditedAmount,
         verifiedAtIso: new Date().toISOString()
-      }, null, authUser.idToken);
+      });
 
       await createFirestoreDoc('topup_receipts', {
         userId: authUser.uid,
@@ -2019,7 +2025,7 @@ app.post(
         amount: creditedAmount,
         status: 'auto_verified',
         createdAtIso: new Date().toISOString()
-      }, authUser.idToken);
+      });
 
       usedTxIds.add(txId);
 
@@ -2182,6 +2188,14 @@ app.get('/api/5sim/cancel/:id', handleCancelFiveSimOrder);
 app.post('/api/5sim/cancel/:id', handleCancelFiveSimOrder);
 
 app.get('/5sim/balance', requireAdminAuth, handleFiveSimBalance);
+
+// معالج أخطاء CORS بوضوح
+app.use((err, req, res, next) => {
+  if (err && err.message && err.message.includes('CORS')) {
+    return res.status(403).json({ ok: false, error: err.message });
+  }
+  return next(err);
+});
 
 app.listen(PORT, () => {
   console.log(`HAYA STORY API listening on port ${PORT}`);
