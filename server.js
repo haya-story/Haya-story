@@ -19,20 +19,20 @@ const RESEND_FROM_EMAIL = String(process.env.RESEND_FROM_EMAIL || 'onboarding@re
 const FIVESIM_API_KEY = String(process.env.FIVESIM_API_KEY || '').trim();
 const FIVESIM_BASE_URL = String(process.env.FIVESIM_BASE_URL || 'https://5sim.net/v1').replace(/\/+$/, '');
 
-// FoxReload API Configuration (supports both FOXRELOAD_* and RELOADFOX_* variable names)
+// FoxReload API Configuration (supports both RELOADFOX_* from Render and FOXRELOAD_* variable names)
 const FOXRELOAD_BASE_URL = String(
-  process.env.FOXRELOAD_BASE_URL ||
   process.env.RELOADFOX_BASE_URL ||
-  'https://api.foxreload.com/v1'
+  process.env.FOXRELOAD_BASE_URL ||
+  'https://public-api.foxreload.com/api'
 ).replace(/\/+$/, '');
 const FOXRELOAD_API_KEY = String(
-  process.env.FOXRELOAD_API_KEY ||
   process.env.RELOADFOX_API_KEY ||
+  process.env.FOXRELOAD_API_KEY ||
   ''
 ).trim();
 const FOXRELOAD_SECRET_KEY = String(
-  process.env.FOXRELOAD_SECRET_KEY ||
   process.env.RELOADFOX_SECRET_KEY ||
+  process.env.FOXRELOAD_SECRET_KEY ||
   ''
 ).trim();
 
@@ -393,11 +393,7 @@ async function fivesimFetch(path, method = 'GET', body = null) {
 // 4. FoxReload Helper Functions
 // ==========================================
 const FOXRELOAD_CANDIDATE_BASES = Array.from(new Set([
-  String(
-    process.env.FOXRELOAD_BASE_URL ||
-    process.env.RELOADFOX_BASE_URL ||
-    'https://public-api.foxreload.com/api'
-  ).replace(/\/+$/, ''),
+  FOXRELOAD_BASE_URL,
   'https://public-api.foxreload.com/api',
   'https://api.foxreload.com/v1'
 ].filter(Boolean)));
@@ -425,11 +421,12 @@ function buildFoxReloadHeaders(extraPath = '') {
   return headers;
 }
 
-async function foxReloadFetchSingle(baseUrl, endpointPath, method = 'GET', payload = null) {
+async function foxReloadFetchSingle(baseUrl, endpointPath, method = 'GET', payload = null, timeoutMs = 10000) {
   const cleanPath = endpointPath.startsWith('/') ? endpointPath : `/${endpointPath}`;
   const opts = {
     method,
-    headers: buildFoxReloadHeaders(cleanPath)
+    headers: buildFoxReloadHeaders(cleanPath),
+    signal: AbortSignal.timeout(timeoutMs)
   };
   if (payload && method !== 'GET') {
     opts.body = JSON.stringify(payload);
@@ -681,7 +678,9 @@ app.get('/api/foxreload/catalog', async (req, res) => {
         }).slice(0, 30);
 
         const merged = [];
+        const catalogDeadline = Date.now() + 20000;
         for (const c of rawEntries) {
+          if (Date.now() > catalogDeadline) break;
           const cid = c?.id ?? c?.category_id ?? c?.slug;
           const cname = String(c?.name || c?.title || c?.label || '').trim();
           if (!cid) continue;
@@ -703,6 +702,7 @@ app.get('/api/foxreload/catalog', async (req, res) => {
           if (!cNorm.length && cProdsRaw) {
             const subItems = extractAnyFoxArray(cProdsRaw).slice(0, 40);
             for (const sp of subItems) {
+              if (Date.now() > catalogDeadline) break;
               const spId = sp?.id ?? sp?.product_id ?? sp?.code;
               const spName = String(sp?.name || sp?.title || '').trim();
               if (!spId || isTestFoxEntry(spName, String(spId), cname)) continue;
