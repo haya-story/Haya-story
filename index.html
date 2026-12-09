@@ -1027,58 +1027,39 @@
     }
 
 
-    /* === طيّ أقسام لوحة التحكم (Accordion) === */
-    .admin-acc-list {
-      display: flex;
-      flex-direction: column;
-      gap: 0.65rem;
-      margin-top: 0.85rem;
-    }
-    .admin-acc-item {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      overflow: hidden;
-      transition: border-color 0.2s ease;
-    }
-    .admin-acc-item.open {
-      border-color: rgba(245, 158, 11, 0.55);
-    }
-    .admin-acc-header {
-      width: 100%;
-      background: rgba(15, 23, 42, 0.72);
-      color: var(--gold);
-      border: none;
-      padding: 0.82rem 1rem;
-      font-family: inherit;
-      font-size: 0.94rem;
-      font-weight: 800;
+    /* === طيّ الأقسام الفرعية فقط داخل إدارة الأقسام === */
+    .subcat-accordion-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 0.6rem;
+      flex-wrap: wrap;
+      gap: 0.5rem;
       cursor: pointer;
-      text-align: right;
-      transition: background 0.18s ease;
+      user-select: none;
     }
-    .admin-acc-header:hover {
-      background: rgba(30, 41, 59, 0.9);
-    }
-    .admin-acc-chevron {
-      font-size: 0.85rem;
-      color: #93c5fd;
-      transition: transform 0.22s ease;
+    .subcat-accordion-arrow {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: rgba(251, 191, 36, 0.14);
+      color: #fbbf24;
+      font-size: 0.72rem;
+      transition: transform 0.2s ease;
       flex-shrink: 0;
     }
-    .admin-acc-item.open .admin-acc-chevron {
+    .subcat-accordion-arrow.open {
       transform: rotate(180deg);
     }
-    .admin-acc-body {
+    .subcat-packages-collapse {
       display: none;
-      padding: 0.95rem;
-      border-top: 1px solid rgba(148, 163, 184, 0.14);
+      margin-top: 0.55rem;
+      padding-top: 0.45rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
     }
-    .admin-acc-item.open > .admin-acc-body {
+    .subcat-packages-collapse.open {
       display: block;
     }
   </style>
@@ -2094,11 +2075,13 @@
     }
 
     function reopenAdminPanel() {
+      if (!requireLoggedInAdminAccount()) return;
       const saved = restoreAdminSessionFromStorage();
       if (!saved || !window.__hayaAdminToken) {
         openSecretAdminModal();
         return;
       }
+      mountAdminDashboardDom();
       document.getElementById('adminDashboardSection').style.display = 'block';
       updateAdminSessionTimerUi();
       refreshAllAdminData();
@@ -2867,8 +2850,9 @@
     }
 
 
-    // === بناء لوحة التحكم ديناميكياً بعد التحقق من OTP فقط + طيّ الأقسام (Accordion) ===
-    const ADMIN_PANEL_TEMPLATE_HTML = `<div class="section-head">
+    // === بناء لوحة التحكم ديناميكياً بعد التحقق من OTP فقط (الأقسام الرئيسية مفتوحة بالكامل) ===
+    const ADMIN_PANEL_TEMPLATE_HTML = `
+        <div class="section-head">
           <h3>لوحة التحكم الخاصة بالإدارة</h3>
           <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
             <button type="button" class="copy-mini-btn" style="padding:0.46rem 0.78rem;" onclick="refreshAllAdminData()">تحديث الكل</button>
@@ -2876,16 +2860,11 @@
             <button type="button" class="nav-btn nav-btn-red" onclick="lockAdminSession()">قفل لوحة التحكم</button>
           </div>
         </div>
-<div class="admin-acc-list" id="adminAccordionList">
 
-      <div class="admin-acc-item" data-acc-id="acc_provider_numbers">
-        <button type="button" class="admin-acc-header" aria-expanded="false" onclick="toggleAdminAccordion('acc_provider_numbers')">
-          <span>1. رصيد المزوّد وإعدادات الأرقام</span>
-          <span class="admin-acc-chevron">▼</span>
-        </button>
-        <div class="admin-acc-body">
-          <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem; margin-bottom:0.5rem;">
-              
+        <div class="admin-grid-2">
+          <div class="admin-card-sub">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem; margin-bottom:0.5rem;">
+              <h4 style="margin:0;">رصيد المزوّد وإعدادات الأرقام</h4>
               <button type="button" class="copy-mini-btn" onclick="refreshActiveProviderBalance()">تحديث الرصيد</button>
             </div>
             <label style="font-size:0.78rem; color:#cbd5e1; display:block; margin-bottom:0.3rem;">المزوّد المرتبط حالياً:</label>
@@ -2927,17 +2906,10 @@
 
               <div style="font-size:0.74rem; color:#94a3b8; margin-top:0.45rem;">الهامش المحفوظ حالياً: <strong style="color:#34d399;" id="adminCurrentMarginDisplay">0</strong>%</div>
             </div>
-        </div>
-      </div>
-    
+          </div>
 
-      <div class="admin-acc-item" data-acc-id="acc_wallets">
-        <button type="button" class="admin-acc-header" aria-expanded="false" onclick="toggleAdminAccordion('acc_wallets')">
-          <span>2. إدارة وتبديل محافظ الشحن</span>
-          <span class="admin-acc-chevron">▼</span>
-        </button>
-        <div class="admin-acc-body">
-          
+          <div class="admin-card-sub">
+            <h4>إدارة وتبديل محافظ الشحن</h4>
             <select id="adminWalletMethod" class="admin-mini-select">
               <option value="sham_cash">شام كاش (ShamCash)</option>
               <option value="usdt">USDT (TRC20)</option>
@@ -2947,17 +2919,10 @@
             <input type="text" id="adminWalletQrUrl" class="admin-mini-input" placeholder="رابط صورة الباركود (اختياري - يولّد تلقائياً)" />
             <button type="button" class="buy-btn" onclick="adminSaveWallet()">حفظ / تحديث المحفظة</button>
             <div id="adminWalletsList" style="margin-top:0.65rem;"></div>
-        </div>
-      </div>
-    
+          </div>
 
-      <div class="admin-acc-item" data-acc-id="acc_rate_uid">
-        <button type="button" class="admin-acc-header" aria-expanded="false" onclick="toggleAdminAccordion('acc_rate_uid')">
-          <span>3. سعر الصرف وإدارة رصيد مستخدم (UID)</span>
-          <span class="admin-acc-chevron">▼</span>
-        </button>
-        <div class="admin-acc-body">
-          
+          <div class="admin-card-sub">
+            <h4>سعر الصرف وإدارة رصيد مستخدم (UID)</h4>
             <div class="rate-info-pill">سعر الصرف الحالي: <strong id="adminCurrentRateDisplay">11000</strong> ل.س لكل 1$</div>
             <input type="number" id="adminExchangeRateInput" class="admin-mini-input" step="1" min="1" placeholder="سعر الصرف (كم ل.س = 1$)" />
             <button type="button" class="btn-balance-buy" style="width:100%; margin-bottom:0.85rem;" onclick="adminSaveExchangeRate()">حفظ سعر الصرف</button>
@@ -2965,17 +2930,10 @@
             <input type="text" id="adminTargetUid" class="admin-mini-input" placeholder="أدخل UID المستخدم في Firestore" />
             <input type="number" id="adminTargetBalance" class="admin-mini-input" step="0.01" placeholder="الرصيد الجديد بالدولار مثال: 25.00" />
             <button type="button" class="buy-btn" onclick="adminUpdateUserBalance()">تحديث الرصيد</button>
-        </div>
-      </div>
-    
+          </div>
 
-      <div class="admin-acc-item" data-acc-id="acc_ads">
-        <button type="button" class="admin-acc-header" aria-expanded="false" onclick="toggleAdminAccordion('acc_ads')">
-          <span>4. إدارة الإعلانات (العلوي والوسطي)</span>
-          <span class="admin-acc-chevron">▼</span>
-        </button>
-        <div class="admin-acc-body">
-          
+          <div class="admin-card-sub">
+            <h4>إدارة الإعلانات (العلوي والوسطي)</h4>
             <label style="font-size:0.76rem; color:#fcd34d; display:block; margin-bottom:0.25rem;">الإعلان العلوي:</label>
             <input type="text" id="adminTopAdTitleInput" class="admin-mini-input" placeholder="عنوان الإعلان العلوي" />
             <input type="text" id="adminTopAdDescInput" class="admin-mini-input" placeholder="وصف الإعلان العلوي" />
@@ -2997,33 +2955,22 @@
             </label>
 
             <button type="button" class="buy-btn" onclick="adminSaveAdsSettings()">حفظ ونشر الإعلانات</button>
-        </div>
-      </div>
-    
+          </div>
 
-      <div class="admin-acc-item" data-acc-id="acc_receipts">
-        <button type="button" class="admin-acc-header" aria-expanded="false" onclick="toggleAdminAccordion('acc_receipts')">
-          <span>5. سجل إشعارات الشحن</span>
-          <span class="admin-acc-chevron">▼</span>
-        </button>
-        <div class="admin-acc-body">
-          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.5rem;">
-              
+          <div class="admin-card-sub">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.5rem;">
+              <h4 style="margin:0;">سجل إشعارات الشحن</h4>
               <button type="button" class="copy-mini-btn" onclick="exportTopupReceiptsCsv()">تصدير CSV</button>
             </div>
             <div id="adminReceiptsFeed" style="font-size:0.78rem; color:#cbd5e1; max-height:280px; overflow-y:auto;">جارٍ التحميل...</div>
+          </div>
         </div>
-      </div>
-    
 
-      <div class="admin-acc-item" data-acc-id="acc_dyn_providers" id="adminDynamicProvidersSection">
-        <button type="button" class="admin-acc-header" aria-expanded="false" onclick="toggleAdminAccordion('acc_dyn_providers')">
-          <span>6. إدارة المزودين الخارجيين واستيراد الكتالوج (API Providers)</span>
-          <span class="admin-acc-chevron">▼</span>
-        </button>
-        <div class="admin-acc-body">
+
+        <!-- 1. إدارة المزودين الخارجيين واستيراد الكتالوج (معزولة بالكامل عن 5sim) -->
+        <div class="admin-master-box" id="adminDynamicProvidersSection">
           <div class="admin-master-header">
-            
+            <h4>1. إدارة المزودين الخارجيين واستيراد الكتالوج (API Providers)</h4>
             <span style="font-size:0.76rem; color:#93c5fd;">مفاتيح الربط تُقرأ من متغيرات البيئة في Render فقط (_API_KEY)</span>
           </div>
 
@@ -3060,17 +3007,11 @@
           <div class="provider-tabs-bar" id="dynamicProvidersTabsBar"></div>
           <div id="dynamicProviderWorkspaceContainer"></div>
         </div>
-      </div>
-    
 
-      <div class="admin-acc-item" data-acc-id="acc_dyn_categories" id="adminDynamicCategoriesSection">
-        <button type="button" class="admin-acc-header" aria-expanded="false" onclick="toggleAdminAccordion('acc_dyn_categories')">
-          <span>7. إدارة الأقسام الرئيسية والفرعية والصور والمنتجات المستوردة</span>
-          <span class="admin-acc-chevron">▼</span>
-        </button>
-        <div class="admin-acc-body">
+        <!-- 2. إدارة الأقسام الرئيسية والأقسام الفرعية والصور والباقات وتبديل المزود -->
+        <div class="admin-master-box" id="adminDynamicCategoriesSection">
           <div class="admin-master-header">
-            
+            <h4>2. إدارة الأقسام الرئيسية والفرعية والصور والمنتجات المستوردة</h4>
             <span style="font-size:0.76rem; color:#fcd34d;">تحكم كامل بالأقسام والصور اليدوية وتبديل مزود أي باقة</span>
           </div>
 
@@ -3128,17 +3069,10 @@
 
           <div id="adminCategoriesTreeContainer"></div>
         </div>
-      </div>
-    
 
-      <div class="admin-acc-item" data-acc-id="acc_orders">
-        <button type="button" class="admin-acc-header" aria-expanded="false" onclick="toggleAdminAccordion('acc_orders')">
-          <span>8. سجل مشتريات الزبائن (<span id="adminOrdersCount">0</span>)</span>
-          <span class="admin-acc-chevron">▼</span>
-        </button>
-        <div class="admin-acc-body">
+        <div class="users-admin-box">
           <div class="users-admin-head">
-            
+            <h4>سجل مشتريات الزبائن (<span id="adminOrdersCount">0</span>)</h4>
             <div class="users-admin-controls">
               <input type="text" id="adminOrderSearchInput" class="users-search-input" oninput="renderAdminOrdersList()" placeholder="ابحث في المشتريات بالزبون، الباقة، الدولة، أو الرقم..." />
               <button type="button" class="copy-mini-btn" onclick="loadAdminOrders()">تحديث المشتريات</button>
@@ -3146,27 +3080,17 @@
           </div>
           <div id="adminOrdersFeed" style="font-size:0.8rem; color:#cbd5e1; max-height:340px; overflow-y:auto;">جارٍ تحميل سجل المشتريات...</div>
         </div>
-      </div>
-    
 
-      <div class="admin-acc-item" data-acc-id="acc_users">
-        <button type="button" class="admin-acc-header" aria-expanded="false" onclick="toggleAdminAccordion('acc_users')">
-          <span>9. الحسابات المسجلة (<span id="adminUsersCount">0</span>)</span>
-          <span class="admin-acc-chevron">▼</span>
-        </button>
-        <div class="admin-acc-body">
+        <div class="users-admin-box">
           <div class="users-admin-head">
-            
+            <h4>الحسابات المسجلة (<span id="adminUsersCount">0</span>)</h4>
             <div class="users-admin-controls">
               <input type="text" id="adminUserSearchInput" class="users-search-input" oninput="renderAdminUsersList()" placeholder="ابحث في الحسابات بالاسم، الإيميل، أو UID..." />
               <button type="button" class="copy-mini-btn" onclick="loadAdminUsers()">تحديث الحسابات</button>
             </div>
           </div>
           <div id="adminUsersFeed" style="font-size:0.8rem; color:#cbd5e1; max-height:320px; overflow-y:auto;">جارٍ تحميل الحسابات...</div>
-        </div>
-      </div>
-    
-</div>`;
+        </div>`;
 
     function mountAdminDashboardDom() {
       const container = document.getElementById('adminDashboardSection');
@@ -3175,7 +3099,6 @@
         container.innerHTML = ADMIN_PANEL_TEMPLATE_HTML;
         container.dataset.mounted = '1';
       }
-      collapseAllAdminAccordions();
     }
 
     function unmountAdminDashboardDom() {
@@ -3185,27 +3108,6 @@
       container.innerHTML = '';
       delete container.dataset.mounted;
     }
-
-    function collapseAllAdminAccordions() {
-      document.querySelectorAll('#adminAccordionList .admin-acc-item').forEach(item => {
-        item.classList.remove('open');
-        const btn = item.querySelector('.admin-acc-header');
-        if (btn) btn.setAttribute('aria-expanded', 'false');
-      });
-    }
-
-    window.toggleAdminAccordion = function (accId) {
-      const list = document.getElementById('adminAccordionList');
-      if (!list) return;
-      const items = Array.from(list.querySelectorAll('.admin-acc-item'));
-      items.forEach(item => {
-        const isTarget = item.getAttribute('data-acc-id') === accId;
-        const shouldOpen = isTarget && !item.classList.contains('open');
-        item.classList.toggle('open', shouldOpen);
-        const btn = item.querySelector('.admin-acc-header');
-        if (btn) btn.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
-      });
-    };
 
     // === دعم زر الرجوع في الجوال (History API: pushState / popstate) ===
     let isRestoringHistoryState = false;
@@ -3318,7 +3220,25 @@
       applyHistorySnapshot(event.state);
     });
 
+    const ADMIN_ALLOWED_EMAIL = 'easyxx1111999@gmail.com';
+
+    function requireLoggedInAdminAccount() {
+      const user = window.__hayaCurrentUser;
+      if (!user) {
+        showToast('يرجى تسجيل الدخول بحساب المدير أولاً لفتح لوحة التحكم.');
+        openAuthModal('login');
+        return false;
+      }
+      const email = String(user.email || '').trim().toLowerCase();
+      if (email !== ADMIN_ALLOWED_EMAIL) {
+        showToast('هذا الحساب غير مخوّل للدخول إلى لوحة الإدارة.');
+        return false;
+      }
+      return true;
+    }
+
     async function unlockAdminDashboardUi(showWelcomeMsg = true) {
+      if (!requireLoggedInAdminAccount()) return;
       mountAdminDashboardDom();
       document.getElementById('adminDashboardSection').style.display = 'block';
       renderAdminWalletsList();
@@ -3335,6 +3255,7 @@
     }
 
     async function refreshAllAdminData() {
+      if (!window.__hayaCurrentUser || !window.__hayaAdminToken) return;
       refreshActiveProviderBalance();
       if (typeof window.__hayaRefreshAdminTables === 'function') {
         await window.__hayaRefreshAdminTables();
@@ -3342,13 +3263,14 @@
     }
 
     function openSecretAdminModal() {
+      if (!requireLoggedInAdminAccount()) return;
       const saved = restoreAdminSessionFromStorage();
-      if (saved && saved.token && (!window.__hayaCurrentUser || !saved.email || saved.email === String(window.__hayaCurrentUser.email || '').toLowerCase())) {
+      if (saved && saved.token && (!saved.email || saved.email === String(window.__hayaCurrentUser.email || '').toLowerCase())) {
         window.__hayaAdminToken = saved.token;
         unlockAdminDashboardUi(true);
         return;
       }
-      document.getElementById('adminEmailInput').value = '';
+      document.getElementById('adminEmailInput').value = window.__hayaCurrentUser.email || '';
       document.getElementById('adminOtpCodeInput').value = '';
       document.getElementById('adminOtpModal').style.display = 'flex';
       pushUiHistoryState();
@@ -4064,7 +3986,17 @@
       handleCountrySelectionChange();
     }
 
+    function ensureUserLoggedInBeforeBuy() {
+      if (!window.__hayaCurrentUser) {
+        showToast('يرجى تسجيل الدخول أو إنشاء حساب أولاً لإتمام عملية الشراء.');
+        openAuthModal('login');
+        return false;
+      }
+      return true;
+    }
+
     async function openOrderModal(pkgTitle, pkgPrice, preselectedCountryCode = '') {
+      if (!ensureUserLoggedInBeforeBuy()) return;
       if (activeBrand && activeBrand.isComingSoon) {
         showToast(`انتظرونا قريباً — قسم ${activeBrand.name} قيد التجهيز.`);
         return;
@@ -5202,6 +5134,21 @@
       showToast(`✅ تم حفظ الاسم العربي: ${cleanName}`);
     };
 
+    window.__hayaOpenSubCatAccordions = window.__hayaOpenSubCatAccordions || {};
+
+    window.toggleSubCatPackagesAccordion = function (subId, event) {
+      if (event && event.target && event.target.closest('button, label, input, select')) {
+        return;
+      }
+      const bodyEl = document.getElementById(`subcat_pkgs_body_${subId}`);
+      const arrowEl = document.getElementById(`subcat_pkgs_arrow_${subId}`);
+      if (!bodyEl) return;
+      const willOpen = !bodyEl.classList.contains('open');
+      bodyEl.classList.toggle('open', willOpen);
+      if (arrowEl) arrowEl.classList.toggle('open', willOpen);
+      window.__hayaOpenSubCatAccordions[subId] = willOpen;
+    };
+
     function renderAdminCategoriesTree() {
       const parentSel = document.getElementById('subCatParentSelect');
       const treeBox = document.getElementById('adminCategoriesTreeContainer');
@@ -5242,17 +5189,19 @@
 
             ${childSubs.length ? childSubs.map(sub => {
               const subPkgs = pkgs.filter(p => p.subCategoryId === sub.id);
+              const isSubOpen = Boolean(window.__hayaOpenSubCatAccordions && window.__hayaOpenSubCatAccordions[sub.id]);
               return `
                 <div style="background:#070b15; border:1px solid #1e293b; border-radius:9px; padding:0.6rem; margin-top:0.5rem;">
-                  <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.5rem;">
+                  <div class="subcat-accordion-header" onclick="toggleSubCatPackagesAccordion('${sub.id}', event)">
                     <div style="display:flex; align-items:center; gap:0.55rem;">
+                      <span id="subcat_pkgs_arrow_${sub.id}" class="subcat-accordion-arrow ${isSubOpen ? 'open' : ''}">▼</span>
                       ${sub.imageUrl ? `<img src="${sub.imageUrl}" class="cat-thumb-preview" style="width:36px;height:36px;" alt="${sub.name}" />` : `<div class="cat-thumb-preview" style="width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-size:0.65rem;color:#fbbf24;">فرعي</div>`}
                       <div>
                         <strong style="color:#fbbf24; font-size:0.85rem;">${sub.name}</strong>
-                        <span style="font-size:0.73rem; color:#94a3b8;"> (${subPkgs.length} باقة)</span>
+                        <span style="font-size:0.73rem; color:#94a3b8;"> (${subPkgs.length} باقة — اضغط للعرض)</span>
                       </div>
                     </div>
-                    <div style="display:flex; gap:0.35rem; flex-wrap:wrap; align-items:center;">
+                    <div style="display:flex; gap:0.35rem; flex-wrap:wrap; align-items:center;" onclick="event.stopPropagation()">
                       ${subPkgs.length > 1 ? `<button type="button" class="copy-mini-btn" style="background:#d97706; color:#090d16;" onclick="adminDeduplicateSubCatPackages('${sub.id}')" title="حذف الباقات المكررة والإبقاء على نسخة واحدة مفعّلة">🧹 حذف المكرر تلقائياً</button>` : ''}
                       <label class="copy-mini-btn" style="cursor:pointer; background:#0284c7;">
                         تغيير الصورة
@@ -5265,7 +5214,7 @@
                   </div>
 
                   ${subPkgs.length ? `
-                    <div style="margin-top:0.5rem; padding-top:0.4rem; border-top:1px solid rgba(255,255,255,0.07);">
+                    <div id="subcat_pkgs_body_${sub.id}" class="subcat-packages-collapse ${isSubOpen ? 'open' : ''}">
                       ${(() => {
                         const extIdCounts = {};
                         const titleCounts = {};
@@ -5434,6 +5383,7 @@
     };
 
     window.openDynamicPackageOrderModal = function (pkgId) {
+      if (!ensureUserLoggedInBeforeBuy()) return;
       const pk = (window.__hayaDynamicPackages || []).find(p => p.id === pkgId);
       if (!pk) return;
       const sub = (window.__hayaDynamicSubCategories || []).find(s => s.id === pk.subCategoryId);
@@ -6069,6 +6019,12 @@
     };
 
     window.submitBalanceOrder = async function () {
+      if (!auth.currentUser && !window.__hayaCurrentUser) {
+        closeModal();
+        showToast('يرجى تسجيل الدخول أو إنشاء حساب أولاً لإتمام الشراء من الرصيد.');
+        openAuthModal('login');
+        return;
+      }
       if (!activeBrand || !activePackage) return;
       if (activeBrand.isComingSoon) {
         showToast("انتظرونا قريباً — هذا القسم قيد التجهيز.");
