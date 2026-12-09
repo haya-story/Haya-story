@@ -1026,6 +1026,61 @@
       gap: 0.55rem;
     }
 
+
+    /* === طيّ أقسام لوحة التحكم (Accordion) === */
+    .admin-acc-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      margin-top: 0.85rem;
+    }
+    .admin-acc-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      transition: border-color 0.2s ease;
+    }
+    .admin-acc-item.open {
+      border-color: rgba(245, 158, 11, 0.55);
+    }
+    .admin-acc-header {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.72);
+      color: var(--gold);
+      border: none;
+      padding: 0.82rem 1rem;
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      cursor: pointer;
+      text-align: right;
+      transition: background 0.18s ease;
+    }
+    .admin-acc-header:hover {
+      background: rgba(30, 41, 59, 0.9);
+    }
+    .admin-acc-chevron {
+      font-size: 0.85rem;
+      color: #93c5fd;
+      transition: transform 0.22s ease;
+      flex-shrink: 0;
+    }
+    .admin-acc-item.open .admin-acc-chevron {
+      transform: rotate(180deg);
+    }
+    .admin-acc-body {
+      display: none;
+      padding: 0.95rem;
+      border-top: 1px solid rgba(148, 163, 184, 0.14);
+    }
+    .admin-acc-item.open > .admin-acc-body {
+      display: block;
+    }
   </style>
 </head>
 <body>
@@ -1070,247 +1125,7 @@
     </div>
 
     <div id="homeView">
-      <div id="adminDashboardSection" class="admin-panel-box" style="display:none;">
-        <div class="section-head">
-          <h3>لوحة التحكم الخاصة بالإدارة</h3>
-          <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
-            <button type="button" class="copy-mini-btn" style="padding:0.46rem 0.78rem;" onclick="refreshAllAdminData()">تحديث الكل</button>
-            <button type="button" class="nav-btn nav-btn-amber" onclick="hideAdminPanelTemporarily()">إخفاء مؤقت</button>
-            <button type="button" class="nav-btn nav-btn-red" onclick="lockAdminSession()">قفل لوحة التحكم</button>
-          </div>
-        </div>
-
-        <div class="admin-grid-2">
-          <div class="admin-card-sub">
-            <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem; margin-bottom:0.5rem;">
-              <h4 style="margin:0;">رصيد المزوّد وإعدادات الأرقام</h4>
-              <button type="button" class="copy-mini-btn" onclick="refreshActiveProviderBalance()">تحديث الرصيد</button>
-            </div>
-            <label style="font-size:0.78rem; color:#cbd5e1; display:block; margin-bottom:0.3rem;">المزوّد المرتبط حالياً:</label>
-            <select id="adminConnectedSiteSelect" class="admin-mini-select" onchange="handleConnectedSiteChange()">
-              <option value="5sim">مزوّد الأرقام الفورية (مفعّل)</option>
-              <option value="cards_pending">مزوّد البطاقات والألعاب (انتظرونا قريباً)</option>
-            </select>
-
-            <div class="provider-balance-box" id="providerBalanceBox">
-              <div>الحالة: <strong style="color:#93c5fd;" id="activeProviderName">مزوّد الأرقام الفورية</strong></div>
-              <div class="provider-balance-main" id="activeProviderBalance">جارٍ الفحص...</div>
-              <div style="font-size:0.75rem; color:#94a3b8;" id="activeProviderMeta">الرصيد المجمّد: --</div>
-              <div id="activeProviderAlert"></div>
-            </div>
-
-            <div style="margin-top:0.75rem; padding-top:0.65rem; border-top:1px solid #1e293b;">
-              <label style="font-size:0.78rem; color:#fbbf24; display:block; margin-bottom:0.3rem; font-weight:700;">هامش الربح (%):</label>
-              <div style="display:flex; gap:0.45rem; align-items:center; margin-bottom:0.65rem;">
-                <input type="number" id="adminNumbersMarginInput" class="admin-mini-input" style="margin-bottom:0;" step="1" min="0" max="500" value="0" placeholder="0" />
-                <button type="button" class="copy-mini-btn" style="padding:0.55rem 0.85rem;" onclick="adminSaveNumbersMargin()">حفظ</button>
-              </div>
-
-              <label style="font-size:0.78rem; color:#fcd34d; display:block; margin-bottom:0.3rem; font-weight:700;">نص عروض الأرقام (يظهر للزبون عند اختيار الدولة):</label>
-              <input type="text" id="adminNumbersPromoInput" class="admin-mini-input" placeholder="مثال: عرض خاص لفترة محدودة — أسعار مميزة!" />
-              <button type="button" class="copy-mini-btn" style="width:100%; padding:0.48rem;" onclick="adminSaveNumbersPromo()">حفظ نص العرض</button>
-
-              <div style="margin-top:0.75rem; padding-top:0.65rem; border-top:1px solid #1e293b;">
-                <label style="font-size:0.78rem; color:#93c5fd; display:block; margin-bottom:0.35rem; font-weight:700;">إدارة الدول المسموحة (إضافة / حذف — للأدمن فقط):</label>
-                <div class="country-pool-tabs">
-                  <button type="button" class="country-pool-tab active" id="poolTabClean" onclick="switchCountryPoolTab('clean')">الدول الشائعة والنظيفة 100%</button>
-                  <button type="button" class="country-pool-tab" id="poolTabAll" onclick="switchCountryPoolTab('all')">دول إضافية خارج الشائعة</button>
-                </div>
-                <select id="adminCountrySelect" class="admin-mini-select"></select>
-                <input type="text" id="adminCustomCountryInput" class="admin-mini-input" placeholder="أو اكتب رمز دولة إضافية بالإنجليزي (مثال: argentina)" />
-                <button type="button" class="buy-btn" style="padding:0.48rem;" onclick="adminAddCountryToStore()">إضافة الدولة إلى القائمة</button>
-                <div style="font-size:0.72rem; color:#94a3b8; margin-top:0.4rem;">الدول النشطة حالياً (اضغط × لإزالة دولة):</div>
-                <div class="active-countries-chips" id="adminActiveCountriesChips"></div>
-              </div>
-
-              <div style="font-size:0.74rem; color:#94a3b8; margin-top:0.45rem;">الهامش المحفوظ حالياً: <strong style="color:#34d399;" id="adminCurrentMarginDisplay">0</strong>%</div>
-            </div>
-          </div>
-
-          <div class="admin-card-sub">
-            <h4>إدارة وتبديل محافظ الشحن</h4>
-            <select id="adminWalletMethod" class="admin-mini-select">
-              <option value="sham_cash">شام كاش (ShamCash)</option>
-              <option value="usdt">USDT (TRC20)</option>
-              <option value="other">أخرى</option>
-            </select>
-            <input type="text" id="adminWalletAddress" class="admin-mini-input" placeholder="عنوان / رقم المحفظة الجديد" />
-            <input type="text" id="adminWalletQrUrl" class="admin-mini-input" placeholder="رابط صورة الباركود (اختياري - يولّد تلقائياً)" />
-            <button type="button" class="buy-btn" onclick="adminSaveWallet()">حفظ / تحديث المحفظة</button>
-            <div id="adminWalletsList" style="margin-top:0.65rem;"></div>
-          </div>
-
-          <div class="admin-card-sub">
-            <h4>سعر الصرف وإدارة رصيد مستخدم (UID)</h4>
-            <div class="rate-info-pill">سعر الصرف الحالي: <strong id="adminCurrentRateDisplay">11000</strong> ل.س لكل 1$</div>
-            <input type="number" id="adminExchangeRateInput" class="admin-mini-input" step="1" min="1" placeholder="سعر الصرف (كم ل.س = 1$)" />
-            <button type="button" class="btn-balance-buy" style="width:100%; margin-bottom:0.85rem;" onclick="adminSaveExchangeRate()">حفظ سعر الصرف</button>
-
-            <input type="text" id="adminTargetUid" class="admin-mini-input" placeholder="أدخل UID المستخدم في Firestore" />
-            <input type="number" id="adminTargetBalance" class="admin-mini-input" step="0.01" placeholder="الرصيد الجديد بالدولار مثال: 25.00" />
-            <button type="button" class="buy-btn" onclick="adminUpdateUserBalance()">تحديث الرصيد</button>
-          </div>
-
-          <div class="admin-card-sub">
-            <h4>إدارة الإعلانات (العلوي والوسطي)</h4>
-            <label style="font-size:0.76rem; color:#fcd34d; display:block; margin-bottom:0.25rem;">الإعلان العلوي:</label>
-            <input type="text" id="adminTopAdTitleInput" class="admin-mini-input" placeholder="عنوان الإعلان العلوي" />
-            <input type="text" id="adminTopAdDescInput" class="admin-mini-input" placeholder="وصف الإعلان العلوي" />
-            <input type="text" id="adminTopAdCtaTextInput" class="admin-mini-input" placeholder="نص الزر العلوي" />
-            <input type="text" id="adminTopAdCtaUrlInput" class="admin-mini-input" placeholder="رابط الزر العلوي (https://...)" />
-            <label class="admin-check-row">
-              <input type="checkbox" id="adminTopAdVisibleInput" checked />
-              إظهار الإعلان العلوي في المتجر
-            </label>
-
-            <label style="font-size:0.76rem; color:#93c5fd; display:block; margin-bottom:0.25rem; padding-top:0.4rem; border-top:1px solid #1e293b;">الإعلان الوسطي:</label>
-            <input type="text" id="adminMidAdTitleInput" class="admin-mini-input" placeholder="عنوان الإعلان الوسطي" />
-            <input type="text" id="adminMidAdDescInput" class="admin-mini-input" placeholder="وصف الإعلان الوسطي" />
-            <input type="text" id="adminMidAdBtnTextInput" class="admin-mini-input" placeholder="نص الزر الوسطي" />
-            <input type="text" id="adminMidAdBtnUrlInput" class="admin-mini-input" placeholder="رابط الزر الوسطي (https://...)" />
-            <label class="admin-check-row">
-              <input type="checkbox" id="adminMidAdVisibleInput" checked />
-              إظهار الإعلان الوسطي في المتجر
-            </label>
-
-            <button type="button" class="buy-btn" onclick="adminSaveAdsSettings()">حفظ ونشر الإعلانات</button>
-          </div>
-
-          <div class="admin-card-sub">
-            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.5rem;">
-              <h4 style="margin:0;">سجل إشعارات الشحن</h4>
-              <button type="button" class="copy-mini-btn" onclick="exportTopupReceiptsCsv()">تصدير CSV</button>
-            </div>
-            <div id="adminReceiptsFeed" style="font-size:0.78rem; color:#cbd5e1; max-height:280px; overflow-y:auto;">جارٍ التحميل...</div>
-          </div>
-        </div>
-
-
-        <!-- 1. إدارة المزودين الخارجيين واستيراد الكتالوج (معزولة بالكامل عن 5sim) -->
-        <div class="admin-master-box" id="adminDynamicProvidersSection">
-          <div class="admin-master-header">
-            <h4>1. إدارة المزودين الخارجيين واستيراد الكتالوج (API Providers)</h4>
-            <span style="font-size:0.76rem; color:#93c5fd;">مفاتيح الربط تُقرأ من متغيرات البيئة في Render فقط (_API_KEY)</span>
-          </div>
-
-          <div class="admin-inline-grid" style="margin-bottom:0.65rem;">
-            <input type="text" id="newProviderNameInput" class="admin-mini-input" style="margin-bottom:0;" placeholder="اسم المزود (مثال: ReloadFox)" />
-            <input type="text" id="newProviderUrlInput" class="admin-mini-input" style="margin-bottom:0;" placeholder="رابط الـ API الأساسي (https://api.example.com)" />
-            <input type="text" id="newProviderEnvVarInput" class="admin-mini-input" style="margin-bottom:0; direction:ltr;" placeholder="اسم المتغير (مثال: RELOADFOX_API_KEY)" />
-            <select id="newProviderAuthTypeInput" class="admin-mini-select" style="margin-bottom:0;">
-              <option value="bearer">نوع المصادقة: Bearer Token</option>
-              <option value="x-api-key">Header: X-API-Key</option>
-              <option value="api-token">Header: api-token</option>
-              <option value="query">Query Param (?api_key=...)</option>
-            </select>
-          </div>
-          <div class="admin-inline-grid" style="margin-bottom:0.65rem;">
-            <input type="text" id="newProviderCatalogPathInput" class="admin-mini-input" style="margin-bottom:0; direction:ltr;" value="/products" placeholder="مسار الكتالوج (مثال: /products)" />
-            <input type="text" id="newProviderBalancePathInput" class="admin-mini-input" style="margin-bottom:0; direction:ltr;" value="/balance" placeholder="مسار الرصيد (مثال: /balance)" />
-            <input type="text" id="newProviderOrderPathInput" class="admin-mini-input" style="margin-bottom:0; direction:ltr;" value="/order" placeholder="مسار الطلب (مثال: /order)" />
-            <select id="newProviderCurrencyInput" class="admin-mini-select" style="margin-bottom:0;">
-              <option value="USD">عملة المزود: دولار ($)</option>
-              <option value="SYP">عملة المزود: ليرة سورية (ل.س)</option>
-            </select>
-          </div>
-          <div class="admin-inline-grid" style="margin-bottom:0.75rem;">
-            <select id="newProviderMarginTypeInput" class="admin-mini-select" style="margin-bottom:0;">
-              <option value="percent">هامش الربح: نسبة مئوية (%)</option>
-              <option value="fixed">هامش الربح: مبلغ ثابت ($)</option>
-            </select>
-            <input type="number" id="newProviderMarginValInput" class="admin-mini-input" style="margin-bottom:0;" step="0.01" min="0" value="10" placeholder="قيمة هامش الربح" />
-            <input type="number" id="newProviderLowBalInput" class="admin-mini-input" style="margin-bottom:0;" step="0.1" min="0" value="5" placeholder="حد تنبيه انخفاض الرصيد ($)" />
-            <button type="button" class="buy-btn" onclick="adminAddDynamicProvider()">+ إضافة وحفظ المزود</button>
-          </div>
-
-          <div class="provider-tabs-bar" id="dynamicProvidersTabsBar"></div>
-          <div id="dynamicProviderWorkspaceContainer"></div>
-        </div>
-
-        <!-- 2. إدارة الأقسام الرئيسية والأقسام الفرعية والصور والباقات وتبديل المزود -->
-        <div class="admin-master-box" id="adminDynamicCategoriesSection">
-          <div class="admin-master-header">
-            <h4>2. إدارة الأقسام الرئيسية والفرعية والصور والمنتجات المستوردة</h4>
-            <span style="font-size:0.76rem; color:#fcd34d;">تحكم كامل بالأقسام والصور اليدوية وتبديل مزود أي باقة</span>
-          </div>
-
-          <div class="admin-grid-2" style="margin-top:0; margin-bottom:0.85rem;">
-            <div class="admin-card-sub">
-              <h4>إضافة / تعديل قسم رئيسي</h4>
-              <input type="hidden" id="editMainCatIdInput" value="" />
-              <input type="text" id="mainCatNameInput" class="admin-mini-input" placeholder="اسم القسم الرئيسي (مثال: شحن الألعاب المباشر)" />
-              <input type="text" id="mainCatSubtitleInput" class="admin-mini-input" placeholder="وصف مختصر للقسم (اختياري)" />
-              <div class="admin-inline-grid" style="margin-bottom:0.55rem;">
-                <select id="mainCatMarginTypeInput" class="admin-mini-select" style="margin-bottom:0;">
-                  <option value="inherit">هامش ربح القسم: حسب المزود</option>
-                  <option value="percent">نسبة مئوية خاصة بالقسم (%)</option>
-                  <option value="fixed">مبلغ ثابت خاص بالقسم ($)</option>
-                </select>
-                <input type="number" id="mainCatMarginValInput" class="admin-mini-input" style="margin-bottom:0;" step="0.01" min="0" value="0" placeholder="قيمة الهامش" />
-              </div>
-              <label style="font-size:0.75rem; color:#cbd5e1; display:block; margin-bottom:0.25rem;">صورة القسم الرئيسي (رفع من الجهاز أو رابط):</label>
-              <input type="file" id="mainCatImageFileInput" class="admin-mini-input" accept="image/*" />
-              <input type="text" id="mainCatImageUrlInput" class="admin-mini-input" placeholder="أو رابط صورة مباشر (https://...)" />
-              <div style="display:flex; gap:0.45rem;">
-                <button type="button" class="buy-btn" onclick="adminSaveMainCategory()">حفظ القسم الرئيسي</button>
-                <button type="button" class="btn-cancel" style="padding:0.45rem 0.75rem;" onclick="resetMainCategoryForm()">إلغاء التعديل</button>
-              </div>
-            </div>
-
-            <div class="admin-card-sub">
-              <h4>إضافة / تعديل قسم فرعي / تطبيق / لعبة</h4>
-              <input type="hidden" id="editSubCatIdInput" value="" />
-              <select id="subCatParentSelect" class="admin-mini-select"></select>
-              <input type="text" id="subCatNameInput" class="admin-mini-input" placeholder="اسم القسم الفرعي / التطبيق (مثال: ببجي موبايل)" />
-              <select id="subCatDeliveryTypeInput" class="admin-mini-select">
-                <option value="direct_id">نوع التسليم: شحن فوري عبر ID (يتطلب إدخال Player ID للزبون)</option>
-                <option value="voucher_code">نوع التسليم: كود / بطاقة رقمية (بدون إدخال ID)</option>
-                <option value="auto">نوع التسليم: تلقائي حسب حقول المزود</option>
-              </select>
-              <input type="text" id="subCatDescInput" class="admin-mini-input" placeholder="وصف طريقة التسليم (مثال: شحن فوري عبر ID)" />
-              <div class="admin-inline-grid" style="margin-bottom:0.45rem;">
-                <select id="subCatMarginTypeInput" class="admin-mini-select" style="margin-bottom:0;">
-                  <option value="inherit">هامش الربح: وراثة من القسم الرئيسي / المزود</option>
-                  <option value="percent">هامش مخصص للقسم الفرعي: نسبة مئوية (%)</option>
-                  <option value="fixed">هامش مخصص للقسم الفرعي: مبلغ ثابت ($)</option>
-                </select>
-                <input type="number" id="subCatMarginValInput" class="admin-mini-input" style="margin-bottom:0;" step="0.01" value="0" placeholder="قيمة الهامش" />
-              </div>
-              <label style="font-size:0.75rem; color:#cbd5e1; display:block; margin-bottom:0.25rem;">صورة القسم الفرعي / التطبيق (يدوية بالكامل):</label>
-              <input type="file" id="subCatImageFileInput" class="admin-mini-input" accept="image/*" />
-              <input type="text" id="subCatImageUrlInput" class="admin-mini-input" placeholder="أو رابط صورة مباشر (https://...)" />
-              <div style="display:flex; gap:0.45rem;">
-                <button type="button" class="buy-btn" onclick="adminSaveSubCategory()">حفظ القسم الفرعي</button>
-                <button type="button" class="btn-cancel" style="padding:0.45rem 0.75rem;" onclick="resetSubCategoryForm()">إلغاء التعديل</button>
-              </div>
-            </div>
-          </div>
-
-          <div id="adminCategoriesTreeContainer"></div>
-        </div>
-
-        <div class="users-admin-box">
-          <div class="users-admin-head">
-            <h4>سجل مشتريات الزبائن (<span id="adminOrdersCount">0</span>)</h4>
-            <div class="users-admin-controls">
-              <input type="text" id="adminOrderSearchInput" class="users-search-input" oninput="renderAdminOrdersList()" placeholder="ابحث في المشتريات بالزبون، الباقة، الدولة، أو الرقم..." />
-              <button type="button" class="copy-mini-btn" onclick="loadAdminOrders()">تحديث المشتريات</button>
-            </div>
-          </div>
-          <div id="adminOrdersFeed" style="font-size:0.8rem; color:#cbd5e1; max-height:340px; overflow-y:auto;">جارٍ تحميل سجل المشتريات...</div>
-        </div>
-
-        <div class="users-admin-box">
-          <div class="users-admin-head">
-            <h4>الحسابات المسجلة (<span id="adminUsersCount">0</span>)</h4>
-            <div class="users-admin-controls">
-              <input type="text" id="adminUserSearchInput" class="users-search-input" oninput="renderAdminUsersList()" placeholder="ابحث في الحسابات بالاسم، الإيميل، أو UID..." />
-              <button type="button" class="copy-mini-btn" onclick="loadAdminUsers()">تحديث الحسابات</button>
-            </div>
-          </div>
-          <div id="adminUsersFeed" style="font-size:0.8rem; color:#cbd5e1; max-height:320px; overflow-y:auto;">جارٍ تحميل الحسابات...</div>
-        </div>
-      </div>
+      <div id="adminDashboardSection" class="admin-panel-box" style="display:none;"></div>
 
       <div class="quick-tabs">
         <button class="tab-pill active" onclick="switchSectionView('all', this)">القسم الرئيسي</button>
@@ -2292,7 +2107,7 @@
     function lockAdminSession() {
       window.__hayaAdminToken = '';
       saveAdminSessionToStorage('');
-      document.getElementById('adminDashboardSection').style.display = 'none';
+      unmountAdminDashboardDom();
       updateAdminSessionTimerUi();
       showToast('تم قفل لوحة التحكم.');
     }
@@ -3051,9 +2866,464 @@
       }, 450);
     }
 
+
+    // === بناء لوحة التحكم ديناميكياً بعد التحقق من OTP فقط + طيّ الأقسام (Accordion) ===
+    const ADMIN_PANEL_TEMPLATE_HTML = `<div class="section-head">
+          <h3>لوحة التحكم الخاصة بالإدارة</h3>
+          <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+            <button type="button" class="copy-mini-btn" style="padding:0.46rem 0.78rem;" onclick="refreshAllAdminData()">تحديث الكل</button>
+            <button type="button" class="nav-btn nav-btn-amber" onclick="hideAdminPanelTemporarily()">إخفاء مؤقت</button>
+            <button type="button" class="nav-btn nav-btn-red" onclick="lockAdminSession()">قفل لوحة التحكم</button>
+          </div>
+        </div>
+<div class="admin-acc-list" id="adminAccordionList">
+
+      <div class="admin-acc-item" data-acc-id="acc_provider_numbers">
+        <button type="button" class="admin-acc-header" aria-expanded="false" onclick="toggleAdminAccordion('acc_provider_numbers')">
+          <span>1. رصيد المزوّد وإعدادات الأرقام</span>
+          <span class="admin-acc-chevron">▼</span>
+        </button>
+        <div class="admin-acc-body">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem; margin-bottom:0.5rem;">
+              
+              <button type="button" class="copy-mini-btn" onclick="refreshActiveProviderBalance()">تحديث الرصيد</button>
+            </div>
+            <label style="font-size:0.78rem; color:#cbd5e1; display:block; margin-bottom:0.3rem;">المزوّد المرتبط حالياً:</label>
+            <select id="adminConnectedSiteSelect" class="admin-mini-select" onchange="handleConnectedSiteChange()">
+              <option value="5sim">مزوّد الأرقام الفورية (مفعّل)</option>
+              <option value="cards_pending">مزوّد البطاقات والألعاب (انتظرونا قريباً)</option>
+            </select>
+
+            <div class="provider-balance-box" id="providerBalanceBox">
+              <div>الحالة: <strong style="color:#93c5fd;" id="activeProviderName">مزوّد الأرقام الفورية</strong></div>
+              <div class="provider-balance-main" id="activeProviderBalance">جارٍ الفحص...</div>
+              <div style="font-size:0.75rem; color:#94a3b8;" id="activeProviderMeta">الرصيد المجمّد: --</div>
+              <div id="activeProviderAlert"></div>
+            </div>
+
+            <div style="margin-top:0.75rem; padding-top:0.65rem; border-top:1px solid #1e293b;">
+              <label style="font-size:0.78rem; color:#fbbf24; display:block; margin-bottom:0.3rem; font-weight:700;">هامش الربح (%):</label>
+              <div style="display:flex; gap:0.45rem; align-items:center; margin-bottom:0.65rem;">
+                <input type="number" id="adminNumbersMarginInput" class="admin-mini-input" style="margin-bottom:0;" step="1" min="0" max="500" value="0" placeholder="0" />
+                <button type="button" class="copy-mini-btn" style="padding:0.55rem 0.85rem;" onclick="adminSaveNumbersMargin()">حفظ</button>
+              </div>
+
+              <label style="font-size:0.78rem; color:#fcd34d; display:block; margin-bottom:0.3rem; font-weight:700;">نص عروض الأرقام (يظهر للزبون عند اختيار الدولة):</label>
+              <input type="text" id="adminNumbersPromoInput" class="admin-mini-input" placeholder="مثال: عرض خاص لفترة محدودة — أسعار مميزة!" />
+              <button type="button" class="copy-mini-btn" style="width:100%; padding:0.48rem;" onclick="adminSaveNumbersPromo()">حفظ نص العرض</button>
+
+              <div style="margin-top:0.75rem; padding-top:0.65rem; border-top:1px solid #1e293b;">
+                <label style="font-size:0.78rem; color:#93c5fd; display:block; margin-bottom:0.35rem; font-weight:700;">إدارة الدول المسموحة (إضافة / حذف — للأدمن فقط):</label>
+                <div class="country-pool-tabs">
+                  <button type="button" class="country-pool-tab active" id="poolTabClean" onclick="switchCountryPoolTab('clean')">الدول الشائعة والنظيفة 100%</button>
+                  <button type="button" class="country-pool-tab" id="poolTabAll" onclick="switchCountryPoolTab('all')">دول إضافية خارج الشائعة</button>
+                </div>
+                <select id="adminCountrySelect" class="admin-mini-select"></select>
+                <input type="text" id="adminCustomCountryInput" class="admin-mini-input" placeholder="أو اكتب رمز دولة إضافية بالإنجليزي (مثال: argentina)" />
+                <button type="button" class="buy-btn" style="padding:0.48rem;" onclick="adminAddCountryToStore()">إضافة الدولة إلى القائمة</button>
+                <div style="font-size:0.72rem; color:#94a3b8; margin-top:0.4rem;">الدول النشطة حالياً (اضغط × لإزالة دولة):</div>
+                <div class="active-countries-chips" id="adminActiveCountriesChips"></div>
+              </div>
+
+              <div style="font-size:0.74rem; color:#94a3b8; margin-top:0.45rem;">الهامش المحفوظ حالياً: <strong style="color:#34d399;" id="adminCurrentMarginDisplay">0</strong>%</div>
+            </div>
+        </div>
+      </div>
+    
+
+      <div class="admin-acc-item" data-acc-id="acc_wallets">
+        <button type="button" class="admin-acc-header" aria-expanded="false" onclick="toggleAdminAccordion('acc_wallets')">
+          <span>2. إدارة وتبديل محافظ الشحن</span>
+          <span class="admin-acc-chevron">▼</span>
+        </button>
+        <div class="admin-acc-body">
+          
+            <select id="adminWalletMethod" class="admin-mini-select">
+              <option value="sham_cash">شام كاش (ShamCash)</option>
+              <option value="usdt">USDT (TRC20)</option>
+              <option value="other">أخرى</option>
+            </select>
+            <input type="text" id="adminWalletAddress" class="admin-mini-input" placeholder="عنوان / رقم المحفظة الجديد" />
+            <input type="text" id="adminWalletQrUrl" class="admin-mini-input" placeholder="رابط صورة الباركود (اختياري - يولّد تلقائياً)" />
+            <button type="button" class="buy-btn" onclick="adminSaveWallet()">حفظ / تحديث المحفظة</button>
+            <div id="adminWalletsList" style="margin-top:0.65rem;"></div>
+        </div>
+      </div>
+    
+
+      <div class="admin-acc-item" data-acc-id="acc_rate_uid">
+        <button type="button" class="admin-acc-header" aria-expanded="false" onclick="toggleAdminAccordion('acc_rate_uid')">
+          <span>3. سعر الصرف وإدارة رصيد مستخدم (UID)</span>
+          <span class="admin-acc-chevron">▼</span>
+        </button>
+        <div class="admin-acc-body">
+          
+            <div class="rate-info-pill">سعر الصرف الحالي: <strong id="adminCurrentRateDisplay">11000</strong> ل.س لكل 1$</div>
+            <input type="number" id="adminExchangeRateInput" class="admin-mini-input" step="1" min="1" placeholder="سعر الصرف (كم ل.س = 1$)" />
+            <button type="button" class="btn-balance-buy" style="width:100%; margin-bottom:0.85rem;" onclick="adminSaveExchangeRate()">حفظ سعر الصرف</button>
+
+            <input type="text" id="adminTargetUid" class="admin-mini-input" placeholder="أدخل UID المستخدم في Firestore" />
+            <input type="number" id="adminTargetBalance" class="admin-mini-input" step="0.01" placeholder="الرصيد الجديد بالدولار مثال: 25.00" />
+            <button type="button" class="buy-btn" onclick="adminUpdateUserBalance()">تحديث الرصيد</button>
+        </div>
+      </div>
+    
+
+      <div class="admin-acc-item" data-acc-id="acc_ads">
+        <button type="button" class="admin-acc-header" aria-expanded="false" onclick="toggleAdminAccordion('acc_ads')">
+          <span>4. إدارة الإعلانات (العلوي والوسطي)</span>
+          <span class="admin-acc-chevron">▼</span>
+        </button>
+        <div class="admin-acc-body">
+          
+            <label style="font-size:0.76rem; color:#fcd34d; display:block; margin-bottom:0.25rem;">الإعلان العلوي:</label>
+            <input type="text" id="adminTopAdTitleInput" class="admin-mini-input" placeholder="عنوان الإعلان العلوي" />
+            <input type="text" id="adminTopAdDescInput" class="admin-mini-input" placeholder="وصف الإعلان العلوي" />
+            <input type="text" id="adminTopAdCtaTextInput" class="admin-mini-input" placeholder="نص الزر العلوي" />
+            <input type="text" id="adminTopAdCtaUrlInput" class="admin-mini-input" placeholder="رابط الزر العلوي (https://...)" />
+            <label class="admin-check-row">
+              <input type="checkbox" id="adminTopAdVisibleInput" checked />
+              إظهار الإعلان العلوي في المتجر
+            </label>
+
+            <label style="font-size:0.76rem; color:#93c5fd; display:block; margin-bottom:0.25rem; padding-top:0.4rem; border-top:1px solid #1e293b;">الإعلان الوسطي:</label>
+            <input type="text" id="adminMidAdTitleInput" class="admin-mini-input" placeholder="عنوان الإعلان الوسطي" />
+            <input type="text" id="adminMidAdDescInput" class="admin-mini-input" placeholder="وصف الإعلان الوسطي" />
+            <input type="text" id="adminMidAdBtnTextInput" class="admin-mini-input" placeholder="نص الزر الوسطي" />
+            <input type="text" id="adminMidAdBtnUrlInput" class="admin-mini-input" placeholder="رابط الزر الوسطي (https://...)" />
+            <label class="admin-check-row">
+              <input type="checkbox" id="adminMidAdVisibleInput" checked />
+              إظهار الإعلان الوسطي في المتجر
+            </label>
+
+            <button type="button" class="buy-btn" onclick="adminSaveAdsSettings()">حفظ ونشر الإعلانات</button>
+        </div>
+      </div>
+    
+
+      <div class="admin-acc-item" data-acc-id="acc_receipts">
+        <button type="button" class="admin-acc-header" aria-expanded="false" onclick="toggleAdminAccordion('acc_receipts')">
+          <span>5. سجل إشعارات الشحن</span>
+          <span class="admin-acc-chevron">▼</span>
+        </button>
+        <div class="admin-acc-body">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.5rem;">
+              
+              <button type="button" class="copy-mini-btn" onclick="exportTopupReceiptsCsv()">تصدير CSV</button>
+            </div>
+            <div id="adminReceiptsFeed" style="font-size:0.78rem; color:#cbd5e1; max-height:280px; overflow-y:auto;">جارٍ التحميل...</div>
+        </div>
+      </div>
+    
+
+      <div class="admin-acc-item" data-acc-id="acc_dyn_providers" id="adminDynamicProvidersSection">
+        <button type="button" class="admin-acc-header" aria-expanded="false" onclick="toggleAdminAccordion('acc_dyn_providers')">
+          <span>6. إدارة المزودين الخارجيين واستيراد الكتالوج (API Providers)</span>
+          <span class="admin-acc-chevron">▼</span>
+        </button>
+        <div class="admin-acc-body">
+          <div class="admin-master-header">
+            
+            <span style="font-size:0.76rem; color:#93c5fd;">مفاتيح الربط تُقرأ من متغيرات البيئة في Render فقط (_API_KEY)</span>
+          </div>
+
+          <div class="admin-inline-grid" style="margin-bottom:0.65rem;">
+            <input type="text" id="newProviderNameInput" class="admin-mini-input" style="margin-bottom:0;" placeholder="اسم المزود (مثال: ReloadFox)" />
+            <input type="text" id="newProviderUrlInput" class="admin-mini-input" style="margin-bottom:0;" placeholder="رابط الـ API الأساسي (https://api.example.com)" />
+            <input type="text" id="newProviderEnvVarInput" class="admin-mini-input" style="margin-bottom:0; direction:ltr;" placeholder="اسم المتغير (مثال: RELOADFOX_API_KEY)" />
+            <select id="newProviderAuthTypeInput" class="admin-mini-select" style="margin-bottom:0;">
+              <option value="bearer">نوع المصادقة: Bearer Token</option>
+              <option value="x-api-key">Header: X-API-Key</option>
+              <option value="api-token">Header: api-token</option>
+              <option value="query">Query Param (?api_key=...)</option>
+            </select>
+          </div>
+          <div class="admin-inline-grid" style="margin-bottom:0.65rem;">
+            <input type="text" id="newProviderCatalogPathInput" class="admin-mini-input" style="margin-bottom:0; direction:ltr;" value="/products" placeholder="مسار الكتالوج (مثال: /products)" />
+            <input type="text" id="newProviderBalancePathInput" class="admin-mini-input" style="margin-bottom:0; direction:ltr;" value="/balance" placeholder="مسار الرصيد (مثال: /balance)" />
+            <input type="text" id="newProviderOrderPathInput" class="admin-mini-input" style="margin-bottom:0; direction:ltr;" value="/order" placeholder="مسار الطلب (مثال: /order)" />
+            <select id="newProviderCurrencyInput" class="admin-mini-select" style="margin-bottom:0;">
+              <option value="USD">عملة المزود: دولار ($)</option>
+              <option value="SYP">عملة المزود: ليرة سورية (ل.س)</option>
+            </select>
+          </div>
+          <div class="admin-inline-grid" style="margin-bottom:0.75rem;">
+            <select id="newProviderMarginTypeInput" class="admin-mini-select" style="margin-bottom:0;">
+              <option value="percent">هامش الربح: نسبة مئوية (%)</option>
+              <option value="fixed">هامش الربح: مبلغ ثابت ($)</option>
+            </select>
+            <input type="number" id="newProviderMarginValInput" class="admin-mini-input" style="margin-bottom:0;" step="0.01" min="0" value="10" placeholder="قيمة هامش الربح" />
+            <input type="number" id="newProviderLowBalInput" class="admin-mini-input" style="margin-bottom:0;" step="0.1" min="0" value="5" placeholder="حد تنبيه انخفاض الرصيد ($)" />
+            <button type="button" class="buy-btn" onclick="adminAddDynamicProvider()">+ إضافة وحفظ المزود</button>
+          </div>
+
+          <div class="provider-tabs-bar" id="dynamicProvidersTabsBar"></div>
+          <div id="dynamicProviderWorkspaceContainer"></div>
+        </div>
+      </div>
+    
+
+      <div class="admin-acc-item" data-acc-id="acc_dyn_categories" id="adminDynamicCategoriesSection">
+        <button type="button" class="admin-acc-header" aria-expanded="false" onclick="toggleAdminAccordion('acc_dyn_categories')">
+          <span>7. إدارة الأقسام الرئيسية والفرعية والصور والمنتجات المستوردة</span>
+          <span class="admin-acc-chevron">▼</span>
+        </button>
+        <div class="admin-acc-body">
+          <div class="admin-master-header">
+            
+            <span style="font-size:0.76rem; color:#fcd34d;">تحكم كامل بالأقسام والصور اليدوية وتبديل مزود أي باقة</span>
+          </div>
+
+          <div class="admin-grid-2" style="margin-top:0; margin-bottom:0.85rem;">
+            <div class="admin-card-sub">
+              <h4>إضافة / تعديل قسم رئيسي</h4>
+              <input type="hidden" id="editMainCatIdInput" value="" />
+              <input type="text" id="mainCatNameInput" class="admin-mini-input" placeholder="اسم القسم الرئيسي (مثال: شحن الألعاب المباشر)" />
+              <input type="text" id="mainCatSubtitleInput" class="admin-mini-input" placeholder="وصف مختصر للقسم (اختياري)" />
+              <div class="admin-inline-grid" style="margin-bottom:0.55rem;">
+                <select id="mainCatMarginTypeInput" class="admin-mini-select" style="margin-bottom:0;">
+                  <option value="inherit">هامش ربح القسم: حسب المزود</option>
+                  <option value="percent">نسبة مئوية خاصة بالقسم (%)</option>
+                  <option value="fixed">مبلغ ثابت خاص بالقسم ($)</option>
+                </select>
+                <input type="number" id="mainCatMarginValInput" class="admin-mini-input" style="margin-bottom:0;" step="0.01" min="0" value="0" placeholder="قيمة الهامش" />
+              </div>
+              <label style="font-size:0.75rem; color:#cbd5e1; display:block; margin-bottom:0.25rem;">صورة القسم الرئيسي (رفع من الجهاز أو رابط):</label>
+              <input type="file" id="mainCatImageFileInput" class="admin-mini-input" accept="image/*" />
+              <input type="text" id="mainCatImageUrlInput" class="admin-mini-input" placeholder="أو رابط صورة مباشر (https://...)" />
+              <div style="display:flex; gap:0.45rem;">
+                <button type="button" class="buy-btn" onclick="adminSaveMainCategory()">حفظ القسم الرئيسي</button>
+                <button type="button" class="btn-cancel" style="padding:0.45rem 0.75rem;" onclick="resetMainCategoryForm()">إلغاء التعديل</button>
+              </div>
+            </div>
+
+            <div class="admin-card-sub">
+              <h4>إضافة / تعديل قسم فرعي / تطبيق / لعبة</h4>
+              <input type="hidden" id="editSubCatIdInput" value="" />
+              <select id="subCatParentSelect" class="admin-mini-select"></select>
+              <input type="text" id="subCatNameInput" class="admin-mini-input" placeholder="اسم القسم الفرعي / التطبيق (مثال: ببجي موبايل)" />
+              <select id="subCatDeliveryTypeInput" class="admin-mini-select">
+                <option value="direct_id">نوع التسليم: شحن فوري عبر ID (يتطلب إدخال Player ID للزبون)</option>
+                <option value="voucher_code">نوع التسليم: كود / بطاقة رقمية (بدون إدخال ID)</option>
+                <option value="auto">نوع التسليم: تلقائي حسب حقول المزود</option>
+              </select>
+              <input type="text" id="subCatDescInput" class="admin-mini-input" placeholder="وصف طريقة التسليم (مثال: شحن فوري عبر ID)" />
+              <div class="admin-inline-grid" style="margin-bottom:0.45rem;">
+                <select id="subCatMarginTypeInput" class="admin-mini-select" style="margin-bottom:0;">
+                  <option value="inherit">هامش الربح: وراثة من القسم الرئيسي / المزود</option>
+                  <option value="percent">هامش مخصص للقسم الفرعي: نسبة مئوية (%)</option>
+                  <option value="fixed">هامش مخصص للقسم الفرعي: مبلغ ثابت ($)</option>
+                </select>
+                <input type="number" id="subCatMarginValInput" class="admin-mini-input" style="margin-bottom:0;" step="0.01" value="0" placeholder="قيمة الهامش" />
+              </div>
+              <label style="font-size:0.75rem; color:#cbd5e1; display:block; margin-bottom:0.25rem;">صورة القسم الفرعي / التطبيق (يدوية بالكامل):</label>
+              <input type="file" id="subCatImageFileInput" class="admin-mini-input" accept="image/*" />
+              <input type="text" id="subCatImageUrlInput" class="admin-mini-input" placeholder="أو رابط صورة مباشر (https://...)" />
+              <div style="display:flex; gap:0.45rem;">
+                <button type="button" class="buy-btn" onclick="adminSaveSubCategory()">حفظ القسم الفرعي</button>
+                <button type="button" class="btn-cancel" style="padding:0.45rem 0.75rem;" onclick="resetSubCategoryForm()">إلغاء التعديل</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="adminCategoriesTreeContainer"></div>
+        </div>
+      </div>
+    
+
+      <div class="admin-acc-item" data-acc-id="acc_orders">
+        <button type="button" class="admin-acc-header" aria-expanded="false" onclick="toggleAdminAccordion('acc_orders')">
+          <span>8. سجل مشتريات الزبائن (<span id="adminOrdersCount">0</span>)</span>
+          <span class="admin-acc-chevron">▼</span>
+        </button>
+        <div class="admin-acc-body">
+          <div class="users-admin-head">
+            
+            <div class="users-admin-controls">
+              <input type="text" id="adminOrderSearchInput" class="users-search-input" oninput="renderAdminOrdersList()" placeholder="ابحث في المشتريات بالزبون، الباقة، الدولة، أو الرقم..." />
+              <button type="button" class="copy-mini-btn" onclick="loadAdminOrders()">تحديث المشتريات</button>
+            </div>
+          </div>
+          <div id="adminOrdersFeed" style="font-size:0.8rem; color:#cbd5e1; max-height:340px; overflow-y:auto;">جارٍ تحميل سجل المشتريات...</div>
+        </div>
+      </div>
+    
+
+      <div class="admin-acc-item" data-acc-id="acc_users">
+        <button type="button" class="admin-acc-header" aria-expanded="false" onclick="toggleAdminAccordion('acc_users')">
+          <span>9. الحسابات المسجلة (<span id="adminUsersCount">0</span>)</span>
+          <span class="admin-acc-chevron">▼</span>
+        </button>
+        <div class="admin-acc-body">
+          <div class="users-admin-head">
+            
+            <div class="users-admin-controls">
+              <input type="text" id="adminUserSearchInput" class="users-search-input" oninput="renderAdminUsersList()" placeholder="ابحث في الحسابات بالاسم، الإيميل، أو UID..." />
+              <button type="button" class="copy-mini-btn" onclick="loadAdminUsers()">تحديث الحسابات</button>
+            </div>
+          </div>
+          <div id="adminUsersFeed" style="font-size:0.8rem; color:#cbd5e1; max-height:320px; overflow-y:auto;">جارٍ تحميل الحسابات...</div>
+        </div>
+      </div>
+    
+</div>`;
+
+    function mountAdminDashboardDom() {
+      const container = document.getElementById('adminDashboardSection');
+      if (!container) return;
+      if (!container.dataset.mounted) {
+        container.innerHTML = ADMIN_PANEL_TEMPLATE_HTML;
+        container.dataset.mounted = '1';
+      }
+      collapseAllAdminAccordions();
+    }
+
+    function unmountAdminDashboardDom() {
+      const container = document.getElementById('adminDashboardSection');
+      if (!container) return;
+      container.style.display = 'none';
+      container.innerHTML = '';
+      delete container.dataset.mounted;
+    }
+
+    function collapseAllAdminAccordions() {
+      document.querySelectorAll('#adminAccordionList .admin-acc-item').forEach(item => {
+        item.classList.remove('open');
+        const btn = item.querySelector('.admin-acc-header');
+        if (btn) btn.setAttribute('aria-expanded', 'false');
+      });
+    }
+
+    window.toggleAdminAccordion = function (accId) {
+      const list = document.getElementById('adminAccordionList');
+      if (!list) return;
+      const items = Array.from(list.querySelectorAll('.admin-acc-item'));
+      items.forEach(item => {
+        const isTarget = item.getAttribute('data-acc-id') === accId;
+        const shouldOpen = isTarget && !item.classList.contains('open');
+        item.classList.toggle('open', shouldOpen);
+        const btn = item.querySelector('.admin-acc-header');
+        if (btn) btn.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
+      });
+    };
+
+    // === دعم زر الرجوع في الجوال (History API: pushState / popstate) ===
+    let isRestoringHistoryState = false;
+
+    function getCurrentUiSnapshot() {
+      const modals = ['orderModal', 'smsActivationModal', 'authModal', 'topupModal', 'adminOtpModal'];
+      const openModalId = modals.find(id => {
+        const el = document.getElementById(id);
+        return el && el.style.display === 'flex';
+      }) || '';
+
+      const catVisible = document.getElementById('categoryView')?.style.display !== 'none';
+      let view = 'home';
+      let viewPayload = {};
+
+      if (catVisible && activeBrand) {
+        if (activeBrand.isNumberService && activeNumberServicePkg) {
+          view = 'number_countries';
+          viewPayload = {
+            brandId: activeBrand.id,
+            pkgTitle: activeNumberServicePkg.title
+          };
+        } else if (activeBrand.isDynamicSubCategory) {
+          view = 'dynamic_subcat';
+          viewPayload = {
+            subCatId: activeBrand.id
+          };
+        } else {
+          view = 'brand';
+          viewPayload = {
+            brandId: activeBrand.id
+          };
+        }
+      }
+
+      return {
+        view,
+        viewPayload,
+        modal: openModalId
+      };
+    }
+
+    function pushUiHistoryState(replace = false) {
+      if (isRestoringHistoryState || !window.history || !window.history.pushState) return;
+      const snap = getCurrentUiSnapshot();
+      const prev = window.history.state;
+      if (
+        !replace &&
+        prev &&
+        prev.view === snap.view &&
+        prev.modal === snap.modal &&
+        JSON.stringify(prev.viewPayload || {}) === JSON.stringify(snap.viewPayload || {})
+      ) {
+        return;
+      }
+      try {
+        if (replace) {
+          window.history.replaceState(snap, '');
+        } else {
+          window.history.pushState(snap, '');
+        }
+      } catch (_) {}
+    }
+
+    function hideAllModalsSilently() {
+      ['orderModal', 'smsActivationModal', 'authModal', 'topupModal', 'adminOtpModal'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = 'none';
+      });
+      stopSmsPolling();
+      setPriceRefreshAlert(false);
+      setCountryUnavailableAlert(false);
+    }
+
+    function applyHistorySnapshot(state) {
+      const snap = state && typeof state === 'object' ? state : { view: 'home', viewPayload: {}, modal: '' };
+      isRestoringHistoryState = true;
+      try {
+        hideAllModalsSilently();
+
+        if (snap.view === 'home' || !snap.view) {
+          goHome();
+        } else if (snap.view === 'brand' && snap.viewPayload?.brandId) {
+          openBrand(snap.viewPayload.brandId);
+        } else if (snap.view === 'number_countries' && snap.viewPayload?.pkgTitle) {
+          activeBrand = catalog.find(b => b.id === (snap.viewPayload.brandId || 'numbers')) || activeBrand;
+          document.getElementById('homeView').style.display = 'none';
+          document.getElementById('categoryView').style.display = 'block';
+          openNumberServiceCountries(snap.viewPayload.pkgTitle);
+        } else if (snap.view === 'dynamic_subcat' && snap.viewPayload?.subCatId) {
+          openDynamicSubCategory(snap.viewPayload.subCatId);
+        }
+      } finally {
+        isRestoringHistoryState = false;
+      }
+    }
+
+    window.addEventListener('popstate', (event) => {
+      // أولوية أولى: إذا كانت هناك نافذة منبثقة مفتوحة حالياً، أغلقها وارجع للخلفية
+      const openModal = ['orderModal', 'smsActivationModal', 'authModal', 'topupModal', 'adminOtpModal'].find(id => {
+        const el = document.getElementById(id);
+        return el && el.style.display === 'flex';
+      });
+      if (openModal && (!event.state || !event.state.modal)) {
+        isRestoringHistoryState = true;
+        hideAllModalsSilently();
+        isRestoringHistoryState = false;
+        return;
+      }
+      applyHistorySnapshot(event.state);
+    });
+
     async function unlockAdminDashboardUi(showWelcomeMsg = true) {
+      mountAdminDashboardDom();
       document.getElementById('adminDashboardSection').style.display = 'block';
       renderAdminWalletsList();
+      renderAdminDynamicProvidersUI();
+      renderAdminCategoriesTree();
       syncExchangeRateUI();
       syncMarginUI();
       syncAdsAdminInputs();
@@ -3081,6 +3351,7 @@
       document.getElementById('adminEmailInput').value = '';
       document.getElementById('adminOtpCodeInput').value = '';
       document.getElementById('adminOtpModal').style.display = 'flex';
+      pushUiHistoryState();
     }
 
     function closeAdminOtpModal() {
@@ -3161,6 +3432,7 @@
       }
 
       document.getElementById('smsActivationModal').style.display = 'flex';
+      pushUiHistoryState();
     }
 
     window.openExistingSmsOrder = function (orderId, phone, smsCode, packageTitle, countryLabel, price, refundDone) {
@@ -3451,6 +3723,7 @@
       document.getElementById('countryToolbar').style.display = 'flex';
 
       renderCountryCardsGrid();
+      pushUiHistoryState();
       await prefetchNumberPricesForBrand(activeBrand, [pkg.productCode]);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -3638,6 +3911,7 @@
       if (activeBrand.isNumberService) {
         prefetchNumberPricesForBrand(activeBrand);
       }
+      pushUiHistoryState();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -3653,6 +3927,7 @@
       if (dynSec) dynSec.style.display = 'block';
       renderAdsOnStorefront();
       applyCachedImagesToDom();
+      pushUiHistoryState();
     }
 
     async function loadCountriesForProduct(productCode) {
@@ -3883,6 +4158,7 @@
     function openAuthModal(mode = 'login') {
       switchAuthTab(mode);
       document.getElementById('authModal').style.display = 'flex';
+      pushUiHistoryState();
     }
 
     function closeAuthModal() {
@@ -3923,6 +4199,7 @@
       }
       handleTopupMethodChange();
       document.getElementById('topupModal').style.display = 'flex';
+      pushUiHistoryState();
     }
 
     function closeTopupModal() {
@@ -5152,6 +5429,7 @@
           </div>
         `;
       }).join('');
+      pushUiHistoryState();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
@@ -5249,9 +5527,11 @@
       }
 
       document.getElementById('orderModal').style.display = 'flex';
+      pushUiHistoryState();
     };
 
-        initPwaSupport();
+        pushUiHistoryState(true);
+    initPwaSupport();
     hydrateLocalPricesCacheOnBoot();
     renderAllSections();
     renderAdsOnStorefront();
@@ -5659,7 +5939,7 @@
     window.logoutAccount = async function () {
       window.__hayaAdminToken = "";
       saveAdminSessionToStorage('');
-      document.getElementById("adminDashboardSection").style.display = 'none';
+      unmountAdminDashboardDom();
       updateAdminSessionTimerUi();
       await signOut(auth);
       showToast("تم تسجيل الخروج.");
@@ -6479,7 +6759,7 @@ ${orderJson.serialOrPin}
         window.__hayaCurrentUser = null;
         window.__hayaAdminToken = "";
         saveAdminSessionToStorage('');
-        document.getElementById("adminDashboardSection").style.display = 'none';
+        unmountAdminDashboardDom();
         updateAdminSessionTimerUi();
         userBadge.innerText = "زائر";
         balBadge.style.display = "none";
